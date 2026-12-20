@@ -661,16 +661,16 @@ button:focus-visible, a:focus-visible, input:focus-visible{outline:3px solid var
           <div class="cat-zone">
             <span id="catFallback" class="cat-fallback" hidden></span>
             <button type="button" id="petBtn" class="pet-btn" aria-label="고양이 쓰다듬기"><svg class="pet-ico" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="15.8" rx="5.2" ry="4.4"/><ellipse cx="5.1" cy="10.6" rx="2.4" ry="3.0" transform="rotate(-22 5.1 10.6)"/><ellipse cx="9.4" cy="6.5" rx="2.4" ry="3.1" transform="rotate(-8 9.4 6.5)"/><ellipse cx="14.6" cy="6.5" rx="2.4" ry="3.1" transform="rotate(8 14.6 6.5)"/><ellipse cx="18.9" cy="10.6" rx="2.4" ry="3.0" transform="rotate(22 18.9 10.6)"/></svg><span data-i18n="petBtn">쓰다듬기</span></button>
-            <div id="litterWrap" style="position:absolute;left:12px;bottom:34px;z-index:8;display:flex;gap:6px;align-items:center;">
-              <button type="button" id="litterHoldBtn" style="position:relative;overflow:hidden;border:2px solid #1C1726;border-radius:999px;background:#FFF8EC;padding:6px 11px;font:700 11px/1.2 Pretendard,sans-serif;color:#1C1726;box-shadow:0 3px 0 #1C1726;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;">
-                <span id="litterProg" style="position:absolute;left:0;top:0;bottom:0;width:0%;background:rgba(125,224,210,.55);pointer-events:none;"></span>
-                <span id="litterLbl" style="position:relative;">🧹 화장실 깨끗</span>
-              </button>
-              <button type="button" id="litterCoinBtn" hidden style="border:2px solid #1C1726;border-radius:999px;background:#FFE066;padding:6px 10px;font:700 11px/1.2 Pretendard,sans-serif;color:#1C1726;box-shadow:0 3px 0 #1C1726;">🪙 15 즉시</button>
-            </div>
           </div>
-          <div class="stage-foot">
+          <div class="stage-foot" style="justify-content:space-between;gap:6px;">
             <span class="hint">👆 <span data-i18n="hintPet">드래그로 방을 둘러보고, 고양이를 콕! 찌르면 반응해요</span></span>
+            <div id="litterWrap" style="flex:none;display:flex;gap:4px;align-items:center;">
+              <button type="button" id="litterHoldBtn" style="position:relative;overflow:hidden;border:1.5px solid #1C1726;border-radius:999px;background:#FFF8EC;padding:3px 9px;font:700 10px/1.2 Pretendard,sans-serif;color:#1C1726;box-shadow:0 2px 0 #1C1726;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer;">
+                <span id="litterProg" style="position:absolute;left:0;top:0;bottom:0;width:0%;background:rgba(125,224,210,.72);pointer-events:none;"></span>
+                <span id="litterLbl" style="position:relative;">🧹 깨끗</span>
+              </button>
+              <button type="button" id="litterCoinBtn" hidden style="border:1.5px solid #1C1726;border-radius:999px;background:#FFE066;padding:3px 7px;font:700 10px/1.2 Pretendard,sans-serif;color:#1C1726;box-shadow:0 2px 0 #1C1726;cursor:pointer;">🪙15</button>
+            </div>
           </div>
         </div>
         <div class="fx-layer" id="fx" aria-hidden="true"></div>
@@ -5906,16 +5906,16 @@ function syncLitterUI(){
   if(!lbl) return;
   if(hasSmartLitter()){
     litterDirty = false;
-    lbl.textContent = S.lang === 'en' ? '🤖 Auto-Clean ON' : '🤖 자동 청소 중';
+    lbl.textContent = S.lang === 'en' ? '🤖 Auto' : '🤖 자동';
     if(cbtn) cbtn.hidden = true;
     if(prog) prog.style.width = '0%';
     return;
   }
   if(litterDirty){
-    lbl.textContent = S.lang === 'en' ? '💩 Hold 5s to Clean' : '💩 5초 꾹 눌러 청소';
+    lbl.textContent = S.lang === 'en' ? '💩 Hold 5s' : '💩 5초 꾹';
     if(cbtn) cbtn.hidden = false;
   } else {
-    lbl.textContent = S.lang === 'en' ? '🧹 Litter Clean' : '🧹 화장실 깨끗';
+    lbl.textContent = S.lang === 'en' ? '🧹 Clean' : '🧹 깨끗';
     if(cbtn) cbtn.hidden = true;
     if(prog) prog.style.width = '0%';
   }
@@ -5943,37 +5943,49 @@ function finishLitterClean(paid){
 }
 (function bindLitter(){
   var hb = $('#litterHoldBtn'), cb = $('#litterCoinBtn'), prog = $('#litterProg'), lbl = $('#litterLbl');
+  var holding = false;
   if(hb){
     function cancelHold(){
+      holding = false;
       if(litterHoldTimer){ clearInterval(litterHoldTimer); litterHoldTimer = null; }
       if(prog) prog.style.width = '0%';
       syncLitterUI();
     }
-    hb.addEventListener('contextmenu', function(e){ e.preventDefault(); });
-    hb.addEventListener('pointerdown', function(e){
-      e.preventDefault();
+    function startHold(e){
+      if(e && e.cancelable) e.preventDefault();
+      if(holding) return;
       if(hasSmartLitter()){
         toast(S.lang === 'en' ? '🤖 Smart Litter Robot auto-cleans for you!' : '🤖 스마트 리터박스가 자동으로 청소해 줘요!');
         return;
       }
       if(!litterDirty){
+        if(lbl) lbl.textContent = S.lang === 'en' ? '✨ Already clean!' : '✨ 이미 깨끗!';
         toast(S.lang === 'en' ? '🧹 Litter box is clean right now! Wait until your cat uses it.' : '🧹 지금은 화장실이 깨끗해요! 고양이가 다녀오면 5초 꾹 눌러 청소할 수 있어요.');
+        setTimeout(function(){ if(!holding) syncLitterUI(); }, 1100);
         return;
       }
-      try{ if(hb.setPointerCapture) hb.setPointerCapture(e.pointerId); }catch(err){}
-      cancelHold();
+      holding = true;
+      try{ if(e && e.pointerId != null && hb.setPointerCapture) hb.setPointerCapture(e.pointerId); }catch(err){}
+      if(litterHoldTimer){ clearInterval(litterHoldTimer); litterHoldTimer = null; }
       litterHoldStart = performance.now();
       litterHoldTimer = setInterval(function(){
         var elapsed = performance.now() - litterHoldStart;
         var pct = Math.min(100, (elapsed / 5000) * 100);
         var rem = Math.max(0, (5000 - elapsed) / 1000).toFixed(1);
         if(prog) prog.style.width = pct.toFixed(1) + '%';
-        if(lbl) lbl.textContent = S.lang === 'en' ? ('🧹 Cleaning... ' + rem + 's') : ('💩 청소 중... ' + rem + '초');
-        if(pct >= 100) finishLitterClean(false);
+        if(lbl) lbl.textContent = S.lang === 'en' ? ('🧹 ' + rem + 's') : ('💩 ' + rem + '초');
+        if(pct >= 100){ holding = false; finishLitterClean(false); }
       }, 60);
-    });
+    }
+    hb.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+    hb.addEventListener('pointerdown', startHold);
+    hb.addEventListener('touchstart', startHold, { passive: false });
+    hb.addEventListener('mousedown', startHold);
     hb.addEventListener('pointerup', cancelHold);
+    hb.addEventListener('touchend', cancelHold);
+    hb.addEventListener('mouseup', cancelHold);
     hb.addEventListener('pointercancel', cancelHold);
+    hb.addEventListener('touchcancel', cancelHold);
   }
   if(cb){
     cb.addEventListener('click', function(){
