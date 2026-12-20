@@ -3523,35 +3523,43 @@ function buildOverlays(){
      and a heart-shaped main pad nestled on the underside facing the viewer */
   S.add(R.camera);
   var pg = new T.Group(); pg.visible = false; R.camera.add(pg);
-  var furPawM = new T.MeshStandardMaterial({ color: 0xFFF4E8, roughness: 0.82, metalness: 0 });
-  var furPawM2 = new T.MeshStandardMaterial({ color: 0xFFF9F1, roughness: 0.8, metalness: 0 });
-  var beanM2 = new T.MeshStandardMaterial({ color: 0xFFB6D2, roughness: 0.45, metalness: 0 });
-  var beanHiM = new T.MeshBasicMaterial({ color: 0xFFFFFF, transparent: true, opacity: 0.85 });
-  var limbM = new T.MeshStandardMaterial({ color: 0xFFEAD9, roughness: 0.85, metalness: 0 });
+  var furPawM = new T.MeshStandardMaterial({ color: 0xFFFBF7, roughness: 0.78, metalness: 0 });
+  var furPawM2 = new T.MeshStandardMaterial({ color: 0xFFFFFF, roughness: 0.75, metalness: 0 });
+  var beanM2 = new T.MeshStandardMaterial({ color: 0xFF9FB9, emissive: 0x3A0E1C, emissiveIntensity: 0.10, roughness: 0.16, metalness: 0.04 });
+  var beanHiM = new T.MeshBasicMaterial({ color: 0xFFFFFF, transparent: true, opacity: 0.92 });
+  var limbM = new T.MeshStandardMaterial({ color: 0xFFF4EC, roughness: 0.82, metalness: 0 });
   /* forearm coming in from the upper right, tucked behind the paw */
   var arm = new T.Mesh(EYE_SPH, limbM); arm.scale.set(0.21, 0.46, 0.17); arm.position.set(0.23, -0.46, -0.10); arm.rotation.z = -0.50; pg.add(arm);
   var wrist = new T.Mesh(EYE_SPH, limbM); wrist.scale.set(0.19, 0.24, 0.15); wrist.position.set(0.115, -0.34, -0.05); wrist.rotation.z = -0.35; pg.add(wrist);
-  /* cohesive plush cat paw (matching real cat paw pad photo: soft rounded fur mitten, tucked oval toes, rounded-triangle main pad) */
-  var palm = new T.Mesh(EYE_SPH, furPawM); palm.scale.set(0.32, 0.28, 0.16); palm.position.set(0, 0.01, 0); pg.add(palm);
-  /* four oval fur toes tucked neatly along the upper curve */
+  /* plump white-cream paw cushion + 4 glossy baby-pink oval toe beans + 1 wide rounded-bell main pad */
+  var palm = new T.Mesh(EYE_SPH, furPawM); palm.scale.set(0.35, 0.29, 0.16); palm.position.set(0, -0.01, 0); pg.add(palm);
   var TOES = [
-    { x: -0.225, y: 0.105, rx: 0.086, ry: 0.100, rz: 0.104, rot: 0.38 },
-    { x: -0.085, y: 0.175, rx: 0.092, ry: 0.108, rz: 0.108, rot: 0.12 },
-    { x: 0.085, y: 0.175, rx: 0.092, ry: 0.108, rz: 0.108, rot: -0.12 },
-    { x: 0.225, y: 0.105, rx: 0.086, ry: 0.100, rz: 0.104, rot: -0.38 }
+    { x: -0.235, y: 0.088, rx: 0.098, ry: 0.115, rz: 0.110, rot: 0.44 },
+    { x: -0.088, y: 0.195, rx: 0.102, ry: 0.122, rz: 0.115, rot: 0.14 },
+    { x: 0.088, y: 0.195, rx: 0.102, ry: 0.122, rz: 0.115, rot: -0.14 },
+    { x: 0.235, y: 0.088, rx: 0.098, ry: 0.115, rz: 0.110, rot: -0.44 }
   ];
   TOES.forEach(function(td){
     var toe = new T.Mesh(EYE_SPH, furPawM2);
-    toe.scale.set(td.rx, td.ry, td.rz); toe.position.set(td.x, td.y, 0.012); toe.rotation.z = td.rot; pg.add(toe);
-    /* neat oval pink toe bean */
+    toe.scale.set(td.rx, td.ry, td.rz); toe.position.set(td.x, td.y, 0.014); toe.rotation.z = td.rot; pg.add(toe);
     var bean = new T.Mesh(EYE_SPH, beanM2);
-    bean.scale.set(0.048, 0.064, 0.030); bean.position.set(td.x * 0.96, td.y - 0.006, 0.092); bean.rotation.z = td.rot; pg.add(bean);
+    bean.scale.set(0.068, 0.088, 0.042); bean.position.set(td.x * 0.96, td.y - 0.004, 0.096); bean.rotation.z = td.rot; pg.add(bean);
     var hi = new T.Mesh(EYE_SPH, beanHiM);
-    hi.scale.set(0.015, 0.020, 0.010); hi.position.set(td.x * 0.96 - 0.013, td.y + 0.014, 0.118); hi.rotation.z = td.rot + 0.4; pg.add(hi);
+    hi.scale.set(0.018, 0.024, 0.012); hi.position.set(td.x * 0.96 - 0.016, td.y + 0.022, 0.132); hi.rotation.z = td.rot + 0.35; pg.add(hi);
   });
-  /* one single clean big soft-pink main pad + 4 neat baby-pink oval toe pads above it */
-  pg.add((function(){ var m = new T.Mesh(EYE_SPH, beanM2); m.scale.set(0.108, 0.088, 0.042); m.position.set(0, -0.065, 0.146); return m; })());
-  var padHi = new T.Mesh(EYE_SPH, beanHiM); padHi.scale.set(0.032, 0.020, 0.010); padHi.position.set(-0.028, -0.036, 0.184); padHi.rotation.z = -0.35; pg.add(padHi);
+  var padShape = new T.Shape();
+  padShape.moveTo(0, 0.105);
+  padShape.bezierCurveTo(0.085, 0.105, 0.105, 0.045, 0.148, 0.008);
+  padShape.bezierCurveTo(0.192, -0.028, 0.185, -0.098, 0.095, -0.098);
+  padShape.bezierCurveTo(0.040, -0.098, 0.022, -0.088, 0, -0.088);
+  padShape.bezierCurveTo(-0.022, -0.088, -0.040, -0.098, -0.095, -0.098);
+  padShape.bezierCurveTo(-0.185, -0.098, -0.192, -0.028, -0.148, 0.008);
+  padShape.bezierCurveTo(-0.105, 0.045, -0.085, 0.105, 0, 0.105);
+  var padGeo = new T.ExtrudeGeometry(padShape, { depth: 0.020, bevelEnabled: true, bevelThickness: 0.026, bevelSize: 0.024, bevelSegments: 6, curveSegments: 16 });
+  var mainPad = new T.Mesh(padGeo, beanM2);
+  mainPad.position.set(0, -0.072, 0.138);
+  pg.add(mainPad);
+  var padHi = new T.Mesh(EYE_SPH, beanHiM); padHi.scale.set(0.036, 0.022, 0.012); padHi.position.set(-0.034, -0.022, 0.186); padHi.rotation.z = -0.35; pg.add(padHi);
   R.pressPaw = pg;
   /* glassy fading paw-print over the stage */
   try {
@@ -3567,23 +3575,23 @@ function buildOverlays(){
     el.setAttribute('aria-hidden', 'true');
     el.innerHTML = '<svg viewBox="0 0 120 120">' +
       '<defs><linearGradient id="fxpawPink" x1="0" y1="0" x2="0" y2="1">' +
-      '<stop offset="0" stop-color="#FFD8E8"/><stop offset="1" stop-color="#FFA6C9"/></linearGradient></defs>' +
-      '<g fill="rgba(255,255,255,.34)" stroke="rgba(255,255,255,.97)" stroke-width="3.6" stroke-linejoin="round">' +
-      '<ellipse cx="26" cy="54" rx="10" ry="13.5" transform="rotate(-22 26 54)"/>' +
-      '<ellipse cx="47" cy="35" rx="10.5" ry="14.5" transform="rotate(-6 47 35)"/>' +
-      '<ellipse cx="73" cy="35" rx="10.5" ry="14.5" transform="rotate(6 73 35)"/>' +
-      '<ellipse cx="94" cy="54" rx="10" ry="13.5" transform="rotate(22 94 54)"/>' +
-      '<ellipse cx="60" cy="73" rx="23" ry="18.5"/></g>' +
-      '<g fill="url(#fxpawPink)" opacity=".90">' +
-      '<ellipse cx="26" cy="54" rx="6.2" ry="9" transform="rotate(-22 26 54)"/>' +
-      '<ellipse cx="47" cy="35" rx="6.8" ry="9.8" transform="rotate(-6 47 35)"/>' +
-      '<ellipse cx="73" cy="35" rx="6.8" ry="9.8" transform="rotate(6 73 35)"/>' +
-      '<ellipse cx="94" cy="54" rx="6.2" ry="9" transform="rotate(22 94 54)"/>' +
-      '<ellipse cx="60" cy="73" rx="18.5" ry="14.5"/></g>' +
-      '<g fill="rgba(255,255,255,.9)">' +
-      '<ellipse cx="56" cy="64" rx="3.8" ry="2.2" transform="rotate(-20 56 64)"/>' +
-      '<ellipse cx="44" cy="30" rx="2" ry="3" transform="rotate(-8 44 30)"/>' +
-      '<ellipse cx="70" cy="30" rx="2" ry="3" transform="rotate(8 70 30)"/></g>' +
+      '<stop offset="0" stop-color="#FFC2D4"/><stop offset="1" stop-color="#FF94B2"/></linearGradient></defs>' +
+      '<g fill="rgba(255,255,255,.38)" stroke="rgba(255,255,255,.98)" stroke-width="3.6" stroke-linejoin="round">' +
+      '<ellipse cx="24" cy="54" rx="10.5" ry="14" transform="rotate(-24 24 54)"/>' +
+      '<ellipse cx="46" cy="34" rx="11" ry="15" transform="rotate(-8 46 34)"/>' +
+      '<ellipse cx="74" cy="34" rx="11" ry="15" transform="rotate(8 74 34)"/>' +
+      '<ellipse cx="96" cy="54" rx="10.5" ry="14" transform="rotate(24 96 54)"/>' +
+      '<path d="M60 56 C71 56 75 65 82 70 C89 75 88 89 74 89 C66 89 63 87 60 87 C57 87 54 89 46 89 C32 89 31 75 38 70 C45 65 49 56 60 56 Z"/></g>' +
+      '<g fill="url(#fxpawPink)" opacity=".92">' +
+      '<ellipse cx="24" cy="54" rx="7.2" ry="10.2" transform="rotate(-24 24 54)"/>' +
+      '<ellipse cx="46" cy="34" rx="7.8" ry="11" transform="rotate(-8 46 34)"/>' +
+      '<ellipse cx="74" cy="34" rx="7.8" ry="11" transform="rotate(8 74 34)"/>' +
+      '<ellipse cx="96" cy="54" rx="7.2" ry="10.2" transform="rotate(24 96 54)"/>' +
+      '<path d="M60 59 C69 59 73 66 79 71 C84 75 83 86 72 86 C65 86 62 84.5 60 84.5 C58 84.5 55 86 48 86 C37 86 36 75 41 71 C47 66 51 59 60 59 Z"/></g>' +
+      '<g fill="rgba(255,255,255,.92)">' +
+      '<ellipse cx="53" cy="66" rx="4.2" ry="2.4" transform="rotate(-22 53 66)"/>' +
+      '<ellipse cx="43" cy="29" rx="2.2" ry="3.2" transform="rotate(-8 43 29)"/>' +
+      '<ellipse cx="71" cy="29" rx="2.2" ry="3.2" transform="rotate(8 71 29)"/></g>' +
     '</svg>';
     host.appendChild(el);
     R.pawEl = el;
