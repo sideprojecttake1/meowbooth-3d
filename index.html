@@ -133,10 +133,10 @@ button:focus-visible, a:focus-visible, input:focus-visible{outline:3px solid var
 .rec{position:absolute;top:10px;right:10px;z-index:2;font-family:var(--f-mono);font-size:9.5px;font-weight:700;color:var(--red);display:flex;align-items:center;gap:4px;background:rgba(255,252,240,.9);border:2px solid var(--ink);border-radius:8px;padding:3px 6px;pointer-events:none;}
 .rec i{width:8px;height:8px;border-radius:50%;background:var(--red);animation:recBlink 1.5s steps(2) infinite;}
 .stick{position:absolute;z-index:1;pointer-events:none;line-height:1;filter:drop-shadow(2px 2px 0 rgba(42,30,23,.25));}
-.st1{top:44px;left:12px;font-size:22px;color:#fff;transform:rotate(-12deg);}
-.st2{top:52px;right:66px;font-size:15px;transform:rotate(10deg);}
-.st3{bottom:54px;left:13px;font-size:18px;transform:rotate(-12deg);opacity:.85;}
-.st4{top:96px;right:12px;font-size:16px;color:#fff;transform:rotate(8deg);}
+/* decorative stickers live only in the lower stage band — never over the speech bubble or HUD text */
+.st1{bottom:116px;left:12px;font-size:20px;color:#fff;transform:rotate(-12deg);}
+.st3{bottom:58px;left:13px;font-size:17px;transform:rotate(-12deg);opacity:.85;}
+.st4{bottom:132px;right:14px;font-size:15px;color:#fff;transform:rotate(8deg);}
 
 .bubble-zone{position:relative;z-index:2;flex:none;display:flex;justify-content:center;align-items:flex-start;padding:30px 4px 0;min-height:80px;}
 .bubble{
@@ -324,6 +324,56 @@ button:focus-visible, a:focus-visible, input:focus-visible{outline:3px solid var
 .lv-mini{font-style:normal;font-family:var(--f-mono);font-size:9px;background:var(--ink);color:var(--paper);padding:1px 4px;border-radius:5px;vertical-align:middle;margin-left:2px;}
 .state-chip{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 10px;border-radius:12px;font-family:var(--f-round);font-size:12px;border:2px dashed var(--ink);background:var(--butter);white-space:nowrap;}
 .shop-note{font-size:11px;color:var(--ink2);margin:0 2px 9px;}
+.shop-wallet{display:flex;gap:6px;flex-wrap:wrap;align-items:center;}
+.shop-coins.gems{background:#EAF4FF;}
+.tag-pill{font-style:normal;font-family:var(--f-round);font-size:9px;font-weight:700;padding:1px 6px;border-radius:999px;border:1.5px solid var(--ink);margin-left:4px;vertical-align:middle;white-space:nowrap;}
+.tag-pill.popular{background:#FFD9E6;}
+.tag-pill.limited{background:#2A1E17;color:#FFE57A;border-color:#2A1E17;}
+.tag-pill.new{background:#B9F3E4;}
+.acc-row{cursor:pointer;}
+.acc-row.trying{background:#EAF7FF;box-shadow:inset 0 0 0 2px #6FB7FF;}
+.try-hint{font-style:normal;font-size:9px;font-family:var(--f-mono);font-weight:700;color:var(--ink2);margin-top:1px;}
+.act-btn.try{background:#DDF1FF;min-width:64px;font-size:11.5px;padding:0 8px;}
+.vip-card{display:flex;align-items:center;gap:9px;padding:9px 10px;border:2.5px solid var(--ink);border-radius:16px;background:linear-gradient(120deg,#FFF3C9,#FFE1EE 55%,#E4EFFF);margin-bottom:9px;box-shadow:0 3px 0 var(--ink);}
+.vip-card.on{background:linear-gradient(120deg,#2A1E17,#4A2C4F);color:#FFF6DC;}
+.vip-card.on small{color:#F3D9A4;}
+.vip-emoji{font-size:26px;flex:none;}
+.vip-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;}
+.vip-info strong{font-family:var(--f-display);font-size:15px;font-weight:400;letter-spacing:.3px;}
+.vip-info small{font-size:10.5px;color:var(--ink2);line-height:1.3;word-break:keep-all;}
+.vip-btn{background:linear-gradient(120deg,#FFD23F,#FF8FBC);}
+.vip-tag{font-style:normal;font-family:var(--f-mono);font-size:11px;font-weight:700;background:#FFD23F;color:#2A1E17;padding:4px 8px;border-radius:999px;border:2px solid #FFD23F;}
+.vip-chip{display:none;align-items:center;gap:2px;font-family:var(--f-mono);font-size:9px;font-weight:700;background:#FFD23F;color:#2A1E17;border:1.5px solid var(--ink);border-radius:999px;padding:1px 6px;margin-left:5px;vertical-align:middle;}
+.vip-chip.on{display:inline-flex;}
+/* live 3D try-on mode: sheet collapses to a slim boutique dock so the room stays visible */
+.sheet.tryon .sheet-backdrop{background:transparent;pointer-events:none;}
+.sheet.tryon .sheet-panel{max-height:none;border-radius:22px 22px 0 0;animation:sheetUp .25s cubic-bezier(.22,1,.36,1);}
+.sheet.tryon .sheet-head{display:none;}
+.sheet.tryon .sheet-body{padding:8px 12px calc(12px + env(safe-area-inset-bottom, 0px));overflow:visible;}
+.sheet.tryon .shop-tabs{display:none;}
+.sheet.tryon .shop-bar{margin-bottom:6px;}
+.try-dock{display:flex;flex-direction:column;gap:7px;}
+.try-now{display:flex;align-items:center;gap:8px;}
+.try-badge{flex:none;font-family:var(--f-mono);font-size:8.5px;font-weight:700;letter-spacing:.3px;background:#6FB7FF;color:#fff;border:2px solid var(--ink);border-radius:8px;padding:6px 6px;transform:rotate(-3deg);box-shadow:2px 2px 0 rgba(42,30,23,.55);}
+.try-now-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;}
+.try-now-info strong{font-family:var(--f-round);font-size:13.5px;font-weight:400;line-height:1.2;}
+.try-now-info small{font-size:10px;color:var(--ink2);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.try-strip{display:flex;gap:6px;overflow-x:auto;padding:2px 1px 5px;scrollbar-width:none;}
+.try-strip::-webkit-scrollbar{display:none;}
+.try-chip{flex:none;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:66px;min-height:64px;padding:5px 6px;border:2px solid var(--ink);border-radius:14px;background:#FFF9E8;box-shadow:0 2px 0 var(--ink);cursor:pointer;color:var(--ink);}
+.try-chip.on{background:#FFE9F0;box-shadow:0 0 0 3px var(--pink-deep),0 2px 0 var(--ink);}
+.try-chip.owned{background:#EFFAEC;}
+.try-chip-emoji{font-size:20px;line-height:1;}
+.try-chip-name{font-family:var(--f-round);font-size:9px;line-height:1.15;max-width:72px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.try-chip-price{font-family:var(--f-mono);font-size:8.5px;font-weight:700;color:var(--ink2);}
+.try-back{align-self:flex-start;min-height:36px;border:2px solid var(--ink);border-radius:10px;background:var(--paper);font-family:var(--f-round);font-size:11.5px;padding:0 10px;cursor:pointer;color:var(--ink);box-shadow:0 2px 0 var(--ink);}
+/* legal link + sheet */
+.legal-link{display:block;order:5;margin:0 auto;background:none;border:none;padding:0 8px;min-height:28px;font-family:var(--f-mono);font-size:9px;font-weight:700;letter-spacing:.2px;color:rgba(42,30,23,.62);text-decoration:underline;cursor:pointer;}
+.legal-sec{margin:0 0 11px;padding:10px 11px;border:2px solid var(--ink);border-radius:14px;background:#FFF9E8;}
+.legal-sec h3{font-family:var(--f-round);font-size:13.5px;margin:0 0 4px;}
+.legal-sec p,.legal-sec li{font-size:11.5px;line-height:1.55;color:#4A3A2E;margin:0 0 4px;word-break:keep-all;}
+.legal-sec ul{margin:0;padding-left:16px;}
+.legal-meta{font-family:var(--f-mono);font-size:9px;font-weight:700;color:var(--ink2);text-align:center;margin:6px 0 2px;}
 
 /* fortune */
 .fortune-card{position:relative;border:3px solid var(--ink);border-radius:20px;background:linear-gradient(180deg,#FFF9E8,#FFF3C9);padding:13px 14px 14px;box-shadow:0 5px 0 var(--ink);margin-bottom:12px;overflow:hidden;}
@@ -579,6 +629,7 @@ button:focus-visible, a:focus-visible, input:focus-visible{outline:3px solid var
         <div class="id-block">
           <span class="hud-name" id="hudName">치즈</span>
           <span class="lv-pill" id="hudLevel">Lv.1</span>
+          <span class="vip-chip" id="vipChip">👑 VIP</span>
           <span class="lv-title" id="hudTitle">냥린이</span>
         </div>
         <span class="mood-badge" id="moodBadge" data-mood="mid">😺 무난무난</span>
@@ -600,7 +651,6 @@ button:focus-visible, a:focus-visible, input:focus-visible{outline:3px solid var
         <span class="stage-tag" data-i18n="stageTag">MZ CAT CAFE</span>
         <span class="rec" aria-hidden="true"><i></i>REC</span>
         <span class="stick st1" aria-hidden="true">✦</span>
-        <span class="stick st2" aria-hidden="true">💖</span>
         <span class="stick st3" aria-hidden="true">🐾</span>
         <span class="stick st4" aria-hidden="true">✦</span>
         <canvas id="stageCanvas" aria-label="3D 고양이 방"></canvas>
@@ -682,6 +732,8 @@ button:focus-visible, a:focus-visible, input:focus-visible{outline:3px solid var
       </button>
     </nav>
 
+    <button type="button" class="legal-link" id="legalLink" data-i18n="legalLink">이용약관 · 개인정보 · 가상 아이템 고지</button>
+
     <aside class="side-foot" aria-hidden="true">
       <div class="sf-bar"></div>
       <div class="sf-row"><span>TikTok · Snapchat · IG Story</span><span>MEOWBOOTH 9:16</span></div>
@@ -728,7 +780,10 @@ button:focus-visible, a:focus-visible, input:focus-visible{outline:3px solid var
       </div>
       <div class="sheet-body">
         <div class="shop-bar">
-          <span class="shop-coins"><span data-i18n="shopCoinsLabel">내 코인</span> 🪙 <b id="shopCoins">0</b></span>
+          <div class="shop-wallet">
+            <span class="shop-coins"><span data-i18n="shopCoinsLabel">내 코인</span> 🪙 <b id="shopCoins">0</b></span>
+            <span class="shop-coins gems"><span data-i18n="shopGemsLabel">보석</span> 💎 <b id="shopGems">0</b></span>
+          </div>
           <div class="shop-tabs" id="shopTabs" role="tablist">
             <button type="button" class="tab on" role="tab" data-tab="acc">액세서리</button>
             <button type="button" class="tab" role="tab" data-tab="cat">냥친구</button>
@@ -847,8 +902,27 @@ button:focus-visible, a:focus-visible, input:focus-visible{outline:3px solid var
             <button type="button" data-lang="ko">한국어</button><button type="button" data-lang="en">English</button>
           </span>
         </div>
+        <div class="set-row">
+          <span class="set-lab"><span class="ico" aria-hidden="true">📄</span><span data-i18n="rowLegal">약관 · 개인정보 · 가상 아이템</span></span>
+          <button type="button" class="set-btn" id="setTermsBtn" data-i18n="setTermsBtn">고지 보기</button>
+        </div>
         <div class="set-foot" id="setFoot" data-i18n="setFoot">Build v007.3-3d · Three.js r159 · 2026-12-20</div>
       </div>
+    </section>
+  </div>
+
+  <!-- Terms, Privacy & Virtual Items Notice -->
+  <div class="sheet" id="legalSheet" hidden>
+    <div class="sheet-backdrop" data-close="legalSheet"></div>
+    <section class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="legalTitle">
+      <div class="sheet-head">
+        <div>
+          <h2 class="sheet-title" id="legalTitle">이용약관 · 개인정보 · 가상 아이템 고지</h2>
+          <p class="sheet-sub" id="legalSub"></p>
+        </div>
+        <button type="button" class="sheet-close" data-close="legalSheet" aria-label="닫기" data-i18n-aria="closeAria">✕</button>
+      </div>
+      <div class="sheet-body" id="legalBody"></div>
     </section>
   </div>
 
@@ -894,11 +968,52 @@ var A = {
   blinkUntil: -1, nextBlink: 2.0,
   earTwL: 0, earVL: 0, earTwR: 0, earVR: 0, nextEar: 1.5,
   pose: null,
-  waveT0: -99
+  waveT0: -99,
+  /* ---- autonomous real-cat micro-behaviors ----
+     b  = smoothed driver values (0 at rest, never snap)
+     tg = per-frame targets computed from the active behavior timeline */
+  b: { groom: 0, lick: 0, scratch: 0, kick: 0, greet: 0, blink: 0, knead: 0, kneadL: 0, kneadR: 0, stretch: 0,
+       lie: 0, munch: 0, perch: 0, press: 0, happyP: 0 },
+  tg: { groom: 0, lick: 0, scratch: 0, kick: 0, greet: 0, blink: 0, knead: 0, kneadL: 0, kneadR: 0, stretch: 0,
+        lie: 0, munch: 0, perch: 0, press: 0, happyP: 0 },
+  side: { groom: 1, scratch: 1, greet: 1 },
+  auto: {
+    mode: '', t0: 0, dur: 0, side: 1,
+    nextGroom: -1, nextScratch: -1, nextKnead: -1, nextStretch: -1,
+    greetAt: -1, forced: '',
+    count: { groom: 0, scratch: 0, knead: 0, stretch: 0, greet: 0 }
+  },
+  /* ---- free room roaming: nav = current world pose + travel queue ---- */
+  nav: { x: 0, y: 0, z: 0.15, rot: 0, seg: null, queue: [], after: '', moving: 0, gait: 0 },
+  roam: { spot: 'rug', phase: 'idle', rest: '', until: 0, nextTrip: -1, cycle: 0, waking: false },
+  press: { active: false, pending: false, wantAt: 0, phase: '', t0: 0, count: 0, imp: 0, hit: false, side: 1,
+           pose: 0, happyP: 0, nextBot: -1, spot: { x: 0, z: 1.9, rot: 0 } }
 };
+
+/* room spots the cat can trot to (root pose + what it does there) */
+var SPOTS = {
+  rug:   { x: 0.00,  y: 0.00, z: 0.15,  rot: 0.00,  rest: '',      dur: null },
+  bed:   { x: -1.45, y: 0.17, z: -0.78, rot: 0.55,  rest: 'nap',   dur: [11, 16] },
+  bowl:  { x: 0.82,  y: 0.00, z: 0.18,  rot: 0.00,  rest: 'munch', dur: [4.5, 6.5] },
+  tower: { x: 1.35,  y: 1.29, z: -0.95, rot: -0.28, rest: 'perch', dur: [8, 12] }
+};
+var TOWER_BASE = { x: 0.95, y: 0, z: -0.35 };
+var WALK_SPEED = 0.95, TURN_RATE = 9;
 
 function clamp(v, a, b){ return Math.max(a, Math.min(b, v)); }
 function easeInOut(p){ return p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2; }
+function smooth01(a, b, x){ var p = clamp((x - a) / (b - a), 0, 1); return p * p * (3 - 2 * p); }
+/* 1 inside the behavior, easing in over [0,a] and out over [b,1] */
+function pulseInOut(p, a, b){ if(p <= 0 || p >= 1) return 0; return Math.min(smooth01(0, a, p), 1 - smooth01(b, 1, p)); }
+/* 1 inside [b,c], easing over [a,b] and [c,d] */
+function windowInOut(p, a, b, c, d){ return smooth01(a, b, p) * (1 - smooth01(c, d, p)); }
+function angleLerp(a, b, k){
+  var d = b - a;
+  while(d > Math.PI) d -= Math.PI * 2;
+  while(d < -Math.PI) d += Math.PI * 2;
+  return a + d * k;
+}
+function approach(cur, target, dt, rate){ return cur + (target - cur) * (1 - Math.exp(-dt * rate)); }
 
 /* shared unit geometries (scaled per mesh) */
 var SPH = null, CONE = null, CYL = null, UNITBOX = null;
@@ -1183,12 +1298,14 @@ function buildRoom(){
   var bedRim = new T.Mesh(new T.TorusGeometry(0.57, 0.155, 12, 26), bedMat); bedRim.rotation.x = Math.PI / 2; bedRim.position.y = 0.2; bedRim.castShadow = true; bed.add(bedRim);
   var bedIn = new T.Mesh(new T.CylinderGeometry(0.48, 0.48, 0.1, 24), lamb('#FFF3DC')); bedIn.position.y = 0.17; bedIn.receiveShadow = true; bed.add(bedIn);
 
-  /* scratching post + dangling pom-pom */
-  var post = new T.Group(); post.position.set(1.45, 0, -1.15); S.add(post);
-  var pBase = new T.Mesh(new T.CylinderGeometry(0.36, 0.4, 0.1, 20), lamb('#C99765')); pBase.position.y = 0.05; pBase.castShadow = true; post.add(pBase);
-  var pCol = new T.Mesh(new T.CylinderGeometry(0.1, 0.1, 1.05, 14), new T.MeshLambertMaterial({ map: ropeTexture() })); pCol.position.y = 0.62; pCol.castShadow = true; post.add(pCol);
-  var pTop = new T.Mesh(new T.CylinderGeometry(0.3, 0.32, 0.08, 20), lamb('#F6E3C8')); pTop.position.y = 1.19; pTop.castShadow = true; post.add(pTop);
-  var pom = new T.Group(); pom.position.set(0.24, 1.15, 0.1); post.add(pom);
+  /* cat tower: scratching post + wide padded perch platform + dangling pom-pom */
+  var post = new T.Group(); post.position.set(1.35, 0, -0.95); S.add(post);
+  var pBase = new T.Mesh(new T.CylinderGeometry(0.4, 0.45, 0.1, 22), lamb('#C99765')); pBase.position.y = 0.05; pBase.castShadow = true; pBase.receiveShadow = true; post.add(pBase);
+  var pCol = new T.Mesh(new T.CylinderGeometry(0.11, 0.11, 1.05, 14), new T.MeshLambertMaterial({ map: ropeTexture() })); pCol.position.y = 0.62; pCol.castShadow = true; post.add(pCol);
+  var pTop = new T.Mesh(new T.CylinderGeometry(0.42, 0.46, 0.09, 26), lamb('#F6E3C8')); pTop.position.y = 1.185; pTop.castShadow = true; pTop.receiveShadow = true; post.add(pTop);
+  var pCush = new T.Mesh(new T.CylinderGeometry(0.33, 0.36, 0.06, 24), lamb('#B9E3C6')); pCush.position.y = 1.258; pCush.receiveShadow = true; post.add(pCush);
+  var pCushRim = new T.Mesh(new T.TorusGeometry(0.34, 0.045, 8, 26), lamb('#8FD1B0')); pCushRim.rotation.x = Math.PI / 2; pCushRim.position.y = 1.272; post.add(pCushRim);
+  var pom = new T.Group(); pom.position.set(0.46, 1.16, 0.06); post.add(pom);
   var pStr = new T.Mesh(new T.CylinderGeometry(0.008, 0.008, 0.36, 6), lamb('#FFF8EC')); pStr.position.y = -0.18; pom.add(pStr);
   var pBall = ball(lamb('#FF8FBC'), 0.08, 0.08, 0.08, 0, -0.4, 0); pBall.castShadow = true; pom.add(pBall);
   R.pom = pom;
@@ -1275,6 +1392,7 @@ function buildLights(){
    - soft matte-velvet MeshStandardMaterial (roughness 0.82, metalness 0)
    ---------------------------------------------------------------------- */
 var CAT_TOP = 1.17;                       /* lathe torso height (body-local y) */
+var BODY_LIFT = 0.17;                     /* torso base height above the floor when standing on its 4 legs */
 var HEAD_SX = 0.52, HEAD_SY = 0.455, HEAD_SZ = 0.50;
 var EAR_BASE = 0.20;                      /* resting ear tilt (rad) */
 var EYE_SPH = null;
@@ -1598,7 +1716,7 @@ function buildCat(pal, catId){
   var whiteM = new T.MeshBasicMaterial({ color: 0xFFFFFF });
 
   var root = new T.Group();
-  var body = new T.Group(); root.add(body);
+  var body = new T.Group(); body.position.y = BODY_LIFT; root.add(body);
   var ownGeos = [];
 
   /* one seamless pear-shaped torso — no chest ball, no belly patch, no pinched neck */
@@ -1688,31 +1806,35 @@ function buildCat(pal, catId){
   }
   [-1, 0, 1].forEach(function(k){ headG.add(mkWhisk(-1, k)); headG.add(mkWhisk(1, k)); });
 
-  /* ---- chubby front legs half-buried in the chest, pink toe beans underneath ---- */
-  function mkLeg(side){
-    var g = new T.Group(); g.position.set(0.185 * side, 0.515, 0.30);
-    var limb = new T.Mesh(EYE_SPH, furLimb); limb.scale.set(0.115, 0.27, 0.125); limb.position.set(0, -0.21, 0); g.add(limb);
-    var paw = new T.Mesh(EYE_SPH, furPaw); paw.scale.set(0.135, 0.105, 0.155); paw.position.set(0, -0.425, 0.06); g.add(paw);
-    var pad = new T.Mesh(EYE_SPH, beanM); pad.scale.set(0.042, 0.032, 0.022); pad.position.set(0, -0.462, 0.19); g.add(pad);
-    [[-0.052, -0.412, 0.198], [0, -0.398, 0.206], [0.052, -0.412, 0.198]].forEach(function(t){
-      var toe = new T.Mesh(EYE_SPH, beanM); toe.scale.set(0.019, 0.022, 0.016); toe.position.set(t[0], t[1], t[2]); g.add(toe);
+  /* ---- four articulated plush legs (pivot at shoulder / hip, paws on the floor) ----
+     Seamless joints: each limb's top is sunk well inside the torso, so no gap can
+     open while a leg swings, scratches, kneads, curls or presses the screen. */
+  var LEG_FRONT = { x: 0.215, y: 0.44, z: 0.23 };
+  var LEG_HIND = { x: 0.235, y: 0.40, z: -0.16 };
+  function mkLeg(sd, hind){
+    var g = new T.Group();
+    var pv = hind ? LEG_HIND : LEG_FRONT;
+    g.position.set(pv.x * sd, pv.y, pv.z);
+    var limb = new T.Mesh(EYE_SPH, furLimb);
+    limb.scale.set(hind ? 0.125 : 0.108, hind ? 0.225 : 0.215, hind ? 0.135 : 0.12);
+    limb.position.set(0, hind ? -0.24 : -0.25, 0); g.add(limb);
+    var paw = new T.Mesh(EYE_SPH, furPaw);
+    paw.scale.set(hind ? 0.13 : 0.125, 0.095, hind ? 0.165 : 0.16);
+    paw.position.set(0, hind ? -0.485 : -0.525, 0.03); g.add(paw);
+    var pad = new T.Mesh(EYE_SPH, beanM); pad.scale.set(0.042, 0.032, 0.022);
+    pad.position.set(0, hind ? -0.505 : -0.545, 0.17); g.add(pad);
+    [[-0.052, 0.033, 0.178], [0, 0.045, 0.185], [0.052, 0.033, 0.178]].forEach(function(o){
+      var toe = new T.Mesh(EYE_SPH, beanM); toe.scale.set(0.019, 0.022, 0.016);
+      toe.position.set(o[0], (hind ? -0.505 : -0.545) + o[1], o[2]); g.add(toe);
     });
     return g;
   }
-  var legL = mkLeg(-1), legR = mkLeg(1);
-  body.add(legL); body.add(legR);
-
-  /* ---- back feet peeking out at the base with pink beans ---- */
-  [-1, 1].forEach(function(sd){
-    var f = new T.Mesh(EYE_SPH, furPaw); f.scale.set(0.13, 0.085, 0.175); f.position.set(0.295 * sd, 0.078, 0.175); body.add(f);
-    var pad = new T.Mesh(EYE_SPH, beanM); pad.scale.set(0.040, 0.030, 0.022); pad.position.set(0.295 * sd, 0.052, 0.325); body.add(pad);
-    [[-0.048, 0.098, 0.324], [0, 0.108, 0.330], [0.048, 0.098, 0.324]].forEach(function(t){
-      var toe = new T.Mesh(EYE_SPH, beanM); toe.scale.set(0.018, 0.021, 0.015); toe.position.set(0.295 * sd + t[0], t[1], t[2]); body.add(toe);
-    });
-  });
+  var legL = mkLeg(-1, false), legR = mkLeg(1, false);
+  var hindL = mkLeg(-1, true), hindR = mkLeg(1, true);
+  body.add(legL); body.add(legR); body.add(hindL); body.add(hindR);
 
   /* ---- tail: soft chain curving up behind ---- */
-  var tailJoints = [], tailRest = [];
+  var tailJoints = [], tailRest = [], tailRestX = [], tailRestZ = [];
   var tParent = new T.Group();
   tParent.position.set(0.0, 0.24, -0.40);
   tParent.rotation.set(0.95, 0, 0.22);
@@ -1731,7 +1853,7 @@ function buildCat(pal, catId){
     else if(catId === 'russian' && ti >= 5) tgt = new SM({ color: C.dark, roughness: 0.84, metalness: 0.0 });
     var seg = new T.Mesh(EYE_SPH, tgt);
     seg.scale.set(tr, tr, 0.128); seg.position.set(0, 0, -0.06); tj.add(seg);
-    tailJoints.push(tj); tailRest.push(tj.rotation.y);
+    tailJoints.push(tj); tailRest.push(tj.rotation.y); tailRestX.push(tj.rotation.x); tailRestZ.push(tj.rotation.z);
     tp = tj;
   }
   var tailTip = new T.Mesh(EYE_SPH, catId === 'russian' ? new SM({ color: C.light, roughness: 0.84, metalness: 0.0 }) : furPaw);
@@ -1741,6 +1863,9 @@ function buildCat(pal, catId){
   var acc = {};
   var goldM = new T.MeshPhongMaterial({ color: 0xFFC93C, shininess: 110, specular: 0xFFF6D0 });
   var pinkM = lamb('#FF5C8A'), pinkM2 = lamb('#E23D6E');
+  var chromeM = new T.MeshPhongMaterial({ color: 0xE9F0F8, shininess: 220, specular: 0xFFFFFF });
+  var silverM = new T.MeshPhongMaterial({ color: 0xCFD8E6, shininess: 200, specular: 0xFFFFFF });
+  var iceM = new T.MeshPhongMaterial({ color: 0xDDF3FF, shininess: 240, specular: 0xFFFFFF, emissive: 0x2E4A60 });
 
   /* 1) pink ribbon bow — tied on the left ear */
   (function(){
@@ -1753,10 +1878,10 @@ function buildCat(pal, catId){
     g.visible = false; earL.add(g); acc.bow = g; g.traverse(function(o){ if(o.isMesh) o.castShadow = true; });
   })();
 
-  /* 2) Y2K shades — sit right on the glossy eyes, gold top bar + arms hugging the head */
+  /* 2) Chrome Y2K shades — mirror lenses, chrome top bar + arms hugging the head */
   (function(){
     var g = new T.Group();
-    var lensM = new T.MeshPhongMaterial({ color: 0x17130F, shininess: 130, specular: 0xffffff });
+    var lensM = new T.MeshPhongMaterial({ color: 0x86AEDC, shininess: 220, specular: 0xffffff, emissive: 0x1C3350 });
     [-1, 1].forEach(function(sd){
       var sp = sphP(0.405 * sd, 0.012, 0.914);
       var e = new T.Group();
@@ -1764,14 +1889,15 @@ function buildCat(pal, catId){
       e.rotation.set(-Math.asin(clamp(sp.ny, -1, 1)), Math.atan2(sp.nx, sp.nz), 0);
       var lens = box(0.20, 0.150, 0.026, lensM, 0, 0.010, 0.020); e.add(lens);
       var shine = box(0.060, 0.020, 0.012, whiteM, -0.045, 0.042, 0.036); shine.rotation.z = 0.55; e.add(shine);
-      var rim = box(0.212, 0.024, 0.034, goldM, 0, 0.092, 0.020); e.add(rim);
-      var rimS = box(0.020, 0.165, 0.032, goldM, 0.101 * sd, 0.010, 0.020); e.add(rimS);
+      var shine2 = box(0.030, 0.012, 0.012, whiteM, -0.075, 0.012, 0.036); shine2.rotation.z = 0.55; e.add(shine2);
+      var rim = box(0.212, 0.024, 0.034, chromeM, 0, 0.092, 0.020); e.add(rim);
+      var rimS = box(0.020, 0.165, 0.032, chromeM, 0.101 * sd, 0.010, 0.020); e.add(rimS);
       g.add(e);
     });
-    g.add(box(0.27, 0.026, 0.030, goldM, 0, 0.085, 0.525));
+    g.add(box(0.27, 0.026, 0.030, chromeM, 0, 0.085, 0.525));
     [-1, 1].forEach(function(sd){
       /* short hinge stubs at the outer corners */
-      g.add(box(0.030, 0.030, 0.075, goldM, 0.342 * sd, 0.086, 0.435));
+      g.add(box(0.030, 0.030, 0.075, chromeM, 0.342 * sd, 0.086, 0.435));
     });
     g.visible = false; headG.add(g); acc.glasses = g; g.traverse(function(o){ if(o.isMesh) o.castShadow = true; });
   })();
@@ -1822,9 +1948,11 @@ function buildCat(pal, catId){
       var s = cyl(strM, 0.013, 0.17, 0.013, 0.07 * sd, 0.775, 0.395); s.rotation.x = 0.32; g.add(s);
       g.add(ball(strM, 0.026, 0.026, 0.026, 0.07 * sd, 0.685, 0.408));
     });
-    /* sleeves on the front legs */
-    [-1, 1].forEach(function(sd){
-      var sl = new T.Mesh(EYE_SPH, hoodM); sl.scale.set(0.142, 0.24, 0.155); sl.position.set(0.185 * sd, 0.36, 0.305); g.add(sl);
+    /* sleeves ride on the articulated front legs so they follow every step */
+    if(!acc.sleeves) acc.sleeves = {};
+    [legL, legR].forEach(function(lg){
+      var sl = new T.Mesh(EYE_SPH, hoodM); sl.scale.set(0.142, 0.26, 0.152); sl.position.set(0, -0.24, 0.01); sl.visible = false; lg.add(sl);
+      acc.sleeves.hoodie = (acc.sleeves.hoodie || []).concat([sl]);
     });
     g.visible = false; body.add(g); acc.hoodie = g; g.traverse(function(o){ if(o.isMesh) o.castShadow = true; });
   })();
@@ -1842,7 +1970,119 @@ function buildCat(pal, catId){
     g.visible = false; headG.add(g); acc.crown = g; g.traverse(function(o){ if(o.isMesh) o.castShadow = true; });
   })();
 
-  /* 7) churu stick prop (visible while feeding) */
+  /* 7) hip varsity jacket — cream body, street-blue sleeves, striped collar, chenille patch */
+  (function(){
+    var g = new T.Group();
+    var bodyM = new T.MeshLambertMaterial({ color: 0xFFF1DC, side: T.DoubleSide });
+    var shellGeo = bodyLathe(0.10, 0.95, 1.08, 34, true); ownGeos.push(shellGeo);
+    g.add(new T.Mesh(shellGeo, bodyM));
+    var blueM = lamb('#2B3F8F'), blueM2 = lamb('#1D2C66'), creamM = lamb('#FFF6E6');
+    var collar = new T.Mesh(new T.TorusGeometry(0.338, 0.078, 12, 30), blueM);
+    collar.rotation.x = Math.PI / 2 + 0.10; collar.position.set(0, 0.952, 0.03); g.add(collar);
+    var collarStripe = new T.Mesh(new T.TorusGeometry(0.338, 0.026, 8, 30), creamM);
+    collarStripe.rotation.x = Math.PI / 2 + 0.10; collarStripe.position.set(0, 0.975, 0.03); g.add(collarStripe);
+    /* snap buttons down the front */
+    for(var b = 0; b < 4; b++) g.add(ball(blueM2, 0.03, 0.03, 0.022, 0, 0.855 - b * 0.165, 0.425 - b * 0.012));
+    /* chenille letter patch on the chest */
+    var patchM = lamb('#E23D6E');
+    g.add(ball(patchM, 0.056, 0.022, 0.03, -0.112, 0.762, 0.405));
+    g.add(box(0.026, 0.10, 0.03, patchM, -0.145, 0.712, 0.402));
+    g.add(ball(patchM, 0.052, 0.02, 0.028, -0.094, 0.665, 0.412));
+    /* back varsity patch */
+    g.add(box(0.32, 0.28, 0.03, blueM, 0, 0.60, -0.43));
+    g.add(box(0.20, 0.055, 0.02, creamM, 0, 0.64, -0.448));
+    g.add(box(0.055, 0.19, 0.02, creamM, 0, 0.605, -0.448));
+    /* sleeves + striped cuffs on the front legs */
+    if(!acc.sleeves) acc.sleeves = {};
+    [legL, legR].forEach(function(lg){
+      var sl = new T.Mesh(EYE_SPH, blueM); sl.scale.set(0.142, 0.245, 0.152); sl.position.set(0, -0.235, 0.008); lg.add(sl);
+      var cuff = new T.Mesh(EYE_SPH, creamM); cuff.scale.set(0.134, 0.05, 0.145); cuff.position.set(0, -0.415, 0.03); lg.add(cuff);
+      var cuffS = new T.Mesh(EYE_SPH, blueM2); cuffS.scale.set(0.136, 0.024, 0.147); cuffS.position.set(0, -0.445, 0.032); lg.add(cuffS);
+      sl.visible = cuff.visible = cuffS.visible = false;
+      acc.sleeves.varsity = (acc.sleeves.varsity || []).concat([sl, cuff, cuffS]);
+    });
+    g.visible = false; body.add(g); acc.varsity = g; g.traverse(function(o){ if(o.isMesh) o.castShadow = true; });
+  })();
+
+  /* 8) lovely velvet cape + bow — wine velvet cape draped behind, satin bow at the collar */
+  (function(){
+    var g = new T.Group();
+    var velM = lamb('#7A2046'), velM2 = lamb('#5C1634'), satM = lamb('#A62C5C');
+    /* cape drape over the back */
+    g.add(ball(velM, 0.55, 0.42, 0.30, 0, 0.56, -0.22));
+    g.add(ball(velM2, 0.51, 0.30, 0.25, 0, 0.32, -0.30));
+    /* gold-trimmed collar */
+    var collar = new T.Mesh(new T.TorusGeometry(0.345, 0.085, 12, 30), velM);
+    collar.rotation.x = Math.PI / 2 + 0.12; collar.position.set(0, 0.965, 0.03); g.add(collar);
+    var trim = new T.Mesh(new T.TorusGeometry(0.36, 0.022, 8, 30), goldM);
+    trim.rotation.x = Math.PI / 2 + 0.12; trim.position.set(0, 0.94, 0.035); g.add(trim);
+    /* big satin bow at the chest */
+    var loopL = ball(satM, 0.145, 0.095, 0.065, -0.135, 0.80, 0.405); loopL.rotation.z = 0.32; g.add(loopL);
+    var loopR = ball(satM, 0.145, 0.095, 0.065, 0.135, 0.80, 0.405); loopR.rotation.z = -0.32; g.add(loopR);
+    g.add(ball(velM2, 0.062, 0.07, 0.07, 0, 0.80, 0.425));
+    var tailL = ball(satM, 0.05, 0.19, 0.045, -0.07, 0.66, 0.435); tailL.rotation.z = 0.22; g.add(tailL);
+    var tailR = ball(satM, 0.05, 0.19, 0.045, 0.07, 0.66, 0.435); tailR.rotation.z = -0.22; g.add(tailR);
+    g.add(ball(goldM, 0.026, 0.026, 0.026, -0.105, 0.545, 0.45));
+    g.add(ball(goldM, 0.026, 0.026, 0.026, 0.105, 0.545, 0.45));
+    g.visible = false; body.add(g); acc.velvet = g; g.traverse(function(o){ if(o.isMesh) o.castShadow = true; });
+  })();
+
+  /* 9) MZ diamond chain necklace — chunky silver links + big ice diamond pendant */
+  (function(){
+    var g = new T.Group();
+    var ring = new T.Mesh(new T.TorusGeometry(0.372, 0.028, 8, 30), silverM);
+    ring.rotation.x = Math.PI / 2 + 0.42; ring.position.set(0, 0.905, 0.02); g.add(ring);
+    for(var k = 0; k < 16; k++){
+      var a = (k / 16) * Math.PI * 2;
+      var bx = Math.cos(a) * 0.372;
+      var by = 0.905 + Math.sin(a) * 0.372 * (-0.407);
+      var bz = 0.02 + Math.sin(a) * 0.372 * 0.913;
+      g.add(ball(k % 2 ? silverM : iceM, 0.05, 0.05, 0.05, bx, by, bz));
+    }
+    g.add(ball(silverM, 0.035, 0.035, 0.035, 0, 0.735, 0.385));
+    var gem = new T.Mesh(new T.OctahedronGeometry(0.125, 0), iceM);
+    gem.scale.set(0.85, 1.25, 0.55); gem.position.set(0, 0.585, 0.455); g.add(gem);
+    var gem2 = new T.Mesh(new T.OctahedronGeometry(0.07, 0), whiteM);
+    gem2.scale.set(0.8, 1.1, 0.4); gem2.position.set(0, 0.585, 0.50); g.add(gem2);
+    /* tiny sparkle stars */
+    var sp1 = box(0.095, 0.02, 0.02, whiteM, 0.145, 0.665, 0.43); sp1.rotation.z = 0.6; g.add(sp1);
+    var sp2 = box(0.02, 0.095, 0.02, whiteM, 0.145, 0.665, 0.43); g.add(sp2);
+    g.visible = false; body.add(g); acc.dchain = g; g.traverse(function(o){ if(o.isMesh) o.castShadow = true; });
+  })();
+
+  /* 10) royal crown — tall gold crown with velvet cap, jewels & pearls */
+  (function(){
+    var g = new T.Group(); g.position.set(0, 0.42, 0.01); g.rotation.z = -0.08;
+    var ring = new T.Mesh(new T.TorusGeometry(0.24, 0.042, 10, 28), goldM);
+    ring.rotation.x = Math.PI / 2; g.add(ring);
+    var cap = new T.Mesh(EYE_SPH, lamb('#8E2A4F')); cap.scale.set(0.225, 0.12, 0.225); cap.position.y = 0.075; g.add(cap);
+    for(var c = 0; c < 6; c++){
+      var a = (c / 6) * Math.PI * 2;
+      var cx = Math.cos(a) * 0.23, cz = Math.sin(a) * 0.23;
+      g.add(cone(goldM, 0.064, 0.21, 0.064, cx, 0.125, cz));
+      g.add(ball(lamb(c % 2 ? '#FF5C8A' : '#7FE0D2'), 0.036, 0.036, 0.036, cx, 0.245, cz));
+      g.add(ball(lamb('#FFF6D0'), 0.024, 0.024, 0.024, cx * 0.95, 0.012, cz * 0.95));
+    }
+    g.add(ball(lamb('#FF5C8A'), 0.032, 0.048, 0.032, 0, 0.03, 0.245));
+    g.visible = false; headG.add(g); acc.royal = g; g.traverse(function(o){ if(o.isMesh) o.castShadow = true; });
+  })();
+
+  /* 11) cozy knit scarf — chunky wrap + striped hanging end */
+  (function(){
+    var g = new T.Group();
+    var scM = lamb('#E9C46A'), scM2 = lamb('#D9A441'), scM3 = lamb('#FFF3DC');
+    var wrap = new T.Mesh(new T.TorusGeometry(0.335, 0.11, 12, 28), scM);
+    wrap.rotation.x = Math.PI / 2 + 0.12; wrap.position.set(0, 0.995, 0.03); g.add(wrap);
+    var wrap2 = new T.Mesh(new T.TorusGeometry(0.315, 0.085, 12, 28), scM2);
+    wrap2.rotation.x = Math.PI / 2 + 0.22; wrap2.position.set(0, 1.065, 0.06); g.add(wrap2);
+    var end = new T.Group(); end.position.set(0.185, 0.83, 0.37); end.rotation.set(0.14, 0, -0.12); g.add(end);
+    end.add(box(0.154, 0.34, 0.06, scM, 0, 0, 0, true, false));
+    end.add(box(0.158, 0.05, 0.064, scM3, 0, -0.075, 0.002));
+    end.add(box(0.158, 0.05, 0.064, scM3, 0, -0.165, 0.002));
+    g.visible = false; body.add(g); acc.scarf = g; g.traverse(function(o){ if(o.isMesh) o.castShadow = true; });
+  })();
+
+  /* 12) churu stick prop (visible while feeding) */
   var churu = new T.Group(); churu.position.set(0.02, 0.99, 0.60); churu.rotation.x = 0.42;
   churu.add(box(0.085, 0.085, 0.34, lamb('#FF8F3F'), 0, 0, 0));
   churu.add(box(0.087, 0.087, 0.09, lamb('#FFF8EC'), 0, 0, 0.2));
@@ -1863,9 +2103,403 @@ function buildCat(pal, catId){
   return {
     root: root, body: body, headPivot: headPivot, headG: headG,
     eyeL: eyeL, eyeR: eyeR, earL: earL, earR: earR,
-    legL: legL, legR: legR, tailJoints: tailJoints, tailRest: tailRest,
+    legL: legL, legR: legR, hindL: hindL, hindR: hindR,
+    tailJoints: tailJoints, tailRest: tailRest,
+    tailRestX: tailRestX, tailRestZ: tailRestZ, tailParent: tParent,
     acc: acc, churu: churu, ownGeos: ownGeos
   };
+}
+
+/* ------------------------------------------------------------------ autonomous real-cat behaviors
+   A small state machine drives four idle micro-behaviors plus a greeting.
+   Every behavior is a timeline (0..1); per-frame targets are eased into the
+   smoothed drivers A.b so each motion rises and settles without snapping. */
+var AUTO_DUR = { groom: 3.0, scratch: 3.8, knead: 4.4, stretch: 3.0, greet: 2.7 };
+var AUTO_KEYS = ['groom', 'lick', 'scratch', 'kick', 'greet', 'blink', 'knead', 'kneadL', 'kneadR', 'stretch'];
+
+function resetDrivers(){
+  var b = A.b, tg = A.tg, i;
+  for(i = 0; i < AUTO_KEYS.length; i++){ b[AUTO_KEYS[i]] = 0; tg[AUTO_KEYS[i]] = 0; }
+  var ex = ['lie', 'munch', 'perch', 'press', 'happyP'];
+  for(i = 0; i < ex.length; i++){ b[ex[i]] = 0; tg[ex[i]] = 0; }
+}
+function driversSettled(){
+  var b = A.b;
+  return b.groom < 0.02 && Math.abs(b.lick) < 0.05 && b.scratch < 0.02 && Math.abs(b.kick) < 0.06 &&
+         b.greet < 0.02 && b.blink < 0.02 && b.knead < 0.02 && b.kneadL < 0.03 && b.kneadR < 0.03 && b.stretch < 0.02 &&
+         b.lie < 0.02 && b.munch < 0.02 && b.perch < 0.02 && b.press < 0.02 && b.happyP < 0.02;
+}
+function nextAutoGap(name){
+  if(name === 'groom') return 10 + Math.random() * 6;      /* 10–16s */
+  if(name === 'scratch') return 15 + Math.random() * 9;    /* 15–24s */
+  if(name === 'knead') return 19 + Math.random() * 11;     /* 19–30s */
+  return 24 + Math.random() * 12;                          /* cozy stretch 24–36s */
+}
+function resetAutoTimers(t){
+  var au = A.auto;
+  au.nextGroom = t + 10 + Math.random() * 6;     /* first groom 10–16s */
+  au.nextScratch = t + 13 + Math.random() * 6;
+  au.nextKnead = t + 17 + Math.random() * 8;
+  au.nextStretch = t + 21 + Math.random() * 10;
+  A.roam.nextTrip = t + 14 + Math.random() * 8;  /* first little trip around the room */
+}
+function requestGreet(when){
+  if(!R.ready || !R.cat) return false;
+  var au = A.auto;
+  if(au.mode === 'greet' || au.forced === 'greet') return false;
+  au.greetAt = (when == null) ? R.t : when;
+  return true;
+}
+function startAutoMode(name, t){
+  var au = A.auto;
+  au.mode = name; au.t0 = t; au.dur = AUTO_DUR[name] || 2.8;
+  au.count[name] = (au.count[name] || 0) + 1;
+  if(name === 'groom'){ au.side = A.side.groom = (au.count.groom % 2) ? 1 : -1; }
+  else if(name === 'scratch'){ au.side = A.side.scratch = (au.count.scratch % 2) ? -1 : 1; }
+  else if(name === 'greet'){ au.side = A.side.greet = 1; }
+  else au.side = 1;
+}
+function endAutoMode(t, interrupted){
+  var au = A.auto;
+  var m = au.mode; if(!m) return;
+  au.mode = '';
+  if(m !== 'greet') au['next' + m.charAt(0).toUpperCase() + m.slice(1)] = t + nextAutoGap(m);
+  /* let the user's moment breathe: push any other due timers out a little */
+  if(interrupted){
+    var keys = ['nextGroom', 'nextScratch', 'nextKnead', 'nextStretch'];
+    for(var i = 0; i < keys.length; i++){ if(au[keys[i]] < t + 2.2) au[keys[i]] = t + 2.2 + i * 1.3; }
+  }
+}
+function interruptAuto(t, hard){
+  var au = A.auto;
+  if(au.mode && (hard || au.mode !== 'greet')) endAutoMode(t, true);
+  if(hard){ au.greetAt = -1; au.forced = ''; }
+}
+function triggerBehavior(name){
+  if(!R.ready || !R.cat) return false;
+  if(name === 'greet') return requestGreet(R.t);
+  if(!AUTO_DUR[name]) return false;
+  A.auto.forced = name;
+  return true;
+}
+function updateAuto(t, dt, feeding, petting, happy){
+  var au = A.auto, b = A.b, tg = A.tg, i, k;
+  var hardBusy = !!A.hop || feeding;
+  var busy = hardBusy || happy || (t < A.petUntil + 0.15);
+
+  /* 1) cancel an idle behavior when the user plays with the cat, or a hop starts */
+  if(au.mode){
+    if(A.pose || hardBusy || (au.mode !== 'greet' && (petting || t < A.petUntil + 0.15))) endAutoMode(t, true);
+  }
+  /* 2) start the next thing when the cat is free and every driver has settled */
+  var roamReady = (A.roam.phase === 'idle' && A.roam.spot === 'rug' && A.nav.moving < 0.2 && !A.press.pending);
+  if(!au.mode && !A.pose && !busy && roamReady && driversSettled()){
+    if(au.greetAt >= 0){
+      if(t >= au.greetAt){ au.greetAt = -1; startAutoMode('greet', t); }
+    } else if(au.forced){
+      var fn = au.forced; au.forced = ''; startAutoMode(fn, t);
+    } else {
+      var pick = '', due = Infinity;
+      if(au.nextGroom >= 0 && au.nextGroom <= t && au.nextGroom < due){ pick = 'groom'; due = au.nextGroom; }
+      if(au.nextScratch >= 0 && au.nextScratch <= t && au.nextScratch < due){ pick = 'scratch'; due = au.nextScratch; }
+      if(au.nextKnead >= 0 && au.nextKnead <= t && au.nextKnead < due){ pick = 'knead'; due = au.nextKnead; }
+      if(au.nextStretch >= 0 && au.nextStretch <= t && au.nextStretch < due){ pick = 'stretch'; due = au.nextStretch; }
+      if(pick) startAutoMode(pick, t);
+    }
+  }
+  /* 3) active timeline -> targets */
+  for(i = 0; i < AUTO_KEYS.length; i++) tg[AUTO_KEYS[i]] = 0;
+  if(au.mode){
+    var p = (t - au.t0) / au.dur;
+    if(p >= 1){ endAutoMode(t, false); }
+    else if(p > 0){
+      if(au.mode === 'groom'){
+        /* lift one front paw toward the muzzle, tilt the head, 4 rhythmic licks, lower */
+        tg.groom = pulseInOut(p, 0.20, 0.78);
+        var lp = clamp((p - 0.26) / (0.72 - 0.26), 0, 1);
+        tg.lick = Math.sin(lp * Math.PI * 2 * 4 - Math.PI / 2) * windowInOut(p, 0.24, 0.30, 0.68, 0.74);
+      } else if(au.mode === 'scratch'){
+        /* lean to one side, raise the back paw to the cheek/ear, rapid cute kicks, settle */
+        var ts = t - au.t0;
+        tg.scratch = pulseInOut(p, 0.22, 0.80);
+        tg.kick = Math.sin(ts * Math.PI * 2 * 8.5) * windowInOut(p, 0.26, 0.32, 0.70, 0.78);
+      } else if(au.mode === 'knead'){
+        /* alternating front-paw kneading on the rug */
+        var tk = t - au.t0;
+        var knEnv = pulseInOut(p, 0.15, 0.86);
+        tg.knead = knEnv;
+        var sw = Math.sin(tk * Math.PI * 2 * 2.35) * windowInOut(p, 0.16, 0.24, 0.78, 0.86) * knEnv;
+        tg.kneadL = (0.5 + 0.5 * sw) * knEnv; tg.kneadR = (0.5 - 0.5 * sw) * knEnv;
+      } else if(au.mode === 'stretch'){
+        /* cozy front stretch: chest low, front paws forward, butt & tail up */
+        tg.stretch = pulseInOut(p, 0.22, 0.74);
+      } else if(au.mode === 'greet'){
+        /* butler greeting: '?' tail perk, head tilt, slow affectionate blink */
+        tg.greet = pulseInOut(p, 0.14, 0.84);
+        var bl = smooth01(0.36, 0.48, p) * (1 - smooth01(0.60, 0.84, p));
+        tg.blink = (feeding || petting) ? 0 : bl;
+      }
+    }
+  }
+  /* 4) roamer & paw-press drivers (timeline-independent) */
+  var pr = A.press, rm = A.roam;
+  tg.lie = (rm.phase === 'rest' && rm.rest === 'nap' && !rm.waking) ? 1 : 0;
+  tg.munch = (rm.phase === 'rest' && rm.rest === 'munch') ? 1 : 0;
+  tg.perch = (rm.phase === 'rest' && rm.rest === 'perch') ? 1 : 0;
+  tg.press = pr.pose || 0;
+  tg.happyP = pr.happyP || 0;
+  /* 5) ease every driver toward its target — postures softly, fast oscillators a little quicker */
+  if(dt > 0){
+    for(i = 0; i < AUTO_KEYS.length; i++){
+      k = AUTO_KEYS[i];
+      var rate = (k === 'lick' || k === 'kick' || k === 'kneadL' || k === 'kneadR') ? 34 : 12;
+      b[k] = approach(b[k], tg[k], dt, rate);
+    }
+    b.lie = approach(b.lie, tg.lie, dt, 6);
+    b.munch = approach(b.munch, tg.munch, dt, 9);
+    b.perch = approach(b.perch, tg.perch, dt, 7);
+    b.press = approach(b.press, tg.press, dt, 17);
+    b.happyP = approach(b.happyP, tg.happyP, dt, 10);
+  }
+}
+
+/* ------------------------------------------------------------------ free room roaming
+   Four room spots (rug · pink bed · food bowl · padded cat tower). The cat trots
+   along a small waypoint queue with a 4-leg trot gait and hops up/down the tower. */
+function routeLeg(from, to, hop, rot){
+  var dx = to.x - from.x, dz = to.z - from.z;
+  var dist = Math.hypot(dx, dz);
+  var dur = hop ? (0.58 + Math.min(0.3, Math.abs(to.y - from.y) * 0.22)) : clamp(dist / WALK_SPEED, 0.45, 3.4);
+  var heading = (dist > 0.05) ? Math.atan2(dx, dz) : (rot == null ? 0 : rot);
+  return { fx: from.x, fy: from.y, fz: from.z, tx: to.x, ty: to.y, tz: to.z,
+           trot: (rot == null ? heading : rot), walkRot: heading, hop: !!hop, arc: hop ? 0.30 : 0, t0: 0, dur: dur };
+}
+function buildRoute(fromKey, toKey){
+  var legs = [];
+  var from = SPOTS[fromKey] || SPOTS.rug, to = SPOTS[toKey] || SPOTS.rug;
+  var cur = { x: from.x, y: from.y, z: from.z };
+  if(fromKey === 'tower' && toKey !== 'tower'){
+    legs.push(routeLeg(cur, { x: TOWER_BASE.x, y: 0, z: TOWER_BASE.z }, true, null));
+    cur = { x: TOWER_BASE.x, y: 0, z: TOWER_BASE.z };
+  }
+  if(toKey === 'tower'){
+    var toBase = { x: TOWER_BASE.x, y: 0, z: TOWER_BASE.z };
+    if(Math.hypot(toBase.x - cur.x, toBase.z - cur.z) > 0.12) legs.push(routeLeg(cur, toBase, false, null));
+    legs.push(routeLeg(toBase, { x: to.x, y: to.y, z: to.z }, true, to.rot));
+    return legs;
+  }
+  if(Math.hypot(to.x - cur.x, to.z - cur.z) > 0.06 || Math.abs(to.y - cur.y) > 0.03 || legs.length === 0){
+    legs.push(routeLeg(cur, { x: to.x, y: to.y, z: to.z }, false, to.rot));
+  } else {
+    legs.push({ fx: cur.x, fy: cur.y, fz: cur.z, tx: to.x, ty: to.y, tz: to.z, trot: to.rot, walkRot: to.rot, hop: false, arc: 0, t0: 0, dur: 0.35, turnOnly: true });
+  }
+  return legs;
+}
+function startTravel(t, legs, after){
+  var nav = A.nav, roam = A.roam;
+  nav.queue = legs; nav.seg = null; nav.after = after;
+  roam.phase = 'travel'; roam.rest = ''; roam.waking = false;
+}
+function travelHome(t){
+  var roam = A.roam;
+  if(roam.spot === 'rug' && roam.phase !== 'travel'){ roam.phase = 'idle'; roam.rest = ''; return; }
+  var fromKey = (roam.spot === 'rug' || !SPOTS[roam.spot]) ? 'rug' : roam.spot;
+  startTravel(t, buildRoute(fromKey, 'rug'), 'rug');
+}
+function arrive(t){
+  var nav = A.nav, roam = A.roam;
+  var after = nav.after || '';
+  if(after === 'pawpress'){ roam.phase = 'pawpress-idle'; return; }
+  if(after.indexOf('spot:') === 0){
+    var key = after.slice(5), sp = SPOTS[key] || SPOTS.rug;
+    roam.spot = key; roam.phase = 'rest'; roam.rest = sp.rest || '';
+    var d = sp.dur || [6, 9];
+    roam.until = t + d[0] + Math.random() * (d[1] - d[0]);
+    return;
+  }
+  roam.spot = 'rug'; roam.phase = 'idle'; roam.rest = ''; roam.until = 0;
+  roam.nextTrip = t + 13 + Math.random() * 9;
+}
+function goSpot(t, key){
+  var roam = A.roam;
+  if(!SPOTS[key]) return false;
+  if(A.press.active || roam.phase === 'pawpress-idle' || roam.phase === 'travel') return false;
+  if(key === 'rug'){
+    if(roam.spot === 'rug') return true;
+    travelHome(t); return true;
+  }
+  if(roam.spot === key && roam.phase === 'rest'){ roam.until = t + 8; return true; }
+  A.press.pending = false;
+  if(A.auto.mode) endAutoMode(t, true);
+  startTravel(t, buildRoute(roam.spot, key), 'spot:' + key);
+  return true;
+}
+function updateRoam(t, dt){
+  var nav = A.nav, roam = A.roam;
+  if(roam.phase === 'travel' && !nav.seg){
+    if(nav.queue.length){ nav.seg = nav.queue.shift(); nav.seg.t0 = t; }
+    else arrive(t);
+  }
+  if(nav.seg){
+    var s = nav.seg;
+    var p = clamp((t - s.t0) / s.dur, 0, 1);
+    var e = (s.hop || s.turnOnly) ? easeInOut(p) : p;
+    nav.x = s.fx + (s.tx - s.fx) * e;
+    nav.z = s.fz + (s.tz - s.fz) * e;
+    nav.y = s.fy + (s.ty - s.fy) * easeInOut(p) + (s.hop ? Math.sin(Math.PI * p) * s.arc : 0);
+    var face = (s.hop || s.turnOnly || p > 0.82) ? s.trot : s.walkRot;
+    if(dt > 0) nav.rot = angleLerp(nav.rot, face, 1 - Math.exp(-dt * TURN_RATE));
+    var walking = (!s.hop && !s.turnOnly && p < 0.96) ? 1 : 0;
+    nav.moving = approach(nav.moving, walking, dt, 9);
+    if(walking && dt > 0) nav.gait += dt * Math.PI * 2 * 1.95;
+    if(p >= 1){
+      nav.x = s.tx; nav.y = s.ty; nav.z = s.tz;
+      nav.seg = null;
+      if(roam.phase === 'travel' && !nav.queue.length) arrive(t);
+    }
+  } else if(dt > 0){
+    nav.moving = approach(nav.moving, 0, dt, 9);
+  }
+  /* resting at a spot: wake early when greeted / paw-press called / the sleeper is petted */
+  if(roam.phase === 'rest'){
+    if(roam.rest === 'nap' && A.petUntil > t) roam.until = Math.min(roam.until, t + 0.5);
+    if(roam.spot !== 'rug' && (A.auto.greetAt >= 0 || A.press.pending)) roam.until = Math.min(roam.until, t + 0.25);
+    if(t >= roam.until){
+      /* sleepy heads wake up softly first (eyes open, zzZ fades) before trotting off */
+      if(roam.rest === 'nap' && A.b.lie > 0.3 && nav.moving < 0.1) roam.waking = true;
+      if(!roam.waking) travelHome(t);
+    }
+  }
+  /* idle on the rug: schedule the next little trip around the room */
+  if(roam.phase === 'idle' && roam.spot === 'rug' && roam.nextTrip >= 0 && t >= roam.nextTrip && dt > 0){
+    var feedAge = t - A.feedT0;
+    if(!A.auto.mode && !A.press.pending && !A.hop && !A.pose && driversSettled() && nav.moving < 0.2 &&
+       !(feedAge >= 0 && feedAge < A.feedDur + 0.3) && t > A.petUntil + 0.4 && t > A.happyUntil + 0.2){
+      var order = ['bed', 'bowl', 'tower'];
+      roam.cycle = (roam.cycle + 1) % order.length;
+      goSpot(t, order[roam.cycle]);
+    }
+  }
+  /* random happy moment: high mood occasionally brings the cat over for a screen paw-press */
+  if(roam.phase === 'idle' && roam.spot === 'rug' && dt > 0 && R.opts && typeof R.opts.getMood === 'function' &&
+     !A.press.pending && !A.press.active && !A.auto.mode && !A.hop && !A.pose && nav.moving < 0.2 && driversSettled()){
+    if(A.press.nextBot < 0) A.press.nextBot = t + 10;
+    if(t >= A.press.nextBot){
+      var mv = 70; try{ mv = R.opts.getMood(); }catch(e){}
+      if(mv >= 80 && t > A.petUntil + 0.5 && t > A.happyUntil + 0.3){
+        if(requestPawPress(t + 0.2)) A.press.nextBot = t + 26 + Math.random() * 14;
+      } else {
+        A.press.nextBot = t + 6;
+      }
+    }
+  }
+}
+
+/* ------------------------------------------------------------------ screen paw-press (냥발 꾸욱) */
+function requestPawPress(when){
+  if(!R.ready || !R.cat) return false;
+  var pr = A.press;
+  if(pr.active || pr.pending || A.roam.phase === 'pawpress-idle' || pr.phase === 'act') return false;
+  pr.pending = true; pr.wantAt = (when == null ? R.t : when);
+  return true;
+}
+function startPawPress(t){
+  var nav = A.nav, pr = A.press, roam = A.roam;
+  var cam = R.camera.position, lx = 0, lz = 0.12;
+  var dx = cam.x - lx, dz = cam.z - lz, len = Math.hypot(dx, dz) || 1;
+  var reach = clamp(len - 4.85, 1.55, 2.1);
+  var sx = clamp(lx + dx / len * reach, -2.6, 2.6);
+  var sz = clamp(lz + dz / len * reach, -0.4, 3.2);
+  pr.spot = { x: sx, z: sz, rot: Math.atan2(cam.x - sx, cam.z - sz) };
+  pr.side = (pr.count % 2) ? -1 : 1;
+  if(A.auto.mode) endAutoMode(t, true);
+  var legs = [], cur = { x: nav.x, y: nav.y, z: nav.z };
+  if(roam.spot === 'tower' || nav.y > 0.3){
+    legs.push(routeLeg(cur, { x: TOWER_BASE.x, y: 0, z: TOWER_BASE.z }, true, null));
+    cur = { x: TOWER_BASE.x, y: 0, z: TOWER_BASE.z };
+  }
+  legs.push(routeLeg(cur, { x: sx, y: 0, z: sz }, false, pr.spot.rot));
+  nav.queue = legs; nav.seg = null; nav.after = 'pawpress';
+  roam.phase = 'travel'; roam.rest = '';
+  pr.phase = 'travel'; pr.hit = false; pr.imp = 0; pr.pose = 0; pr.happyP = 0;
+}
+function onPawHit(){
+  var el = R.pawEl;
+  if(el){ el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); }
+  if(R.opts && R.opts.onPawPress){ try{ R.opts.onPawPress(); }catch(e){} }
+}
+function updatePawPress(t, dt){
+  var pr = A.press, roam = A.roam;
+  if(pr.pending && !pr.active){
+    if(t >= pr.wantAt && roam.phase === 'idle' && roam.spot === 'rug' && !A.auto.mode && driversSettled() && !A.hop &&
+       !(t - A.feedT0 >= 0 && t - A.feedT0 < A.feedDur + 0.2) && t >= A.petUntil + 0.2 && !A.pose && A.nav.moving < 0.2){
+      pr.pending = false; startPawPress(t);
+    }
+  }
+  if(roam.phase === 'pawpress-idle'){
+    if(!pr.active){ pr.active = true; pr.phase = 'act'; pr.t0 = t; pr.count++; pr.hit = false; pr.imp = 0; }
+    var pt = t - pr.t0, dur = 2.55;
+    pr.pose = windowInOut(pt, 0.20, 0.46, 1.50, 1.92);
+    pr.happyP = windowInOut(pt, 1.86, 2.02, 2.36, 2.55);
+    var contact = (pt >= 0.72 && pt < 1.50) ? 1 : 0;
+    var wob = contact ? (1 + 0.14 * Math.sin((pt - 0.72) * 18) * Math.exp(-(pt - 0.72) * 3.2)) : 0;
+    pr.imp = approach(pr.imp, contact * wob, dt, 20);
+    if(pt >= 0.72 && !pr.hit){ pr.hit = true; onPawHit(); }
+    if(pt >= dur){
+      pr.active = false; pr.phase = ''; pr.hit = false; pr.imp = 0; pr.pose = 0; pr.happyP = 0;
+      var nav = A.nav;
+      startTravel(t, [routeLeg({ x: nav.x, y: nav.y, z: nav.z }, { x: SPOTS.rug.x, y: SPOTS.rug.y, z: SPOTS.rug.z }, false, SPOTS.rug.rot)], 'rug');
+    }
+  } else {
+    pr.pose = 0; pr.happyP = 0;
+    if(dt > 0) pr.imp = approach(pr.imp, 0, dt, 16);
+  }
+  /* 3D paw mounted in camera space (fills the screen during the press) */
+  var pg = R.pressPaw;
+  if(pg){
+    if(pr.active && pr.phase === 'act'){
+      var q = t - pr.t0, x, y, z, tilt = 0, vis = true;
+      if(q < 0.40){ var a1 = smooth01(0, 0.40, q); x = 0.46 - 0.24 * a1; y = -0.58 + 0.24 * a1; z = -3.0 + 0.85 * a1; tilt = 0.55 - 0.40 * a1; }
+      else if(q < 0.72){ var a2 = smooth01(0.40, 0.72, q); x = 0.26 * (1 - a2) + 0.06 * a2; y = -0.36 + 0.10 * a2; z = -2.15 + 0.40 * a2; tilt = 0.15 * (1 - a2); }
+      else if(q < 1.50){ x = 0.18; y = -0.26; z = -1.75; }
+      else if(q < 1.96){ var a3 = smooth01(1.50, 1.96, q); x = 0.18 + 0.06 * a3; y = -0.26 - 0.10 * a3; z = -1.75 - 0.42 * a3; tilt = 0.18 * a3; }
+      else { var a4 = smooth01(1.96, 2.34, q); x = 0.24 + 0.42 * a4; y = -0.36 - 0.38 * a4; z = -2.17 - 0.85 * a4; tilt = 0.18 + 0.32 * a4; if(q > 2.34) vis = false; }
+      pg.visible = vis;
+      pg.position.set(x, y, z);
+      pg.rotation.set(0, 0, tilt);
+      var im = pr.imp, ps = 0.62;
+      pg.scale.set(ps * (1 + 0.10 * im), ps * (1 + 0.10 * im), ps * (1 - 0.26 * im));
+    } else {
+      pg.visible = false;
+    }
+  }
+}
+function command(name){
+  if(!R.ready || !R.cat) return false;
+  if(name === 'pawpress') return requestPawPress(R.t);
+  if(name === 'greet') return requestGreet(R.t);
+  if(SPOTS[name]) return goSpot(R.t, name);
+  if(AUTO_DUR[name]) return triggerBehavior(name);
+  return false;
+}
+/* test helper: pull the pending autonomous timers forward by <sec> seconds */
+function nudgeTimers(sec){
+  var au = A.auto, rm = A.roam, s = Number(sec) || 0;
+  function pull(v){ return v < 0 ? v : Math.max(0, v - s); }
+  au.nextGroom = pull(au.nextGroom);
+  au.nextScratch = pull(au.nextScratch);
+  au.nextKnead = pull(au.nextKnead);
+  au.nextStretch = pull(au.nextStretch);
+  rm.nextTrip = pull(rm.nextTrip);
+  au.greetAt = pull(au.greetAt);
+  if(A.press.pending) A.press.wantAt = Math.max(0, A.press.wantAt - s);
+  if(A.press.nextBot >= 0) A.press.nextBot = Math.max(0, A.press.nextBot - s);
+  return true;
+}
+/* test helper: push the next room trip <sec> seconds into the future */
+function postponeRoam(sec){
+  A.roam.nextTrip = R.t + (Number(sec) || 60);
+  return true;
 }
 
 /* ------------------------------------------------------------------ cat animation */
@@ -1894,19 +2528,37 @@ function updateCat(t, dt){
   var happy = feeding || t < A.happyUntil;
   var petting = t < A.petUntil;
 
+  /* roaming, paw-press and autonomous real-cat micro-behaviors */
+  updateRoam(t, dt);
+  updatePawPress(t, dt);
+  updateAuto(t, dt, feeding, petting, happy);
+  var b = A.b, nav = A.nav;
+  var gr = b.greet, gs = b.groom, lk = b.lick, sk = b.scratch, kk = b.kick, kn = b.knead, knL = b.kneadL, knR = b.kneadR, st = b.stretch;
+  var lie = b.lie, munch = b.munch, perch = b.perch, press = b.press, happyP = b.happyP;
+  var gSide = A.side.groom, sSide = A.side.scratch, kSide = A.side.greet;
+  var swing = Math.sin(nav.gait) * 0.55 * nav.moving;
+  var bob = 0.018 * nav.moving * Math.abs(Math.sin(nav.gait));
+
   /* breathing */
   var br = Math.sin(t * 1.9) * 0.022;
   var sy = (1 + br) * (1 + A.squash + (hopActive ? 0.035 : 0));
   var sxz = (1 + br * 0.4) * (1 - A.squash * 0.55);
   var jx = petting ? Math.sin(t * 66) * 0.006 : 0;
   c.body.scale.set(sxz, sy, sxz);
-  c.root.position.set(jx, hopY, 0.15 + lungeZ);
-  c.root.rotation.y = spinY + Math.sin(t * 0.5) * 0.035;
+  c.body.position.set(0, BODY_LIFT - 0.13 * lie - 0.11 * munch + bob + 0.012 * st - 0.02 * press, 0);
+  c.root.position.set(nav.x + jx, nav.y + hopY + 0.03 * sk + 0.015 * st + 0.04 * happyP * Math.abs(Math.sin(t * 10)), nav.z + lungeZ + 0.02 * st + 0.04 * press);
+  c.root.rotation.y = spinY + nav.rot + Math.sin(t * 0.5) * 0.035 * (1 - nav.moving);
+  /* body lean (scratch) · forward bow (stretch / munch / paw-press) */
+  c.body.rotation.set(0.30 * st + 0.24 * munch + 0.14 * press, 0, -sSide * 0.20 * sk);
 
   /* head */
   var tilt = Math.sin(t * 0.7) * 0.05;
   var nod = Math.sin(t * 0.95) * 0.03;
   var headYaw = Math.sin(t * 0.45) * 0.11;
+  /* behavior accents: greet tilt · groom dip & lick bob · scratch tilt · knead look-down · stretch look-up */
+  tilt += kSide * 0.17 * gr - gSide * 0.10 * gs - sSide * 0.30 * sk + 0.22 * lie + kSide * 0.10 * press;
+  nod += -0.06 * gr + 0.20 * gs + 0.11 * lk * gs + 0.12 * sk + 0.16 * kn - 0.34 * st + 0.36 * lie + 0.62 * munch + 0.09 * Math.sin(t * 11) * munch - 0.16 * press;
+  headYaw += sSide * 0.10 * sk - gSide * 0.04 * gs + Math.sin(t * 1.3) * 0.05 * kn + Math.sin(t * 1.15) * 0.42 * perch + 0.08 * Math.sin(t * 3.1) * munch + 0.10 * lie;
   if(petting){ tilt += 0.13; headYaw *= 0.35; nod *= 0.5; }
   if(feeding){
     var fp = clamp(feedAge / A.feedDur, 0, 1);
@@ -1924,21 +2576,40 @@ function updateCat(t, dt){
   A.earVL += (-A.earTwL * 280 - A.earVL * 15) * dt; A.earTwL += A.earVL * dt;
   A.earVR += (-A.earTwR * 280 - A.earVR * 15) * dt; A.earTwR += A.earVR * dt;
   var perk = happy ? -0.06 : 0;
-  c.earL.rotation.z = EAR_BASE + perk + A.earTwL;
-  c.earR.rotation.z = -EAR_BASE - perk - A.earTwR;
+  /* greet perks both ears up · scratch flattens the ear on that side · nap relaxes · perch stays alert */
+  var earLo = 0.22 * sk * (sSide < 0 ? 1 : 0) - 0.08 * gr + 0.10 * lie - 0.06 * perch;
+  var earRo = 0.22 * sk * (sSide > 0 ? 1 : 0) - 0.08 * gr + 0.10 * lie - 0.06 * perch;
+  c.earL.rotation.z = EAR_BASE + perk + A.earTwL + earLo;
+  c.earR.rotation.z = -(EAR_BASE + perk + A.earTwR + earRo);
 
   /* blinking / happy eyes */
   if(t > A.nextBlink){ A.blinkUntil = t + 0.12; A.nextBlink = t + 2.3 + Math.random() * 2.8; }
   var eL = 1, eR = 1;
   if(t < A.blinkUntil){ eL = 0.12; eR = 0.12; }
   if(happy){ eL = 0.8; eR = 0.8; }
+  /* greeting slow affectionate blink overrides the quick blink */
+  if(b.blink > 0.01){ var eb = 1 - 0.90 * b.blink; eL = Math.min(eL, eb); eR = Math.min(eR, eb); }
+  /* scratch squint on that side · cozy stretch sleepy squint */
+  if(sk > 0.01){ if(sSide > 0) eR *= (1 - 0.28 * sk); else eL *= (1 - 0.28 * sk); }
+  if(st > 0.01){ var es = 1 - 0.24 * st; eL *= es; eR *= es; }
+  /* napping: eyes close softly · paw-press happy squint */
+  if(lie > 0.35){ var el = 1 - 0.90 * clamp((lie - 0.35) / 0.35, 0, 1); eL = Math.min(eL, el); eR = Math.min(eR, el); }
+  if(happyP > 0.02){ var eh = 1 - 0.20 * happyP; eL = Math.min(eL, eh); eR = Math.min(eR, eh); }
   c.eyeL.scale.set(1, eL, 1); c.eyeR.scale.set(1, eR, 1);
 
-  /* tail sway wave */
-  var amp = happy ? 0.36 : 0.2;
-  var spd = happy ? 4.4 : 2.1;
+  /* tail: resting sway wave + '?' greeting perk + stretch lift + nap curl + press/happy perk */
+  var amp = happy ? 0.36 : 0.2 + 0.10 * gr + 0.06 * kn + 0.08 * perch + 0.14 * happyP;
+  var spd = happy ? 4.4 : 2.1 + 0.9 * gr + 0.6 * perch;
+  var tp = c.tailParent;
+  tp.rotation.x = 0.95 + 0.55 * gr + 0.32 * st - 0.25 * lie + 0.45 * press + 0.45 * happyP - 0.18 * perch;
+  tp.rotation.z = 0.22 - 0.10 * gr;
   for(var i = 0; i < c.tailJoints.length; i++){
-    c.tailJoints[i].rotation.y = c.tailRest[i] + Math.sin(t * spd - i * 0.62) * amp * (0.45 + i * 0.12);
+    var tj = c.tailJoints[i];
+    var hook = gr * (i < 3 ? 0.15 : -0.17) + st * (i < 3 ? 0.10 : -0.12);
+    var wig = gr * (i >= 4 ? Math.sin(t * 7.5 - i * 0.9) * 0.11 : 0) + happyP * (i >= 4 ? Math.sin(t * 9 - i) * 0.16 : 0);
+    tj.rotation.x = c.tailRestX[i] + hook;
+    tj.rotation.y = c.tailRest[i] + Math.sin(t * spd - i * 0.62) * amp * (0.45 + i * 0.12) + gr * 0.08 + wig + lie * 0.34;
+    tj.rotation.z = c.tailRestZ[i];
   }
 
   /* churu stick nom */
@@ -1952,9 +2623,42 @@ function updateCat(t, dt){
     c.churu.visible = false;
   }
 
-  /* resting front legs (pose override happens outside) */
-  c.legL.rotation.set(0, 0, 0);
-  c.legR.rotation.set(0, 0, 0);
+  /* four articulated legs: trot gait + groom lift / knead pushes / stretch reach / paw-press / nap fold */
+  var kneadLx = -0.30 * kn + 0.44 * knL;
+  var kneadRx = -0.30 * kn + 0.44 * knR;
+  var stretchX = -0.98 * st;
+  var glx = 0, glz = 0, grx = 0, grz = 0;
+  var gx = -2.12 * gs + 0.10 * lk * gs, gz = 0.42 * gs;
+  if(gSide < 0){ glx = gx; glz = gz; } else { grx = gx; grz = -gz; }
+  var prx = -1.26 * press - 0.10 * A.press.imp * press;
+  if(A.press.side > 0){ grx += prx; grz += -0.14 * press; } else { glx += prx; glz += 0.14 * press; }
+  c.legL.rotation.set(swing + kneadLx + stretchX + glx + 1.25 * lie, 0, glz);
+  c.legR.rotation.set(-swing + kneadRx + stretchX + grx + 1.25 * lie, 0, grz);
+  c.hindL.rotation.set(-swing - 1.05 * lie + 0.12 * munch, 0, 0);
+  c.hindR.rotation.set(swing - 1.05 * lie + 0.12 * munch, 0, 0);
+  /* scratch: raise the hind paw on sSide up to the cheek and kick rapidly */
+  if(sk > 0.001){
+    var hA = sSide > 0 ? c.hindR : c.hindL;
+    hA.rotation.set(-2.55 * sk + 0.18 * kk * sk, 0, sSide * (0.55 * sk + 0.16 * kk * sk));
+  }
+
+  /* zzZ nap billboards drifting up from the sleeping cat */
+  if(R.zzz){
+    var zOn = lie > 0.35;
+    R.zzz.group.visible = zOn;
+    if(zOn){
+      var bx = nav.x + 0.22, by = nav.y + 0.98, bz = nav.z + 0.08;
+      for(var zi = 0; zi < R.zzz.sprites.length; zi++){
+        var sp = R.zzz.sprites[zi];
+        var cyc = ((t * 0.42 + zi * 0.34) % 1 + 1) % 1;
+        var sz = 0.16 + 0.26 * cyc;
+        sp.scale.set(sz, sz, sz);
+        sp.position.set(bx + 0.12 + cyc * 0.32 + Math.sin(cyc * 6.0 + zi) * 0.05, by + cyc * 0.95, bz + 0.14 + cyc * 0.12);
+        sp.material.opacity = Math.sin(Math.PI * cyc) * (0.55 + 0.45 * lie);
+        sp.quaternion.copy(R.camera.quaternion);
+      }
+    }
+  }
 }
 
 function applyPoseStatic(pose){
@@ -1962,9 +2666,14 @@ function applyPoseStatic(pose){
   c.headPivot.rotation.set(0, 0, 0);
   c.eyeL.scale.set(1, 1, 1); c.eyeR.scale.set(1, 1, 1);
   c.legR.rotation.set(0, 0, 0); c.legL.rotation.set(0, 0, 0);
+  c.hindL.rotation.set(0, 0, 0); c.hindR.rotation.set(0, 0, 0);
   c.earL.rotation.z = EAR_BASE; c.earR.rotation.z = -EAR_BASE;
-  c.body.scale.set(1, 1, 1); c.root.position.set(0, 0, 0.15); c.root.rotation.y = 0;
+  c.body.scale.set(1, 1, 1); c.body.rotation.set(0, 0, 0); c.body.position.set(0, BODY_LIFT, 0);
+  c.root.position.set(0, 0, 0.15); c.root.rotation.set(0, 0, 0);
   c.churu.visible = false;
+  c.tailParent.rotation.set(0.95, 0, 0.22);
+  if(R.pressPaw) R.pressPaw.visible = false;
+  if(R.zzz) R.zzz.group.visible = false;
   if(pose === 'wink'){
     c.headPivot.rotation.set(0.03, -0.04, 0.17);
     c.eyeL.scale.set(1, 0.12, 1);
@@ -1980,7 +2689,7 @@ function applyPoseStatic(pose){
     c.earL.rotation.z = EAR_BASE + 0.08; c.earR.rotation.z = -EAR_BASE - 0.08;
   }
   for(var i = 0; i < c.tailJoints.length; i++){
-    c.tailJoints[i].rotation.y = c.tailRest[i] + Math.sin(i * 0.9 + (pose === 'star' ? 1.2 : 0)) * 0.28;
+    c.tailJoints[i].rotation.set(c.tailRestX[i], c.tailRest[i] + Math.sin(i * 0.9 + (pose === 'star' ? 1.2 : 0)) * 0.28, c.tailRestZ[i]);
   }
 }
 
@@ -2188,13 +2897,27 @@ function setCat(def, accSet){
   R.cat = buildCat(pal, def.id || 'cheese');
   R.catSig = sig; R.catId = def.id || 'cheese';
   R.scene.add(R.cat.root);
+  /* fresh cat: clear the old cat's behavior drivers, roaming & any running micro-behavior */
+  A.auto.mode = ''; A.auto.forced = ''; A.auto.greetAt = -1;
+  A.side.groom = 1; A.side.scratch = 1; A.side.greet = 1;
+  A.nav.x = SPOTS.rug.x; A.nav.y = SPOTS.rug.y; A.nav.z = SPOTS.rug.z; A.nav.rot = 0;
+  A.nav.seg = null; A.nav.queue = []; A.nav.moving = 0; A.nav.after = '';
+  A.roam.spot = 'rug'; A.roam.phase = 'idle'; A.roam.rest = ''; A.roam.until = 0; A.roam.waking = false;
+  A.press.active = false; A.press.pending = false; A.press.phase = ''; A.press.pose = 0; A.press.happyP = 0; A.press.imp = 0; A.press.nextBot = -1;
+  if(R.pressPaw) R.pressPaw.visible = false;
+  if(R.zzz) R.zzz.group.visible = false;
+  resetDrivers();
   setAcc(accSet);
   A.hop = { t0: R.t, dur: 0.72, h: 0.34, spin: true, lunge: 0 };
   A.nextBlink = R.t + 1.8;
   A.nextEar = R.t + 1.2;
+  if(A.auto.nextGroom < 0) resetAutoTimers(R.t);
+  /* butler greeting: the landing from the spin-hop flows straight into a '?' tail hello + slow blink */
+  requestGreet(R.t + 0.80);
 }
 
-var ACC_MAP = { ribbon: 'bow', sunglasses: 'glasses', headphones: 'headphones', chain: 'chain', hoodie: 'hoodie', crown: 'crown' };
+var ACC_MAP = { ribbon: 'bow', sunglasses: 'glasses', headphones: 'headphones', chain: 'chain', hoodie: 'hoodie', crown: 'crown',
+  varsity: 'varsity', velvet: 'velvet', diamondchain: 'dchain', royal: 'royal', scarf: 'scarf' };
 function setAcc(set){
   if(!R.cat) return;
   var has = function(k){ return !!(set && (typeof set.has === 'function' ? set.has(k) : set[k])); };
@@ -2203,6 +2926,14 @@ function setAcc(set){
     var o = R.cat.acc[ACC_MAP[k]];
     if(o){ o.visible = has(k); if(o.visible) list.push(k); }
   });
+  /* outfit sleeves are attached to the front legs so they move with every step */
+  var sl = R.cat.acc.sleeves;
+  if(sl){
+    ['hoodie', 'varsity'].forEach(function(k){
+      var arr = sl[k] || [], on = has(k);
+      for(var i = 0; i < arr.length; i++) arr[i].visible = on;
+    });
+  }
   R.accList = list;
 }
 
@@ -2212,8 +2943,11 @@ function pet(){
   A.squashV = 2.3;
   A.earVL += 2.2; A.earVR += 2.2;
   A.nextBlink = Math.max(A.nextBlink, R.t + 1.2);
+  interruptAuto(R.t, false);
 }
 function feed(){
+  interruptAuto(R.t, true);
+  if(A.roam.phase === 'rest' && A.roam.rest === 'nap') A.roam.until = Math.min(A.roam.until, R.t + 0.6);
   A.feedT0 = R.t;
   A.feedDur = 1.3;
   A.hop = { t0: R.t + 0.14, dur: 0.66, h: 0.44, spin: true, lunge: 0 };
@@ -2222,6 +2956,7 @@ function feed(){
 }
 function pounce(){
   if(A.hop) return;
+  interruptAuto(R.t, false);
   A.hop = { t0: R.t, dur: 0.44, h: 0.32, spin: false, lunge: 0.3 };
   A.squashV = -1.2;
   /* playful kick toward the yarn ball */
@@ -2234,6 +2969,7 @@ function pounce(){
   }
 }
 function celebrate(){
+  interruptAuto(R.t, true);
   A.hop = { t0: R.t, dur: 0.98, h: 0.58, spin: true, lunge: 0 };
   A.happyUntil = R.t + 1.5;
 }
@@ -2244,6 +2980,7 @@ function shootPose(pose, idx, ctx, dx, dy, dw, dh){
   if(!R.ready || !R.cat) return false;
   try {
     A.pose = pose;
+    interruptAuto(R.t, false); resetDrivers();
     updateCat(R.t, 0);
     applyPoseStatic(pose);
     R.camera.aspect = dw / dh;
@@ -2282,6 +3019,7 @@ function restoreLiveCamera(){
   R.camera.aspect = R.liveAspect;
   R.camera.updateProjectionMatrix();
   A.hop = null; A.feedT0 = -99; A.happyUntil = -1; A.petUntil = -1;
+  resetDrivers();
   updateCat(R.t, 0.016);
   placeCamera();
 }
@@ -2370,6 +3108,69 @@ function loop(now){
   }
 }
 
+/* ------------------------------------------------------------------ overlays: zzZ nap + screen paw-press */
+function zzzTexture(ch, big){
+  var c = mkCanvas(128, 128), g = c.getContext('2d');
+  g.clearRect(0, 0, 128, 128);
+  g.font = (big ? '900 92px ' : '900 72px ') + '"Jua","Pretendard","Noto Sans KR",sans-serif';
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+  g.lineWidth = 14; g.strokeStyle = '#2A1E17'; g.strokeText(ch, 64, 70);
+  g.fillStyle = '#FFFFFF'; g.fillText(ch, 64, 70);
+  var t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t;
+}
+function buildOverlays(){
+  initGeo(); initCatGeo();
+  var S = R.scene;
+  /* zzZ nap billboards (world-space, always face the camera) */
+  var zg = new T.Group(); zg.visible = false; S.add(zg);
+  var zs = [];
+  ['z', 'Z', 'z'].forEach(function(ch, i){
+    var m = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ map: zzzTexture(ch, i === 1), transparent: true, depthWrite: false, depthTest: false }));
+    m.renderOrder = 60; zg.add(m); zs.push(m);
+  });
+  R.zzz = { group: zg, sprites: zs };
+  /* big adorable paw in camera space for the screen paw-press (냥발 꾸욱) */
+  S.add(R.camera);
+  var pg = new T.Group(); pg.visible = false; R.camera.add(pg);
+  var furPawM = new T.MeshStandardMaterial({ color: 0xFFF4E8, roughness: 0.82, metalness: 0 });
+  var beanM2 = new T.MeshStandardMaterial({ color: 0xFF9FBF, roughness: 0.5, metalness: 0 });
+  var limbM = new T.MeshStandardMaterial({ color: 0xFFEAD9, roughness: 0.85, metalness: 0 });
+  var arm = new T.Mesh(EYE_SPH, limbM); arm.scale.set(0.22, 0.46, 0.2); arm.position.set(0.2, -0.42, -0.08); arm.rotation.z = -0.55; pg.add(arm);
+  var paw = new T.Mesh(EYE_SPH, furPawM); paw.scale.set(0.34, 0.31, 0.17); pg.add(paw);
+  var pad = new T.Mesh(EYE_SPH, beanM2); pad.scale.set(0.115, 0.10, 0.05); pad.position.set(0.0, -0.045, 0.145); pg.add(pad);
+  [[-0.155, 0.085, 0.138], [0.0, 0.15, 0.14], [0.155, 0.085, 0.138]].forEach(function(p){
+    var toe = new T.Mesh(EYE_SPH, beanM2); toe.scale.set(0.068, 0.078, 0.04); toe.position.set(p[0], p[1], p[2]); pg.add(toe);
+  });
+  R.pressPaw = pg;
+  /* glassy fading paw-print over the stage */
+  try {
+    var host = R.canvas.parentNode || document.body;
+    var st = document.createElement('style');
+    st.textContent = '.fx-pawprint{position:absolute;left:50%;top:48%;width:58%;max-width:250px;aspect-ratio:1;transform:translate(-50%,-50%) scale(.4) rotate(-8deg);opacity:0;pointer-events:none;z-index:7;filter:drop-shadow(0 0 14px rgba(255,255,255,.9));}' +
+      '.fx-pawprint svg{width:100%;height:100%;display:block;}' +
+      '.fx-pawprint.on{animation:fxPawPrint 2.3s cubic-bezier(.22,1.4,.36,1) forwards;}' +
+      '@keyframes fxPawPrint{0%{opacity:0;transform:translate(-50%,-50%) scale(.45) rotate(-14deg);}10%{opacity:.96;transform:translate(-50%,-50%) scale(1.08) rotate(-5deg);}22%{opacity:.85;transform:translate(-50%,-50%) scale(1) rotate(-8deg);}70%{opacity:.55;transform:translate(-50%,-50%) scale(1.02) rotate(-8deg);}100%{opacity:0;transform:translate(-50%,-50%) scale(1.14) rotate(-8deg);}}';
+    document.head.appendChild(st);
+    var el = document.createElement('div');
+    el.className = 'fx-pawprint';
+    el.setAttribute('aria-hidden', 'true');
+    el.innerHTML = '<svg viewBox="0 0 120 120">' +
+      '<g fill="rgba(255,255,255,.30)" stroke="rgba(255,255,255,.95)" stroke-width="4">' +
+      '<ellipse cx="60" cy="80" rx="27" ry="23"/><ellipse cx="29" cy="50" rx="11" ry="14" transform="rotate(-18 29 50)"/>' +
+      '<ellipse cx="49" cy="34" rx="11" ry="15"/><ellipse cx="71" cy="34" rx="11" ry="15" transform="rotate(6 71 34)"/>' +
+      '<ellipse cx="91" cy="50" rx="11" ry="14" transform="rotate(18 91 50)"/></g>' +
+      '<g fill="rgba(255,143,188,.62)">' +
+      '<ellipse cx="60" cy="81" rx="18" ry="15"/><ellipse cx="29" cy="51" rx="7" ry="9" transform="rotate(-18 29 51)"/>' +
+      '<ellipse cx="49" cy="35" rx="7" ry="10"/><ellipse cx="71" cy="35" rx="7" ry="10" transform="rotate(6 71 35)"/>' +
+      '<ellipse cx="91" cy="51" rx="7" ry="9" transform="rotate(18 91 51)"/></g>' +
+      '<ellipse cx="51" cy="74" rx="7" ry="4" fill="rgba(255,255,255,.85)"/>' +
+      '<ellipse cx="43" cy="29" rx="3" ry="4" fill="rgba(255,255,255,.9)"/>' +
+    '</svg>';
+    host.appendChild(el);
+    R.pawEl = el;
+  } catch(e){ R.pawEl = null; }
+}
+
 /* ------------------------------------------------------------------ init */
 function init(canvas, opts){
   if(!T || !canvas) return false;
@@ -2392,6 +3193,7 @@ function init(canvas, opts){
 
   buildRoom();
   buildLights();
+  buildOverlays();
   bindPointers(canvas);
   canvas.style.cursor = 'grab';
   R.ready = true; R.ok = true;
@@ -2404,6 +3206,21 @@ function init(canvas, opts){
     try { R.ro = new ResizeObserver(function(){ resize(); }); R.ro.observe(canvas); } catch(e){}
   }
   window.addEventListener('resize', function(){ resize(); });
+
+  /* Butler greeting triggers: back to visible + very first user interaction */
+  if(!R.lifeBound){
+    R.lifeBound = true;
+    document.addEventListener('visibilitychange', function(){
+      if(!document.hidden && R.ready && R.cat) requestGreet(R.t + 0.35);
+    });
+    var firstInteract = function(){
+      if(R.firstInteract) return;
+      R.firstInteract = true;
+      if(R.ready && R.cat) requestGreet(R.t + 0.15);
+    };
+    window.addEventListener('pointerdown', firstInteract, { passive: true, capture: true });
+    window.addEventListener('keydown', firstInteract, { passive: true });
+  }
 
   R.lastT = performance.now();
   R.raf = requestAnimationFrame(loop);
@@ -2422,7 +3239,33 @@ function state(){
     shadowSize: R.sun ? R.sun.shadow.mapSize.x : 0,
     acc: (R.accList || []).slice(),
     hopping: !!A.hop, feeding: (R.t - A.feedT0) < A.feedDur, petting: R.t < A.petUntil,
-    pose: A.pose, errCount: R.errCount
+    pose: A.pose, errCount: R.errCount,
+    behavior: A.auto.mode || '',
+    spot: A.roam.spot, roam: { spot: A.roam.spot, phase: A.roam.phase, rest: A.roam.rest },
+    napping: (A.roam.phase === 'rest' && A.roam.rest === 'nap' && A.b.lie > 0.35),
+    munching: (A.roam.phase === 'rest' && A.roam.rest === 'munch' && A.b.munch > 0.35),
+    perching: (A.roam.phase === 'rest' && A.roam.rest === 'perch' && A.b.perch > 0.3),
+    zzz: !!(R.zzz && R.zzz.group.visible),
+    walking: A.nav.moving > 0.15,
+    pressing: !!(A.press.active && A.press.phase === 'act'),
+    pawPressPending: !!A.press.pending,
+    pawPressCount: A.press.count,
+    legs: 4,
+    nav: { x: +A.nav.x.toFixed(2), y: +A.nav.y.toFixed(2), z: +A.nav.z.toFixed(2), rot: +A.nav.rot.toFixed(2) },
+    auto: {
+      mode: A.auto.mode || '', side: A.auto.side,
+      counts: { groom: A.auto.count.groom, scratch: A.auto.count.scratch, knead: A.auto.count.knead, stretch: A.auto.count.stretch, greet: A.auto.count.greet },
+      greetQueued: A.auto.greetAt >= 0 && R.t < A.auto.greetAt,
+      drivers: {
+        groom: +A.b.groom.toFixed(3), lick: +A.b.lick.toFixed(3),
+        scratch: +A.b.scratch.toFixed(3), kick: +A.b.kick.toFixed(3),
+        greet: +A.b.greet.toFixed(3), blink: +A.b.blink.toFixed(3),
+        knead: +A.b.knead.toFixed(3), kneadL: +A.b.kneadL.toFixed(3), kneadR: +A.b.kneadR.toFixed(3),
+        stretch: +A.b.stretch.toFixed(3),
+        lie: +A.b.lie.toFixed(3), munch: +A.b.munch.toFixed(3), perch: +A.b.perch.toFixed(3),
+        press: +A.b.press.toFixed(3), happyP: +A.b.happyP.toFixed(3)
+      }
+    }
   };
 }
 
@@ -2430,7 +3273,10 @@ return {
   init: init, resize: resize, setCat: setCat, setAcc: setAcc,
   pet: pet, feed: feed, pounce: pounce, celebrate: celebrate, toyBounce: toyBounce,
   shootPose: shootPose, resetCamera: resetCamera, setAutoOrbit: setAutoOrbit, applyQuality: applyQuality,
-  catScreen: catScreen, state: state
+  catScreen: catScreen, state: state,
+  triggerBehavior: triggerBehavior, command: command, nudgeTimers: nudgeTimers, postponeRoam: postponeRoam,
+  pawPress: function(){ return requestPawPress(R.t); },
+  greet: function(){ return requestGreet(R.t); }
 };
 })();
 
@@ -2517,25 +3363,52 @@ var CATS = [
   }
 ];
 
+var VIP_COST = 3;
 var ACCS = [
-  {id:'ribbon', emoji:'🎀', price:30,
+  {id:'ribbon', emoji:'🎀', price:30, cur:'coin', tag:'popular',
     name:{ko:'핑크 리본', en:'Pink Bow'},
-    desc:{ko:'왼쪽 귀에 럭키비키 한 스푼', en:'one (1) spoonful of lucky-vicky on the left ear'}},
-  {id:'sunglasses', emoji:'🕶️', price:35,
-    name:{ko:'Y2K 선글라스', en:'Y2K Shades'},
-    desc:{ko:'층간소음도 차단되는 냥스타 각도', en:'unbothered. moisturized. in my lane.'}},
-  {id:'headphones', emoji:'🎧', price:45,
+    desc:{ko:'왼쪽 귀에 럭키비키 한 스푼', en:'one (1) spoonful of lucky-vicky on the left ear'},
+    tryLine:{ko:'집사, 이 리본 안 사주면 나 진짜 삐진다냥', en:'bestie, this bow is literally my color. you know what to do.'}},
+  {id:'sunglasses', emoji:'🕶️', price:35, cur:'coin', tag:'popular',
+    name:{ko:'크롬 Y2K 선글라스', en:'Chrome Y2K Shades'},
+    desc:{ko:'크롬 프레임 + 미러 렌즈, 냥스타 각도 완성', en:'chrome frame, mirror lens, unbothered in my lane'},
+    tryLine:{ko:'크롬은 못 참지… 집사 지갑 열 시간이다냥', en:'chrome hits different. open the wallet, bestie.'}},
+  {id:'headphones', emoji:'🎧', price:45, cur:'coin', tag:'popular',
     name:{ko:'Y2K 헤드폰', en:'Y2K Headphones'},
-    desc:{ko:'노이즈 캔슬링, 집사 목소리도 캔슬', en:'noise-canceling, including your voice'}},
-  {id:'chain', emoji:'⛓️', price:55,
+    desc:{ko:'노이즈 캔슬링, 집사 목소리도 캔슬', en:'noise-canceling, including your voice'},
+    tryLine:{ko:'이거 끼면 집사 잔소리 안 들린다냥', en:'no thoughts, just vibes. and bass.'}},
+  {id:'chain', emoji:'⛓️', price:55, cur:'coin', tag:'',
     name:{ko:'금목걸이', en:'Gold Chain'},
-    desc:{ko:'갓생의 상징. 목에 거는 성공', en:'CEO energy. literally around the neck.'}},
-  {id:'hoodie', emoji:'🧥', price:70,
+    desc:{ko:'갓생의 상징. 목에 거는 성공', en:'CEO energy. literally around the neck.'},
+    tryLine:{ko:'갓생은 목걸이부터. 결제는 집사가', en:'sigma cats wear gold. you’re paying, right?'}},
+  {id:'scarf', emoji:'🧣', price:40, cur:'coin', tag:'new',
+    name:{ko:'코지 니트 머플러', en:'Cozy Knit Scarf'},
+    desc:{ko:'겨울 룸 감성 완성, 털 빠짐 없는 니트', en:'winter room vibes, zero shedding (allegedly)'},
+    tryLine:{ko:'따뜻하다냥… 집사도 하나 사줘라', en:'so cozy. okay fine, buy it for me.'}},
+  {id:'hoodie', emoji:'🧥', price:70, cur:'coin', tag:'',
     name:{ko:'후드티', en:'Hypebeast Hoodie'},
-    desc:{ko:'집사 옷장에서 훔쳐 입은 그 후드티', en:'borrowed from your closet. permanently.'}},
-  {id:'crown', emoji:'👑', price:110,
-    name:{ko:'왕관', en:'Tiny Crown'},
-    desc:{ko:'냥계의 왕. 집사는 신하 1호', en:'royalty. you are subject #1'}}
+    desc:{ko:'집사 옷장에서 훔쳐 입은 그 후드티', en:'borrowed from your closet. permanently.'},
+    tryLine:{ko:'이건 사실 내 옷이다냥. 메시지 확인해', en:'this lives in my closet now. pay up.'}},
+  {id:'crown', emoji:'👑', price:110, cur:'coin', tag:'',
+    name:{ko:'미니 왕관', en:'Tiny Crown'},
+    desc:{ko:'냥계의 왕. 집사는 신하 1호', en:'royalty. you are subject #1'},
+    tryLine:{ko:'왕관은 무겁지만… 집사가 사면 안 무겁다냥', en:'heavy is the head that wears the crown. unless you buy it.'}},
+  {id:'varsity', emoji:'🏈', price:4, cur:'gem', tag:'new',
+    name:{ko:'힙 바시티 재킷', en:'Hip Varsity Jacket'},
+    desc:{ko:'크림 몸판 + 스트리트 블루 소매, 캠퍼스 레전드', en:'cream body, street-blue sleeves, campus legend'},
+    tryLine:{ko:'바시티 입으니까 갓생 아우라 난다냥 💎', en:'varsity on = instant campus crush. buy it.'}},
+  {id:'velvet', emoji:'🎀', price:5, cur:'gem', tag:'limited',
+    name:{ko:'러블리 벨벳 케이프', en:'Lovely Velvet Cape'},
+    desc:{ko:'와인 빛 벨벳 케이프 + 새틴 보우, 한정판', en:'wine velvet cape + satin bow. limited drop'},
+    tryLine:{ko:'한정판인데… 집사 품격엔 이거다냥', en:'limited velvet? it’s giving royalty. don’t sleep on it.'}},
+  {id:'diamondchain', emoji:'💎', price:6, cur:'gem', tag:'limited',
+    name:{ko:'MZ 다이아 목걸이', en:'MZ Diamond Chain Necklace'},
+    desc:{ko:'청키 실버 체인 + 아이스 다이아 펜던트', en:'chunky silver links + ice diamond pendant'},
+    tryLine:{ko:'아이스 드립. 이거 없으면 냥스타 아니다냥', en:'ice on my neck, rent on my mind. get it.'}},
+  {id:'royal', emoji:'👑', price:8, cur:'gem', tag:'limited',
+    name:{ko:'로열 크라운', en:'Royal Crown'},
+    desc:{ko:'벨벳 캡 + 보석 6개, 진짜 왕의 품격', en:'velvet cap, six jewels. actual royalty.'},
+    tryLine:{ko:'집사, 무릎 꿇고 이 크라운을 올려라냥 👑', en:'kneel, butler. this crown was made for me.'}}
 ];
 var FORTUNES = [
   {color:'#FFE066', ko:{head:'오늘의 기운: "알람 5개 맞춰놓고 전부 끈"급', body:'의지는 충분한데 침대가 너무 강력해요. 오후 3시 이후 중요한 결정은 미루고, 고양이한테 츄르부터 주세요. 그게 오늘의 정답입니다.', lucky:'아이스 아메리카노', color:'버터 옐로'},
@@ -2636,7 +3509,30 @@ var STR = {
     feverRewardToast:'냥펀치 보상! 🪙 +{c} · +{e} EXP{n}',
     feverBestLine:'최고 기록 {b}점',
     outOfChuru:'츄르가 없어요! 냥펀치 피버에서 모아오세요 🧶',
-    tipLine:'TIP: 매일 첫 냥팩폭 보상 🪙+5 · 🐟+1'
+    tipLine:'TIP: 매일 첫 냥팩폭 보상 🪙+5 · 🐟+1',
+    shopGemsLabel:'보석',
+    shopSub:'코인·보석으로 액세서리를 모으고, 탭해서 3D로 바로 입어보세요',
+    tagPopular:'인기', tagLimited:'한정', tagNew:'신상',
+    tryOn:'3D 입어보기', tryOnBadge:'LIVE 3D TRY-ON', tryBack:'목록으로',
+    tryOnToast:'3D 입어보기 중! 다른 아이템도 탭해서 입혀보세요 ✨',
+    vipTitle:'VIP PASS', vipDesc:'코인 아이템 15% 할인 + 한정판 컬렉션 + VIP 배지',
+    vipBuy:'패스 받기', vipOn:'활성화됨 · 코인 아이템 15% 할인 + VIP 배지',
+    vipBoughtToast:'VIP PASS 활성화! 코인 아이템이 15% 할인돼요 👑',
+    noGems:'보석이 부족해요! 매일 첫 냥팩폭(💎+1)이나 레벨업으로 모아보세요 💎',
+    gemGainFortune:'오늘 첫 팩폭 보상! 🪙 +5 · 🐟 +1 · 💎 +1 · +5 EXP',
+    gemGainLevel:'레벨업 보너스 💎 +1',
+    legalLink:'이용약관 · 개인정보 · 가상 아이템 고지',
+    rowLegal:'약관 · 개인정보 · 가상 아이템', setTermsBtn:'고지 보기',
+    legalTitle:'이용약관 · 개인정보 · 가상 아이템 고지',
+    legalSub:'최종 업데이트 2026-12-20 · 냥생네컷 3D (Meowbooth 3D) 미리보기 빌드',
+    legalMeta:'© 2026 Atelier Elaine · 냥생네컷 3D · 자체 제작 아트·이름·캐릭터 (제3자 IP 없음)',
+    legalSecs:[
+      {h:'1. 가상 아이템 고지', p:['코인(🪙), 츄르(🐟), 보석(💎), VIP PASS, 의상·액세서리·냥친구는 게임 진행으로 얻는 가상 아이템입니다.','가상 아이템은 현금·재산상 가치가 없으며 환전·양도·거래 대상이 아닙니다. 앱 데이터가 삭제되면 함께 사라집니다.']},
+      {h:'2. 미리보기 결제 안내', p:['이 빌드는 미리보기(데모) 버전으로, 모든 구매는 게임에서 번 가상 코인·보석으로만 이루어집니다. 실제 금액이 청구되는 결제 수단은 아직 연결되어 있지 않습니다.','정식 스토어 버전에서 유료 재화를 도입하는 경우, 가격·구성·청약 철회(환불) 방법을 결제 전에 명확히 고지합니다.']},
+      {h:'3. 개인정보 처리', p:['회원가입·로그인·서버 전송이 없으며, 이름·코인·보유 아이템·설정 등 진행 정보는 사용자 기기의 브라우저 localStorage에만 저장됩니다.','수집하는 개인정보: 없음. 광고·제3자 분석 도구·외부 네트워크 요청을 사용하지 않습니다. 앱 데이터를 삭제하면 진행 정보가 초기화됩니다.']},
+      {h:'4. 연령 안내 (13+)', p:['이 앱은 만 13세 이상 이용자를 대상으로 합니다. 만 13세 미만 아동은 보호자(부모·법정대리인)의 동의를 받아 보호자와 함께 이용해 주세요.','정식 스토어 버전에서는 보호자 동의 및 청소년 보호 기능을 제공하며, 인앱 결제가 포함된 버전은 보호자 동의 없이 결제할 수 없습니다.']},
+      {h:'5. 지식재산권', p:['모든 고양이 캐릭터·일러스트·문구·이름은 Atelier Elaine이 직접 제작한 오리지널 콘텐츠이며, 제3자의 상표·캐릭터·저작물을 사용하지 않습니다.']}
+    ]
   },
   en: {
     brandName:'MEOWBOOTH', brandTag:'MZ cat life',
@@ -2701,7 +3597,30 @@ var STR = {
     feverRewardToast:'Paw Punch rewards! 🪙 +{c} · +{e} EXP{n}',
     feverBestLine:'best {b} pts',
     outOfChuru:'out of churu! go farm some in Paw Punch Fever 🧶',
-    tipLine:'TIP: first fact-bomb of the day = 🪙+5 · 🐟+1'
+    tipLine:'TIP: first fact-bomb of the day = 🪙+5 · 🐟+1',
+    shopGemsLabel:'gems',
+    shopSub:'collect fits with coins & gems — tap any item for live 3D try-on',
+    tagPopular:'POPULAR', tagLimited:'LIMITED', tagNew:'NEW',
+    tryOn:'3D try-on', tryOnBadge:'LIVE 3D TRY-ON', tryBack:'back to list',
+    tryOnToast:'live 3D try-on! tap another item to switch looks ✨',
+    vipTitle:'VIP PASS', vipDesc:'15% off coin items + limited collection + VIP badge',
+    vipBuy:'get pass', vipOn:'active · 15% off coin items + VIP badge',
+    vipBoughtToast:'VIP PASS active! coin items are now 15% off 👑',
+    noGems:'not enough gems! earn them from the daily fact-bomb (💎+1) or level-ups 💎',
+    gemGainFortune:'first read of the day! 🪙 +5 · 🐟 +1 · 💎 +1 · +5 EXP',
+    gemGainLevel:'level-up bonus 💎 +1',
+    legalLink:'Terms · Privacy · Virtual Items Notice',
+    rowLegal:'Terms · Privacy · Virtual items', setTermsBtn:'read notice',
+    legalTitle:'Terms, Privacy & Virtual Items Notice',
+    legalSub:'Last updated 2026-12-20 · Meowbooth 3D (냥생네컷 3D) preview build',
+    legalMeta:'© 2026 Atelier Elaine · Meowbooth 3D · all art, names & characters are original (no third-party IP)',
+    legalSecs:[
+      {h:'1. Virtual items notice', p:['Coins (🪙), churu (🐟), gems (💎), the VIP PASS, outfits, accessories and cat friends are virtual items earned through play.','Virtual items have no real-world monetary value and cannot be exchanged, refunded, transferred or traded for cash. They disappear if app data is cleared.']},
+      {h:'2. Preview purchases (no real billing yet)', p:['This is a preview (demo) build: every purchase is made only with virtual coins and gems earned in the game. No real-money payment method is connected yet.','If paid currency is added in the store release, prices, contents and refund/cancellation terms will be clearly disclosed before purchase.']},
+      {h:'3. Privacy & data', p:['No sign-up, login or server upload. Names, coins, items and settings are stored only on your device in this browser’s localStorage.','Personal data collected: none. No ads, no third-party analytics, no external network requests. Clearing app data resets your progress.']},
+      {h:'4. Age rating (13+)', p:['This app is intended for users aged 13 and over. Children under 13 need consent from and use together with a parent or legal guardian.','Store releases provide parental consent and youth-protection features; paid versions cannot be purchased without guardian consent.']},
+      {h:'5. Intellectual property', p:['All cat characters, illustrations, copy and names were created by Atelier Elaine and are original content. No third-party trademarks, characters or copyrighted works are used.']}
+    ]
   }
 };
 
@@ -2711,14 +3630,14 @@ var STR = {
 var S = {
   lang:'ko', sound:'1', active:null,
   owned:{}, names:{}, exp:{}, mood:{}, feeds:{}, pets:{}, equip:{}, acc:{},
-  coins:40, churu:3, streak:1, streakDate:'', feverBest:0,
+  coins:40, gems:3, churu:3, streak:1, streakDate:'', feverBest:0, vip:'0',
   fortuneDate:'', fortuneIdx:null, onboarded:false,
   vol:80, music:'1', quality:'mid', autoOrbit:'0'
 };
 
 var obSel = 'cheese', obName = '';
-var shopOpen = false, shopTab = 'acc', fortuneOpen = false, photoOpen = false, feverOpen = false;
-var settingsOpen = false, FXok = false;
+var shopOpen = false, shopTab = 'acc', shopTryOn = '', fortuneOpen = false, photoOpen = false, feverOpen = false;
+var settingsOpen = false, legalOpen = false, FXok = false;
 var lastLine = '', lastPetExpT = 0, lastSfxT = 0, lastFeverSfxT = 0;
 var toastT = null, copyBtnT = null, stageKey = '';
 var F = null;
@@ -3114,6 +4033,8 @@ function loadState(){
   });
   ACCS.forEach(function(a){ S.acc[a.id] = storeGet('acc.' + a.id, '0') === '1'; });
   S.coins = Math.max(0, numOr(storeGet('coins', ''), 40));
+  S.gems = Math.max(0, numOr(storeGet('gems', ''), 3));
+  S.vip = storeGet('vip', '0') === '1' ? '1' : '0';
   S.churu = Math.max(0, numOr(storeGet('churu', ''), 3));
   S.streak = Math.max(1, numOr(storeGet('streak', ''), 1));
   S.streakDate = storeGet('streakDate', '');
@@ -3128,7 +4049,7 @@ function loadState(){
 
 function commitOnboard(catId, name){
   S.active = catId; S.owned[catId] = true; S.names[catId] = name;
-  S.coins = 40; S.churu = 3;
+  S.coins = 40; S.churu = 3; S.gems = 3; S.vip = '0';
   S.exp[catId] = 0; S.mood[catId] = 70; S.feeds[catId] = 0; S.pets[catId] = 0;
   S.streak = 1; S.streakDate = today();
   S.feverBest = 0; S.fortuneDate = ''; S.fortuneIdx = null;
@@ -3137,6 +4058,8 @@ function commitOnboard(catId, name){
   storeSet('owned.' + catId, '1');
   storeSet('name.' + catId, name);
   storeSet('coins', S.coins);
+  storeSet('gems', S.gems);
+  storeSet('vip', S.vip);
   storeSet('churu', S.churu);
   storeSet('exp.' + catId, 0);
   storeSet('mood.' + catId, 70);
@@ -3265,6 +4188,8 @@ function renderHUD(instant){
   mb.textContent = mi.text;
   mb.setAttribute('data-mood', mi.tier);
   var sc = $('#shopCoins'); if(sc) sc.textContent = S.coins;
+  var sg = $('#shopGems'); if(sg) sg.textContent = S.gems;
+  var vc = $('#vipChip'); if(vc) vc.classList.toggle('on', S.vip === '1');
 }
 
 /* ========================================================================
@@ -3277,7 +4202,7 @@ function previewCat(){
 }
 function renderStage(force){
   var cat = previewCat();
-  var acc = S.onboarded ? equippedSet(cat.id) : new Set();
+  var acc = S.onboarded ? stageAccSet(cat.id) : new Set();
   var key = cat.id + '|' + Array.from(acc).sort().join(',');
   if(!force && key === stageKey) return;
   stageKey = key;
@@ -3307,12 +4232,15 @@ function spawnFx(x, y, n){
   var W = stage.clientWidth || 360, H = stage.clientHeight || 400;
   var emo = ['💖', '✨', '⭐', '💕', '🐾', '💛'];
   n = n || 5;
+  /* keep celebration particles out of the speech-bubble band so they never cover its text */
+  var minY = 96;
+  try{ var bz = document.querySelector('.bubble-zone'); if(bz && bz.offsetHeight) minY = bz.offsetHeight + 14; }catch(e){}
   for(var i = 0; i < n; i++){
     var s = document.createElement('span');
     s.className = 'fx-item';
     s.textContent = emo[Math.floor(Math.random() * emo.length)];
     var px = Math.max(8, Math.min(W - 8, x + (Math.random() * 70 - 35)));
-    var py = Math.max(20, Math.min(H - 20, y + (Math.random() * 30 - 15)));
+    var py = Math.max(minY + 10, Math.min(H - 20, y + (Math.random() * 30 - 15)));
     s.style.left = (px / W * 100) + '%';
     s.style.top = (py / H * 100) + '%';
     s.style.setProperty('--dx', (Math.random() * 44 - 22).toFixed(0) + 'px');
@@ -3352,6 +4280,7 @@ function checkLevelUp(beforeLv){
   say(S.lang === 'ko' ? ('Lv.' + lv + ' ' + ti + ' 달성! 오늘 츄르 각이다 ✨') : ('Lv.' + lv + ' unlocked — you\'re a ' + ti + ' now ✨'), 'level');
   S.mood[id] = Math.min(100, (S.mood[id] === undefined ? 70 : S.mood[id]) + 10);
   storeSet('mood.' + id, S.mood[id]);
+  S.gems += 1; storeSet('gems', S.gems);
   SFX.levelup();
   if(FXok && window.FX){ try{ window.FX.celebrate(); }catch(e){} }
   renderHUD(false);
@@ -3393,6 +4322,8 @@ function doPet(ev){
     S.mood[cat.id] = Math.min(100, (S.mood[cat.id] === undefined ? 70 : S.mood[cat.id]) + 1); storeSet('mood.' + cat.id, S.mood[cat.id]);
     floatText(x, y - 26, '+2 EXP');
     addExp(2);
+    /* super-happy butler greeting: trot up & press a paw on the screen (냥발 꾸욱) */
+    if(S.mood[cat.id] >= 80 && FXok && window.FX){ try{ window.FX.pawPress(); }catch(e){} }
   }
 }
 
@@ -3411,6 +4342,7 @@ function doFeed(){
   S.mood[cat.id] = Math.min(100, (S.mood[cat.id] === undefined ? 70 : S.mood[cat.id]) + 8); storeSet('mood.' + cat.id, S.mood[cat.id]);
   SFX.chomp(); setTimeout(function(){ SFX.chomp(); }, 420);
   if(FXok && window.FX){ try{ window.FX.feed(); }catch(e){} }
+  if(S.mood[cat.id] >= 80 && FXok && window.FX){ try{ window.FX.pawPress(); }catch(e){} }
   var btn = $('#petBtn');
   if(btn){
     btn.classList.remove('eating'); void btn.offsetWidth; btn.classList.add('eating');
@@ -3639,6 +4571,8 @@ function claimFever(again){
   var r = F.reward;
   S.coins += r.coins; storeSet('coins', S.coins);
   if(r.churuBonus){ S.churu += r.churuBonus; storeSet('churu', S.churu); }
+  var gemDrop = r.score >= 120 ? 1 : 0;
+  if(gemDrop){ S.gems += gemDrop; storeSet('gems', S.gems); }
   var id = S.active;
   if(id){
     S.mood[id] = Math.min(100, (S.mood[id] === undefined ? 70 : S.mood[id]) + 10);
@@ -3647,7 +4581,7 @@ function claimFever(again){
   if(r.score > S.feverBest){ S.feverBest = r.score; storeSet('feverBest', S.feverBest); }
   SFX.coin();
   var t = STR[S.lang].feverRewardToast;
-  toast(t.replace('{c}', r.coins).replace('{e}', r.exp).replace('{n}', r.churuBonus ? ' · 🐟 +1' : ''));
+  toast(t.replace('{c}', r.coins).replace('{e}', r.exp).replace('{n}', (r.churuBonus ? ' · 🐟 +1' : '') + (r.score >= 120 ? ' · 💎 +1' : '')));
   say(pickLine(FEVER_LINES), 'fever');
   var rewardExp = r.exp;
   F = null;
@@ -3682,10 +4616,30 @@ function closeFever(){
 /* ========================================================================
    SHOP
    ======================================================================== */
+function priceOf(a){
+  if(!a) return 0;
+  var p = a.price;
+  if(a.cur === 'coin' && S.vip === '1') p = Math.max(1, Math.round(p * 0.85));
+  return p;
+}
+function curUnit(a){ return a && a.cur === 'gem' ? '💎' : '🪙'; }
+function tagHtml(a){
+  if(!a || !a.tag) return '';
+  var t = STR[S.lang];
+  var txt = a.tag === 'limited' ? t.tagLimited : (a.tag === 'popular' ? t.tagPopular : t.tagNew);
+  return '<i class="tag-pill ' + a.tag + '">' + esc(txt) + '</i>';
+}
+function stageAccSet(id){
+  var set = equippedSet(id);
+  if(shopTryOn && ACCS.some(function(a){ return a.id === shopTryOn; })) set.add(shopTryOn);
+  return set;
+}
+
 function openShop(tab){
   if(!S.onboarded) return;
   touchVisit();
   if(tab) shopTab = tab;
+  shopTryOn = '';
   shopOpen = true;
   renderShop();
   openSheet('shopSheet');
@@ -3703,18 +4657,29 @@ function renderShop(){
     b.setAttribute('aria-selected', on ? 'true' : 'false');
   });
   $('#shopCoins').textContent = S.coins;
+  var ge = $('#shopGems'); if(ge) ge.textContent = S.gems;
+  var sheet = $('#shopSheet');
+  var trying = !!shopTryOn && shopTab === 'acc';
+  if(sheet) sheet.classList.toggle('tryon', trying);
   var body = $('#shopBody');
   if(shopTab === 'acc'){
-    body.innerHTML = ACCS.map(function(a){
+    if(trying){ body.innerHTML = tryDockHTML(); return; }
+    var vipCard = '<div class="vip-card' + (S.vip === '1' ? ' on' : '') + '">' +
+      '<span class="vip-emoji" aria-hidden="true">👑</span>' +
+      '<span class="vip-info"><strong>' + esc(t.vipTitle) + '</strong><small>' + esc(S.vip === '1' ? t.vipOn : t.vipDesc) + '</small></span>' +
+      (S.vip === '1' ? '<i class="vip-tag">VIP</i>' : '<button type="button" class="act-btn vip-btn" id="buyVip"' + (S.gems >= VIP_COST ? '' : ' disabled') + '>' + esc(t.vipBuy) + ' ' + VIP_COST + '💎</button>') +
+    '</div>';
+    body.innerHTML = vipCard + ACCS.map(function(a){
       var owned = !!S.acc[a.id];
       var eq = !!(S.equip[S.active] && S.equip[S.active][a.id]);
-      var affordable = S.coins >= a.price;
+      var price = priceOf(a);
+      var affordable = a.cur === 'gem' ? S.gems >= price : S.coins >= price;
       var btn;
       if(owned) btn = '<button type="button" class="act-btn ' + (eq ? 'eq' : '') + '" data-eq="' + a.id + '">' + esc(eq ? t.unequip : t.equip) + '</button>';
-      else btn = '<button type="button" class="act-btn buy" data-buy="' + a.id + '"' + (affordable ? '' : ' disabled') + '>' + esc(t.buy) + ' ' + a.price + '🪙</button>';
-      return '<div class="acc-row' + (eq ? ' equipped' : '') + '">' +
+      else btn = '<button type="button" class="act-btn buy" data-buy="' + a.id + '"' + (affordable ? '' : ' disabled') + '>' + esc(t.buy) + ' ' + price + curUnit(a) + '</button>';
+      return '<div class="acc-row' + (eq ? ' equipped' : '') + '" data-tryrow="' + a.id + '">' +
         '<span class="acc-emoji" aria-hidden="true">' + a.emoji + '</span>' +
-        '<span class="acc-info"><strong>' + esc(pick(a.name)) + '</strong><small>' + esc(pick(a.desc)) + '</small></span>' +
+        '<span class="acc-info"><strong>' + esc(pick(a.name)) + tagHtml(a) + '</strong><small>' + esc(pick(a.desc)) + '</small><em class="try-hint">👆 ' + esc(t.tryOn) + '</em></span>' +
         '<span class="acc-side">' + (eq ? '<i class="eq-tag">' + esc(t.equipped) + '</i>' : '') + btn + '</span>' +
       '</div>';
     }).join('');
@@ -3745,14 +4710,67 @@ function renderShop(){
   }
 }
 
+function tryDockHTML(){
+  var t = STR[S.lang];
+  var a = ACCS.find(function(x){ return x.id === shopTryOn; });
+  if(!a) return '';
+  var owned = !!S.acc[a.id];
+  var eq = !!(S.equip[S.active] && S.equip[S.active][a.id]);
+  var price = priceOf(a);
+  var afford = a.cur === 'gem' ? S.gems >= price : S.coins >= price;
+  var btn;
+  if(owned) btn = '<button type="button" class="act-btn ' + (eq ? 'eq' : '') + '" data-eq="' + a.id + '">' + esc(eq ? t.unequip : t.equip) + '</button>';
+  else btn = '<button type="button" class="act-btn buy" data-buy="' + a.id + '"' + (afford ? '' : ' disabled') + '>' + esc(t.buy) + ' ' + price + curUnit(a) + '</button>';
+  var chips = ACCS.map(function(x){
+    var on = x.id === shopTryOn;
+    return '<button type="button" class="try-chip' + (on ? ' on' : '') + (S.acc[x.id] ? ' owned' : '') + '" data-try="' + x.id + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
+      '<span class="try-chip-emoji" aria-hidden="true">' + x.emoji + '</span>' +
+      '<span class="try-chip-name">' + esc(pick(x.name)) + '</span>' +
+      '<span class="try-chip-price">' + (S.acc[x.id] ? '✓' : (priceOf(x) + curUnit(x))) + '</span>' +
+    '</button>';
+  }).join('');
+  return '<div class="try-dock">' +
+    '<div class="try-now">' +
+      '<span class="try-badge">' + esc(t.tryOnBadge) + '</span>' +
+      '<span class="try-now-info"><strong>' + esc(pick(a.name)) + tagHtml(a) + '</strong><small>' + esc(pick(a.desc)) + '</small></span>' +
+      btn +
+    '</div>' +
+    '<div class="try-strip" role="list" aria-label="' + esc(t.tabAcc) + '">' + chips + '</div>' +
+    '<button type="button" class="try-back" data-tryclose="1">← ' + esc(t.tryBack) + '</button>' +
+  '</div>';
+}
+
+function tryOn(id){
+  var a = ACCS.find(function(x){ return x.id === id; });
+  if(!a || shopTryOn === id) return;
+  shopTryOn = id;
+  SFX.pop();
+  if(FXok && window.FX){ try{ window.FX.pet(); }catch(e){} }
+  var stage = $('#stage');
+  spawnFx(stage.clientWidth * 0.5, stage.clientHeight * 0.46, 5);
+  say(pick(a.tryLine), 'tryon');
+  renderShop();
+  renderStage();
+}
+function exitTryOn(){
+  if(!shopTryOn) return;
+  shopTryOn = '';
+  SFX.pop();
+  renderShop();
+  renderStage();
+}
+
 function buyAcc(id){
   var a = ACCS.find(function(x){ return x.id === id; });
   if(!a || S.acc[id]) return;
-  if(S.coins < a.price){
-    SFX.miss(); toast(STR[S.lang].noCoins); shake($('#shopCoins'));
-    return;
+  var price = priceOf(a);
+  if(a.cur === 'gem'){
+    if(S.gems < price){ SFX.miss(); toast(STR[S.lang].noGems); shake($('#shopGems')); return; }
+    S.gems -= price; storeSet('gems', S.gems);
+  } else {
+    if(S.coins < price){ SFX.miss(); toast(STR[S.lang].noCoins); shake($('#shopCoins')); return; }
+    S.coins -= price; storeSet('coins', S.coins);
   }
-  S.coins -= a.price; storeSet('coins', S.coins);
   S.acc[id] = true; storeSet('acc.' + id, '1');
   S.equip[S.active][id] = true; storeSet('equip.' + S.active + '.' + id, '1');
   SFX.coin(); SFX.pop();
@@ -3761,6 +4779,20 @@ function buyAcc(id){
   boing();
   var stage = $('#stage');
   spawnFx(stage.clientWidth / 2, stage.clientHeight * 0.45, 5);
+}
+
+function buyVip(){
+  if(S.vip === '1') return;
+  if(S.gems < VIP_COST){ SFX.miss(); toast(STR[S.lang].noGems); shake($('#shopGems')); return; }
+  S.gems -= VIP_COST; storeSet('gems', S.gems);
+  S.vip = '1'; storeSet('vip', '1');
+  SFX.levelup(); SFX.coin();
+  toast(STR[S.lang].vipBoughtToast);
+  say(pickLine(activeCatObj().petLines), 'vip');
+  renderAll();
+  if(FXok && window.FX){ try{ window.FX.celebrate(); }catch(e){} }
+  var stage = $('#stage');
+  spawnFx(stage.clientWidth / 2, stage.clientHeight * 0.42, 6);
 }
 
 function toggleEquip(id){
@@ -3836,9 +4868,10 @@ function openFortune(){
     storeSet('fortuneDate', S.fortuneDate); storeSet('fortuneIdx', S.fortuneIdx);
     S.coins += 5; storeSet('coins', S.coins);
     S.churu += 1; storeSet('churu', S.churu);
+    S.gems += 1; storeSet('gems', S.gems);
     var id = S.active;
     S.mood[id] = Math.min(100, (S.mood[id] === undefined ? 70 : S.mood[id]) + 5); storeSet('mood.' + id, S.mood[id]);
-    toast(STR[S.lang].fortuneRewardToast);
+    toast(STR[S.lang].gemGainFortune);
     SFX.coin();
     addExp(5);
   } else {
@@ -4306,6 +5339,19 @@ function confirmOnboard(){
 /* ========================================================================
    3D ROOM + SETTINGS (launch-grade panel)
    ======================================================================== */
+function currentMood(){
+  var id = S.active; if(!id) return 70;
+  var mv = S.mood[id];
+  return (mv === undefined || mv === null) ? 70 : mv;
+}
+function onPawPressHit(){
+  try{
+    SFX.purr(); SFX.pop();
+    var stage = $('#stage');
+    spawnFx(stage.clientWidth / 2, stage.clientHeight * 0.46, 6);
+    say(S.lang === 'ko' ? '냥발 꾸욱! 🐾 집사 화면에 발도장 찍었다냥' : 'paw press! 🐾 official stamp on your screen', 'pawpress');
+  }catch(e){}
+}
 function initFX(){
   var cv = $('#stageCanvas');
   if(!cv || !window.FX) return false;
@@ -4317,10 +5363,31 @@ function initFX(){
       cat: pc,
       acc: S.onboarded ? equippedSet(pc.id) : new Set(),
       onPet: function(x, y){ doPet({ clientX: x, clientY: y }); },
-      onToy: function(){ SFX.pop(); }
+      onToy: function(){ SFX.pop(); },
+      getMood: currentMood,
+      onPawPress: onPawPressHit
     });
     return !!ok;
   }catch(e){ return false; }
+}
+
+function openLegal(){
+  touchVisit();
+  if(settingsOpen) closeSheet('settingsSheet');
+  legalOpen = true;
+  renderLegal();
+  openSheet('legalSheet');
+  SFX.pop();
+}
+function renderLegal(){
+  var t = STR[S.lang];
+  var title = $('#legalTitle'); if(title) title.textContent = t.legalTitle;
+  var sub = $('#legalSub'); if(sub) sub.textContent = t.legalSub;
+  var body = $('#legalBody');
+  if(!body) return;
+  body.innerHTML = (t.legalSecs || []).map(function(s){
+    return '<div class="legal-sec"><h3>' + esc(s.h) + '</h3>' + (s.p || []).map(function(p){ return '<p>' + esc(p) + '</p>'; }).join('') + '</div>';
+  }).join('') + '<div class="legal-meta">' + esc(t.legalMeta) + '</div>';
 }
 
 function openSettings(){
@@ -4426,10 +5493,14 @@ function closeSheet(id){
   if(!el) return;
   el.hidden = true;
   el.classList.remove('open');
-  if(id === 'shopSheet') shopOpen = false;
+  if(id === 'shopSheet'){
+    shopOpen = false;
+    if(shopTryOn){ shopTryOn = ''; el.classList.remove('tryon'); try{ renderStage(); }catch(e){} }
+  }
   if(id === 'fortuneSheet') fortuneOpen = false;
   if(id === 'photoSheet') photoOpen = false;
   if(id === 'settingsSheet') settingsOpen = false;
+  if(id === 'legalSheet') legalOpen = false;
 }
 
 function toast(msg){
@@ -4507,6 +5578,8 @@ function bindEvents(){
   $('#setMusic').addEventListener('click', toggleMusic);
   $('#setOrbit').addEventListener('click', toggleOrbit);
   $('#setResetCam').addEventListener('click', resetCamView);
+  $('#setTermsBtn').addEventListener('click', function(){ openLegal(); });
+  $('#legalLink').addEventListener('click', function(){ openLegal(); });
   $('#volRange').addEventListener('input', function(e){ liveVol(e.target.value, false); });
   $('#volRange').addEventListener('change', function(e){ liveVol(e.target.value, true); });
   document.addEventListener('pointerdown', unlockAudio, { once: true });
@@ -4520,7 +5593,7 @@ function bindEvents(){
   document.addEventListener('keydown', function(e){
     if(e.key !== 'Escape') return;
     if(feverOpen){ closeFever(); return; }
-    var order = ['photoSheet', 'fortuneSheet', 'shopSheet', 'settingsSheet'];
+    var order = ['legalSheet', 'photoSheet', 'fortuneSheet', 'shopSheet', 'settingsSheet'];
     for(var i = 0; i < order.length; i++){
       var el = $('#' + order[i]);
       if(el && !el.hidden){ closeSheet(order[i]); return; }
@@ -4549,17 +5622,25 @@ function bindEvents(){
     var b = e.target.closest ? e.target.closest('.tab') : null;
     if(!b) return;
     shopTab = b.getAttribute('data-tab');
+    if(shopTryOn){ shopTryOn = ''; try{ renderStage(); }catch(err){} }
     SFX.pop();
     renderShop();
   });
   $('#shopBody').addEventListener('click', function(e){
     var el = e.target.closest ? e.target.closest('button') : null;
-    if(!el || el.disabled) return;
-    if(el.hasAttribute('data-buy')){ buyAcc(el.getAttribute('data-buy')); return; }
-    if(el.hasAttribute('data-eq')){ toggleEquip(el.getAttribute('data-eq')); return; }
-    if(el.hasAttribute('data-play')){ switchCat(el.getAttribute('data-play')); return; }
-    if(el.hasAttribute('data-adopt')){ adoptCat(el.getAttribute('data-adopt')); return; }
-    if(el.id === 'nameSave'){ saveName(); return; }
+    if(el && !el.disabled){
+      if(el.hasAttribute('data-buy')){ buyAcc(el.getAttribute('data-buy')); return; }
+      if(el.hasAttribute('data-eq')){ toggleEquip(el.getAttribute('data-eq')); return; }
+      if(el.hasAttribute('data-try')){ tryOn(el.getAttribute('data-try')); return; }
+      if(el.hasAttribute('data-tryclose')){ exitTryOn(); return; }
+      if(el.id === 'buyVip'){ buyVip(); return; }
+      if(el.hasAttribute('data-play')){ switchCat(el.getAttribute('data-play')); return; }
+      if(el.hasAttribute('data-adopt')){ adoptCat(el.getAttribute('data-adopt')); return; }
+      if(el.id === 'nameSave'){ saveName(); return; }
+    }
+    if(el) return;
+    var row = e.target.closest ? e.target.closest('.acc-row[data-tryrow]') : null;
+    if(row){ tryOn(row.getAttribute('data-tryrow')); return; }
   });
 
   /* fortune */
@@ -4625,7 +5706,7 @@ function init(){
    TEST / AUDIT HOOKS (read-only)
    ======================================================================== */
 function currentSheetId(){
-  var ids = ['onboardSheet', 'settingsSheet', 'shopSheet', 'fortuneSheet', 'photoSheet'];
+  var ids = ['onboardSheet', 'settingsSheet', 'shopSheet', 'fortuneSheet', 'photoSheet', 'legalSheet'];
   for(var i = 0; i < ids.length; i++){
     var el = $('#' + ids[i]);
     if(el && !el.hidden) return ids[i];
@@ -4637,7 +5718,8 @@ window.__CAT3D = {
     var a = S.active || 'cheese';
     var out = {
       lang: S.lang, sound: S.sound, vol: S.vol, music: S.music, quality: S.quality, autoOrbit: S.autoOrbit,
-      onboarded: S.onboarded, active: S.active, coins: S.coins, churu: S.churu,
+      onboarded: S.onboarded, active: S.active, coins: S.coins, gems: S.gems, vip: S.vip, churu: S.churu,
+      tryOn: shopTryOn, legalOpen: legalOpen,
       exp: S.exp[a] || 0, mood: S.mood[a] === undefined ? 70 : S.mood[a], pets: S.pets[a] || 0, feeds: S.feeds[a] || 0,
       acc: Array.from(equippedSet(a)), sheet: currentSheetId(), photoReady: !!photoState.ready, feverOpen: feverOpen,
       fxOk: FXok, musicPlaying: SFX.musicPlaying()
