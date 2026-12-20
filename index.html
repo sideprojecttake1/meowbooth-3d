@@ -995,7 +995,7 @@ var SPOTS = {
   rug:   { x: 0.00,  y: 0.00, z: 0.15,  rot: 0.00,  rest: '',      dur: null },
   bed:   { x: -1.45, y: 0.17, z: -0.78, rot: 0.55,  rest: 'nap',   dur: [11, 16] },
   bowl:  { x: 0.82,  y: 0.00, z: 0.18,  rot: 0.00,  rest: 'munch', dur: [4.5, 6.5] },
-  tower: { x: 1.35,  y: 1.29, z: -0.95, rot: -0.28, rest: 'perch', dur: [8, 12] }
+  tower: { x: 1.35,  y: 1.21, z: -0.95, rot: -0.28, rest: 'perch', dur: [8, 12] }
 };
 var TOWER_BASE = { x: 0.95, y: 0, z: -0.35 };
 var WALK_SPEED = 0.95, TURN_RATE = 9;
@@ -1301,11 +1301,11 @@ function buildRoom(){
   /* cat tower: scratching post + wide padded perch platform + dangling pom-pom */
   var post = new T.Group(); post.position.set(1.35, 0, -0.95); S.add(post);
   var pBase = new T.Mesh(new T.CylinderGeometry(0.4, 0.45, 0.1, 22), lamb('#C99765')); pBase.position.y = 0.05; pBase.castShadow = true; pBase.receiveShadow = true; post.add(pBase);
-  var pCol = new T.Mesh(new T.CylinderGeometry(0.11, 0.11, 1.05, 14), new T.MeshLambertMaterial({ map: ropeTexture() })); pCol.position.y = 0.62; pCol.castShadow = true; post.add(pCol);
-  var pTop = new T.Mesh(new T.CylinderGeometry(0.42, 0.46, 0.09, 26), lamb('#F6E3C8')); pTop.position.y = 1.185; pTop.castShadow = true; pTop.receiveShadow = true; post.add(pTop);
-  var pCush = new T.Mesh(new T.CylinderGeometry(0.33, 0.36, 0.06, 24), lamb('#B9E3C6')); pCush.position.y = 1.258; pCush.receiveShadow = true; post.add(pCush);
-  var pCushRim = new T.Mesh(new T.TorusGeometry(0.34, 0.045, 8, 26), lamb('#8FD1B0')); pCushRim.rotation.x = Math.PI / 2; pCushRim.position.y = 1.272; post.add(pCushRim);
-  var pom = new T.Group(); pom.position.set(0.46, 1.16, 0.06); post.add(pom);
+  var pCol = new T.Mesh(new T.CylinderGeometry(0.11, 0.11, 0.97, 14), new T.MeshLambertMaterial({ map: ropeTexture() })); pCol.position.y = 0.58; pCol.castShadow = true; post.add(pCol);
+  var pTop = new T.Mesh(new T.CylinderGeometry(0.42, 0.46, 0.09, 26), lamb('#F6E3C8')); pTop.position.y = 1.105; pTop.castShadow = true; pTop.receiveShadow = true; post.add(pTop);
+  var pCush = new T.Mesh(new T.CylinderGeometry(0.33, 0.36, 0.06, 24), lamb('#B9E3C6')); pCush.position.y = 1.178; pCush.receiveShadow = true; post.add(pCush);
+  var pCushRim = new T.Mesh(new T.TorusGeometry(0.34, 0.045, 8, 26), lamb('#8FD1B0')); pCushRim.rotation.x = Math.PI / 2; pCushRim.position.y = 1.192; post.add(pCushRim);
+  var pom = new T.Group(); pom.position.set(0.46, 1.08, 0.06); post.add(pom);
   var pStr = new T.Mesh(new T.CylinderGeometry(0.008, 0.008, 0.36, 6), lamb('#FFF8EC')); pStr.position.y = -0.18; pom.add(pStr);
   var pBall = ball(lamb('#FF8FBC'), 0.08, 0.08, 0.08, 0, -0.4, 0); pBall.castShadow = true; pom.add(pBall);
   R.pom = pom;
@@ -1392,29 +1392,44 @@ function buildLights(){
    - soft matte-velvet MeshStandardMaterial (roughness 0.82, metalness 0)
    ---------------------------------------------------------------------- */
 var CAT_TOP = 1.17;                       /* lathe torso height (body-local y) */
-var BODY_LIFT = 0.17;                     /* torso base height above the floor when standing on its 4 legs */
+var BODY_LIFT = 0.30;                     /* torso base height above the floor when standing on its 4 legs */
 var HEAD_SX = 0.52, HEAD_SY = 0.455, HEAD_SZ = 0.50;
 var EAR_BASE = 0.20;                      /* resting ear tilt (rad) */
 var EYE_SPH = null;
 
-/* torso silhouette: [height, radius] — chubby pear with a soft round neck */
+/* sleeker real-cat torso silhouette: [height, radius] — rounded haunch, tucked slim
+   waist, fuller chest and slender neck (max radius 0.34 instead of the old 0.474) */
 var BODY_PTS = [
   [0.000, 0.000],
-  [0.022, 0.262],
-  [0.062, 0.368],
-  [0.140, 0.442],
-  [0.262, 0.474],
-  [0.400, 0.466],
-  [0.540, 0.430],
-  [0.680, 0.390],
-  [0.800, 0.358],
-  [0.900, 0.334],
-  [0.980, 0.318],
-  [1.050, 0.302],
-  [1.110, 0.276],
-  [1.148, 0.170],
+  [0.020, 0.172],
+  [0.070, 0.258],
+  [0.160, 0.318],
+  [0.270, 0.340],
+  [0.400, 0.322],
+  [0.540, 0.298],
+  [0.660, 0.302],
+  [0.780, 0.334],
+  [0.880, 0.358],
+  [0.960, 0.344],
+  [1.030, 0.300],
+  [1.085, 0.248],
+  [1.130, 0.190],
   [1.170, 0.000]
 ];
+/* cross-section shaping: a feline body is narrower side-to-side and deeper front-to-back */
+var BODY_SX = 0.94, BODY_SZ = 1.06;
+/* gentle arched cat back + soft spine S-curve, shared by the torso and every fitted shell */
+function bodyArchZ(y){
+  return 0.050 * (smooth01(0.14, 0.90, y) - 0.44);
+}
+function bodyBackBulge(y){
+  var t = clamp((y - 0.08) / 0.86, 0, 1);
+  return 0.055 * Math.sin(Math.PI * t);
+}
+function bodyChestPuff(y){
+  var t = clamp((y - 0.58) / 0.42, 0, 1);
+  return 0.028 * Math.sin(Math.PI * t);
+}
 /* rounded cat-ear profile: [height, radius] — wide base, soft round tip */
 var EAR_PTS = [[0.000, 0.225], [0.050, 0.236], [0.130, 0.214], [0.220, 0.181], [0.300, 0.140], [0.370, 0.097], [0.425, 0.053], [0.456, 0.014], [0.466, 0.000]];
 
@@ -1439,6 +1454,21 @@ function bodyRadius(y){
   return Math.max(0, h00 * r0 + h10 * h * m0 + h01 * r1 + h11 * h * m1);
 }
 /* lathe torso / clothing shell. phiStart = PI puts the texture seam at the back, front at u = 0.5 */
+/* front / back / side surface of the shaped torso at height y (rscale = garment shell factor) */
+function bodyFrontZ(y, rscale){ return bodyRadius(y) * (rscale || 1) * BODY_SZ + bodyArchZ(y) + bodyChestPuff(y); }
+function bodyBackZ(y, rscale){ return -(bodyRadius(y) * (rscale || 1) * BODY_SZ) + bodyArchZ(y) - bodyBackBulge(y); }
+function bodySideX(y, rscale){ return bodyRadius(y) * (rscale || 1) * BODY_SX; }
+/* front surface z at a given sideways offset x (for patches, strings, charms hugging the body) */
+function bodySurfZ(y, x, rscale){
+  var rs = rscale || 1, a = bodyRadius(y) * rs * BODY_SX;
+  var k = Math.sqrt(clamp(1 - (x * x) / Math.max(1e-6, a * a), 0, 1));
+  return bodyRadius(y) * rs * BODY_SZ * k + bodyArchZ(y) + bodyChestPuff(y) * k;
+}
+var _bodyMaxR = 0;
+function bodyMaxR(){
+  if(!_bodyMaxR){ for(var y = 0; y <= CAT_TOP; y += 0.01) _bodyMaxR = Math.max(_bodyMaxR, bodyRadius(y)); }
+  return _bodyMaxR;
+}
 function bodyLathe(y0, y1, rscale, steps, lip){
   var pts = [], i, y;
   if(lip) pts.push(new T.Vector2(Math.max(0.001, bodyRadius(y0) * rscale * 0.84), y0));
@@ -1447,7 +1477,22 @@ function bodyLathe(y0, y1, rscale, steps, lip){
     pts.push(new T.Vector2(Math.max(0.0008, bodyRadius(y) * rscale), y));
   }
   if(lip) pts.push(new T.Vector2(Math.max(0.001, bodyRadius(y1) * rscale * 0.84), y1));
-  return new T.LatheGeometry(pts, 48, Math.PI, Math.PI * 2);
+  var geo = new T.LatheGeometry(pts, 48, Math.PI, Math.PI * 2);
+  /* sculpt the lathe into the feline silhouette (elliptical section + arched back + chest) */
+  var pos = geo.attributes.position;
+  for(i = 0; i < pos.count; i++){
+    var vx = pos.getX(i), vy = pos.getY(i), vz = pos.getZ(i);
+    var rr = Math.sqrt(vx * vx + vz * vz);
+    var nz = vz * BODY_SZ + bodyArchZ(vy);
+    if(rr > 1e-6){
+      if(vz < 0) nz -= bodyBackBulge(vy) * Math.pow(-vz / rr, 1.25);
+      else nz += bodyChestPuff(vy) * (vz / rr);
+    }
+    pos.setXYZ(i, vx * BODY_SX, vy, nz);
+  }
+  pos.needsUpdate = true;
+  geo.computeVertexNormals();
+  return geo;
 }
 function earLathe(){
   var pts = [];
@@ -1809,23 +1854,25 @@ function buildCat(pal, catId){
   /* ---- four articulated plush legs (pivot at shoulder / hip, paws on the floor) ----
      Seamless joints: each limb's top is sunk well inside the torso, so no gap can
      open while a leg swings, scratches, kneads, curls or presses the screen. */
-  var LEG_FRONT = { x: 0.215, y: 0.44, z: 0.23 };
-  var LEG_HIND = { x: 0.235, y: 0.40, z: -0.16 };
+  var LEG_FRONT = { x: 0.205, y: 0.46, z: 0.215 };
+  var LEG_HIND = { x: 0.200, y: 0.42, z: -0.150 };
   function mkLeg(sd, hind){
     var g = new T.Group();
     var pv = hind ? LEG_HIND : LEG_FRONT;
     g.position.set(pv.x * sd, pv.y, pv.z);
+    /* longer agile legs: the torso rides higher, paws still rest on the floor */
     var limb = new T.Mesh(EYE_SPH, furLimb);
-    limb.scale.set(hind ? 0.125 : 0.108, hind ? 0.225 : 0.215, hind ? 0.135 : 0.12);
-    limb.position.set(0, hind ? -0.24 : -0.25, 0); g.add(limb);
+    limb.scale.set(hind ? 0.124 : 0.112, 0.29, hind ? 0.130 : 0.120);
+    limb.position.set(0, -0.31, 0); g.add(limb);
+    var pawY = hind ? -0.625 : -0.67;
     var paw = new T.Mesh(EYE_SPH, furPaw);
-    paw.scale.set(hind ? 0.13 : 0.125, 0.095, hind ? 0.165 : 0.16);
-    paw.position.set(0, hind ? -0.485 : -0.525, 0.03); g.add(paw);
-    var pad = new T.Mesh(EYE_SPH, beanM); pad.scale.set(0.042, 0.032, 0.022);
-    pad.position.set(0, hind ? -0.505 : -0.545, 0.17); g.add(pad);
-    [[-0.052, 0.033, 0.178], [0, 0.045, 0.185], [0.052, 0.033, 0.178]].forEach(function(o){
-      var toe = new T.Mesh(EYE_SPH, beanM); toe.scale.set(0.019, 0.022, 0.016);
-      toe.position.set(o[0], (hind ? -0.505 : -0.545) + o[1], o[2]); g.add(toe);
+    paw.scale.set(hind ? 0.126 : 0.120, 0.092, hind ? 0.154 : 0.150);
+    paw.position.set(0, pawY, 0.025); g.add(paw);
+    var pad = new T.Mesh(EYE_SPH, beanM); pad.scale.set(0.040, 0.030, 0.020);
+    pad.position.set(0, pawY - 0.018, 0.158); g.add(pad);
+    [-0.062, -0.021, 0.021, 0.062].forEach(function(ox, i){
+      var toe = new T.Mesh(EYE_SPH, beanM); toe.scale.set(0.017, 0.020, 0.015);
+      toe.position.set(ox, pawY + 0.032 + (i === 1 || i === 2 ? 0.010 : 0), 0.162); g.add(toe);
     });
     return g;
   }
@@ -1836,7 +1883,7 @@ function buildCat(pal, catId){
   /* ---- tail: soft chain curving up behind ---- */
   var tailJoints = [], tailRest = [], tailRestX = [], tailRestZ = [];
   var tParent = new T.Group();
-  tParent.position.set(0.0, 0.24, -0.40);
+  tParent.position.set(0.0, 0.26, -0.33);
   tParent.rotation.set(0.95, 0, 0.22);
   body.add(tParent);
   var tp = tParent;
@@ -1845,7 +1892,7 @@ function buildCat(pal, catId){
     var tj = new T.Group();
     if(ti > 0){ tj.position.set(0, 0, -0.112); tj.rotation.set(-0.20, 0.10, 0); }
     tp.add(tj);
-    var tr = 0.104 - ti * 0.0095;
+    var tr = 0.092 - ti * 0.0080;
     var tgt = furLimb;
     if(catId === 'cheese' && (ti === 2 || ti === 4 || ti === 6)) tgt = new SM({ color: C.dark, roughness: 0.84, metalness: 0.0 });
     else if(catId === 'tuxedo' && ti === 6) tgt = furPaw;
@@ -1923,11 +1970,12 @@ function buildCat(pal, catId){
   /* 4) gold chain with medallion */
   (function(){
     var g = new T.Group();
-    var ring = new T.Mesh(new T.TorusGeometry(0.372, 0.036, 8, 28), goldM);
-    ring.rotation.x = Math.PI / 2 + 0.42; ring.position.set(0, 0.885, 0.02); g.add(ring);
+    var ring = new T.Mesh(new T.TorusGeometry(0.35, 0.034, 8, 28), goldM);
+    ring.rotation.x = Math.PI / 2 + 0.42; ring.position.set(0, 0.90, 0.035); g.add(ring);
+    var my = 0.735;
     var med = new T.Mesh(new T.CylinderGeometry(0.078, 0.078, 0.028, 18), goldM);
-    med.rotation.x = Math.PI / 2 - 0.3; med.position.set(0, 0.735, 0.402); g.add(med);
-    g.add(ball(goldM, 0.03, 0.03, 0.03, 0, 0.795, 0.385));
+    med.rotation.x = Math.PI / 2 - 0.3; med.position.set(0, my, bodyFrontZ(my, 1.02) + 0.012); g.add(med);
+    g.add(ball(goldM, 0.03, 0.03, 0.03, 0, 0.795, bodyFrontZ(0.795, 1.02) + 0.004));
     g.visible = false; body.add(g); acc.chain = g; g.traverse(function(o){ if(o.isMesh) o.castShadow = true; });
   })();
 
@@ -1935,23 +1983,23 @@ function buildCat(pal, catId){
   (function(){
     var g = new T.Group();
     var hoodM = lamb('#FFB8D1'), hoodM2 = lamb('#FF9DBE');
-    var shellGeo = bodyLathe(0.07, 0.985, 1.06, 34, true); ownGeos.push(shellGeo);
+    var shellGeo = bodyLathe(0.10, 0.985, 1.07, 34, true); ownGeos.push(shellGeo);
     var shell = new T.Mesh(shellGeo, new T.MeshLambertMaterial({ color: 0xFFB8D1, side: T.DoubleSide }));
     g.add(shell);
-    var collar = new T.Mesh(new T.TorusGeometry(0.325, 0.072, 12, 30), hoodM2);
-    collar.rotation.x = Math.PI / 2 + 0.10; collar.position.set(0, 0.955, 0.03); g.add(collar);
+    var collar = new T.Mesh(new T.TorusGeometry(0.33, 0.066, 12, 30), hoodM2);
+    collar.rotation.x = Math.PI / 2 + 0.10; collar.position.set(0, 0.955, 0.045); g.add(collar);
     /* hood resting behind the neck */
     var hood = ball(hoodM2, 0.29, 0.20, 0.19, 0, 0.91, -0.30); g.add(hood);
     /* drawstrings */
     var strM = new T.MeshLambertMaterial({ color: 0xFFF8EE });
     [-1, 1].forEach(function(sd){
-      var s = cyl(strM, 0.013, 0.17, 0.013, 0.07 * sd, 0.775, 0.395); s.rotation.x = 0.32; g.add(s);
-      g.add(ball(strM, 0.026, 0.026, 0.026, 0.07 * sd, 0.685, 0.408));
+      var s = cyl(strM, 0.013, 0.17, 0.013, 0.07 * sd, 0.775, bodyFrontZ(0.745, 1.07) + 0.004); s.rotation.x = 0.30; g.add(s);
+      g.add(ball(strM, 0.026, 0.026, 0.026, 0.07 * sd, 0.675, bodyFrontZ(0.69, 1.07) + 0.01));
     });
     /* sleeves ride on the articulated front legs so they follow every step */
     if(!acc.sleeves) acc.sleeves = {};
     [legL, legR].forEach(function(lg){
-      var sl = new T.Mesh(EYE_SPH, hoodM); sl.scale.set(0.142, 0.26, 0.152); sl.position.set(0, -0.24, 0.01); sl.visible = false; lg.add(sl);
+      var sl = new T.Mesh(EYE_SPH, hoodM); sl.scale.set(0.13, 0.31, 0.142); sl.position.set(0, -0.30, 0.012); sl.visible = false; lg.add(sl);
       acc.sleeves.hoodie = (acc.sleeves.hoodie || []).concat([sl]);
     });
     g.visible = false; body.add(g); acc.hoodie = g; g.traverse(function(o){ if(o.isMesh) o.castShadow = true; });
@@ -1974,30 +2022,33 @@ function buildCat(pal, catId){
   (function(){
     var g = new T.Group();
     var bodyM = new T.MeshLambertMaterial({ color: 0xFFF1DC, side: T.DoubleSide });
-    var shellGeo = bodyLathe(0.10, 0.95, 1.08, 34, true); ownGeos.push(shellGeo);
+    var shellGeo = bodyLathe(0.16, 0.95, 1.08, 34, true); ownGeos.push(shellGeo);
     g.add(new T.Mesh(shellGeo, bodyM));
     var blueM = lamb('#2B3F8F'), blueM2 = lamb('#1D2C66'), creamM = lamb('#FFF6E6');
-    var collar = new T.Mesh(new T.TorusGeometry(0.338, 0.078, 12, 30), blueM);
-    collar.rotation.x = Math.PI / 2 + 0.10; collar.position.set(0, 0.952, 0.03); g.add(collar);
-    var collarStripe = new T.Mesh(new T.TorusGeometry(0.338, 0.026, 8, 30), creamM);
-    collarStripe.rotation.x = Math.PI / 2 + 0.10; collarStripe.position.set(0, 0.975, 0.03); g.add(collarStripe);
-    /* snap buttons down the front */
-    for(var b = 0; b < 4; b++) g.add(ball(blueM2, 0.03, 0.03, 0.022, 0, 0.855 - b * 0.165, 0.425 - b * 0.012));
+    var collar = new T.Mesh(new T.TorusGeometry(0.338, 0.074, 12, 30), blueM);
+    collar.rotation.x = Math.PI / 2 + 0.10; collar.position.set(0, 0.952, 0.045); g.add(collar);
+    var collarStripe = new T.Mesh(new T.TorusGeometry(0.345, 0.024, 8, 30), creamM);
+    collarStripe.rotation.x = Math.PI / 2 + 0.10; collarStripe.position.set(0, 0.982, 0.043); g.add(collarStripe);
+    /* snap buttons down the front (sit on the fitted shell surface) */
+    [0.86, 0.695, 0.53, 0.365].forEach(function(by){
+      g.add(ball(blueM2, 0.03, 0.03, 0.022, 0, by, bodyFrontZ(by, 1.08) + 0.008));
+    });
     /* chenille letter patch on the chest */
     var patchM = lamb('#E23D6E');
-    g.add(ball(patchM, 0.056, 0.022, 0.03, -0.112, 0.762, 0.405));
-    g.add(box(0.026, 0.10, 0.03, patchM, -0.145, 0.712, 0.402));
-    g.add(ball(patchM, 0.052, 0.02, 0.028, -0.094, 0.665, 0.412));
+    g.add(ball(patchM, 0.056, 0.022, 0.03, -0.112, 0.762, bodySurfZ(0.762, -0.112, 1.08) + 0.012));
+    g.add(box(0.026, 0.10, 0.03, patchM, -0.145, 0.712, bodySurfZ(0.712, -0.145, 1.08) + 0.010));
+    g.add(ball(patchM, 0.052, 0.02, 0.028, -0.094, 0.665, bodySurfZ(0.665, -0.094, 1.08) + 0.012));
     /* back varsity patch */
-    g.add(box(0.32, 0.28, 0.03, blueM, 0, 0.60, -0.43));
-    g.add(box(0.20, 0.055, 0.02, creamM, 0, 0.64, -0.448));
-    g.add(box(0.055, 0.19, 0.02, creamM, 0, 0.605, -0.448));
+    var bpz = bodyBackZ(0.60, 1.08) - 0.004;
+    g.add(box(0.32, 0.28, 0.03, blueM, 0, 0.60, bpz));
+    g.add(box(0.20, 0.055, 0.02, creamM, 0, 0.64, bpz - 0.018));
+    g.add(box(0.055, 0.19, 0.02, creamM, 0, 0.605, bpz - 0.018));
     /* sleeves + striped cuffs on the front legs */
     if(!acc.sleeves) acc.sleeves = {};
     [legL, legR].forEach(function(lg){
-      var sl = new T.Mesh(EYE_SPH, blueM); sl.scale.set(0.142, 0.245, 0.152); sl.position.set(0, -0.235, 0.008); lg.add(sl);
-      var cuff = new T.Mesh(EYE_SPH, creamM); cuff.scale.set(0.134, 0.05, 0.145); cuff.position.set(0, -0.415, 0.03); lg.add(cuff);
-      var cuffS = new T.Mesh(EYE_SPH, blueM2); cuffS.scale.set(0.136, 0.024, 0.147); cuffS.position.set(0, -0.445, 0.032); lg.add(cuffS);
+      var sl = new T.Mesh(EYE_SPH, blueM); sl.scale.set(0.13, 0.30, 0.145); sl.position.set(0, -0.30, 0.012); lg.add(sl);
+      var cuff = new T.Mesh(EYE_SPH, creamM); cuff.scale.set(0.133, 0.05, 0.148); cuff.position.set(0, -0.545, 0.028); lg.add(cuff);
+      var cuffS = new T.Mesh(EYE_SPH, blueM2); cuffS.scale.set(0.135, 0.024, 0.150); cuffS.position.set(0, -0.578, 0.030); lg.add(cuffS);
       sl.visible = cuff.visible = cuffS.visible = false;
       acc.sleeves.varsity = (acc.sleeves.varsity || []).concat([sl, cuff, cuffS]);
     });
@@ -2009,44 +2060,48 @@ function buildCat(pal, catId){
     var g = new T.Group();
     var velM = lamb('#7A2046'), velM2 = lamb('#5C1634'), satM = lamb('#A62C5C');
     /* cape drape over the back */
-    g.add(ball(velM, 0.55, 0.42, 0.30, 0, 0.56, -0.22));
-    g.add(ball(velM2, 0.51, 0.30, 0.25, 0, 0.32, -0.30));
+    g.add(ball(velM, 0.52, 0.40, 0.30, 0, 0.56, -0.20));
+    g.add(ball(velM2, 0.48, 0.30, 0.25, 0, 0.32, -0.28));
     /* gold-trimmed collar */
-    var collar = new T.Mesh(new T.TorusGeometry(0.345, 0.085, 12, 30), velM);
-    collar.rotation.x = Math.PI / 2 + 0.12; collar.position.set(0, 0.965, 0.03); g.add(collar);
-    var trim = new T.Mesh(new T.TorusGeometry(0.36, 0.022, 8, 30), goldM);
-    trim.rotation.x = Math.PI / 2 + 0.12; trim.position.set(0, 0.94, 0.035); g.add(trim);
+    var collar = new T.Mesh(new T.TorusGeometry(0.345, 0.08, 12, 30), velM);
+    collar.rotation.x = Math.PI / 2 + 0.12; collar.position.set(0, 0.965, 0.045); g.add(collar);
+    var trim = new T.Mesh(new T.TorusGeometry(0.352, 0.022, 8, 30), goldM);
+    trim.rotation.x = Math.PI / 2 + 0.12; trim.position.set(0, 0.94, 0.047); g.add(trim);
     /* big satin bow at the chest */
-    var loopL = ball(satM, 0.145, 0.095, 0.065, -0.135, 0.80, 0.405); loopL.rotation.z = 0.32; g.add(loopL);
-    var loopR = ball(satM, 0.145, 0.095, 0.065, 0.135, 0.80, 0.405); loopR.rotation.z = -0.32; g.add(loopR);
-    g.add(ball(velM2, 0.062, 0.07, 0.07, 0, 0.80, 0.425));
-    var tailL = ball(satM, 0.05, 0.19, 0.045, -0.07, 0.66, 0.435); tailL.rotation.z = 0.22; g.add(tailL);
-    var tailR = ball(satM, 0.05, 0.19, 0.045, 0.07, 0.66, 0.435); tailR.rotation.z = -0.22; g.add(tailR);
-    g.add(ball(goldM, 0.026, 0.026, 0.026, -0.105, 0.545, 0.45));
-    g.add(ball(goldM, 0.026, 0.026, 0.026, 0.105, 0.545, 0.45));
+    var fzB = bodyFrontZ(0.80, 1.02);
+    var loopL = ball(satM, 0.145, 0.095, 0.065, -0.135, 0.80, fzB + 0.03); loopL.rotation.z = 0.32; g.add(loopL);
+    var loopR = ball(satM, 0.145, 0.095, 0.065, 0.135, 0.80, fzB + 0.03); loopR.rotation.z = -0.32; g.add(loopR);
+    g.add(ball(velM2, 0.062, 0.07, 0.07, 0, 0.80, fzB + 0.05));
+    var fzT = bodyFrontZ(0.66, 1.02) + 0.022;
+    var tailL = ball(satM, 0.05, 0.19, 0.045, -0.07, 0.66, fzT); tailL.rotation.z = 0.22; g.add(tailL);
+    var tailR = ball(satM, 0.05, 0.19, 0.045, 0.07, 0.66, fzT); tailR.rotation.z = -0.22; g.add(tailR);
+    g.add(ball(goldM, 0.026, 0.026, 0.026, -0.105, 0.545, bodyFrontZ(0.545, 1.02) + 0.014));
+    g.add(ball(goldM, 0.026, 0.026, 0.026, 0.105, 0.545, bodyFrontZ(0.545, 1.02) + 0.014));
     g.visible = false; body.add(g); acc.velvet = g; g.traverse(function(o){ if(o.isMesh) o.castShadow = true; });
   })();
 
   /* 9) MZ diamond chain necklace — chunky silver links + big ice diamond pendant */
   (function(){
     var g = new T.Group();
-    var ring = new T.Mesh(new T.TorusGeometry(0.372, 0.028, 8, 30), silverM);
-    ring.rotation.x = Math.PI / 2 + 0.42; ring.position.set(0, 0.905, 0.02); g.add(ring);
+    var ring = new T.Mesh(new T.TorusGeometry(0.348, 0.028, 8, 30), silverM);
+    ring.rotation.x = Math.PI / 2 + 0.42; ring.position.set(0, 0.905, 0.035); g.add(ring);
     for(var k = 0; k < 16; k++){
       var a = (k / 16) * Math.PI * 2;
-      var bx = Math.cos(a) * 0.372;
-      var by = 0.905 + Math.sin(a) * 0.372 * (-0.407);
-      var bz = 0.02 + Math.sin(a) * 0.372 * 0.913;
-      g.add(ball(k % 2 ? silverM : iceM, 0.05, 0.05, 0.05, bx, by, bz));
+      var bx = Math.cos(a) * 0.348 * BODY_SX;
+      var by = 0.905 + Math.sin(a) * 0.348 * (-0.407);
+      var bz = 0.035 + Math.sin(a) * 0.348 * 0.913 * BODY_SZ;
+      g.add(ball(k % 2 ? silverM : iceM, 0.048, 0.048, 0.048, bx, by, bz));
     }
-    g.add(ball(silverM, 0.035, 0.035, 0.035, 0, 0.735, 0.385));
+    g.add(ball(silverM, 0.035, 0.035, 0.035, 0, 0.74, bodyFrontZ(0.74, 1.02) + 0.012));
+    var gy = 0.59, gz = bodyFrontZ(gy, 1.02) + 0.05;
     var gem = new T.Mesh(new T.OctahedronGeometry(0.125, 0), iceM);
-    gem.scale.set(0.85, 1.25, 0.55); gem.position.set(0, 0.585, 0.455); g.add(gem);
+    gem.scale.set(0.85, 1.25, 0.55); gem.position.set(0, gy, gz); g.add(gem);
     var gem2 = new T.Mesh(new T.OctahedronGeometry(0.07, 0), whiteM);
-    gem2.scale.set(0.8, 1.1, 0.4); gem2.position.set(0, 0.585, 0.50); g.add(gem2);
+    gem2.scale.set(0.8, 1.1, 0.4); gem2.position.set(0, gy, gz + 0.045); g.add(gem2);
     /* tiny sparkle stars */
-    var sp1 = box(0.095, 0.02, 0.02, whiteM, 0.145, 0.665, 0.43); sp1.rotation.z = 0.6; g.add(sp1);
-    var sp2 = box(0.02, 0.095, 0.02, whiteM, 0.145, 0.665, 0.43); g.add(sp2);
+    var szs = bodySurfZ(0.665, 0.145, 1.02) + 0.022;
+    var sp1 = box(0.095, 0.02, 0.02, whiteM, 0.145, 0.665, szs); sp1.rotation.z = 0.6; g.add(sp1);
+    var sp2 = box(0.02, 0.095, 0.02, whiteM, 0.145, 0.665, szs); g.add(sp2);
     g.visible = false; body.add(g); acc.dchain = g; g.traverse(function(o){ if(o.isMesh) o.castShadow = true; });
   })();
 
@@ -2071,18 +2126,251 @@ function buildCat(pal, catId){
   (function(){
     var g = new T.Group();
     var scM = lamb('#E9C46A'), scM2 = lamb('#D9A441'), scM3 = lamb('#FFF3DC');
-    var wrap = new T.Mesh(new T.TorusGeometry(0.335, 0.11, 12, 28), scM);
-    wrap.rotation.x = Math.PI / 2 + 0.12; wrap.position.set(0, 0.995, 0.03); g.add(wrap);
-    var wrap2 = new T.Mesh(new T.TorusGeometry(0.315, 0.085, 12, 28), scM2);
-    wrap2.rotation.x = Math.PI / 2 + 0.22; wrap2.position.set(0, 1.065, 0.06); g.add(wrap2);
-    var end = new T.Group(); end.position.set(0.185, 0.83, 0.37); end.rotation.set(0.14, 0, -0.12); g.add(end);
+    var wrap = new T.Mesh(new T.TorusGeometry(0.33, 0.105, 12, 28), scM);
+    wrap.rotation.x = Math.PI / 2 + 0.12; wrap.position.set(0, 0.995, 0.04); g.add(wrap);
+    var wrap2 = new T.Mesh(new T.TorusGeometry(0.305, 0.082, 12, 28), scM2);
+    wrap2.rotation.x = Math.PI / 2 + 0.22; wrap2.position.set(0, 1.06, 0.07); g.add(wrap2);
+    var end = new T.Group(); end.position.set(0.185, 0.83, bodySurfZ(0.83, 0.185, 1.0) + 0.02); end.rotation.set(0.14, 0, -0.12); g.add(end);
     end.add(box(0.154, 0.34, 0.06, scM, 0, 0, 0, true, false));
     end.add(box(0.158, 0.05, 0.064, scM3, 0, -0.075, 0.002));
     end.add(box(0.158, 0.05, 0.064, scM3, 0, -0.165, 0.002));
     g.visible = false; body.add(g); acc.scarf = g; g.traverse(function(o){ if(o.isMesh) o.castShadow = true; });
   })();
 
-  /* 12) churu stick prop (visible while feeding) */
+  /* 12) balletcore ribbon bolero + layered tulle skirt (MZ / balletcore) */
+  (function(){
+    var g = new T.Group();
+    var bolM = new T.MeshPhongMaterial({ color: 0xFFB9D6, shininess: 45, specular: 0xFFFFFF });
+    var whiteM2 = lamb('#FFF7FB');
+    var tulleA = new T.MeshLambertMaterial({ color: 0xFFC4DE, side: T.DoubleSide });
+    var tulleB = new T.MeshLambertMaterial({ color: 0xFFE4F1, side: T.DoubleSide });
+    var satM = new T.MeshPhongMaterial({ color: 0xFF74A8, shininess: 90, specular: 0xFFFFFF });
+    /* cropped satin bolero hugging the chest */
+    var shellGeo = bodyLathe(0.70, 0.985, 1.10, 26, true); ownGeos.push(shellGeo);
+    g.add(new T.Mesh(shellGeo, bolM));
+    var hemGeo = bodyLathe(0.685, 0.72, 1.125, 4, true); ownGeos.push(hemGeo);
+    g.add(new T.Mesh(hemGeo, whiteM2));
+    /* layered tulle tutu flaring from the waist (ruffled hem) */
+    function tulle(yTop, yBot, rTop, rBot, mat){
+      var pts = [], N = 9, i, t;
+      for(i = 0; i <= N; i++){
+        t = i / N;
+        pts.push(new T.Vector2(rBot + (rTop - rBot) * Math.pow(t, 1.35), yBot + (yTop - yBot) * t));
+      }
+      var geo = new T.LatheGeometry(pts, 46, Math.PI, Math.PI * 2);
+      var pos = geo.attributes.position;
+      for(var k = 0; k < pos.count; k++){
+        var vx = pos.getX(k), vy = pos.getY(k), vz = pos.getZ(k);
+        var hem = 1 - clamp((vy - yBot) / 0.14, 0, 1);
+        var ang = Math.atan2(vx, vz);
+        var wave = 1 + 0.06 * Math.sin(ang * 12) * hem;
+        pos.setXYZ(k, vx * wave, vy + 0.022 * Math.sin(ang * 12) * hem, vz * wave);
+      }
+      pos.needsUpdate = true; geo.computeVertexNormals();
+      var m = new T.Mesh(geo, mat); return m;
+    }
+    g.add(tulle(0.60, 0.28, 0.39, 0.66, tulleB));
+    g.add(tulle(0.63, 0.40, 0.37, 0.58, tulleA));
+    var bandGeo = bodyLathe(0.585, 0.655, 1.15, 8, true); ownGeos.push(bandGeo);
+    g.add(new T.Mesh(bandGeo, satM));
+    /* satin neck ribbon */
+    var rib = new T.Mesh(new T.TorusGeometry(0.355, 0.028, 10, 30), whiteM2);
+    rib.rotation.x = Math.PI / 2 + 0.10; rib.position.set(0, 0.965, 0.07); g.add(rib);
+    /* chest ribbon bow + trailing satin tails */
+    var fz = bodyFrontZ(0.775, 1.12) + 0.012;
+    var bl = ball(satM, 0.095, 0.062, 0.04, -0.095, 0.78, fz); bl.rotation.z = 0.30; g.add(bl);
+    var br = ball(satM, 0.095, 0.062, 0.04, 0.095, 0.78, fz); br.rotation.z = -0.30; g.add(br);
+    g.add(ball(whiteM2, 0.042, 0.048, 0.048, 0, 0.78, fz + 0.018));
+    var fzt = bodyFrontZ(0.65, 1.12) + 0.03;
+    var tl = ball(satM, 0.034, 0.13, 0.028, -0.05, 0.665, fzt); tl.rotation.z = 0.18; g.add(tl);
+    var tr = ball(satM, 0.034, 0.13, 0.028, 0.05, 0.665, fzt); tr.rotation.z = -0.18; g.add(tr);
+    /* pearl buttons on the bolero */
+    var pearlM0 = new T.MeshPhongMaterial({ color: 0xFFF6EE, shininess: 140, specular: 0xFFFFFF });
+    [0.93, 0.875, 0.82].forEach(function(py){
+      g.add(ball(pearlM0, 0.022, 0.022, 0.018, 0.10, py, bodySurfZ(py, 0.10, 1.10) + 0.008));
+    });
+    /* big ballet bow at the back of the waist */
+    var bz = bodyBackZ(0.60, 1.0) - 0.035;
+    var wl = ball(satM, 0.16, 0.085, 0.05, -0.15, 0.615, bz); wl.rotation.z = 0.26; g.add(wl);
+    var wr = ball(satM, 0.16, 0.085, 0.05, 0.15, 0.615, bz); wr.rotation.z = -0.26; g.add(wr);
+    g.add(ball(whiteM2, 0.055, 0.06, 0.055, 0, 0.61, bz - 0.014));
+    var wl2 = ball(satM, 0.045, 0.19, 0.035, -0.075, 0.45, bz - 0.008); wl2.rotation.z = 0.16; g.add(wl2);
+    var wr2 = ball(satM, 0.045, 0.19, 0.035, 0.075, 0.45, bz - 0.008); wr2.rotation.z = -0.16; g.add(wr2);
+    /* puff-sleeve bolero sleeves on the front legs */
+    if(!acc.sleeves) acc.sleeves = {};
+    [legL, legR].forEach(function(lg){
+      var puff = new T.Mesh(EYE_SPH, bolM); puff.scale.set(0.148, 0.125, 0.155); puff.position.set(0, -0.185, 0.006); lg.add(puff);
+      var sl = new T.Mesh(EYE_SPH, bolM); sl.scale.set(0.118, 0.25, 0.128); sl.position.set(0, -0.355, 0.012); lg.add(sl);
+      var cuff = new T.Mesh(EYE_SPH, whiteM2); cuff.scale.set(0.121, 0.045, 0.131); cuff.position.set(0, -0.50, 0.022); lg.add(cuff);
+      puff.visible = sl.visible = cuff.visible = false;
+      acc.sleeves.ballet = (acc.sleeves.ballet || []).concat([puff, sl, cuff]);
+    });
+    g.visible = false; body.add(g); acc.ballet = g; g.traverse(function(o){ if(o.isMesh) o.castShadow = true; });
+  })();
+
+  /* 13) cropped knit cardigan — baby-blue knit, Peter Pan collar, cherry buttons */
+  (function(){
+    var g = new T.Group();
+    var knitM = lamb('#BFE0FF'), knitM2 = lamb('#9CC8F2'), cherryM = lamb('#F0729A'), snowM = lamb('#FFFDF6');
+    var shellGeo = bodyLathe(0.635, 0.99, 1.10, 28, true); ownGeos.push(shellGeo);
+    g.add(new T.Mesh(shellGeo, knitM));
+    var hemGeo = bodyLathe(0.60, 0.665, 1.135, 6, true); ownGeos.push(hemGeo);
+    g.add(new T.Mesh(hemGeo, knitM2));
+    /* rounded Peter Pan collar flaps */
+    [-1, 1].forEach(function(sd){
+      var cx = 0.118 * sd, cy = 0.93;
+      var flap = ball(snowM, 0.12, 0.05, 0.07, cx, cy, bodySurfZ(cy, cx, 1.13) + 0.006);
+      flap.rotation.set(0.30, 0, -0.30 * sd); g.add(flap);
+    });
+    /* chunky cherry buttons down the front placket */
+    [0.885, 0.81, 0.735, 0.665].forEach(function(by){
+      var bz2 = bodyFrontZ(by, 1.10) + 0.006;
+      g.add(ball(cherryM, 0.034, 0.034, 0.022, 0, by, bz2));
+      g.add(ball(snowM, 0.010, 0.010, 0.008, -0.010, by + 0.009, bz2 + 0.018));
+    });
+    /* little embroidered heart patch on the chest */
+    var hy = 0.825, hx = -0.155, hz = bodySurfZ(hy, hx, 1.10) + 0.006;
+    g.add(ball(cherryM, 0.032, 0.030, 0.015, hx - 0.024, hy + 0.012, hz));
+    g.add(ball(cherryM, 0.032, 0.030, 0.015, hx + 0.024, hy + 0.012, hz));
+    g.add(ball(cherryM, 0.037, 0.042, 0.015, hx, hy - 0.022, hz + 0.001));
+    /* knit sleeves with ribbed cuffs + cuff button */
+    if(!acc.sleeves) acc.sleeves = {};
+    [legL, legR].forEach(function(lg){
+      var sl = new T.Mesh(EYE_SPH, knitM); sl.scale.set(0.13, 0.31, 0.142); sl.position.set(0, -0.30, 0.012); lg.add(sl);
+      var cuff = new T.Mesh(EYE_SPH, knitM2); cuff.scale.set(0.133, 0.05, 0.145); cuff.position.set(0, -0.53, 0.026); lg.add(cuff);
+      var cb = new T.Mesh(EYE_SPH, cherryM); cb.scale.set(0.02, 0.02, 0.014); cb.position.set(0, -0.53, 0.163); lg.add(cb);
+      sl.visible = cuff.visible = cb.visible = false;
+      acc.sleeves.cardigan = (acc.sleeves.cardigan || []).concat([sl, cuff, cb]);
+    });
+    g.visible = false; body.add(g); acc.cardigan = g; g.traverse(function(o){ if(o.isMesh) o.castShadow = true; });
+  })();
+
+  /* 14) Y2K faux-leather crop jacket — espresso moto jacket, shearling collar, chrome zip */
+  (function(){
+    var g = new T.Group();
+    var leaM = new T.MeshPhongMaterial({ color: 0x2B2533, shininess: 52, specular: 0x9A8FAE });
+    var leaM2 = new T.MeshPhongMaterial({ color: 0x1B1722, shininess: 44, specular: 0x6E6480 });
+    var floM = lamb('#FFF4E8'), pinkLn = lamb('#FF8FBF');
+    var shellGeo = bodyLathe(0.56, 0.985, 1.11, 28, true); ownGeos.push(shellGeo);
+    g.add(new T.Mesh(shellGeo, leaM));
+    var hemGeo = bodyLathe(0.535, 0.60, 1.145, 6, true); ownGeos.push(hemGeo);
+    g.add(new T.Mesh(hemGeo, leaM2));
+    /* fluffy shearling collar with a peek of hot-pink lining */
+    var collar = new T.Mesh(new T.TorusGeometry(0.345, 0.074, 12, 30), floM);
+    collar.rotation.x = Math.PI / 2 + 0.10; collar.position.set(0, 0.965, 0.05); g.add(collar);
+    var lining = new T.Mesh(new T.TorusGeometry(0.36, 0.028, 8, 30), pinkLn);
+    lining.rotation.x = Math.PI / 2 + 0.10; lining.position.set(0, 0.925, 0.052); g.add(lining);
+    /* open lapels */
+    [-1, 1].forEach(function(sd){
+      var lap = ball(leaM2, 0.085, 0.14, 0.035, 0.105 * sd, 0.875, bodySurfZ(0.875, 0.105 * sd, 1.13) - 0.002);
+      lap.rotation.set(0.12, 0, 0.42 * sd); g.add(lap);
+    });
+    /* chrome front zipper + pull ring */
+    [0.66, 0.725, 0.79, 0.855].forEach(function(zy){
+      g.add(box(0.024, 0.068, 0.02, chromeM, 0, zy, bodyFrontZ(zy, 1.11) + 0.004, true, false));
+    });
+    var pull = new T.Mesh(new T.TorusGeometry(0.028, 0.009, 8, 14), chromeM);
+    pull.position.set(0, 0.895, bodyFrontZ(0.90, 1.11) + 0.012); pull.rotation.x = 0.25; g.add(pull);
+    /* silver buckles on the cropped hem + studs */
+    [-1, 1].forEach(function(sd){
+      var bx2 = 0.125 * sd, by2 = 0.575;
+      g.add(box(0.075, 0.045, 0.022, silverM, bx2, by2, bodySurfZ(by2, bx2, 1.15) + 0.006, true, false));
+      g.add(box(0.045, 0.022, 0.026, leaM2, bx2, by2, bodySurfZ(by2, bx2, 1.15) + 0.008, true, false));
+      g.add(ball(silverM, 0.018, 0.018, 0.014, 0.20 * sd, 0.80, bodySurfZ(0.80, 0.20 * sd, 1.11) + 0.002));
+    });
+    /* faux-leather sleeves with shearling cuffs + chrome zip */
+    if(!acc.sleeves) acc.sleeves = {};
+    [legL, legR].forEach(function(lg){
+      var sl = new T.Mesh(EYE_SPH, leaM); sl.scale.set(0.135, 0.31, 0.148); sl.position.set(0, -0.30, 0.012); lg.add(sl);
+      var cuff = new T.Mesh(EYE_SPH, floM); cuff.scale.set(0.14, 0.055, 0.153); cuff.position.set(0, -0.535, 0.024); lg.add(cuff);
+      var zip = new T.Mesh(EYE_SPH, chromeM); zip.scale.set(0.016, 0.12, 0.016); zip.position.set(0, -0.40, 0.146); lg.add(zip);
+      sl.visible = cuff.visible = zip.visible = false;
+      acc.sleeves.biker = (acc.sleeves.biker || []).concat([sl, cuff, zip]);
+    });
+    g.visible = false; body.add(g); acc.biker = g; g.traverse(function(o){ if(o.isMesh) o.castShadow = true; });
+  })();
+
+  /* 15) pearl & silver charm necklace — double strand with heart, star & pearl charms */
+  (function(){
+    var g = new T.Group();
+    var pearlM = new T.MeshPhongMaterial({ color: 0xFFF6EE, shininess: 150, specular: 0xFFFFFF });
+    var silverM2 = new T.MeshPhongMaterial({ color: 0xD8DEEA, shininess: 190, specular: 0xFFFFFF });
+    var roseM = new T.MeshPhongMaterial({ color: 0xF7AFC6, shininess: 130, specular: 0xFFF0F6 });
+    function strand(yBack, yFront, rscale, count, rad, mat, altMat, rad2){
+      for(var i = 0; i < count; i++){
+        var a = (i / count) * Math.PI * 2;
+        var t = (1 + Math.cos(a)) / 2;                /* 1 at the front, 0 at the back */
+        var y = yBack - (yBack - yFront) * t;
+        var dirz = Math.cos(a), dirx = Math.sin(a);
+        var rr = bodyRadius(y) * rscale;
+        var px = rr * BODY_SX * dirx;
+        var pz = rr * BODY_SZ * dirz + bodyArchZ(y) + (dirz > 0 ? bodyChestPuff(y) * dirz : -bodyBackBulge(y) * Math.pow(-dirz, 1.25));
+        var alt = altMat && (i % 2);
+        var rs = alt ? rad2 : rad;
+        g.add(ball(alt ? altMat : mat, rs, rs, rs, px, y, pz));
+      }
+    }
+    strand(0.985, 0.785, 1.045, 22, 0.037, pearlM, silverM2, 0.02);
+    strand(0.965, 0.75, 1.065, 30, 0.014, silverM2, null, 0);
+    /* rose-gold heart charm at the centre */
+    var cy = 0.70, cz = bodyFrontZ(cy, 1.06) + 0.03;
+    g.add(ball(roseM, 0.036, 0.036, 0.02, -0.036, cy + 0.02, cz));
+    g.add(ball(roseM, 0.036, 0.036, 0.02, 0.036, cy + 0.02, cz));
+    g.add(ball(roseM, 0.048, 0.055, 0.02, 0, cy - 0.026, cz));
+    g.add(ball(silverM2, 0.014, 0.014, 0.014, 0, cy + 0.056, cz));
+    /* silver star charm + drop pearl on the right */
+    var sx = 0.145, sy = 0.705, sz = bodySurfZ(sy, sx, 1.06) + 0.026;
+    var s1 = box(0.085, 0.022, 0.018, silverM2, sx, sy, sz); s1.rotation.z = 0.5; g.add(s1);
+    var s2 = box(0.085, 0.022, 0.018, silverM2, sx, sy, sz); s2.rotation.z = -0.5; g.add(s2);
+    g.add(ball(pearlM, 0.03, 0.04, 0.03, sx, sy - 0.078, sz));
+    /* double pearl drop on the left */
+    var qx = -0.145, qy = 0.71, qz = bodySurfZ(qy, qx, 1.06) + 0.026;
+    g.add(ball(pearlM, 0.032, 0.032, 0.032, qx, qy, qz));
+    g.add(ball(pearlM, 0.026, 0.026, 0.026, qx + 0.006, qy - 0.052, qz));
+    g.visible = false; body.add(g); acc.pearl = g; g.traverse(function(o){ if(o.isMesh) o.castShadow = true; });
+  })();
+
+  /* 16) balletcore beret — soft pink wool beret tilted on the crown, satin band + side bow */
+  (function(){
+    var g = new T.Group();
+    var berM = new T.MeshLambertMaterial({ color: 0xFFAFCB });
+    var berM2 = lamb('#F0649A'), berM3 = lamb('#FFF3F8');
+    g.position.set(0, 0.398, 0.022); g.rotation.set(0.16, 0, -0.20);
+    var crown = new T.Mesh(EYE_SPH, berM); crown.scale.set(0.44, 0.13, 0.40); crown.position.set(0, 0.015, 0); g.add(crown);
+    var top = new T.Mesh(EYE_SPH, berM); top.scale.set(0.31, 0.10, 0.28); top.position.set(0, 0.066, -0.01); g.add(top);
+    var band = new T.Mesh(new T.TorusGeometry(0.33, 0.044, 10, 30), berM2);
+    band.rotation.x = Math.PI / 2; band.scale.set(1, 0.88, 1); band.position.set(0, -0.068, 0); g.add(band);
+    var stalk = cyl(berM2, 0.016, 0.06, 0.016, 0, 0.165, -0.01); g.add(stalk);
+    /* little satin bow + pearl pin at the front-right rim */
+    var bl = ball(berM2, 0.065, 0.05, 0.03, 0.245, 0.012, 0.262); bl.rotation.set(0.2, 0, 0.40); g.add(bl);
+    var br = ball(berM2, 0.065, 0.05, 0.03, 0.335, -0.022, 0.212); br.rotation.set(0.2, 0, -0.35); g.add(br);
+    g.add(ball(berM3, 0.03, 0.03, 0.03, 0.292, -0.006, 0.262));
+    g.visible = false; headG.add(g); acc.beret = g; g.traverse(function(o){ if(o.isMesh) o.castShadow = true; });
+  })();
+
+  /* 17) Y2K star cap — lilac dome cap, pink curved brim, embroidered star + silver ring */
+  (function(){
+    var g = new T.Group();
+    var capM = new T.MeshLambertMaterial({ color: 0xCBB7FF });
+    var brimM = new T.MeshLambertMaterial({ color: 0xFFB6D9, side: T.DoubleSide });
+    var starM = lamb('#FFF7FD'), trimM = lamb('#FF74A8');
+    var domeGeo = new T.SphereGeometry(1, 26, 14, 0, Math.PI * 2, 0, Math.PI * 0.56); ownGeos.push(domeGeo);
+    g.position.set(0, 0.20, -0.03); g.rotation.set(-0.10, 0, 0.06);
+    var dome = new T.Mesh(domeGeo, capM); dome.scale.set(0.43, 0.30, 0.41); g.add(dome);
+    var band = new T.Mesh(new T.TorusGeometry(0.43, 0.035, 10, 30), trimM);
+    band.rotation.x = Math.PI / 2; band.scale.set(1, 0.95, 1); band.position.set(0, 0.012, 0); g.add(band);
+    /* curved brim at the front */
+    var brim = new T.Mesh(EYE_SPH, brimM); brim.scale.set(0.37, 0.028, 0.26); brim.position.set(0, 0.035, 0.40); brim.rotation.x = 0.16; g.add(brim);
+    var brim2 = new T.Mesh(EYE_SPH, brimM); brim2.scale.set(0.31, 0.026, 0.20); brim2.position.set(0, 0.018, 0.36); brim2.rotation.x = 0.10; g.add(brim2);
+    /* Y2K star patch on the front of the dome */
+    var s1 = box(0.13, 0.034, 0.02, starM, 0, 0.205, 0.392); s1.rotation.z = 0.62; g.add(s1);
+    var s2 = box(0.13, 0.034, 0.02, starM, 0, 0.205, 0.392); s2.rotation.z = -0.62; g.add(s2);
+    /* silver top button */
+    var topBtn = new T.Mesh(EYE_SPH, silverM); topBtn.scale.set(0.045, 0.03, 0.045); topBtn.position.set(0, 0.315, 0); g.add(topBtn);
+    g.visible = false; headG.add(g); acc.cap = g; g.traverse(function(o){ if(o.isMesh) o.castShadow = true; });
+  })();
+
+  /* 18) churu stick prop (visible while feeding) */
   var churu = new T.Group(); churu.position.set(0.02, 0.99, 0.60); churu.rotation.x = 0.42;
   churu.add(box(0.085, 0.085, 0.34, lamb('#FF8F3F'), 0, 0, 0));
   churu.add(box(0.087, 0.087, 0.09, lamb('#FFF8EC'), 0, 0, 0.2));
@@ -2092,7 +2380,7 @@ function buildCat(pal, catId){
   /* invisible forgiving hit proxy for tap-to-pet */
   var proxyMat = new T.MeshBasicMaterial({ visible: false });
   var proxy = new T.Mesh(SPH, proxyMat);
-  proxy.scale.set(0.95, 1.0, 0.86); proxy.position.set(0, 0.86, 0.05);
+  proxy.scale.set(0.80, 1.08, 0.80); proxy.position.set(0, 0.98, 0.05);
   root.add(proxy);
 
   shadeAll(body, true, false);
@@ -2545,7 +2833,7 @@ function updateCat(t, dt){
   var sxz = (1 + br * 0.4) * (1 - A.squash * 0.55);
   var jx = petting ? Math.sin(t * 66) * 0.006 : 0;
   c.body.scale.set(sxz, sy, sxz);
-  c.body.position.set(0, BODY_LIFT - 0.13 * lie - 0.11 * munch + bob + 0.012 * st - 0.02 * press, 0);
+  c.body.position.set(0, BODY_LIFT - 0.24 * lie - 0.20 * munch + bob + 0.012 * st - 0.02 * press, 0);
   c.root.position.set(nav.x + jx, nav.y + hopY + 0.03 * sk + 0.015 * st + 0.04 * happyP * Math.abs(Math.sin(t * 10)), nav.z + lungeZ + 0.02 * st + 0.04 * press);
   c.root.rotation.y = spinY + nav.rot + Math.sin(t * 0.5) * 0.035 * (1 - nav.moving);
   /* body lean (scratch) · forward bow (stretch / munch / paw-press) */
@@ -2917,7 +3205,8 @@ function setCat(def, accSet){
 }
 
 var ACC_MAP = { ribbon: 'bow', sunglasses: 'glasses', headphones: 'headphones', chain: 'chain', hoodie: 'hoodie', crown: 'crown',
-  varsity: 'varsity', velvet: 'velvet', diamondchain: 'dchain', royal: 'royal', scarf: 'scarf' };
+  varsity: 'varsity', velvet: 'velvet', diamondchain: 'dchain', royal: 'royal', scarf: 'scarf',
+  ballet: 'ballet', cardigan: 'cardigan', y2kbiker: 'biker', pearl: 'pearl', beret: 'beret', cap: 'cap' };
 function setAcc(set){
   if(!R.cat) return;
   var has = function(k){ return !!(set && (typeof set.has === 'function' ? set.has(k) : set[k])); };
@@ -2929,8 +3218,9 @@ function setAcc(set){
   /* outfit sleeves are attached to the front legs so they move with every step */
   var sl = R.cat.acc.sleeves;
   if(sl){
-    ['hoodie', 'varsity'].forEach(function(k){
-      var arr = sl[k] || [], on = has(k);
+    var SLEEVE_KEYS = { hoodie: 'hoodie', varsity: 'varsity', ballet: 'ballet', cardigan: 'cardigan', biker: 'y2kbiker' };
+    Object.keys(SLEEVE_KEYS).forEach(function(k){
+      var arr = sl[k] || [], on = has(SLEEVE_KEYS[k]);
       for(var i = 0; i < arr.length; i++) arr[i].visible = on;
     });
   }
@@ -3129,24 +3419,48 @@ function buildOverlays(){
     m.renderOrder = 60; zg.add(m); zs.push(m);
   });
   R.zzz = { group: zg, sprites: zs };
-  /* big adorable paw in camera space for the screen paw-press (냥발 꾸욱) */
+  /* big adorable 4-toe paw in camera space for the screen paw-press (냥발 꾸욱)
+     palm + four distinct rounded fur toes fanning across the top, four pink toe beans
+     and a heart-shaped main pad nestled on the underside facing the viewer */
   S.add(R.camera);
   var pg = new T.Group(); pg.visible = false; R.camera.add(pg);
   var furPawM = new T.MeshStandardMaterial({ color: 0xFFF4E8, roughness: 0.82, metalness: 0 });
+  var furPawM2 = new T.MeshStandardMaterial({ color: 0xFFF9F1, roughness: 0.8, metalness: 0 });
   var beanM2 = new T.MeshStandardMaterial({ color: 0xFF9FBF, roughness: 0.5, metalness: 0 });
+  var beanHiM = new T.MeshBasicMaterial({ color: 0xFFFFFF, transparent: true, opacity: 0.85 });
   var limbM = new T.MeshStandardMaterial({ color: 0xFFEAD9, roughness: 0.85, metalness: 0 });
-  var arm = new T.Mesh(EYE_SPH, limbM); arm.scale.set(0.22, 0.46, 0.2); arm.position.set(0.2, -0.42, -0.08); arm.rotation.z = -0.55; pg.add(arm);
-  var paw = new T.Mesh(EYE_SPH, furPawM); paw.scale.set(0.34, 0.31, 0.17); pg.add(paw);
-  var pad = new T.Mesh(EYE_SPH, beanM2); pad.scale.set(0.115, 0.10, 0.05); pad.position.set(0.0, -0.045, 0.145); pg.add(pad);
-  [[-0.155, 0.085, 0.138], [0.0, 0.15, 0.14], [0.155, 0.085, 0.138]].forEach(function(p){
-    var toe = new T.Mesh(EYE_SPH, beanM2); toe.scale.set(0.068, 0.078, 0.04); toe.position.set(p[0], p[1], p[2]); pg.add(toe);
+  /* forearm coming in from the upper right, tucked behind the paw */
+  var arm = new T.Mesh(EYE_SPH, limbM); arm.scale.set(0.21, 0.46, 0.17); arm.position.set(0.23, -0.46, -0.10); arm.rotation.z = -0.50; pg.add(arm);
+  var wrist = new T.Mesh(EYE_SPH, limbM); wrist.scale.set(0.19, 0.24, 0.15); wrist.position.set(0.115, -0.34, -0.05); wrist.rotation.z = -0.35; pg.add(wrist);
+  /* palm */
+  var palm = new T.Mesh(EYE_SPH, furPawM); palm.scale.set(0.29, 0.25, 0.155); palm.position.set(0, -0.08, 0); pg.add(palm);
+  /* four rounded fur toes fanning across the top of the paw */
+  var TOES = [
+    { x: -0.255, y: 0.128, rx: 0.090, ry: 0.110, rz: 0.108, rot: 0.42 },
+    { x: -0.095, y: 0.222, rx: 0.098, ry: 0.122, rz: 0.112, rot: 0.15 },
+    { x: 0.095, y: 0.222, rx: 0.098, ry: 0.122, rz: 0.112, rot: -0.15 },
+    { x: 0.255, y: 0.128, rx: 0.090, ry: 0.110, rz: 0.108, rot: -0.42 }
+  ];
+  TOES.forEach(function(td){
+    var toe = new T.Mesh(EYE_SPH, furPawM2);
+    toe.scale.set(td.rx, td.ry, td.rz); toe.position.set(td.x, td.y, 0.0); toe.rotation.z = td.rot; pg.add(toe);
+    /* pink toe bean on the underside of each toe */
+    var bean = new T.Mesh(EYE_SPH, beanM2);
+    bean.scale.set(0.046, 0.060, 0.032); bean.position.set(td.x * 0.98, td.y - 0.012, 0.086); bean.rotation.z = td.rot; pg.add(bean);
+    var hi = new T.Mesh(EYE_SPH, beanHiM);
+    hi.scale.set(0.017, 0.020, 0.010); hi.position.set(td.x * 0.98 - 0.015, td.y + 0.008, 0.114); hi.rotation.z = td.rot + 0.5; pg.add(hi);
   });
+  /* main heart-shaped pad: two upper lobes + a soft lower point */
+  pg.add((function(){ var m = new T.Mesh(EYE_SPH, beanM2); m.scale.set(0.066, 0.064, 0.042); m.position.set(-0.062, -0.030, 0.140); return m; })());
+  pg.add((function(){ var m = new T.Mesh(EYE_SPH, beanM2); m.scale.set(0.066, 0.064, 0.042); m.position.set(0.062, -0.030, 0.140); return m; })());
+  pg.add((function(){ var m = new T.Mesh(EYE_SPH, beanM2); m.scale.set(0.078, 0.120, 0.042); m.position.set(0, -0.118, 0.138); return m; })());
+  var padHi = new T.Mesh(EYE_SPH, beanHiM); padHi.scale.set(0.034, 0.020, 0.012); padHi.position.set(-0.052, -0.034, 0.176); padHi.rotation.z = -0.55; pg.add(padHi);
   R.pressPaw = pg;
   /* glassy fading paw-print over the stage */
   try {
     var host = R.canvas.parentNode || document.body;
     var st = document.createElement('style');
-    st.textContent = '.fx-pawprint{position:absolute;left:50%;top:48%;width:58%;max-width:250px;aspect-ratio:1;transform:translate(-50%,-50%) scale(.4) rotate(-8deg);opacity:0;pointer-events:none;z-index:7;filter:drop-shadow(0 0 14px rgba(255,255,255,.9));}' +
+    st.textContent = '.fx-pawprint{position:absolute;left:50%;top:47%;width:64%;max-width:270px;aspect-ratio:1;transform:translate(-50%,-50%) scale(.4) rotate(-8deg);opacity:0;pointer-events:none;z-index:7;filter:drop-shadow(0 0 14px rgba(255,255,255,.95));}' +
       '.fx-pawprint svg{width:100%;height:100%;display:block;}' +
       '.fx-pawprint.on{animation:fxPawPrint 2.3s cubic-bezier(.22,1.4,.36,1) forwards;}' +
       '@keyframes fxPawPrint{0%{opacity:0;transform:translate(-50%,-50%) scale(.45) rotate(-14deg);}10%{opacity:.96;transform:translate(-50%,-50%) scale(1.08) rotate(-5deg);}22%{opacity:.85;transform:translate(-50%,-50%) scale(1) rotate(-8deg);}70%{opacity:.55;transform:translate(-50%,-50%) scale(1.02) rotate(-8deg);}100%{opacity:0;transform:translate(-50%,-50%) scale(1.14) rotate(-8deg);}}';
@@ -3155,16 +3469,24 @@ function buildOverlays(){
     el.className = 'fx-pawprint';
     el.setAttribute('aria-hidden', 'true');
     el.innerHTML = '<svg viewBox="0 0 120 120">' +
-      '<g fill="rgba(255,255,255,.30)" stroke="rgba(255,255,255,.95)" stroke-width="4">' +
-      '<ellipse cx="60" cy="80" rx="27" ry="23"/><ellipse cx="29" cy="50" rx="11" ry="14" transform="rotate(-18 29 50)"/>' +
-      '<ellipse cx="49" cy="34" rx="11" ry="15"/><ellipse cx="71" cy="34" rx="11" ry="15" transform="rotate(6 71 34)"/>' +
-      '<ellipse cx="91" cy="50" rx="11" ry="14" transform="rotate(18 91 50)"/></g>' +
-      '<g fill="rgba(255,143,188,.62)">' +
-      '<ellipse cx="60" cy="81" rx="18" ry="15"/><ellipse cx="29" cy="51" rx="7" ry="9" transform="rotate(-18 29 51)"/>' +
-      '<ellipse cx="49" cy="35" rx="7" ry="10"/><ellipse cx="71" cy="35" rx="7" ry="10" transform="rotate(6 71 35)"/>' +
-      '<ellipse cx="91" cy="51" rx="7" ry="9" transform="rotate(18 91 51)"/></g>' +
-      '<ellipse cx="51" cy="74" rx="7" ry="4" fill="rgba(255,255,255,.85)"/>' +
-      '<ellipse cx="43" cy="29" rx="3" ry="4" fill="rgba(255,255,255,.9)"/>' +
+      '<defs><linearGradient id="fxpawPink" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0" stop-color="#FFD1E3"/><stop offset="1" stop-color="#FF8FBC"/></linearGradient></defs>' +
+      '<g fill="rgba(255,255,255,.34)" stroke="rgba(255,255,255,.97)" stroke-width="3.6" stroke-linejoin="round">' +
+      '<ellipse cx="26" cy="52" rx="10.5" ry="13.5" transform="rotate(-22 26 52)"/>' +
+      '<ellipse cx="47" cy="33" rx="11" ry="14.5" transform="rotate(-6 47 33)"/>' +
+      '<ellipse cx="73" cy="33" rx="11" ry="14.5" transform="rotate(6 73 33)"/>' +
+      '<ellipse cx="94" cy="52" rx="10.5" ry="13.5" transform="rotate(22 94 52)"/>' +
+      '<path d="M60 96 C43 84 34 74 34 63 C34 54 41 48 49 48 C54.5 48 58.5 51 60 55 C61.5 51 65.5 48 71 48 C79 48 86 54 86 63 C86 74 77 84 60 96 Z"/></g>' +
+      '<g fill="url(#fxpawPink)" opacity=".84">' +
+      '<ellipse cx="26" cy="52.5" rx="6" ry="8.5" transform="rotate(-22 26 52.5)"/>' +
+      '<ellipse cx="47" cy="34" rx="6.5" ry="9" transform="rotate(-6 47 34)"/>' +
+      '<ellipse cx="73" cy="34" rx="6.5" ry="9" transform="rotate(6 73 34)"/>' +
+      '<ellipse cx="94" cy="52.5" rx="6" ry="8.5" transform="rotate(22 94 52.5)"/>' +
+      '<path d="M60 90 C47 80 40 72 40 63.5 C40 57 45 53 50.5 53 C55 53 58 55.5 60 59 C62 55.5 65 53 69.5 53 C75 53 80 57 80 63.5 C80 72 73 80 60 90 Z"/></g>' +
+      '<g fill="rgba(255,255,255,.9)">' +
+      '<ellipse cx="49" cy="59" rx="4" ry="2.4" transform="rotate(-35 49 59)"/>' +
+      '<ellipse cx="42" cy="29" rx="2.2" ry="3.2" transform="rotate(-8 42 29)"/>' +
+      '<ellipse cx="68" cy="29" rx="2.2" ry="3.2" transform="rotate(8 68 29)"/></g>' +
     '</svg>';
     host.appendChild(el);
     R.pawEl = el;
@@ -3251,6 +3573,9 @@ function state(){
     pawPressPending: !!A.press.pending,
     pawPressCount: A.press.count,
     legs: 4,
+    body: { lift: BODY_LIFT, maxR: +bodyMaxR().toFixed(3), top: CAT_TOP, sx: BODY_SX, sz: BODY_SZ },
+    pawPressToes: 4,
+    pawPressPads: 1,
     nav: { x: +A.nav.x.toFixed(2), y: +A.nav.y.toFixed(2), z: +A.nav.z.toFixed(2), rot: +A.nav.rot.toFixed(2) },
     auto: {
       mode: A.auto.mode || '', side: A.auto.side,
@@ -3408,7 +3733,31 @@ var ACCS = [
   {id:'royal', emoji:'👑', price:8, cur:'gem', tag:'limited',
     name:{ko:'로열 크라운', en:'Royal Crown'},
     desc:{ko:'벨벳 캡 + 보석 6개, 진짜 왕의 품격', en:'velvet cap, six jewels. actual royalty.'},
-    tryLine:{ko:'집사, 무릎 꿇고 이 크라운을 올려라냥 👑', en:'kneel, butler. this crown was made for me.'}}
+    tryLine:{ko:'집사, 무릎 꿇고 이 크라운을 올려라냥 👑', en:'kneel, butler. this crown was made for me.'}},
+  {id:'ballet', emoji:'🩰', price:6, cur:'gem', tag:'new',
+    name:{ko:'발레코어 리본 볼레로', en:'Balletcore Ribbon Bolero'},
+    desc:{ko:'크롭 새틴 볼레로 + 레이어드 튤 스커트, 발레코어 감성', en:'cropped satin bolero + layered tulle skirt. balletcore it-girl.'},
+    tryLine:{ko:'발레코어 입으니까 발끝까지 우아하다냥 🩰', en:'balletcore on = pointe-shoe princess. twirl for me.'}},
+  {id:'cardigan', emoji:'🧶', price:75, cur:'coin', tag:'new',
+    name:{ko:'크롭 니트 가디건', en:'Cropped Knit Cardigan'},
+    desc:{ko:'베이비 블루 니트 + 피터팬 칼라, 체리 단추 포인트', en:'baby-blue knit, Peter Pan collar, cherry buttons'},
+    tryLine:{ko:'포근하다냥… 니트는 계절 상관없이 진리다', en:'cozy-core. knit is always in season, bestie.'}},
+  {id:'y2kbiker', emoji:'🏍️', price:7, cur:'gem', tag:'limited',
+    name:{ko:'Y2K 레더 크롭 재킷', en:'Y2K Faux-Leather Crop Jacket'},
+    desc:{ko:'에스프레소 레더 + 크롬 지퍼 + 양털 칼라, 한정판', en:'espresso faux leather, chrome zip, shearling collar. limited.'},
+    tryLine:{ko:'레더 재킷 입으니까 냥스타 보스 각 나온다냥 🏍️', en:'biker-chic? more like biker-boss. get it.'}},
+  {id:'pearl', emoji:'🦪', price:85, cur:'coin', tag:'new',
+    name:{ko:'펄 & 실버 참 목걸이', en:'Pearl & Silver Charm Necklace'},
+    desc:{ko:'두 줄 펄 + 실버 체인, 하트·별·진주 참 장식', en:'double pearl strand + silver chain with heart, star & pearl charms'},
+    tryLine:{ko:'펄은 기본이지… 집사, 이건 사줘야 한다냥', en:'pearls are a personality, not an accessory. you know what to do.'}},
+  {id:'beret', emoji:'🥐', price:60, cur:'coin', tag:'new',
+    name:{ko:'발레코어 베레모', en:'Balletcore Beret'},
+    desc:{ko:'소프트 핑크 베레모 + 새틴 밴드, 옆쪽 미니 리본', en:'soft pink beret, satin band, tiny side bow'},
+    tryLine:{ko:'파리지엥 감성 완성… 베레모 하나로 끝났다냥', en:'french-girl filter: on. beret really does everything.'}},
+  {id:'cap', emoji:'🧢', price:65, cur:'coin', tag:'popular',
+    name:{ko:'Y2K 스타 캡', en:'Y2K Star Cap'},
+    desc:{ko:'라일락 돔 캡 + 핑크 브림, 스타 자수 포인트', en:'lilac dome cap, pink curved brim, star patch'},
+    tryLine:{ko:'스타 캡 쓰고 갓생 아우라 2배 됐다냥 ⭐', en:'star cap = instant main character energy. buy it.'}}
 ];
 var FORTUNES = [
   {color:'#FFE066', ko:{head:'오늘의 기운: "알람 5개 맞춰놓고 전부 끈"급', body:'의지는 충분한데 침대가 너무 강력해요. 오후 3시 이후 중요한 결정은 미루고, 고양이한테 츄르부터 주세요. 그게 오늘의 정답입니다.', lucky:'아이스 아메리카노', color:'버터 옐로'},
@@ -5171,8 +5520,28 @@ function openPhoto(){
   SFX.pop();
 }
 
+/* the photo canvas can lose its 2D context under memory pressure (low-memory phones /
+   long sessions). A lost context silently swallows every draw, so swap in a fresh canvas. */
+function freshPhotoCanvas(){
+  var cv = $('#photoCanvas');
+  if(!cv) return null;
+  var c = null;
+  try{ c = cv.getContext('2d'); }catch(e){}
+  if(c && c.isContextLost && c.isContextLost()){
+    try{
+      var fresh = cv.cloneNode(false);
+      fresh.removeAttribute('data-ready');
+      fresh.dataset.ready = '0';
+      cv.parentNode.replaceChild(fresh, cv);
+      return fresh;
+    }catch(e){}
+  }
+  return cv;
+}
 function renderPhotoCard(){
-  var cv = $('#photoCanvas'), ctx = cv.getContext('2d');
+  var cv = freshPhotoCanvas();
+  if(!cv) return Promise.resolve();
+  var ctx = cv.getContext('2d');
   var stageBox = $('#photoStage'), loadEl = $('#photoLoading');
   photoState.ready = false;
   cv.dataset.ready = '0';
@@ -5186,6 +5555,10 @@ function renderPhotoCard(){
   return Promise.all(poses.map(function(p, i){
     return svgToImage(catSvg(cat.id, {acc: acc, pose: p, uid: uidBase + '_' + i}));
   })).catch(function(){ return []; }).then(function(imgs){
+    /* context may have been dropped while the pose images decoded */
+    if(ctx.isContextLost && ctx.isContextLost()){
+      cv = freshPhotoCanvas(); ctx = cv ? cv.getContext('2d') : ctx;
+    }
     try{ drawPhotoCard(ctx, cv, cat, imgs); }catch(e){}
     return new Promise(function(resolve){
       try{
