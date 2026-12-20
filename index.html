@@ -1392,8 +1392,8 @@ function buildLights(){
    - soft matte-velvet MeshStandardMaterial (roughness 0.82, metalness 0)
    ---------------------------------------------------------------------- */
 var CAT_TOP = 1.17;                       /* lathe torso height (body-local y, scaled by TORSO_SY) */
-var TORSO_SY = 0.72;                      /* compact real-cat torso & short neck scale */
-var BODY_LIFT = 0.44;                     /* higher torso base for visibly longer, agile cat legs */
+var TORSO_SY = 0.56;                      /* compact chubby-cute kitten torso (no visible neck) */
+var BODY_LIFT = 0.34;                     /* sturdy kitten leg height above floor */
 var HEAD_SX = 0.52, HEAD_SY = 0.455, HEAD_SZ = 0.50;
 var EAR_BASE = 0.20;                      /* resting ear tilt (rad) */
 var EYE_SPH = null;
@@ -1765,14 +1765,14 @@ function buildCat(pal, catId){
   var body = new T.Group(); body.position.y = BODY_LIFT; root.add(body);
   var ownGeos = [];
 
-  /* one seamless compact cat torso (scaled vertically so neck is short & natural) */
-  var torsoGroup = new T.Group(); torsoGroup.scale.set(1, TORSO_SY, 1); body.add(torsoGroup);
+  /* compact kitten torso (no long neck — head tucks right onto the chest!) */
+  var torsoGroup = new T.Group(); torsoGroup.scale.set(1.04, TORSO_SY, 1.04); body.add(torsoGroup);
   var bodyGeo = bodyLathe(0, CAT_TOP, 1, 38, false); ownGeos.push(bodyGeo);
   torsoGroup.add(new T.Mesh(bodyGeo, furBody));
 
-  /* mochi head sitting naturally on the shoulders — no long meerkat neck */
-  var headPivot = new T.Group(); headPivot.position.set(0, 0.68, 0.06); body.add(headPivot);
-  var headG = new T.Group(); headG.position.set(0, 0.12, 0); headPivot.add(headG);
+  /* mochi head nestled right onto the kitten chest — zero visible neck */
+  var headPivot = new T.Group(); headPivot.position.set(0, 0.52, 0.07); body.add(headPivot);
+  var headG = new T.Group(); headG.position.set(0, 0.10, 0); headPivot.add(headG);
   var headGeo = new T.SphereGeometry(1, 40, 28); ownGeos.push(headGeo);
   var headMesh = new T.Mesh(headGeo, furHead);
   headMesh.scale.set(HEAD_SX, HEAD_SY, HEAD_SZ);
@@ -1853,26 +1853,26 @@ function buildCat(pal, catId){
   }
   [-1, 0, 1].forEach(function(k){ headG.add(mkWhisk(-1, k)); headG.add(mkWhisk(1, k)); });
 
-  /* ---- four articulated plush legs (longer slender cat legs, paws on the floor) ---- */
-  var LEG_FRONT = { x: 0.185, y: 0.34, z: 0.205 };
-  var LEG_HIND = { x: 0.185, y: 0.31, z: -0.155 };
+  /* ---- four sturdy kitten legs (paws planted cleanly on floor y=0) ---- */
+  var LEG_FRONT = { x: 0.19, y: 0.28, z: 0.205 };
+  var LEG_HIND = { x: 0.19, y: 0.26, z: -0.155 };
   function mkLeg(sd, hind){
     var g = new T.Group();
     var pv = hind ? LEG_HIND : LEG_FRONT;
     g.position.set(pv.x * sd, pv.y, pv.z);
-    /* longer slender cat legs: torso rides at BODY_LIFT 0.44, paws rest on floor y=0 */
+    /* sturdy kitten legs: BODY_LIFT 0.34 + 0.28 - 0.535 - 0.085 = 0.00 */
     var limb = new T.Mesh(EYE_SPH, furLimb);
-    limb.scale.set(hind ? 0.105 : 0.095, 0.36, hind ? 0.112 : 0.102);
-    limb.position.set(0, -0.34, 0); g.add(limb);
-    var pawY = hind ? -0.665 : -0.695;
+    limb.scale.set(hind ? 0.116 : 0.108, 0.27, hind ? 0.122 : 0.114);
+    limb.position.set(0, -0.26, 0); g.add(limb);
+    var pawY = hind ? -0.515 : -0.535;
     var paw = new T.Mesh(EYE_SPH, furPaw);
-    paw.scale.set(hind ? 0.118 : 0.112, 0.088, hind ? 0.148 : 0.144);
+    paw.scale.set(hind ? 0.122 : 0.118, 0.088, hind ? 0.150 : 0.146);
     paw.position.set(0, pawY, 0.025); g.add(paw);
     var pad = new T.Mesh(EYE_SPH, beanM); pad.scale.set(0.038, 0.028, 0.018);
-    pad.position.set(0, pawY - 0.016, 0.152); g.add(pad);
+    pad.position.set(0, pawY - 0.016, 0.154); g.add(pad);
     [-0.058, -0.020, 0.020, 0.058].forEach(function(ox, i){
       var toe = new T.Mesh(EYE_SPH, beanM); toe.scale.set(0.016, 0.019, 0.014);
-      toe.position.set(ox, pawY + 0.030 + (i === 1 || i === 2 ? 0.010 : 0), 0.156); g.add(toe);
+      toe.position.set(ox, pawY + 0.030 + (i === 1 || i === 2 ? 0.010 : 0), 0.158); g.add(toe);
     });
     return g;
   }
@@ -1883,7 +1883,7 @@ function buildCat(pal, catId){
   /* ---- tail: soft chain curving up behind ---- */
   var tailJoints = [], tailRest = [], tailRestX = [], tailRestZ = [];
   var tParent = new T.Group();
-  tParent.position.set(0.0, 0.19, -0.33);
+  tParent.position.set(0.0, 0.15, -0.33);
   tParent.rotation.set(0.95, 0, 0.22);
   body.add(tParent);
   var tp = tParent;
