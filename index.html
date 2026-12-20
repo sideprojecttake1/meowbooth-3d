@@ -1391,8 +1391,9 @@ function buildLights(){
    - glossy dark kawaii eyes with crisp white catchlights, painted blush + w smile
    - soft matte-velvet MeshStandardMaterial (roughness 0.82, metalness 0)
    ---------------------------------------------------------------------- */
-var CAT_TOP = 1.17;                       /* lathe torso height (body-local y) */
-var BODY_LIFT = 0.30;                     /* torso base height above the floor when standing on its 4 legs */
+var CAT_TOP = 1.17;                       /* lathe torso height (body-local y, scaled by TORSO_SY) */
+var TORSO_SY = 0.72;                      /* compact real-cat torso & short neck scale */
+var BODY_LIFT = 0.44;                     /* higher torso base for visibly longer, agile cat legs */
 var HEAD_SX = 0.52, HEAD_SY = 0.455, HEAD_SZ = 0.50;
 var EAR_BASE = 0.20;                      /* resting ear tilt (rad) */
 var EYE_SPH = null;
@@ -1764,13 +1765,14 @@ function buildCat(pal, catId){
   var body = new T.Group(); body.position.y = BODY_LIFT; root.add(body);
   var ownGeos = [];
 
-  /* one seamless pear-shaped torso — no chest ball, no belly patch, no pinched neck */
+  /* one seamless compact cat torso (scaled vertically so neck is short & natural) */
+  var torsoGroup = new T.Group(); torsoGroup.scale.set(1, TORSO_SY, 1); body.add(torsoGroup);
   var bodyGeo = bodyLathe(0, CAT_TOP, 1, 38, false); ownGeos.push(bodyGeo);
-  body.add(new T.Mesh(bodyGeo, furBody));
+  torsoGroup.add(new T.Mesh(bodyGeo, furBody));
 
-  /* mochi head sunk well into the neck (head sphere centered at body-local y 1.12, z 0.06) */
-  var headPivot = new T.Group(); headPivot.position.set(0, 0.98, 0.06); body.add(headPivot);
-  var headG = new T.Group(); headG.position.set(0, 0.14, 0); headPivot.add(headG);
+  /* mochi head sitting naturally on the shoulders — no long meerkat neck */
+  var headPivot = new T.Group(); headPivot.position.set(0, 0.68, 0.06); body.add(headPivot);
+  var headG = new T.Group(); headG.position.set(0, 0.12, 0); headPivot.add(headG);
   var headGeo = new T.SphereGeometry(1, 40, 28); ownGeos.push(headGeo);
   var headMesh = new T.Mesh(headGeo, furHead);
   headMesh.scale.set(HEAD_SX, HEAD_SY, HEAD_SZ);
@@ -1851,28 +1853,26 @@ function buildCat(pal, catId){
   }
   [-1, 0, 1].forEach(function(k){ headG.add(mkWhisk(-1, k)); headG.add(mkWhisk(1, k)); });
 
-  /* ---- four articulated plush legs (pivot at shoulder / hip, paws on the floor) ----
-     Seamless joints: each limb's top is sunk well inside the torso, so no gap can
-     open while a leg swings, scratches, kneads, curls or presses the screen. */
-  var LEG_FRONT = { x: 0.205, y: 0.46, z: 0.215 };
-  var LEG_HIND = { x: 0.200, y: 0.42, z: -0.150 };
+  /* ---- four articulated plush legs (longer slender cat legs, paws on the floor) ---- */
+  var LEG_FRONT = { x: 0.185, y: 0.34, z: 0.205 };
+  var LEG_HIND = { x: 0.185, y: 0.31, z: -0.155 };
   function mkLeg(sd, hind){
     var g = new T.Group();
     var pv = hind ? LEG_HIND : LEG_FRONT;
     g.position.set(pv.x * sd, pv.y, pv.z);
-    /* longer agile legs: the torso rides higher, paws still rest on the floor */
+    /* longer slender cat legs: torso rides at BODY_LIFT 0.44, paws rest on floor y=0 */
     var limb = new T.Mesh(EYE_SPH, furLimb);
-    limb.scale.set(hind ? 0.124 : 0.112, 0.29, hind ? 0.130 : 0.120);
-    limb.position.set(0, -0.31, 0); g.add(limb);
-    var pawY = hind ? -0.625 : -0.67;
+    limb.scale.set(hind ? 0.105 : 0.095, 0.36, hind ? 0.112 : 0.102);
+    limb.position.set(0, -0.34, 0); g.add(limb);
+    var pawY = hind ? -0.665 : -0.695;
     var paw = new T.Mesh(EYE_SPH, furPaw);
-    paw.scale.set(hind ? 0.126 : 0.120, 0.092, hind ? 0.154 : 0.150);
+    paw.scale.set(hind ? 0.118 : 0.112, 0.088, hind ? 0.148 : 0.144);
     paw.position.set(0, pawY, 0.025); g.add(paw);
-    var pad = new T.Mesh(EYE_SPH, beanM); pad.scale.set(0.040, 0.030, 0.020);
-    pad.position.set(0, pawY - 0.018, 0.158); g.add(pad);
-    [-0.062, -0.021, 0.021, 0.062].forEach(function(ox, i){
-      var toe = new T.Mesh(EYE_SPH, beanM); toe.scale.set(0.017, 0.020, 0.015);
-      toe.position.set(ox, pawY + 0.032 + (i === 1 || i === 2 ? 0.010 : 0), 0.162); g.add(toe);
+    var pad = new T.Mesh(EYE_SPH, beanM); pad.scale.set(0.038, 0.028, 0.018);
+    pad.position.set(0, pawY - 0.016, 0.152); g.add(pad);
+    [-0.058, -0.020, 0.020, 0.058].forEach(function(ox, i){
+      var toe = new T.Mesh(EYE_SPH, beanM); toe.scale.set(0.016, 0.019, 0.014);
+      toe.position.set(ox, pawY + 0.030 + (i === 1 || i === 2 ? 0.010 : 0), 0.156); g.add(toe);
     });
     return g;
   }
@@ -1883,7 +1883,7 @@ function buildCat(pal, catId){
   /* ---- tail: soft chain curving up behind ---- */
   var tailJoints = [], tailRest = [], tailRestX = [], tailRestZ = [];
   var tParent = new T.Group();
-  tParent.position.set(0.0, 0.26, -0.33);
+  tParent.position.set(0.0, 0.19, -0.33);
   tParent.rotation.set(0.95, 0, 0.22);
   body.add(tParent);
   var tp = tParent;
@@ -1976,7 +1976,7 @@ function buildCat(pal, catId){
     var med = new T.Mesh(new T.CylinderGeometry(0.078, 0.078, 0.028, 18), goldM);
     med.rotation.x = Math.PI / 2 - 0.3; med.position.set(0, my, bodyFrontZ(my, 1.02) + 0.012); g.add(med);
     g.add(ball(goldM, 0.03, 0.03, 0.03, 0, 0.795, bodyFrontZ(0.795, 1.02) + 0.004));
-    g.visible = false; body.add(g); acc.chain = g; g.traverse(function(o){ if(o.isMesh) o.castShadow = true; });
+    g.visible = false; torsoGroup.add(g); acc.chain = g; g.traverse(function(o){ if(o.isMesh) o.castShadow = true; });
   })();
 
   /* 5) cozy hoodie (pink) — a soft shell following the torso */
@@ -2002,7 +2002,7 @@ function buildCat(pal, catId){
       var sl = new T.Mesh(EYE_SPH, hoodM); sl.scale.set(0.13, 0.31, 0.142); sl.position.set(0, -0.30, 0.012); sl.visible = false; lg.add(sl);
       acc.sleeves.hoodie = (acc.sleeves.hoodie || []).concat([sl]);
     });
-    g.visible = false; body.add(g); acc.hoodie = g; g.traverse(function(o){ if(o.isMesh) o.castShadow = true; });
+    g.visible = false; torsoGroup.add(g); acc.hoodie = g; g.traverse(function(o){ if(o.isMesh) o.castShadow = true; });
   })();
 
   /* 6) tiny gold crown sitting on the crown of the head */
@@ -2052,7 +2052,7 @@ function buildCat(pal, catId){
       sl.visible = cuff.visible = cuffS.visible = false;
       acc.sleeves.varsity = (acc.sleeves.varsity || []).concat([sl, cuff, cuffS]);
     });
-    g.visible = false; body.add(g); acc.varsity = g; g.traverse(function(o){ if(o.isMesh) o.castShadow = true; });
+    g.visible = false; torsoGroup.add(g); acc.varsity = g; g.traverse(function(o){ if(o.isMesh) o.castShadow = true; });
   })();
 
   /* 8) lovely velvet cape + bow — wine velvet cape draped behind, satin bow at the collar */
@@ -2077,7 +2077,7 @@ function buildCat(pal, catId){
     var tailR = ball(satM, 0.05, 0.19, 0.045, 0.07, 0.66, fzT); tailR.rotation.z = -0.22; g.add(tailR);
     g.add(ball(goldM, 0.026, 0.026, 0.026, -0.105, 0.545, bodyFrontZ(0.545, 1.02) + 0.014));
     g.add(ball(goldM, 0.026, 0.026, 0.026, 0.105, 0.545, bodyFrontZ(0.545, 1.02) + 0.014));
-    g.visible = false; body.add(g); acc.velvet = g; g.traverse(function(o){ if(o.isMesh) o.castShadow = true; });
+    g.visible = false; torsoGroup.add(g); acc.velvet = g; g.traverse(function(o){ if(o.isMesh) o.castShadow = true; });
   })();
 
   /* 9) MZ diamond chain necklace — chunky silver links + big ice diamond pendant */
@@ -2102,7 +2102,7 @@ function buildCat(pal, catId){
     var szs = bodySurfZ(0.665, 0.145, 1.02) + 0.022;
     var sp1 = box(0.095, 0.02, 0.02, whiteM, 0.145, 0.665, szs); sp1.rotation.z = 0.6; g.add(sp1);
     var sp2 = box(0.02, 0.095, 0.02, whiteM, 0.145, 0.665, szs); g.add(sp2);
-    g.visible = false; body.add(g); acc.dchain = g; g.traverse(function(o){ if(o.isMesh) o.castShadow = true; });
+    g.visible = false; torsoGroup.add(g); acc.dchain = g; g.traverse(function(o){ if(o.isMesh) o.castShadow = true; });
   })();
 
   /* 10) royal crown — tall gold crown with velvet cap, jewels & pearls */
@@ -2134,7 +2134,7 @@ function buildCat(pal, catId){
     end.add(box(0.154, 0.34, 0.06, scM, 0, 0, 0, true, false));
     end.add(box(0.158, 0.05, 0.064, scM3, 0, -0.075, 0.002));
     end.add(box(0.158, 0.05, 0.064, scM3, 0, -0.165, 0.002));
-    g.visible = false; body.add(g); acc.scarf = g; g.traverse(function(o){ if(o.isMesh) o.castShadow = true; });
+    g.visible = false; torsoGroup.add(g); acc.scarf = g; g.traverse(function(o){ if(o.isMesh) o.castShadow = true; });
   })();
 
   /* 12) balletcore ribbon bolero + layered tulle skirt (MZ / balletcore) */
@@ -2205,7 +2205,7 @@ function buildCat(pal, catId){
       puff.visible = sl.visible = cuff.visible = false;
       acc.sleeves.ballet = (acc.sleeves.ballet || []).concat([puff, sl, cuff]);
     });
-    g.visible = false; body.add(g); acc.ballet = g; g.traverse(function(o){ if(o.isMesh) o.castShadow = true; });
+    g.visible = false; torsoGroup.add(g); acc.ballet = g; g.traverse(function(o){ if(o.isMesh) o.castShadow = true; });
   })();
 
   /* 13) cropped knit cardigan — baby-blue knit, Peter Pan collar, cherry buttons */
@@ -2242,7 +2242,7 @@ function buildCat(pal, catId){
       sl.visible = cuff.visible = cb.visible = false;
       acc.sleeves.cardigan = (acc.sleeves.cardigan || []).concat([sl, cuff, cb]);
     });
-    g.visible = false; body.add(g); acc.cardigan = g; g.traverse(function(o){ if(o.isMesh) o.castShadow = true; });
+    g.visible = false; torsoGroup.add(g); acc.cardigan = g; g.traverse(function(o){ if(o.isMesh) o.castShadow = true; });
   })();
 
   /* 14) Y2K faux-leather crop jacket — espresso moto jacket, shearling collar, chrome zip */
@@ -2287,7 +2287,7 @@ function buildCat(pal, catId){
       sl.visible = cuff.visible = zip.visible = false;
       acc.sleeves.biker = (acc.sleeves.biker || []).concat([sl, cuff, zip]);
     });
-    g.visible = false; body.add(g); acc.biker = g; g.traverse(function(o){ if(o.isMesh) o.castShadow = true; });
+    g.visible = false; torsoGroup.add(g); acc.biker = g; g.traverse(function(o){ if(o.isMesh) o.castShadow = true; });
   })();
 
   /* 15) pearl & silver charm necklace — double strand with heart, star & pearl charms */
@@ -2327,7 +2327,7 @@ function buildCat(pal, catId){
     var qx = -0.145, qy = 0.71, qz = bodySurfZ(qy, qx, 1.06) + 0.026;
     g.add(ball(pearlM, 0.032, 0.032, 0.032, qx, qy, qz));
     g.add(ball(pearlM, 0.026, 0.026, 0.026, qx + 0.006, qy - 0.052, qz));
-    g.visible = false; body.add(g); acc.pearl = g; g.traverse(function(o){ if(o.isMesh) o.castShadow = true; });
+    g.visible = false; torsoGroup.add(g); acc.pearl = g; g.traverse(function(o){ if(o.isMesh) o.castShadow = true; });
   })();
 
   /* 16) balletcore beret — soft pink wool beret tilted on the crown, satin band + side bow */
