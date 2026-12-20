@@ -661,6 +661,13 @@ button:focus-visible, a:focus-visible, input:focus-visible{outline:3px solid var
           <div class="cat-zone">
             <span id="catFallback" class="cat-fallback" hidden></span>
             <button type="button" id="petBtn" class="pet-btn" aria-label="고양이 쓰다듬기"><svg class="pet-ico" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="15.8" rx="5.2" ry="4.4"/><ellipse cx="5.1" cy="10.6" rx="2.4" ry="3.0" transform="rotate(-22 5.1 10.6)"/><ellipse cx="9.4" cy="6.5" rx="2.4" ry="3.1" transform="rotate(-8 9.4 6.5)"/><ellipse cx="14.6" cy="6.5" rx="2.4" ry="3.1" transform="rotate(8 14.6 6.5)"/><ellipse cx="18.9" cy="10.6" rx="2.4" ry="3.0" transform="rotate(22 18.9 10.6)"/></svg><span data-i18n="petBtn">쓰다듬기</span></button>
+            <div id="litterWrap" style="position:absolute;left:12px;bottom:34px;z-index:8;display:flex;gap:6px;align-items:center;">
+              <button type="button" id="litterHoldBtn" style="position:relative;overflow:hidden;border:2px solid #1C1726;border-radius:999px;background:#FFF8EC;padding:6px 11px;font:700 11px/1.2 Pretendard,sans-serif;color:#1C1726;box-shadow:0 3px 0 #1C1726;">
+                <span id="litterProg" style="position:absolute;left:0;top:0;bottom:0;width:0%;background:rgba(125,224,210,.55);pointer-events:none;"></span>
+                <span id="litterLbl" style="position:relative;">🧹 화장실 깨끗</span>
+              </button>
+              <button type="button" id="litterCoinBtn" hidden style="border:2px solid #1C1726;border-radius:999px;background:#FFE066;padding:6px 10px;font:700 11px/1.2 Pretendard,sans-serif;color:#1C1726;box-shadow:0 3px 0 #1C1726;">🪙 15 즉시</button>
+            </div>
           </div>
           <div class="stage-foot">
             <span class="hint">👆 <span data-i18n="hintPet">드래그로 방을 둘러보고, 고양이를 콕! 찌르면 반응해요</span></span>
@@ -995,7 +1002,8 @@ var SPOTS = {
   rug:   { x: 0.00,  y: 0.00, z: 0.15,  rot: 0.00,  rest: '',      dur: null },
   bed:   { x: -1.45, y: 0.17, z: -0.78, rot: 0.55,  rest: 'nap',   dur: [11, 16] },
   bowl:  { x: 0.82,  y: 0.00, z: 0.18,  rot: 0.00,  rest: 'munch', dur: [4.5, 6.5] },
-  tower: { x: 1.35,  y: 1.21, z: -0.95, rot: -0.28, rest: 'perch', dur: [8, 12] }
+  tower: { x: 1.35,  y: 1.21, z: -0.95, rot: -0.28, rest: 'perch', dur: [8, 12] },
+  litter:{ x: -2.35, y: 0.22, z: 1.35,  rot: 0.42,  rest: 'litter',dur: [4.2, 4.6] }
 };
 var TOWER_BASE = { x: 0.95, y: 0, z: -0.35 };
 var WALK_SPEED = 0.95, TURN_RATE = 9;
@@ -1293,7 +1301,7 @@ function buildRoom(){
   /* ---- floor props ---- */
   /* cat bed (pink donut) */
   var bed = new T.Group(); bed.position.set(-1.45, 0, -0.8); S.add(bed);
-  var bedMat = lamb('#F5A6BC');
+  var bedMat = lamb('#F5A6BC'); R.bedMat = bedMat;
   var bedBase = new T.Mesh(new T.CylinderGeometry(0.68, 0.74, 0.15, 24), bedMat); bedBase.position.y = 0.08; bedBase.castShadow = true; bedBase.receiveShadow = true; bed.add(bedBase);
   var bedRim = new T.Mesh(new T.TorusGeometry(0.57, 0.155, 12, 26), bedMat); bedRim.rotation.x = Math.PI / 2; bedRim.position.y = 0.2; bedRim.castShadow = true; bed.add(bedRim);
   var bedIn = new T.Mesh(new T.CylinderGeometry(0.48, 0.48, 0.1, 24), lamb('#FFF3DC')); bedIn.position.y = 0.17; bedIn.receiveShadow = true; bed.add(bedIn);
@@ -1303,12 +1311,32 @@ function buildRoom(){
   var pBase = new T.Mesh(new T.CylinderGeometry(0.4, 0.45, 0.1, 22), lamb('#C99765')); pBase.position.y = 0.05; pBase.castShadow = true; pBase.receiveShadow = true; post.add(pBase);
   var pCol = new T.Mesh(new T.CylinderGeometry(0.11, 0.11, 0.97, 14), new T.MeshLambertMaterial({ map: ropeTexture() })); pCol.position.y = 0.58; pCol.castShadow = true; post.add(pCol);
   var pTop = new T.Mesh(new T.CylinderGeometry(0.42, 0.46, 0.09, 26), lamb('#F6E3C8')); pTop.position.y = 1.105; pTop.castShadow = true; pTop.receiveShadow = true; post.add(pTop);
-  var pCush = new T.Mesh(new T.CylinderGeometry(0.33, 0.36, 0.06, 24), lamb('#B9E3C6')); pCush.position.y = 1.178; pCush.receiveShadow = true; post.add(pCush);
+  var pCushMat = lamb('#B9E3C6'); R.pCushMat = pCushMat;
+  var pCush = new T.Mesh(new T.CylinderGeometry(0.33, 0.36, 0.06, 24), pCushMat); pCush.position.y = 1.178; pCush.receiveShadow = true; post.add(pCush);
   var pCushRim = new T.Mesh(new T.TorusGeometry(0.34, 0.045, 8, 26), lamb('#8FD1B0')); pCushRim.rotation.x = Math.PI / 2; pCushRim.position.y = 1.192; post.add(pCushRim);
   var pom = new T.Group(); pom.position.set(0.46, 1.08, 0.06); post.add(pom);
   var pStr = new T.Mesh(new T.CylinderGeometry(0.008, 0.008, 0.36, 6), lamb('#FFF8EC')); pStr.position.y = -0.18; pom.add(pStr);
-  var pBall = ball(lamb('#FF8FBC'), 0.08, 0.08, 0.08, 0, -0.4, 0); pBall.castShadow = true; pom.add(pBall);
+  var pBallMat = lamb('#FF8FBC'); R.pBallMat = pBallMat;
+  var pBall = ball(pBallMat, 0.08, 0.08, 0.08, 0, -0.4, 0); pBall.castShadow = true; pom.add(pBall);
   R.pom = pom;
+
+  /* 3D litter box (standard tray + dirty clumps + upgradable Smart Auto-Scoop Robot dome) */
+  var lBox = new T.Group(); lBox.position.set(-2.35, 0, 1.35); lBox.rotation.y = 0.42; S.add(lBox);
+  var lTrayM = lamb('#A8D8EA');
+  var lTray = box(0.95, 0.22, 0.72, lTrayM, 0, 0.11, 0, true, true); lBox.add(lTray);
+  var lSand = box(0.84, 0.08, 0.62, lamb('#F3E5C8'), 0, 0.19, 0, false, true); lBox.add(lSand);
+  var lRim = box(0.99, 0.05, 0.76, lamb('#FFFFFF'), 0, 0.23, 0, true, false); lBox.add(lRim);
+  var clumps = new T.Group(); clumps.visible = false; lBox.add(clumps);
+  var clumpM = lamb('#9C7A54');
+  [[-0.18, 0.25, 0.08], [0.14, 0.25, -0.10], [0.02, 0.25, 0.14]].forEach(function(cp){
+    clumps.add(ball(clumpM, 0.065, 0.045, 0.065, cp[0], cp[1], cp[2]));
+  });
+  var robotDome = new T.Group(); robotDome.visible = false; lBox.add(robotDome);
+  var rShell = new T.Mesh(new T.SphereGeometry(0.42, 20, 14), new T.MeshStandardMaterial({ color: 0xFFFFFF, roughness: 0.25, metalness: 0.1 }));
+  rShell.position.set(0, 0.44, -0.02); rShell.scale.set(1.08, 1.0, 0.92); rShell.castShadow = true; robotDome.add(rShell);
+  var rGold = new T.Mesh(new T.TorusGeometry(0.24, 0.032, 8, 22), new T.MeshStandardMaterial({ color: 0xFFD23F, emissive: 0xAA7810, emissiveIntensity: 0.35, roughness: 0.3 }));
+  rGold.position.set(0, 0.44, 0.34); robotDome.add(rGold);
+  R.litter = { group: lBox, clumps: clumps, robotDome: robotDome };
 
   /* potted plant back-right */
   var plant = new T.Group(); plant.position.set(2.85, 0, -2.3); S.add(plant);
@@ -2436,7 +2464,7 @@ function buildCat(pal, catId){
 
   root.position.set(0, 0, 0.15);
   return {
-    root: root, body: body, headPivot: headPivot, headG: headG,
+    root: root, body: body, torsoGroup: torsoGroup, headPivot: headPivot, headG: headG,
     eyeL: eyeL, eyeR: eyeR, earL: earL, earR: earR,
     legL: legL, legR: legR, hindL: hindL, hindR: hindR,
     tailJoints: tailJoints, tailRest: tailRest,
@@ -2702,6 +2730,7 @@ function updateRoam(t, dt){
     if(t >= roam.until){
       /* sleepy heads wake up softly first (eyes open, zzZ fades) before trotting off */
       if(roam.rest === 'nap' && A.b.lie > 0.3 && nav.moving < 0.1) roam.waking = true;
+      if(roam.rest === 'litter' && R.opts && R.opts.onLitterUsed){ try{ R.opts.onLitterUsed(); }catch(e){} }
       if(!roam.waking) travelHome(t);
     }
   }
@@ -2710,21 +2739,21 @@ function updateRoam(t, dt){
     var feedAge = t - A.feedT0;
     if(!A.auto.mode && !A.press.pending && !A.hop && !A.pose && driversSettled() && nav.moving < 0.2 &&
        !(feedAge >= 0 && feedAge < A.feedDur + 0.3) && t > A.petUntil + 0.4 && t > A.happyUntil + 0.2){
-      var order = ['bed', 'bowl', 'tower'];
+      var order = ['bed', 'bowl', 'litter', 'tower'];
       roam.cycle = (roam.cycle + 1) % order.length;
       goSpot(t, order[roam.cycle]);
     }
   }
-  /* random happy moment: high mood occasionally brings the cat over for a screen paw-press */
+  /* rare happy moment: very high mood occasionally brings a calm paw-press */
   if(roam.phase === 'idle' && roam.spot === 'rug' && dt > 0 && R.opts && typeof R.opts.getMood === 'function' &&
      !A.press.pending && !A.press.active && !A.auto.mode && !A.hop && !A.pose && nav.moving < 0.2 && driversSettled()){
-    if(A.press.nextBot < 0) A.press.nextBot = t + 10;
+    if(A.press.nextBot < 0) A.press.nextBot = t + 38;
     if(t >= A.press.nextBot){
       var mv = 70; try{ mv = R.opts.getMood(); }catch(e){}
-      if(mv >= 80 && t > A.petUntil + 0.5 && t > A.happyUntil + 0.3){
-        if(requestPawPress(t + 0.2)) A.press.nextBot = t + 26 + Math.random() * 14;
+      if(mv >= 94 && t > A.petUntil + 0.5 && t > A.happyUntil + 0.3){
+        if(requestPawPress(t + 0.2)) A.press.nextBot = t + 55 + Math.random() * 25;
       } else {
-        A.press.nextBot = t + 6;
+        A.press.nextBot = t + 14;
       }
     }
   }
@@ -2880,8 +2909,22 @@ function updateCat(t, dt){
   var sy = (1 + br) * (1 + A.squash + (hopActive ? 0.035 : 0));
   var sxz = (1 + br * 0.4) * (1 - A.squash * 0.55);
   var jx = petting ? Math.sin(t * 66) * 0.006 : 0;
+  var litProg = (A.roam.phase === 'rest' && A.roam.rest === 'litter') ? clamp((t - (A.roam.until - 4.4)) / 4.4, 0, 1) : 0;
+  var litCrouch = (litProg > 0 && litProg < 0.62) ? 1 : 0;
+  var litKick = (litProg >= 0.62) ? Math.sin(t * 20) : 0;
+  A.litCrouch = damp(A.litCrouch || 0, litCrouch, 8, dt);
+  var lc = A.litCrouch;
+  /* default polite sitting pose when idle on the rug; blends smoothly to 0 when walking */
+  var sitTarget = (nav.moving < 0.08 && !hopActive && lie < 0.05 && munch < 0.05 && st < 0.05 && press < 0.05 && lc < 0.05 && A.roam.spot === 'rug') ? 1 : 0;
+  A.sitK = damp(A.sitK || 0, sitTarget, 6.5, dt);
+  var sit = A.sitK;
+  if(c.torsoGroup){
+    c.torsoGroup.rotation.x = (Math.PI / 2 - 0.14) - 0.60 * sit;
+    c.torsoGroup.position.set(0, 0.16 - 0.04 * sit, -0.48 + 0.14 * sit);
+  }
+  c.headPivot.position.set(0, 0.32 + 0.22 * sit, 0.46 - 0.14 * sit);
   c.body.scale.set(sxz, sy, sxz);
-  c.body.position.set(0, BODY_LIFT - 0.24 * lie - 0.20 * munch + bob + 0.012 * st - 0.02 * press, 0);
+  c.body.position.set(0, BODY_LIFT - 0.06 * sit - 0.24 * lie - 0.20 * munch - 0.16 * lc + bob + 0.012 * st - 0.02 * press, 0);
   c.root.position.set(nav.x + jx, nav.y + hopY + 0.03 * sk + 0.015 * st + 0.04 * happyP * Math.abs(Math.sin(t * 10)), nav.z + lungeZ + 0.02 * st + 0.04 * press);
   c.root.rotation.y = spinY + nav.rot + Math.sin(t * 0.5) * 0.035 * (1 - nav.moving);
   /* body lean (scratch) · forward bow (stretch / munch / paw-press) */
@@ -2968,10 +3011,10 @@ function updateCat(t, dt){
   if(gSide < 0){ glx = gx; glz = gz; } else { grx = gx; grz = -gz; }
   var prx = -1.26 * press - 0.10 * A.press.imp * press;
   if(A.press.side > 0){ grx += prx; grz += -0.14 * press; } else { glx += prx; glz += 0.14 * press; }
-  c.legL.rotation.set(swing + kneadLx + stretchX + glx + 1.25 * lie, 0, glz);
-  c.legR.rotation.set(-swing + kneadRx + stretchX + grx + 1.25 * lie, 0, grz);
-  c.hindL.rotation.set(-swing - 1.05 * lie + 0.12 * munch, 0, 0);
-  c.hindR.rotation.set(swing - 1.05 * lie + 0.12 * munch, 0, 0);
+  c.legL.rotation.set(swing + kneadLx + stretchX + glx + 1.25 * lie + 0.04 * sit, 0, glz);
+  c.legR.rotation.set(-swing + kneadRx + stretchX + grx + 1.25 * lie + 0.04 * sit, 0, grz);
+  c.hindL.rotation.set(-swing - 1.05 * lie - 1.12 * sit + 0.12 * munch + (litProg >= 0.62 ? 0.55 * Math.max(0, litKick) : -0.45 * lc), 0, -0.22 * sit);
+  c.hindR.rotation.set(swing - 1.05 * lie - 1.12 * sit + 0.12 * munch + (litProg >= 0.62 ? 0.55 * Math.max(0, -litKick) : -0.45 * lc), 0, 0.22 * sit);
   /* scratch: raise the hind paw on sSide up to the cheek and kick rapidly */
   if(sk > 0.001){
     var hA = sSide > 0 ? c.hindR : c.hindL;
@@ -3474,7 +3517,7 @@ function buildOverlays(){
   var pg = new T.Group(); pg.visible = false; R.camera.add(pg);
   var furPawM = new T.MeshStandardMaterial({ color: 0xFFF4E8, roughness: 0.82, metalness: 0 });
   var furPawM2 = new T.MeshStandardMaterial({ color: 0xFFF9F1, roughness: 0.8, metalness: 0 });
-  var beanM2 = new T.MeshStandardMaterial({ color: 0xFF9FBF, roughness: 0.5, metalness: 0 });
+  var beanM2 = new T.MeshStandardMaterial({ color: 0xFFB6D2, roughness: 0.45, metalness: 0 });
   var beanHiM = new T.MeshBasicMaterial({ color: 0xFFFFFF, transparent: true, opacity: 0.85 });
   var limbM = new T.MeshStandardMaterial({ color: 0xFFEAD9, roughness: 0.85, metalness: 0 });
   /* forearm coming in from the upper right, tucked behind the paw */
@@ -3498,12 +3541,9 @@ function buildOverlays(){
     var hi = new T.Mesh(EYE_SPH, beanHiM);
     hi.scale.set(0.015, 0.020, 0.010); hi.position.set(td.x * 0.96 - 0.013, td.y + 0.014, 0.118); hi.rotation.z = td.rot + 0.4; pg.add(hi);
   });
-  /* real cat metacarpal main pad: soft rounded triangle (apex up, cozy wide base) */
-  pg.add((function(){ var m = new T.Mesh(EYE_SPH, beanM2); m.scale.set(0.072, 0.064, 0.038); m.position.set(0, -0.022, 0.144); return m; })());
-  pg.add((function(){ var m = new T.Mesh(EYE_SPH, beanM2); m.scale.set(0.066, 0.056, 0.038); m.position.set(-0.058, -0.088, 0.142); return m; })());
-  pg.add((function(){ var m = new T.Mesh(EYE_SPH, beanM2); m.scale.set(0.066, 0.056, 0.038); m.position.set(0.058, -0.088, 0.142); return m; })());
-  pg.add((function(){ var m = new T.Mesh(EYE_SPH, beanM2); m.scale.set(0.096, 0.064, 0.038); m.position.set(0, -0.072, 0.144); return m; })());
-  var padHi = new T.Mesh(EYE_SPH, beanHiM); padHi.scale.set(0.028, 0.018, 0.010); padHi.position.set(-0.022, -0.030, 0.178); padHi.rotation.z = -0.35; pg.add(padHi);
+  /* one single clean big soft-pink main pad + 4 neat baby-pink oval toe pads above it */
+  pg.add((function(){ var m = new T.Mesh(EYE_SPH, beanM2); m.scale.set(0.108, 0.088, 0.042); m.position.set(0, -0.065, 0.146); return m; })());
+  var padHi = new T.Mesh(EYE_SPH, beanHiM); padHi.scale.set(0.032, 0.020, 0.010); padHi.position.set(-0.028, -0.036, 0.184); padHi.rotation.z = -0.35; pg.add(padHi);
   R.pressPaw = pg;
   /* glassy fading paw-print over the stage */
   try {
@@ -3519,19 +3559,19 @@ function buildOverlays(){
     el.setAttribute('aria-hidden', 'true');
     el.innerHTML = '<svg viewBox="0 0 120 120">' +
       '<defs><linearGradient id="fxpawPink" x1="0" y1="0" x2="0" y2="1">' +
-      '<stop offset="0" stop-color="#FFD1E3"/><stop offset="1" stop-color="#FF8FBC"/></linearGradient></defs>' +
+      '<stop offset="0" stop-color="#FFD8E8"/><stop offset="1" stop-color="#FFA6C9"/></linearGradient></defs>' +
       '<g fill="rgba(255,255,255,.34)" stroke="rgba(255,255,255,.97)" stroke-width="3.6" stroke-linejoin="round">' +
       '<ellipse cx="26" cy="54" rx="10" ry="13.5" transform="rotate(-22 26 54)"/>' +
       '<ellipse cx="47" cy="35" rx="10.5" ry="14.5" transform="rotate(-6 47 35)"/>' +
       '<ellipse cx="73" cy="35" rx="10.5" ry="14.5" transform="rotate(6 73 35)"/>' +
       '<ellipse cx="94" cy="54" rx="10" ry="13.5" transform="rotate(22 94 54)"/>' +
-      '<path d="M60 53 C72 53 84 68 85 79 C86 88 79 93 70 91 C65 90 62 88 60 88 C58 88 55 90 50 91 C41 93 34 88 35 79 C36 68 48 53 60 53 Z"/></g>' +
-      '<g fill="url(#fxpawPink)" opacity=".86">' +
-      '<ellipse cx="26" cy="54" rx="6" ry="9" transform="rotate(-22 26 54)"/>' +
-      '<ellipse cx="47" cy="35" rx="6.5" ry="9.5" transform="rotate(-6 47 35)"/>' +
-      '<ellipse cx="73" cy="35" rx="6.5" ry="9.5" transform="rotate(6 73 35)"/>' +
-      '<ellipse cx="94" cy="54" rx="6" ry="9" transform="rotate(22 94 54)"/>' +
-      '<path d="M60 58 C69 58 78 70 79 78 C80 84 75 88 69 86.5 C64.5 85.5 62 84 60 84 C58 84 55.5 85.5 51 86.5 C45 88 40 84 41 78 C42 70 51 58 60 58 Z"/></g>' +
+      '<ellipse cx="60" cy="73" rx="23" ry="18.5"/></g>' +
+      '<g fill="url(#fxpawPink)" opacity=".90">' +
+      '<ellipse cx="26" cy="54" rx="6.2" ry="9" transform="rotate(-22 26 54)"/>' +
+      '<ellipse cx="47" cy="35" rx="6.8" ry="9.8" transform="rotate(-6 47 35)"/>' +
+      '<ellipse cx="73" cy="35" rx="6.8" ry="9.8" transform="rotate(6 73 35)"/>' +
+      '<ellipse cx="94" cy="54" rx="6.2" ry="9" transform="rotate(22 94 54)"/>' +
+      '<ellipse cx="60" cy="73" rx="18.5" ry="14.5"/></g>' +
       '<g fill="rgba(255,255,255,.9)">' +
       '<ellipse cx="56" cy="64" rx="3.8" ry="2.2" transform="rotate(-20 56 64)"/>' +
       '<ellipse cx="44" cy="30" rx="2" ry="3" transform="rotate(-8 44 30)"/>' +
@@ -3650,6 +3690,22 @@ return {
   catScreen: catScreen, state: state,
   triggerBehavior: triggerBehavior, command: command, nudgeTimers: nudgeTimers, postponeRoam: postponeRoam,
   pawPress: function(){ return requestPawPress(R.t); },
+  setLitter: function(dirty, smart){
+    if(!R.litter) return;
+    R.litter.clumps.visible = !!dirty && !smart;
+    R.litter.robotDome.visible = !!smart;
+  },
+  setDecor: function(bedKey, towerKey, toyKey){
+    if(R.bedMat){
+      R.bedMat.color.set(bedKey === 'bed_royal' ? '#9B6BFF' : bedKey === 'bed_matcha' ? '#88C999' : '#F5A6BC');
+    }
+    if(R.pCushMat){
+      R.pCushMat.color.set(towerKey === 'tower_castle' ? '#FFB9D6' : towerKey === 'tower_wood' ? '#D9B382' : '#B9E3C6');
+    }
+    if(R.pBallMat){
+      R.pBallMat.color.set(toyKey === 'toy_gold' ? '#FFD23F' : toyKey === 'toy_wand' ? '#7FE0D2' : '#FF8FBC');
+    }
+  },
   greet: function(){ return requestGreet(R.t); }
 };
 })();
@@ -3806,7 +3862,35 @@ var ACCS = [
   {id:'cap', emoji:'🧢', price:65, cur:'coin', tag:'popular',
     name:{ko:'Y2K 스타 캡', en:'Y2K Star Cap'},
     desc:{ko:'라일락 돔 캡 + 핑크 브림, 스타 자수 포인트', en:'lilac dome cap, pink curved brim, star patch'},
-    tryLine:{ko:'스타 캡 쓰고 갓생 아우라 2배 됐다냥 ⭐', en:'star cap = instant main character energy. buy it.'}}
+    tryLine:{ko:'스타 캡 쓰고 갓생 아우라 2배 됐다냥 ⭐', en:'star cap = instant main character energy. buy it.'}},
+  {id:'smartlitter', emoji:'🤖', price:180, cur:'coin', tag:'popular',
+    name:{ko:'자동 청소 스마트 리터박스', en:'Smart Auto-Scoop Litter Robot'},
+    desc:{ko:'비싸지만 알아서 모래를 자동 청소해주는 프리미엄 화장실', en:'self-cleaning dome that auto-scoops after every visit'},
+    tryLine:{ko:'이제 집사 손 안 대도 자동 청소된다냥 🤖', en:'never scoop again. worth every coin.'}},
+  {id:'bed_royal', emoji:'🛋️', price:90, cur:'coin', tag:'new',
+    name:{ko:'로얄 퍼플 벨벳 침대', en:'Royal Velvet Cat Bed'},
+    desc:{ko:'방 왼쪽 고양이 침대를 로얄 벨벳으로 업그레이드', en:'upgrades your 3D room bed to royal purple velvet'},
+    tryLine:{ko:'새 침대 너무 푹신하다냥 💜', en:'royal velvet nap time hits different.'}},
+  {id:'bed_matcha', emoji:'🍵', price:110, cur:'coin', tag:'new',
+    name:{ko:'말차 도넛 침대', en:'Matcha Donut Cat Bed'},
+    desc:{ko:'포근한 말차 그린 컬러의 도넛 침대', en:'cozy matcha-green donut bed for your 3D room'},
+    tryLine:{ko:'말차 감성 룸 완성이다냥 🍵', en:'matcha-core room unlocked.'}},
+  {id:'tower_castle', emoji:'🏰', price:140, cur:'coin', tag:'new',
+    name:{ko:'파스텔 캣타워', en:'Pastel Castle Cat Tower'},
+    desc:{ko:'캣타워 쿠션을 파스텔 핑크로 꾸며줘요', en:'upgrades your 3D cat tower cushion to pastel pink'},
+    tryLine:{ko:'핑크 캣타워 위가 제일 좋다냥 🏰', en:'pastel tower queen.'}},
+  {id:'tower_wood', emoji:'🪵', price:2, cur:'gem', tag:'limited',
+    name:{ko:'럭셔리 원목 캣타워', en:'Luxury Wood Cat Tower'},
+    desc:{ko:'따뜻한 럭셔리 원목 톤 캣타워 쿠션', en:'warm luxury oak tone cat tower cushion'},
+    tryLine:{ko:'원목 캣타워는 못 참지 🪵', en:'minimalist luxury perch.'}},
+  {id:'toy_gold', emoji:'🔔', price:80, cur:'coin', tag:'new',
+    name:{ko:'황금 방울 캣타워 볼', en:'Golden Bell Tower Toy'},
+    desc:{ko:'캣타워에 매달린 공을 반짝이는 황금 방울로 교체', en:'upgrades the hanging pom-pom to a golden bell'},
+    tryLine:{ko:'반짝반짝 황금 방울 너무 재밌다냥 🔔', en:'shiny golden bell!'} },
+  {id:'toy_wand', emoji:'🪶', price:95, cur:'coin', tag:'new',
+    name:{ko:'민트 깃털 장난감', en:'Mint Feather Toy'},
+    desc:{ko:'캣타워 장난감을 상큼한 민트 볼로 교체', en:'upgrades the hanging toy to fresh mint'},
+    tryLine:{ko:'민트 장난감 냥펀치 각이다냥 🪶', en:'mint toy ready for pounces.'}}
 ];
 var FORTUNES = [
   {color:'#FFE066', ko:{head:'오늘의 기운: "알람 5개 맞춰놓고 전부 끈"급', body:'의지는 충분한데 침대가 너무 강력해요. 오후 3시 이후 중요한 결정은 미루고, 고양이한테 츄르부터 주세요. 그게 오늘의 정답입니다.', lucky:'아이스 아메리카노', color:'버터 옐로'},
@@ -5787,11 +5871,94 @@ function initFX(){
       onPet: function(x, y){ doPet({ clientX: x, clientY: y }); },
       onToy: function(){ SFX.pop(); },
       getMood: currentMood,
-      onPawPress: onPawPressHit
+      onPawPress: onPawPressHit,
+      onLitterUsed: onLitterUsed
     });
+    syncRoomDecor();
     return !!ok;
   }catch(e){ return false; }
 }
+
+var litterDirty = false, litterHoldTimer = null, litterHoldStart = 0;
+function hasSmartLitter(){
+  var eq = S.equip[S.active] || {};
+  return !!(S.acc.smartlitter && eq.smartlitter !== false);
+}
+function syncRoomDecor(){
+  var eq = S.equip[S.active] || {};
+  var bed = eq.bed_matcha ? 'bed_matcha' : (eq.bed_royal ? 'bed_royal' : '');
+  var tower = eq.tower_wood ? 'tower_wood' : (eq.tower_castle ? 'tower_castle' : '');
+  var toy = eq.toy_wand ? 'toy_wand' : (eq.toy_gold ? 'toy_gold' : '');
+  if(FXok && window.FX && window.FX.setDecor) window.FX.setDecor(bed, tower, toy);
+  if(FXok && window.FX && window.FX.setLitter) window.FX.setLitter(litterDirty, hasSmartLitter());
+  syncLitterUI();
+}
+function syncLitterUI(){
+  var lbl = $('#litterLbl'), cbtn = $('#litterCoinBtn'), hbtn = $('#litterHoldBtn'), prog = $('#litterProg');
+  if(!lbl) return;
+  if(hasSmartLitter()){
+    litterDirty = false;
+    lbl.textContent = S.lang === 'en' ? '🤖 Auto-Clean ON' : '🤖 자동 청소 중';
+    if(cbtn) cbtn.hidden = true;
+    if(prog) prog.style.width = '0%';
+    return;
+  }
+  if(litterDirty){
+    lbl.textContent = S.lang === 'en' ? '💩 Hold 5s to Clean' : '💩 5초 꾹 눌러 청소';
+    if(cbtn) cbtn.hidden = false;
+  } else {
+    lbl.textContent = S.lang === 'en' ? '🧹 Litter Clean' : '🧹 화장실 깨끗';
+    if(cbtn) cbtn.hidden = true;
+    if(prog) prog.style.width = '0%';
+  }
+}
+function onLitterUsed(){
+  if(hasSmartLitter()){
+    toast(S.lang === 'en' ? '🤖 Smart Litter Robot auto-cleaned!' : '🤖 스마트 리터박스가 자동으로 청소했어요!');
+    syncRoomDecor();
+    return;
+  }
+  litterDirty = true;
+  syncRoomDecor();
+  toast(S.lang === 'en' ? '💩 Litter box needs scooping! Hold 5s or pay 15 coins.' : '💩 화장실 사용 완료! 5초 꾹 누르거나 🪙15로 바로 갈아주세요.');
+}
+function finishLitterClean(paid){
+  litterDirty = false;
+  if(litterHoldTimer){ clearInterval(litterHoldTimer); litterHoldTimer = null; }
+  var prog = $('#litterProg'); if(prog) prog.style.width = '0%';
+  if(!paid){ S.coins += 4; storeSet('coins', S.coins); addExp(10); }
+  else { addExp(12); }
+  SFX.pop();
+  syncRoomDecor();
+  renderAll();
+  toast(paid ? (S.lang === 'en' ? '✨ Instant litter clean! +12 EXP' : '✨ 코인으로 즉시 청소 완료! +12 EXP') : (S.lang === 'en' ? '🧹 Scooped clean! +10 EXP · +4 coins' : '🧹 5초 정성 청소 완료! +10 EXP · +4 코인'));
+}
+(function bindLitter(){
+  var hb = $('#litterHoldBtn'), cb = $('#litterCoinBtn'), prog = $('#litterProg');
+  if(hb){
+    function cancelHold(){ if(litterHoldTimer){ clearInterval(litterHoldTimer); litterHoldTimer = null; } if(prog) prog.style.width = '0%'; }
+    hb.addEventListener('pointerdown', function(){
+      if(!litterDirty || hasSmartLitter()) return;
+      litterHoldStart = performance.now();
+      litterHoldTimer = setInterval(function(){
+        var pct = Math.min(100, ((performance.now() - litterHoldStart) / 5000) * 100);
+        if(prog) prog.style.width = pct.toFixed(1) + '%';
+        if(pct >= 100) finishLitterClean(false);
+      }, 60);
+    });
+    hb.addEventListener('pointerup', cancelHold);
+    hb.addEventListener('pointerleave', cancelHold);
+    hb.addEventListener('pointercancel', cancelHold);
+  }
+  if(cb){
+    cb.addEventListener('click', function(){
+      if(!litterDirty) return;
+      if(S.coins < 15){ SFX.miss(); toast(S.lang === 'en' ? 'Need 15 coins!' : '코인이 부족해요 (15코인 필요)'); return; }
+      S.coins -= 15; storeSet('coins', S.coins);
+      finishLitterClean(true);
+    });
+  }
+})();
 
 function openLegal(){
   touchVisit();
