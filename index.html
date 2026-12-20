@@ -4720,8 +4720,8 @@ function doPet(ev){
     S.mood[cat.id] = Math.min(100, (S.mood[cat.id] === undefined ? 70 : S.mood[cat.id]) + 1); storeSet('mood.' + cat.id, S.mood[cat.id]);
     floatText(x, y - 26, '+2 EXP');
     addExp(2);
-    /* super-happy butler greeting: trot up & press a paw on the screen (냥발 꾸욱) */
-    if(S.mood[cat.id] >= 80 && FXok && window.FX){ try{ window.FX.pawPress(); }catch(e){} }
+    /* rare super-happy paw-press (only occasionally when mood >= 96, never spammy) */
+    if(S.mood[cat.id] >= 96 && Math.random() < 0.15 && FXok && window.FX){ try{ window.FX.pawPress(); }catch(e){} }
   }
 }
 
@@ -4740,7 +4740,7 @@ function doFeed(){
   S.mood[cat.id] = Math.min(100, (S.mood[cat.id] === undefined ? 70 : S.mood[cat.id]) + 8); storeSet('mood.' + cat.id, S.mood[cat.id]);
   SFX.chomp(); setTimeout(function(){ SFX.chomp(); }, 420);
   if(FXok && window.FX){ try{ window.FX.feed(); }catch(e){} }
-  if(S.mood[cat.id] >= 80 && FXok && window.FX){ try{ window.FX.pawPress(); }catch(e){} }
+  if(S.mood[cat.id] >= 96 && Math.random() < 0.15 && FXok && window.FX){ try{ window.FX.pawPress(); }catch(e){} }
   var btn = $('#petBtn');
   if(btn){
     btn.classList.remove('eating'); void btn.offsetWidth; btn.classList.add('eating');
