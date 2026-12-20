@@ -671,8 +671,8 @@ button:focus-visible, a:focus-visible, input:focus-visible{outline:3px solid var
           </div>
           <div class="stage-foot" style="justify-content:space-between;gap:6px;">
             <span class="hint">👆 <span data-i18n="hintPet">드래그로 방을 둘러보고, 고양이를 콕! 찌르면 반응해요</span></span>
-            <div id="litterWrap" style="flex:none;display:flex;gap:4px;align-items:center;">
-              <button type="button" id="litterHoldBtn" style="position:relative;overflow:hidden;border:1.5px solid #1C1726;border-radius:999px;background:#FFF8EC;padding:3px 9px;font:700 10px/1.2 Pretendard,sans-serif;color:#1C1726;box-shadow:0 2px 0 #1C1726;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer;">
+            <div id="litterWrap" style="flex:none;display:flex;gap:4px;align-items:center;pointer-events:auto;position:relative;z-index:10;">
+              <button type="button" id="litterHoldBtn" style="position:relative;overflow:hidden;border:1.5px solid #1C1726;border-radius:999px;background:#FFF8EC;padding:3px 9px;font:700 10px/1.2 Pretendard,sans-serif;color:#1C1726;box-shadow:0 2px 0 #1C1726;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer;pointer-events:auto;">
                 <span id="litterProg" style="position:absolute;left:0;top:0;bottom:0;width:0%;background:rgba(125,224,210,.72);pointer-events:none;"></span>
                 <span id="litterLbl" style="position:relative;">🧹 깨끗</span>
               </button>
