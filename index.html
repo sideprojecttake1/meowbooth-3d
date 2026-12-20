@@ -2735,6 +2735,7 @@ function requestPawPress(when){
   if(!R.ready || !R.cat) return false;
   var pr = A.press;
   if(pr.active || pr.pending || A.roam.phase === 'pawpress-idle' || pr.phase === 'act') return false;
+  if(pr.lastAt && (R.t - pr.lastAt) < 48) return false;
   pr.pending = true; pr.wantAt = (when == null ? R.t : when);
   return true;
 }
@@ -2772,7 +2773,7 @@ function updatePawPress(t, dt){
     }
   }
   if(roam.phase === 'pawpress-idle'){
-    if(!pr.active){ pr.active = true; pr.phase = 'act'; pr.t0 = t; pr.count++; pr.hit = false; pr.imp = 0; }
+    if(!pr.active){ pr.active = true; pr.phase = 'act'; pr.t0 = t; pr.lastAt = t; pr.count++; pr.hit = false; pr.imp = 0; }
     var pt = t - pr.t0, dur = 2.55;
     pr.pose = windowInOut(pt, 0.20, 0.46, 1.50, 1.92);
     pr.happyP = windowInOut(pt, 1.86, 2.02, 2.36, 2.55);
@@ -3479,38 +3480,39 @@ function buildOverlays(){
   /* forearm coming in from the upper right, tucked behind the paw */
   var arm = new T.Mesh(EYE_SPH, limbM); arm.scale.set(0.21, 0.46, 0.17); arm.position.set(0.23, -0.46, -0.10); arm.rotation.z = -0.50; pg.add(arm);
   var wrist = new T.Mesh(EYE_SPH, limbM); wrist.scale.set(0.19, 0.24, 0.15); wrist.position.set(0.115, -0.34, -0.05); wrist.rotation.z = -0.35; pg.add(wrist);
-  /* palm */
-  var palm = new T.Mesh(EYE_SPH, furPawM); palm.scale.set(0.29, 0.25, 0.155); palm.position.set(0, -0.08, 0); pg.add(palm);
-  /* four rounded fur toes fanning across the top of the paw */
+  /* cohesive plush cat paw (matching real cat paw pad photo: soft rounded fur mitten, tucked oval toes, rounded-triangle main pad) */
+  var palm = new T.Mesh(EYE_SPH, furPawM); palm.scale.set(0.32, 0.28, 0.16); palm.position.set(0, 0.01, 0); pg.add(palm);
+  /* four oval fur toes tucked neatly along the upper curve */
   var TOES = [
-    { x: -0.255, y: 0.128, rx: 0.090, ry: 0.110, rz: 0.108, rot: 0.42 },
-    { x: -0.095, y: 0.222, rx: 0.098, ry: 0.122, rz: 0.112, rot: 0.15 },
-    { x: 0.095, y: 0.222, rx: 0.098, ry: 0.122, rz: 0.112, rot: -0.15 },
-    { x: 0.255, y: 0.128, rx: 0.090, ry: 0.110, rz: 0.108, rot: -0.42 }
+    { x: -0.225, y: 0.105, rx: 0.086, ry: 0.100, rz: 0.104, rot: 0.38 },
+    { x: -0.085, y: 0.175, rx: 0.092, ry: 0.108, rz: 0.108, rot: 0.12 },
+    { x: 0.085, y: 0.175, rx: 0.092, ry: 0.108, rz: 0.108, rot: -0.12 },
+    { x: 0.225, y: 0.105, rx: 0.086, ry: 0.100, rz: 0.104, rot: -0.38 }
   ];
   TOES.forEach(function(td){
     var toe = new T.Mesh(EYE_SPH, furPawM2);
-    toe.scale.set(td.rx, td.ry, td.rz); toe.position.set(td.x, td.y, 0.0); toe.rotation.z = td.rot; pg.add(toe);
-    /* pink toe bean on the underside of each toe */
+    toe.scale.set(td.rx, td.ry, td.rz); toe.position.set(td.x, td.y, 0.012); toe.rotation.z = td.rot; pg.add(toe);
+    /* neat oval pink toe bean */
     var bean = new T.Mesh(EYE_SPH, beanM2);
-    bean.scale.set(0.046, 0.060, 0.032); bean.position.set(td.x * 0.98, td.y - 0.012, 0.086); bean.rotation.z = td.rot; pg.add(bean);
+    bean.scale.set(0.048, 0.064, 0.030); bean.position.set(td.x * 0.96, td.y - 0.006, 0.092); bean.rotation.z = td.rot; pg.add(bean);
     var hi = new T.Mesh(EYE_SPH, beanHiM);
-    hi.scale.set(0.017, 0.020, 0.010); hi.position.set(td.x * 0.98 - 0.015, td.y + 0.008, 0.114); hi.rotation.z = td.rot + 0.5; pg.add(hi);
+    hi.scale.set(0.015, 0.020, 0.010); hi.position.set(td.x * 0.96 - 0.013, td.y + 0.014, 0.118); hi.rotation.z = td.rot + 0.4; pg.add(hi);
   });
-  /* main heart-shaped pad: two upper lobes + a soft lower point */
-  pg.add((function(){ var m = new T.Mesh(EYE_SPH, beanM2); m.scale.set(0.066, 0.064, 0.042); m.position.set(-0.062, -0.030, 0.140); return m; })());
-  pg.add((function(){ var m = new T.Mesh(EYE_SPH, beanM2); m.scale.set(0.066, 0.064, 0.042); m.position.set(0.062, -0.030, 0.140); return m; })());
-  pg.add((function(){ var m = new T.Mesh(EYE_SPH, beanM2); m.scale.set(0.078, 0.120, 0.042); m.position.set(0, -0.118, 0.138); return m; })());
-  var padHi = new T.Mesh(EYE_SPH, beanHiM); padHi.scale.set(0.034, 0.020, 0.012); padHi.position.set(-0.052, -0.034, 0.176); padHi.rotation.z = -0.55; pg.add(padHi);
+  /* real cat metacarpal main pad: soft rounded triangle (apex up, cozy wide base) */
+  pg.add((function(){ var m = new T.Mesh(EYE_SPH, beanM2); m.scale.set(0.072, 0.064, 0.038); m.position.set(0, -0.022, 0.144); return m; })());
+  pg.add((function(){ var m = new T.Mesh(EYE_SPH, beanM2); m.scale.set(0.066, 0.056, 0.038); m.position.set(-0.058, -0.088, 0.142); return m; })());
+  pg.add((function(){ var m = new T.Mesh(EYE_SPH, beanM2); m.scale.set(0.066, 0.056, 0.038); m.position.set(0.058, -0.088, 0.142); return m; })());
+  pg.add((function(){ var m = new T.Mesh(EYE_SPH, beanM2); m.scale.set(0.096, 0.064, 0.038); m.position.set(0, -0.072, 0.144); return m; })());
+  var padHi = new T.Mesh(EYE_SPH, beanHiM); padHi.scale.set(0.028, 0.018, 0.010); padHi.position.set(-0.022, -0.030, 0.178); padHi.rotation.z = -0.35; pg.add(padHi);
   R.pressPaw = pg;
   /* glassy fading paw-print over the stage */
   try {
     var host = R.canvas.parentNode || document.body;
     var st = document.createElement('style');
-    st.textContent = '.fx-pawprint{position:absolute;left:50%;top:47%;width:64%;max-width:270px;aspect-ratio:1;transform:translate(-50%,-50%) scale(.4) rotate(-8deg);opacity:0;pointer-events:none;z-index:7;filter:drop-shadow(0 0 14px rgba(255,255,255,.95));}' +
+    st.textContent = '.fx-pawprint{position:absolute;left:50%;top:47%;width:56%;max-width:230px;aspect-ratio:1;transform:translate(-50%,-50%) scale(.4) rotate(-6deg);opacity:0;pointer-events:none;z-index:7;filter:drop-shadow(0 0 12px rgba(255,255,255,.92));}' +
       '.fx-pawprint svg{width:100%;height:100%;display:block;}' +
-      '.fx-pawprint.on{animation:fxPawPrint 2.3s cubic-bezier(.22,1.4,.36,1) forwards;}' +
-      '@keyframes fxPawPrint{0%{opacity:0;transform:translate(-50%,-50%) scale(.45) rotate(-14deg);}10%{opacity:.96;transform:translate(-50%,-50%) scale(1.08) rotate(-5deg);}22%{opacity:.85;transform:translate(-50%,-50%) scale(1) rotate(-8deg);}70%{opacity:.55;transform:translate(-50%,-50%) scale(1.02) rotate(-8deg);}100%{opacity:0;transform:translate(-50%,-50%) scale(1.14) rotate(-8deg);}}';
+      '.fx-pawprint.on{animation:fxPawPrint 2.0s cubic-bezier(.22,1.4,.36,1) forwards;}' +
+      '@keyframes fxPawPrint{0%{opacity:0;transform:translate(-50%,-50%) scale(.45) rotate(-10deg);}12%{opacity:.92;transform:translate(-50%,-50%) scale(1.04) rotate(-5deg);}25%{opacity:.82;transform:translate(-50%,-50%) scale(1) rotate(-6deg);}70%{opacity:.50;transform:translate(-50%,-50%) scale(1.02) rotate(-6deg);}100%{opacity:0;transform:translate(-50%,-50%) scale(1.1) rotate(-6deg);}}';
     document.head.appendChild(st);
     var el = document.createElement('div');
     el.className = 'fx-pawprint';
@@ -3519,21 +3521,21 @@ function buildOverlays(){
       '<defs><linearGradient id="fxpawPink" x1="0" y1="0" x2="0" y2="1">' +
       '<stop offset="0" stop-color="#FFD1E3"/><stop offset="1" stop-color="#FF8FBC"/></linearGradient></defs>' +
       '<g fill="rgba(255,255,255,.34)" stroke="rgba(255,255,255,.97)" stroke-width="3.6" stroke-linejoin="round">' +
-      '<ellipse cx="26" cy="52" rx="10.5" ry="13.5" transform="rotate(-22 26 52)"/>' +
-      '<ellipse cx="47" cy="33" rx="11" ry="14.5" transform="rotate(-6 47 33)"/>' +
-      '<ellipse cx="73" cy="33" rx="11" ry="14.5" transform="rotate(6 73 33)"/>' +
-      '<ellipse cx="94" cy="52" rx="10.5" ry="13.5" transform="rotate(22 94 52)"/>' +
-      '<path d="M60 96 C43 84 34 74 34 63 C34 54 41 48 49 48 C54.5 48 58.5 51 60 55 C61.5 51 65.5 48 71 48 C79 48 86 54 86 63 C86 74 77 84 60 96 Z"/></g>' +
-      '<g fill="url(#fxpawPink)" opacity=".84">' +
-      '<ellipse cx="26" cy="52.5" rx="6" ry="8.5" transform="rotate(-22 26 52.5)"/>' +
-      '<ellipse cx="47" cy="34" rx="6.5" ry="9" transform="rotate(-6 47 34)"/>' +
-      '<ellipse cx="73" cy="34" rx="6.5" ry="9" transform="rotate(6 73 34)"/>' +
-      '<ellipse cx="94" cy="52.5" rx="6" ry="8.5" transform="rotate(22 94 52.5)"/>' +
-      '<path d="M60 90 C47 80 40 72 40 63.5 C40 57 45 53 50.5 53 C55 53 58 55.5 60 59 C62 55.5 65 53 69.5 53 C75 53 80 57 80 63.5 C80 72 73 80 60 90 Z"/></g>' +
+      '<ellipse cx="26" cy="54" rx="10" ry="13.5" transform="rotate(-22 26 54)"/>' +
+      '<ellipse cx="47" cy="35" rx="10.5" ry="14.5" transform="rotate(-6 47 35)"/>' +
+      '<ellipse cx="73" cy="35" rx="10.5" ry="14.5" transform="rotate(6 73 35)"/>' +
+      '<ellipse cx="94" cy="54" rx="10" ry="13.5" transform="rotate(22 94 54)"/>' +
+      '<path d="M60 53 C72 53 84 68 85 79 C86 88 79 93 70 91 C65 90 62 88 60 88 C58 88 55 90 50 91 C41 93 34 88 35 79 C36 68 48 53 60 53 Z"/></g>' +
+      '<g fill="url(#fxpawPink)" opacity=".86">' +
+      '<ellipse cx="26" cy="54" rx="6" ry="9" transform="rotate(-22 26 54)"/>' +
+      '<ellipse cx="47" cy="35" rx="6.5" ry="9.5" transform="rotate(-6 47 35)"/>' +
+      '<ellipse cx="73" cy="35" rx="6.5" ry="9.5" transform="rotate(6 73 35)"/>' +
+      '<ellipse cx="94" cy="54" rx="6" ry="9" transform="rotate(22 94 54)"/>' +
+      '<path d="M60 58 C69 58 78 70 79 78 C80 84 75 88 69 86.5 C64.5 85.5 62 84 60 84 C58 84 55.5 85.5 51 86.5 C45 88 40 84 41 78 C42 70 51 58 60 58 Z"/></g>' +
       '<g fill="rgba(255,255,255,.9)">' +
-      '<ellipse cx="49" cy="59" rx="4" ry="2.4" transform="rotate(-35 49 59)"/>' +
-      '<ellipse cx="42" cy="29" rx="2.2" ry="3.2" transform="rotate(-8 42 29)"/>' +
-      '<ellipse cx="68" cy="29" rx="2.2" ry="3.2" transform="rotate(8 68 29)"/></g>' +
+      '<ellipse cx="56" cy="64" rx="3.8" ry="2.2" transform="rotate(-20 56 64)"/>' +
+      '<ellipse cx="44" cy="30" rx="2" ry="3" transform="rotate(-8 44 30)"/>' +
+      '<ellipse cx="70" cy="30" rx="2" ry="3" transform="rotate(8 70 30)"/></g>' +
     '</svg>';
     host.appendChild(el);
     R.pawEl = el;
