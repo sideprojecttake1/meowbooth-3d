@@ -4689,7 +4689,7 @@ function renderStage(force){
   if(!force && key === stageKey) return;
   stageKey = key;
   if(FXok && window.FX){
-    try{ window.FX.setCat(cat, acc); }catch(e){}
+    try{ window.FX.setCat(cat, acc); syncRoomDecor(); }catch(e){}
   } else {
     var fb = $('#catFallback');
     if(fb){
