@@ -662,7 +662,7 @@ button:focus-visible, a:focus-visible, input:focus-visible{outline:3px solid var
             <span id="catFallback" class="cat-fallback" hidden></span>
             <button type="button" id="petBtn" class="pet-btn" aria-label="고양이 쓰다듬기"><svg class="pet-ico" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="15.8" rx="5.2" ry="4.4"/><ellipse cx="5.1" cy="10.6" rx="2.4" ry="3.0" transform="rotate(-22 5.1 10.6)"/><ellipse cx="9.4" cy="6.5" rx="2.4" ry="3.1" transform="rotate(-8 9.4 6.5)"/><ellipse cx="14.6" cy="6.5" rx="2.4" ry="3.1" transform="rotate(8 14.6 6.5)"/><ellipse cx="18.9" cy="10.6" rx="2.4" ry="3.0" transform="rotate(22 18.9 10.6)"/></svg><span data-i18n="petBtn">쓰다듬기</span></button>
             <div id="litterWrap" style="position:absolute;left:12px;bottom:34px;z-index:8;display:flex;gap:6px;align-items:center;">
-              <button type="button" id="litterHoldBtn" style="position:relative;overflow:hidden;border:2px solid #1C1726;border-radius:999px;background:#FFF8EC;padding:6px 11px;font:700 11px/1.2 Pretendard,sans-serif;color:#1C1726;box-shadow:0 3px 0 #1C1726;">
+              <button type="button" id="litterHoldBtn" style="position:relative;overflow:hidden;border:2px solid #1C1726;border-radius:999px;background:#FFF8EC;padding:6px 11px;font:700 11px/1.2 Pretendard,sans-serif;color:#1C1726;box-shadow:0 3px 0 #1C1726;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;">
                 <span id="litterProg" style="position:absolute;left:0;top:0;bottom:0;width:0%;background:rgba(125,224,210,.55);pointer-events:none;"></span>
                 <span id="litterLbl" style="position:relative;">🧹 화장실 깨끗</span>
               </button>
@@ -5942,20 +5942,37 @@ function finishLitterClean(paid){
   toast(paid ? (S.lang === 'en' ? '✨ Instant litter clean! +12 EXP' : '✨ 코인으로 즉시 청소 완료! +12 EXP') : (S.lang === 'en' ? '🧹 Scooped clean! +10 EXP · +4 coins' : '🧹 5초 정성 청소 완료! +10 EXP · +4 코인'));
 }
 (function bindLitter(){
-  var hb = $('#litterHoldBtn'), cb = $('#litterCoinBtn'), prog = $('#litterProg');
+  var hb = $('#litterHoldBtn'), cb = $('#litterCoinBtn'), prog = $('#litterProg'), lbl = $('#litterLbl');
   if(hb){
-    function cancelHold(){ if(litterHoldTimer){ clearInterval(litterHoldTimer); litterHoldTimer = null; } if(prog) prog.style.width = '0%'; }
-    hb.addEventListener('pointerdown', function(){
-      if(!litterDirty || hasSmartLitter()) return;
+    function cancelHold(){
+      if(litterHoldTimer){ clearInterval(litterHoldTimer); litterHoldTimer = null; }
+      if(prog) prog.style.width = '0%';
+      syncLitterUI();
+    }
+    hb.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+    hb.addEventListener('pointerdown', function(e){
+      e.preventDefault();
+      if(hasSmartLitter()){
+        toast(S.lang === 'en' ? '🤖 Smart Litter Robot auto-cleans for you!' : '🤖 스마트 리터박스가 자동으로 청소해 줘요!');
+        return;
+      }
+      if(!litterDirty){
+        toast(S.lang === 'en' ? '🧹 Litter box is clean right now! Wait until your cat uses it.' : '🧹 지금은 화장실이 깨끗해요! 고양이가 다녀오면 5초 꾹 눌러 청소할 수 있어요.');
+        return;
+      }
+      try{ if(hb.setPointerCapture) hb.setPointerCapture(e.pointerId); }catch(err){}
+      cancelHold();
       litterHoldStart = performance.now();
       litterHoldTimer = setInterval(function(){
-        var pct = Math.min(100, ((performance.now() - litterHoldStart) / 5000) * 100);
+        var elapsed = performance.now() - litterHoldStart;
+        var pct = Math.min(100, (elapsed / 5000) * 100);
+        var rem = Math.max(0, (5000 - elapsed) / 1000).toFixed(1);
         if(prog) prog.style.width = pct.toFixed(1) + '%';
+        if(lbl) lbl.textContent = S.lang === 'en' ? ('🧹 Cleaning... ' + rem + 's') : ('💩 청소 중... ' + rem + '초');
         if(pct >= 100) finishLitterClean(false);
       }, 60);
     });
     hb.addEventListener('pointerup', cancelHold);
-    hb.addEventListener('pointerleave', cancelHold);
     hb.addEventListener('pointercancel', cancelHold);
   }
   if(cb){
