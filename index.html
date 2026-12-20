@@ -3482,6 +3482,7 @@ function loop(now){
     R.frames++;
   } catch(err){
     R.errCount++;
+    R.lastErr = err && (err.stack || err.message || String(err));
     if(R.errCount > 8){
       R.dead = true;
       if(window.console && console.warn) console.warn('FX render stopped:', err && err.message);
@@ -3650,7 +3651,7 @@ function state(){
     shadowSize: R.sun ? R.sun.shadow.mapSize.x : 0,
     acc: (R.accList || []).slice(),
     hopping: !!A.hop, feeding: (R.t - A.feedT0) < A.feedDur, petting: R.t < A.petUntil,
-    pose: A.pose, errCount: R.errCount,
+    pose: A.pose, errCount: R.errCount, lastErr: R.lastErr || null,
     behavior: A.auto.mode || '',
     spot: A.roam.spot, roam: { spot: A.roam.spot, phase: A.roam.phase, rest: A.roam.rest },
     napping: (A.roam.phase === 'rest' && A.roam.rest === 'nap' && A.b.lie > 0.35),
