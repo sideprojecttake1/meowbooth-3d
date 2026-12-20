@@ -1391,9 +1391,9 @@ function buildLights(){
    - glossy dark kawaii eyes with crisp white catchlights, painted blush + w smile
    - soft matte-velvet MeshStandardMaterial (roughness 0.82, metalness 0)
    ---------------------------------------------------------------------- */
-var CAT_TOP = 1.17;                       /* lathe torso height (body-local y, scaled by TORSO_SY) */
-var TORSO_SY = 0.56;                      /* balanced short kitten neck & compact torso */
-var BODY_LIFT = 0.34;                     /* balanced kitten leg height above floor */
+var CAT_TOP = 1.17;                       /* lathe torso length along spine */
+var TORSO_SY = 0.92;                      /* horizontal quadruped cat torso length */
+var BODY_LIFT = 0.42;                     /* quadruped leg clearance above floor */
 var HEAD_SX = 0.52, HEAD_SY = 0.455, HEAD_SZ = 0.50;
 var EAR_BASE = 0.20;                      /* resting ear tilt (rad) */
 var EYE_SPH = null;
@@ -1804,16 +1804,20 @@ function buildCat(pal, catId){
   var body = new T.Group(); body.position.y = BODY_LIFT; root.add(body);
   var ownGeos = [];
 
-  /* compact kitten torso + 2 soft halo fur shells */
-  var torsoGroup = new T.Group(); torsoGroup.scale.set(1.04, TORSO_SY, 1.04); body.add(torsoGroup);
+  /* horizontal quadruped cat torso + 2 soft halo fur shells (all outfits rotate with it!) */
+  var torsoGroup = new T.Group();
+  torsoGroup.rotation.x = Math.PI / 2 - 0.14;
+  torsoGroup.position.set(0, 0.16, -0.48);
+  torsoGroup.scale.set(0.92, TORSO_SY, 0.92);
+  body.add(torsoGroup);
   var bodyGeo = bodyLathe(0, CAT_TOP, 1, 38, false); ownGeos.push(bodyGeo);
   torsoGroup.add(new T.Mesh(bodyGeo, furBody));
   var bFuzz1 = new T.Mesh(bodyGeo, furShellBody); bFuzz1.scale.set(1.045, 1.025, 1.045); torsoGroup.add(bFuzz1);
   var bFuzz2 = new T.Mesh(bodyGeo, furShellBody); bFuzz2.scale.set(1.085, 1.045, 1.085); torsoGroup.add(bFuzz2);
 
-  /* mochi head on a natural short kitten neck + 2 soft fuzz halo shells (no cheek balls) */
-  var headPivot = new T.Group(); headPivot.position.set(0, 0.52, 0.07); body.add(headPivot);
-  var headG = new T.Group(); headG.position.set(0, 0.10, 0); headPivot.add(headG);
+  /* cute kitten head perched at the front shoulders of the horizontal body */
+  var headPivot = new T.Group(); headPivot.position.set(0, 0.32, 0.46); body.add(headPivot);
+  var headG = new T.Group(); headG.position.set(0, 0.10, 0.04); headPivot.add(headG);
   var headGeo = new T.SphereGeometry(1, 40, 28); ownGeos.push(headGeo);
   var headMesh = new T.Mesh(headGeo, furHead);
   headMesh.scale.set(HEAD_SX, HEAD_SY, HEAD_SZ);
@@ -1896,18 +1900,18 @@ function buildCat(pal, catId){
   }
   [-1, 0, 1].forEach(function(k){ headG.add(mkWhisk(-1, k)); headG.add(mkWhisk(1, k)); });
 
-  /* ---- four sturdy kitten legs (paws planted cleanly on floor y=0) ---- */
-  var LEG_FRONT = { x: 0.19, y: 0.28, z: 0.205 };
-  var LEG_HIND = { x: 0.19, y: 0.26, z: -0.155 };
+  /* ---- four real quadruped cat legs (front shoulders +Z, back hips -Z) ---- */
+  var LEG_FRONT = { x: 0.175, y: 0.10, z: 0.28 };
+  var LEG_HIND = { x: 0.185, y: 0.04, z: -0.34 };
   function mkLeg(sd, hind){
     var g = new T.Group();
     var pv = hind ? LEG_HIND : LEG_FRONT;
     g.position.set(pv.x * sd, pv.y, pv.z);
-    /* sturdy kitten legs: BODY_LIFT 0.34 + 0.28 - 0.535 - 0.085 = 0.00 */
+    /* quadruped legs: BODY_LIFT 0.42 + y - pawY - 0.085 = 0.00 */
     var limb = new T.Mesh(EYE_SPH, furLimb);
-    limb.scale.set(hind ? 0.116 : 0.108, 0.27, hind ? 0.122 : 0.114);
-    limb.position.set(0, -0.26, 0); g.add(limb);
-    var pawY = hind ? -0.515 : -0.535;
+    limb.scale.set(hind ? 0.114 : 0.102, 0.24, hind ? 0.126 : 0.110);
+    limb.position.set(0, hind ? -0.18 : -0.22, hind ? -0.02 : 0); g.add(limb);
+    var pawY = hind ? -0.375 : -0.435;
     var paw = new T.Mesh(EYE_SPH, furPaw);
     paw.scale.set(hind ? 0.122 : 0.118, 0.088, hind ? 0.150 : 0.146);
     paw.position.set(0, pawY, 0.025); g.add(paw);
@@ -1926,7 +1930,7 @@ function buildCat(pal, catId){
   /* ---- tail: soft chain curving up behind ---- */
   var tailJoints = [], tailRest = [], tailRestX = [], tailRestZ = [];
   var tParent = new T.Group();
-  tParent.position.set(0.0, 0.15, -0.33);
+  tParent.position.set(0.0, 0.12, -0.50);
   tParent.rotation.set(0.95, 0, 0.22);
   body.add(tParent);
   var tp = tParent;
