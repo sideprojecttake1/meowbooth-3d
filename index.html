@@ -1397,6 +1397,42 @@ var BODY_LIFT = 0.34;                     /* sturdy kitten leg height above floo
 var HEAD_SX = 0.52, HEAD_SY = 0.455, HEAD_SZ = 0.50;
 var EAR_BASE = 0.20;                      /* resting ear tilt (rad) */
 var EYE_SPH = null;
+var FUR_BUMP_TEX = null, FUR_ALPHA_TEX = null;
+
+function ensureFurTextures(){
+  if(FUR_BUMP_TEX) return;
+  var bc = document.createElement('canvas'); bc.width = 128; bc.height = 128;
+  var bx = bc.getContext('2d');
+  bx.fillStyle = '#808080'; bx.fillRect(0, 0, 128, 128);
+  var i, x, y, len, v;
+  for(i = 0; i < 1600; i++){
+    x = (Math.sin(i * 12.9898) * 43758.5453) % 1; if(x < 0) x += 1;
+    y = (Math.sin(i * 78.233) * 19341.123) % 1; if(y < 0) y += 1;
+    x *= 128; y *= 128;
+    len = 4 + (i % 5);
+    v = 110 + (i % 65);
+    bx.strokeStyle = 'rgb(' + v + ',' + v + ',' + v + ')';
+    bx.lineWidth = 1.2;
+    bx.beginPath(); bx.moveTo(x, y); bx.lineTo(x + ((i % 3) - 1) * 1.4, y + len); bx.stroke();
+  }
+  FUR_BUMP_TEX = new T.CanvasTexture(bc);
+  FUR_BUMP_TEX.wrapS = T.RepeatWrapping; FUR_BUMP_TEX.wrapT = T.RepeatWrapping;
+  FUR_BUMP_TEX.repeat.set(3, 3);
+
+  var ac = document.createElement('canvas'); ac.width = 128; ac.height = 128;
+  var ax = ac.getContext('2d');
+  ax.fillStyle = '#000000'; ax.fillRect(0, 0, 128, 128);
+  for(i = 0; i < 1400; i++){
+    x = (Math.sin(i * 39.17) * 28411.7) % 1; if(x < 0) x += 1;
+    y = (Math.sin(i * 91.53) * 17293.3) % 1; if(y < 0) y += 1;
+    x *= 128; y *= 128;
+    ax.fillStyle = (i % 3 === 0) ? '#ffffff' : '#b8b8b8';
+    ax.beginPath(); ax.arc(x, y, 0.9 + (i % 2) * 0.45, 0, Math.PI * 2); ax.fill();
+  }
+  FUR_ALPHA_TEX = new T.CanvasTexture(ac);
+  FUR_ALPHA_TEX.wrapS = T.RepeatWrapping; FUR_ALPHA_TEX.wrapT = T.RepeatWrapping;
+  FUR_ALPHA_TEX.repeat.set(4, 4);
+}
 
 /* sleeker real-cat torso silhouette: [height, radius] — rounded haunch, tucked slim
    waist, fuller chest and slender neck (max radius 0.34 instead of the old 0.474) */
@@ -1737,7 +1773,7 @@ function paintBody(catId, C){
 
 /* ------------------------------------------------------------------ 3D cat build */
 function buildCat(pal, catId){
-  initGeo(); initCatGeo();
+  initGeo(); initCatGeo(); ensureFurTextures();
   pal = pal || {};
   if(catId !== 'cheese' && catId !== 'tuxedo' && catId !== 'calico' && catId !== 'russian') catId = 'cheese';
   var C = coatColors(catId, pal);
@@ -1748,12 +1784,15 @@ function buildCat(pal, catId){
   bodyTex.colorSpace = T.SRGBColorSpace; bodyTex.anisotropy = 4;
 
   var SM = T.MeshStandardMaterial;
-  var furHead = new SM({ map: headTex, roughness: 0.82, metalness: 0.0 });
-  var furBody = new SM({ map: bodyTex, roughness: 0.82, metalness: 0.0 });
-  var furLimb = new SM({ color: C.limb, roughness: 0.84, metalness: 0.0 });
-  var furPaw = new SM({ color: C.paw, roughness: 0.84, metalness: 0.0 });
-  var furEarL = new SM({ color: C.earL, roughness: 0.82, metalness: 0.0 });
-  var furEarR = new SM({ color: C.earR, roughness: 0.82, metalness: 0.0 });
+  var furHead = new SM({ map: headTex, bumpMap: FUR_BUMP_TEX, bumpScale: 0.016, roughness: 0.94, metalness: 0.0 });
+  var furBody = new SM({ map: bodyTex, bumpMap: FUR_BUMP_TEX, bumpScale: 0.018, roughness: 0.94, metalness: 0.0 });
+  var furLimb = new SM({ color: C.limb, bumpMap: FUR_BUMP_TEX, bumpScale: 0.014, roughness: 0.94, metalness: 0.0 });
+  var furPaw = new SM({ color: C.paw, bumpMap: FUR_BUMP_TEX, bumpScale: 0.010, roughness: 0.92, metalness: 0.0 });
+  var furEarL = new SM({ color: C.earL, bumpMap: FUR_BUMP_TEX, bumpScale: 0.014, roughness: 0.93, metalness: 0.0 });
+  var furEarR = new SM({ color: C.earR, bumpMap: FUR_BUMP_TEX, bumpScale: 0.014, roughness: 0.93, metalness: 0.0 });
+  var furShellHead = new SM({ map: headTex, alphaMap: FUR_ALPHA_TEX, transparent: true, opacity: 0.44, depthWrite: false, roughness: 0.98, metalness: 0.0, side: T.DoubleSide });
+  var furShellBody = new SM({ map: bodyTex, alphaMap: FUR_ALPHA_TEX, transparent: true, opacity: 0.44, depthWrite: false, roughness: 0.98, metalness: 0.0, side: T.DoubleSide });
+  var fluffLight = new SM({ color: C.light || C.paw, bumpMap: FUR_BUMP_TEX, bumpScale: 0.016, roughness: 0.95, metalness: 0.0 });
   var earInM = new SM({ color: C.earIn, roughness: 0.72, metalness: 0.0 });
   var beanM = new SM({ color: C.bean, roughness: 0.55, metalness: 0.0 });
   var noseM = new SM({ color: C.nose, roughness: 0.38, metalness: 0.0 });
@@ -1765,18 +1804,30 @@ function buildCat(pal, catId){
   var body = new T.Group(); body.position.y = BODY_LIFT; root.add(body);
   var ownGeos = [];
 
-  /* compact kitten torso (no long neck — head tucks right onto the chest!) */
+  /* compact kitten torso + 2 soft halo fur shells + fluffy chest bib */
   var torsoGroup = new T.Group(); torsoGroup.scale.set(1.04, TORSO_SY, 1.04); body.add(torsoGroup);
   var bodyGeo = bodyLathe(0, CAT_TOP, 1, 38, false); ownGeos.push(bodyGeo);
   torsoGroup.add(new T.Mesh(bodyGeo, furBody));
+  var bFuzz1 = new T.Mesh(bodyGeo, furShellBody); bFuzz1.scale.set(1.045, 1.025, 1.045); torsoGroup.add(bFuzz1);
+  var bFuzz2 = new T.Mesh(bodyGeo, furShellBody); bFuzz2.scale.set(1.085, 1.045, 1.085); torsoGroup.add(bFuzz2);
+  /* cozy fluffy chest bib tufts */
+  [[0, 0.72, 0.355, 0.16, 0.18, 0.11], [-0.11, 0.68, 0.33, 0.12, 0.14, 0.10], [0.11, 0.68, 0.33, 0.12, 0.14, 0.10]].forEach(function(tf){
+    var m = new T.Mesh(EYE_SPH, fluffLight); m.position.set(tf[0], tf[1], tf[2]); m.scale.set(tf[3], tf[4], tf[5]); torsoGroup.add(m);
+  });
 
-  /* mochi head nestled right onto the kitten chest — zero visible neck */
+  /* mochi head nestled right onto the kitten chest + 2 soft fuzz halo shells + cheek fluff */
   var headPivot = new T.Group(); headPivot.position.set(0, 0.52, 0.07); body.add(headPivot);
   var headG = new T.Group(); headG.position.set(0, 0.10, 0); headPivot.add(headG);
   var headGeo = new T.SphereGeometry(1, 40, 28); ownGeos.push(headGeo);
   var headMesh = new T.Mesh(headGeo, furHead);
   headMesh.scale.set(HEAD_SX, HEAD_SY, HEAD_SZ);
   headG.add(headMesh);
+  var hFuzz1 = new T.Mesh(headGeo, furShellHead); hFuzz1.scale.set(HEAD_SX * 1.045, HEAD_SY * 1.045, HEAD_SZ * 1.045); headG.add(hFuzz1);
+  var hFuzz2 = new T.Mesh(headGeo, furShellHead); hFuzz2.scale.set(HEAD_SX * 1.088, HEAD_SY * 1.088, HEAD_SZ * 1.088); headG.add(hFuzz2);
+  [-1, 1].forEach(function(sd){
+    var ch = new T.Mesh(EYE_SPH, fluffLight);
+    ch.position.set(0.37 * sd, -0.17, 0.22); ch.scale.set(0.165, 0.13, 0.135); headG.add(ch);
+  });
 
   /* surface point + outward normal on the head ellipsoid for a unit direction */
   function sphP(nx, ny, nz){
