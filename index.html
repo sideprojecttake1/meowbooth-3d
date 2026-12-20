@@ -2912,11 +2912,11 @@ function updateCat(t, dt){
   var litProg = (A.roam.phase === 'rest' && A.roam.rest === 'litter') ? clamp((t - (A.roam.until - 4.4)) / 4.4, 0, 1) : 0;
   var litCrouch = (litProg > 0 && litProg < 0.62) ? 1 : 0;
   var litKick = (litProg >= 0.62) ? Math.sin(t * 20) : 0;
-  A.litCrouch = damp(A.litCrouch || 0, litCrouch, 8, dt);
+  A.litCrouch = approach(A.litCrouch || 0, litCrouch, dt, 8);
   var lc = A.litCrouch;
   /* default polite sitting pose when idle on the rug; blends smoothly to 0 when walking */
   var sitTarget = (nav.moving < 0.08 && !hopActive && lie < 0.05 && munch < 0.05 && st < 0.05 && press < 0.05 && lc < 0.05 && A.roam.spot === 'rug') ? 1 : 0;
-  A.sitK = damp(A.sitK || 0, sitTarget, 6.5, dt);
+  A.sitK = approach(A.sitK || 0, sitTarget, dt, 6.5);
   var sit = A.sitK;
   if(c.torsoGroup){
     c.torsoGroup.rotation.x = (Math.PI / 2 - 0.14) - 0.60 * sit;
