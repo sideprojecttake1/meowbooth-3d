@@ -382,6 +382,18 @@ body.sheet-closet #sheet { max-height: 56vh; }
 body.sheet-closet #sheetWrap { background: linear-gradient(180deg, rgba(18,8,18,0) 0%, rgba(18,8,18,0.12) 40%, rgba(18,8,18,0.5) 100%); }
 @media (max-width: 420px) { body.sheet-closet #sheet { max-height: 52vh; } }
 
+/* #18 — sunset / window-seat card never clips or overflows on a 390px phone */
+#sunsetHud .sunPanel { max-width: calc(100vw - 24px); box-sizing: border-box; overflow: hidden; }
+#sunsetHud .sunBtns { flex-wrap: wrap; gap: 6px; }
+#sunsetHud .sunBtns .btn { flex: 1 1 100%; min-width: 0; max-width: 100%; white-space: normal; line-height: 1.25; min-height: 34px; padding: 5px 10px; font-size: 11.5px; border-radius: 12px; text-align: center; }
+#sunsetHud .sunTop { max-width: calc(100vw - 64px); }
+#sunsetHud .sunTop * { overflow-wrap: anywhere; }
+/* kiosk option chips */
+.kioskOpts { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
+.kioskChip { flex: 1 1 28%; min-width: 0; text-align: center; padding: 7px 6px; border-radius: 12px; border: 1px solid #d9c2a0; background: #fff8ec; color: #5a3f2e; font-weight: 700; font-size: 12px; cursor: pointer; }
+.kioskChip.on { background: linear-gradient(180deg, #ffd88a, #f2b457); border-color: #c98a3a; color: #3a2416; box-shadow: 0 3px 10px rgba(201,138,58,0.35); }
+.kioskPick.on { outline: 2px solid #e8a04a; }
+
 </style>
 </head>
 <body>
@@ -796,7 +808,10 @@ const CITIES = [
         flavorKo: '노란 트램이 딸랑딸랑, 보드워크의 사람들과 파도가 지나가요.', flavorEn: 'A yellow tram rings along as surfers and waves drift by.' },
       { id: 'la_r3', ko: 'LA 메트로 · 그리피스 천문대', en: 'LA Metro · Griffith Observatory', type: 'train', badge: 'DASH', badgeColor: '#d94f4a', vehicle: 'tram_la', dest: 'griffith',
         destKo: '그리피스 천문대', destEn: 'Griffith Observatory', lineKo: '버몬트 선셋 Blvd → 그리피스 천문대', lineEn: 'Vermont Sunset Blvd → Griffith Observatory',
-        flavorKo: '언덕 위 흰 천문대와 LA의 불빛이 노을 속에서 기다립니다.', flavorEn: 'The white hilltop observatory and LA’s lights wait inside the sunset.' }
+        flavorKo: '언덕 위 흰 천문대와 LA의 불빛이 노을 속에서 기다립니다.', flavorEn: 'The white hilltop observatory and LA’s lights wait inside the sunset.' },
+      { id: 'la_r4', ko: '라구나 비치 셔틀 → 라구나 비치', en: 'Laguna Beach Shuttle → Laguna Beach', type: 'bus', badge: 'BEACH', badgeColor: '#2f9fd0', vehicle: 'tram_la', dest: 'laguna',
+        destKo: '라구나 비치', destEn: 'Laguna Beach', lineKo: 'LA 광장 → 라구나 비치', lineEn: 'LA Plaza → Laguna Beach',
+        flavorKo: '해안 도로를 따라 남쪽으로, 창밖에 태평양과 물개 바위가 나타나요.', flavorEn: 'South down the coast road — the Pacific and the seal rocks appear.' },
     ],
     npcs: [
       { id: 'la_n1', ko: '서퍼 카이', en: 'Kai the Surfer', role: 'surfer', look: { hair: 0xc98b4a, top: 0xf2a25e, bottom: 0x3b8ea5, bare: true },
@@ -1355,7 +1370,10 @@ const I18N = {
     cafe_welcome: '카페에 들어왔어요 — 카운터에서 주문해 보세요', cafe_actOrder: '카운터에서 주문하기', cafe_actPickup: '음료 픽업하기', cafe_actPickupReady: '음료 받기',
     cafe_brewing: '바리스타가 정성껏 음료를 만드는 중…', cafe_ready: '{name} 나왔어요! 카운터에서 픽업하세요', cafe_picked: '{name} 픽업 완료! 창가 자리에 앉아 노을을 즐겨 보세요',
     cafe_needPickup: '먼저 카운터에서 음료를 픽업해 주세요', cafe_sitLabel: '창가 자리에 앉기', cafe_exitLabel: '카페 나가기', cafe_alreadyOrdered: '오늘은 이미 주문했어요 — 창가 자리에서 즐겨요',
-    cafe_windowHint: '창밖으로 도시의 거리와 노을이 흘러요. 슬라이더로 해 질 녘을 바꿔 보세요.'
+    cafe_windowHint: '창밖으로 도시의 거리와 노을이 흘러요. 슬라이더로 해 질 녘을 바꿔 보세요.',
+    kiosk_title: '메뉴 키오스크', kiosk_sub: '화면을 눌러 음료를 고르고, 온도와 우유를 골라 주문하세요', kiosk_pick: '메뉴 선택', kiosk_temp: '온도', kiosk_hot: '🔥 HOT', kiosk_iced: '🧊 ICED', kiosk_milk: '우유', kiosk_milk_oat: '오트밀크', kiosk_milk_2: '2% 우유', kiosk_milk_soy: '두유', kiosk_pay: '결제하고 주문', kiosk_ordered: '{name} 주문 완료! 카운터에서 픽업하세요', kiosk_pickFirst: '메뉴를 먼저 선택해 주세요', kiosk_bakery: '베이커리 메뉴는 온도·우유 선택 없이 바로 주문해요', kiosk_atKiosk: '키오스크에서 주문하기',
+    sun_savedShort: '✓ 저장됨 · +12',
+    cafe_opt_hot: 'HOT', cafe_opt_iced: 'ICED', cafe_opt_oat: '오트밀크', cafe_opt_2: '2% 우유', cafe_opt_soy: '두유', cafe_pickupSpot: '카운터 픽업대', cafe_counterPickupLabel: '픽업 카운터에서 받기'
   },
   en: {
     appTitle: 'Sunset Drift', appSub: '노을산책 3D', play: 'Begin Stroll', cont: 'Continue Strolling',
@@ -1453,7 +1471,10 @@ const I18N = {
     cafe_welcome: 'You step into the café — walk to the counter to order', cafe_actOrder: 'Order at the counter', cafe_actPickup: 'Pick up your drink', cafe_actPickupReady: 'Pick up drink',
     cafe_brewing: 'The barista is making your drink…', cafe_ready: '{name} is ready! Pick it up at the counter', cafe_picked: '{name} picked up! Take a window seat and enjoy the sunset',
     cafe_needPickup: 'Pick up your drink at the counter first', cafe_sitLabel: 'Sit by the window', cafe_exitLabel: 'Leave the café', cafe_alreadyOrdered: 'Already ordered today — enjoy your window seat',
-    cafe_windowHint: 'City streets and the sunset drift past the window. Drag the slider to change the dusk.'
+    cafe_windowHint: 'City streets and the sunset drift past the window. Drag the slider to change the dusk.',
+    kiosk_title: 'Menu Kiosk', kiosk_sub: 'Tap the screen to pick a drink, choose Hot / Iced and milk, then pay', kiosk_pick: 'Pick a menu item', kiosk_temp: 'Temperature', kiosk_hot: '🔥 HOT', kiosk_iced: '🧊 ICED', kiosk_milk: 'Milk', kiosk_milk_oat: 'Oat milk', kiosk_milk_2: '2% milk', kiosk_milk_soy: 'Soy milk', kiosk_pay: 'Pay & order', kiosk_ordered: '{name} ordered! Pick it up at the counter', kiosk_pickFirst: 'Pick a menu item first', kiosk_bakery: 'Bakery items have no temperature or milk options', kiosk_atKiosk: 'Order at the kiosk',
+    sun_savedShort: '✓ Saved · +12',
+    cafe_opt_hot: 'HOT', cafe_opt_iced: 'ICED', cafe_opt_oat: 'Oat milk', cafe_opt_2: '2% milk', cafe_opt_soy: 'Soy milk', cafe_pickupSpot: 'Counter pickup tray', cafe_counterPickupLabel: 'Pick up at the pickup counter'
   }
 };
 
@@ -2262,6 +2283,8 @@ const AU = (function () {
         case 'train': noiseBurst(t, 1.2, 0.08, 320, 0.7, 480); break;
         case 'hello': tone(659, t, 0.10, 0.08, 'sine', 784); tone(880, t + 0.10, 0.16, 0.08, 'sine'); break;
         case 'levelup': [523, 659, 784, 1046, 1318].forEach(function (f, i) { tone(f, t + i * 0.08, 0.4, 0.10, 'triangle'); }); break;
+        case 'seal': tone(230, t, 0.13, 0.24, 'sawtooth', 110); tone(180, t + 0.15, 0.15, 0.22, 'sawtooth', 90); tone(260, t + 0.36, 0.1, 0.18, 'sawtooth', 130); break;
+        case 'gull': tone(1250, t, 0.1, 0.12, 'triangle', 900); tone(1100, t + 0.12, 0.14, 0.1, 'triangle', 1500); break;
         case 'guitar': [196, 247, 294, 370, 392].forEach(function (f, i) { tone(f, t + i * 0.07, 1.4, 0.07, 'triangle'); tone(f * 2, t + i * 0.07, 0.5, 0.03, 'sine'); }); break;
         case 'jazzBass': [110, 147, 165, 131].forEach(function (f, i) { tone(f, t + i * 0.28, 0.32, 0.16, 'sine'); tone(f * 2, t + i * 0.28, 0.18, 0.06, 'triangle'); }); break;
       }
@@ -3162,6 +3185,22 @@ function createPlayerRig() {
   };
   rig.setAcc = function (spec) { rig.setAccSet([spec || BASE_ITEMS.base_hat]); };
 
+  rig.applySwimsuit = function () {
+    const sw1 = MAT(0xf2708a, { rough: 0.7 }), sw2 = MAT(0xf6e6c8, { rough: 0.7 }), sk = MAT(SKIN_COL, { rough: 0.72 });
+    clearGroup(torso); clearGroup(dressG); clearGroup(lower); clearGroup(pantL); clearGroup(pantR);
+    // bare midriff
+    SH(ADD(torso, cylGeo(0.2, 0.245, 0.5, 16), sk, 0, 0.02, 0));
+    // bikini top: two cups, back band, halter straps & front knot
+    [-1, 1].forEach(function (sd) { const cup = ADD(torso, sphGeo(0.108, 12, 10), sw1, sd * 0.098, 0.1, 0.155); cup.scale.set(1, 0.84, 0.56); });
+    const band = ADD(torso, new THREE.TorusGeometry(0.222, 0.022, 6, 22), sw1, 0, 0.085, 0); band.rotation.x = Math.PI / 2;
+    [-1, 1].forEach(function (sd) { const stp = ADD(torso, boxGeo(0.03, 0.3, 0.03), sw1, sd * 0.07, 0.255, 0.115); stp.rotation.z = sd * 0.2; stp.rotation.x = -0.3; });
+    ADD(torso, boxGeo(0.1, 0.045, 0.045), sw1, 0, 0.115, 0.215);
+    // swim briefs with cream trim + bare legs
+    SH(ADD(lower, cylGeo(0.238, 0.265, 0.22, 16), sw1, 0, 0.82, 0));
+    ADD(lower, cylGeo(0.262, 0.262, 0.032, 16), sw2, 0, 0.935, 0);
+    [pantL, pantR].forEach(function (g) { SH(ADD(g, cylGeo(0.088, 0.075, 0.64, 10), sk, 0, -0.33, 0)); });
+    [armL, armR].forEach(function (ar) { ar.userData.sw = true; });
+  };
   rig.applyWorn = function (worn) {
     const top = ITEM_INDEX[worn.top] || BASE_ITEMS.base_top;
     const bot = ITEM_INDEX[worn.bottom] || BASE_ITEMS.base_bottom;
@@ -3209,9 +3248,10 @@ function createPlayerRig() {
       rig.body.position.y = lerp(rig.body.position.y, 0, clamp(dt * 8, 0, 1));
       legL.rotation.x = lerp(legL.rotation.x, 0, clamp(dt * 8, 0, 1)); legR.rotation.x = lerp(legR.rotation.x, 0.06, clamp(dt * 8, 0, 1));
       legL.rotation.z = 0; legR.rotation.z = 0;
-      if (sp === 0) { armR.rotation.z = -2.35 + Math.sin(time * 5.5) * 0.28; armR.rotation.x = 0; armL.rotation.z = -0.25; armL.rotation.x = 0.15; head.rotation.z = 0.09; }
-      else if (sp === 1) { armR.rotation.z = -2.5; armR.rotation.x = -0.15; armL.rotation.z = 2.5; armL.rotation.x = -0.15; head.rotation.z = -0.07; }
-      else { armL.rotation.z = -0.7; armL.rotation.x = -1.25; armR.rotation.z = 0.7; armR.rotation.x = -1.25; head.rotation.z = 0.1; }
+      // raised arms always swing OUT to the side / in front — never across the face
+      if (sp === 0) { armR.rotation.z = 2.35 + Math.sin(time * 5.5) * 0.22; armR.rotation.x = 0; armL.rotation.z = -0.28; armL.rotation.x = 0.12; head.rotation.z = 0.09; }
+      else if (sp === 1) { armR.rotation.z = 2.5; armR.rotation.x = -0.12; armL.rotation.z = -2.5; armL.rotation.x = -0.12; head.rotation.z = -0.07; }
+      else { armL.rotation.z = 0.55; armL.rotation.x = -1.25; armR.rotation.z = -0.55; armR.rotation.x = -1.25; head.rotation.z = 0.1; }
       head.rotation.y = Math.sin(time * 0.8) * 0.1; head.rotation.x = 0.02;
       return;
     }
@@ -4327,6 +4367,7 @@ function buildPark(city, L, sp, env, G) {
   env.parkSpot = sp;
   buildParkUnique(city, park, c, pp, sp, env, G);
   spawnParkNPCs(city, env, G);
+  addParkLandmarkSpots(env, G, city);
   // restore today's picnic blanket if the player already spread one here
   try {
     const pv = (typeof S !== 'undefined' && S && S.picnic) ? S.picnic[city.id] : null;
@@ -6011,9 +6052,43 @@ const DEST_INFO = {
       { key: 'rw_back', x: 0, z: 13.2, icon: '🚇', ko: '스테이트/레이크 역', en: 'State/Lake Station', kind: 'back',
         desc: { ko: '스테이트/레이크역. 광장으로 돌아가거나 다른 명소로 이동해요.', en: 'State/Lake Station — back to the plaza or to another landmark.' } }
     ]
+  },
+  /* ---------- LOS ANGELES · LAGUNA BEACH (#24) ---------- */
+  laguna: {
+    city: 'la', ko: '라구나 비치', en: 'Laguna Beach', subKo: '비밀 해변 · 물개 바위 & 돌고래', subEn: 'Hidden cove · seal rocks & dolphins', col: 0xf2d9a8,
+    npcs: [
+      { id: 'lag_n1', ko: '서퍼 썬', en: 'Sun the Surfer', role: 'surfer', look: { hair: 0xc98b4a, top: 0xf2a25e, bottom: 0x3b8ea5, bare: true },
+        stand: [3.4, -3.2, 190], lines: [{ ko: '여기 파도는 오늘도 완벽해요!', en: 'The waves here are perfect today!' }, { ko: '물개 바위 쪽은 조심조심 지나가요.', en: 'Tiptoe past the seal rocks!' }] },
+      { id: 'lag_n2', ko: '배구 선수 루카', en: 'Luca the Volleyballer', role: 'local', look: { hair: 0x2a1c18, top: 0x2f9fd0, bottom: 0xf6ecd8, bare: true },
+        stand: [-3.6, -4.6, 120], lines: [{ ko: '비치 발리볼 한 게임 어때요?', en: 'Up for a game of beach volleyball?' }, { ko: '모래에서 뛰면 진짜 힘들어요!', en: 'Jumping in the sand is a real workout!' }] },
+      { id: 'lag_n3', ko: '태닝 중인 클로에', en: 'Chloe Sunbathing', role: 'local', look: { hair: 0xd9b25c, top: 0xf6ecd8, bottom: 0xf2a6c8, bare: true },
+        stand: [5.2, 1.0, 210], lines: [{ ko: '라구나 노을은 꼭 봐야 해요.', en: 'You have to see the Laguna sunset.' }, { ko: '갈매기가 제 감자튀김을 노려요!', en: 'That gull is eyeing my fries!' }] }
+    ],
+    spots: [
+      { key: 'lag_seals', x: 6.4, z: -6.6, icon: '🦭', ko: '물개 바위', en: 'Seal Rocks', kind: 'view', reward: { c: 9, e: 3 },
+        desc: { ko: '야생 물개들이 바위에 올라와 앉아 지느러미를 짝짝 치며 울어요. 다시 바다로 풍덩!', en: 'Wild seals haul out on the rocks, clap their flippers and bark, then dive back in.' } },
+      { key: 'lag_shore', x: 0.4, z: -6.0, icon: '🌊', ko: '라구나 해변', en: 'Laguna Shore', kind: 'view', reward: { c: 8, e: 3 },
+        desc: { ko: '황금빛 노을을 머금은 파도가 부서지고, 멀리 돌고래가 솟아올라요.', en: 'Golden sunset waves break as dolphins arc up in the distance.' } },
+      { key: 'lag_volley', x: -3.4, z: -2.4, icon: '🏐', ko: '비치 발리볼', en: 'Beach Volleyball', kind: 'view', reward: { c: 8, e: 4 },
+        desc: { ko: '네트 너머로 공이 오가고, 점프하는 선수들의 함성이 들려요.', en: 'The ball sails over the net as players leap and cheer.' } },
+      { key: 'lag_tan', x: 4.6, z: 2.2, icon: '☀️', ko: '선탠 구역', en: 'Sunbathing Towels', kind: 'view', reward: { c: 7, e: 3 },
+        desc: { ko: '알록달록한 타월 위에서 태양을 만끽하는 사람들.', en: 'People soaking up the sun on bright beach towels.' } },
+      { key: 'lag_gulls', x: 2.2, z: 0.4, icon: '🐦', ko: '장난꾸러기 갈매기', en: 'Cheeky Gulls', kind: 'view', reward: { c: 8, e: 2 },
+        desc: { ko: '갈매기가 감자튀김을 슬쩍 채 가려다 딱 걸렸어요! 끼룩!', en: 'A gull sneaks up to steal fries — and gets caught! Squawk!' } },
+      { key: 'lag_castle', x: -5.4, z: 1.4, icon: '🏰', ko: '모래성 만들기', en: 'Sand Castle Building', kind: 'view', reward: { c: 8, e: 3 },
+        desc: { ko: '클래식 요새, 인어 탑, 아늑한 돔 중 골라 짓거나, 모래를 탭해 자유롭게 블록·탑·조개를 쌓아 보세요!', en: 'Build a Classic Fortress, Mermaid Tower or Cozy Dome — or tap the sand to free-build blocks, towers & shells!' } },
+      { key: 'lag_dip', x: -2.6, z: -7.0, icon: '🦶', ko: '파도에 발 담그기', en: 'Dip Feet in the Waves', kind: 'view', reward: { c: 8, e: 3 },
+        desc: { ko: '해변가로 걸어가면 발끝에 찰랑이는 파도가 부서져요.', en: 'Walk to the shoreline and let the gentle waves wash over your feet.' } },
+      { key: 'lag_dogs', x: 4.4, z: 5.4, icon: '🐕', ko: '해변 강아지들', en: 'Beach Dogs', kind: 'view', reward: { c: 8, e: 2 },
+        desc: { ko: '프리스비를 물어 오는 강아지와 조깅하는 강아지를 구경해요. 멍멍!', en: 'A frisbee-catching pup and a jogging dog — woof!' } },
+      { key: 'lag_photo', x: 1.6, z: -4.6, icon: '📸', ko: '포토 스팟', en: 'Photo Spot', kind: 'selfie',
+        desc: { ko: '물개 바위와 파도를 배경으로 수영복 셀피!', en: 'A swimsuit selfie with the seal rocks and surf behind you!' } },
+      { key: 'lag_back', x: 0, z: 12.6, icon: '🚌', ko: '라구나 비치 셔틀 정류장', en: 'Laguna Beach Shuttle Stop', kind: 'back',
+        desc: { ko: 'LA 광장으로 돌아가거나 다른 명소로 이동해요.', en: 'Back to LA Plaza or on to another landmark.' } }
+    ]
   }
 };
-const CITY_DESTS = { ny: ['cp', 'timessq', 'empire', 'bridge', 'brooklyn'], sel: ['namsan', 'hanriver'], pus: ['haeundae', 'gamcheon'], tyo: ['shibuya', 'asakusa'], osa: ['dotonbori', 'osakacastle'], la: ['santamonica', 'griffith'], chi: ['millennium', 'riverwalk'] };
+const CITY_DESTS = { ny: ['cp', 'timessq', 'empire', 'bridge', 'brooklyn'], sel: ['namsan', 'hanriver'], pus: ['haeundae', 'gamcheon'], tyo: ['shibuya', 'asakusa'], osa: ['dotonbori', 'osakacastle'], la: ['santamonica', 'griffith', 'laguna'], chi: ['millennium', 'riverwalk'] };
 function destName(destId) { const d = DEST_INFO[destId]; return d ? LO(d) : destId; }
 
 /* =====================================================================
@@ -6446,6 +6521,197 @@ const DEST_BUILD = {
     if (mus) { const gt = buildGuitar(); gt.position.set(0.05, 0.86, 0.3); gt.rotation.set(-0.4, 0.5, 0.4); mus.person.group.add(gt); }
     for (let i = 0; i < 6; i++) { const l = makeLamp(0xffe0a8); l.position.set(-8 + i * 3.2, 0, 10.2); G.add(l); }
   },
+  /* ---------- LOS ANGELES · LAGUNA BEACH (#24): seals, dolphins, surf, volleyball, sunbathers, gulls ---------- */
+  laguna: function (env, G) {
+    // soft open sand instead of a paved plaza
+    const gtex = pavingTex(0xefd8a4, 0xe6cc94, 'sand', 4, 4);
+    const gnd = ADD(G, new THREE.CircleGeometry(46, 44), new THREE.MeshStandardMaterial({ map: gtex, roughness: 0.97 }), 0, 0, 0); gnd.rotation.x = -Math.PI / 2; gnd.receiveShadow = true;
+    destWater(G, { w: 160, d: 62, x: 0, y: -0.26, z: -40, deep: 0x1b5a7a, shallow: 0x63b8c8, sun: 0xffc890, amp: 0.34, glitter: 0.9 });
+    ADD(G, boxGeo(160, 0.1, 3.6), MAT(0xe8d2a8, { rough: 0.9 }), 0, -0.04, -8.4);
+    const sg = textPlane('LAGUNA BEACH  ·  SEAL ROCKS', { bg: 'rgba(28,70,90,0.92)', fg: '#fff2d4', h: 0.5, maxW: 7 }); sg.position.set(-1.4, 2.9, 11.2); G.add(sg);
+    for (const sx of [-4.6, 1.8]) SH(ADD(G, cylGeo(0.1, 0.12, 2.8, 8), MAT(0x6a4a2e, { rough: 0.8 }), sx, 1.4, 11.2));
+    /* ---- seal rocks in the surf ---- */
+    const rockX = 7.4, rockZ = -13.2;
+    [[0, 0.55, 1.55, 0.95], [-1.3, 0.35, 1.0, 0.7], [1.5, 0.3, 1.1, 0.75], [0.5, 0.15, 0.8, 0.5]].forEach(function (r) {
+      const m = SH(ADD(G, sphGeo(0.9, 10, 8), MAT(0x6a6a66, { rough: 0.95 }), rockX + r[0], r[1], rockZ + (r[0] * 0.3))); m.scale.set(r[2], r[3], r[2] * 0.85);
+    });
+    const seals = [];
+    for (let i = 0; i < 3; i++) {
+      const g = new THREE.Group(); const c1 = MAT(0x5a4636, { rough: 0.7 }), c2 = MAT(0x3a2e24, { rough: 0.7 });
+      SH(ADD(g, sphGeo(0.34, 12, 10), c1, 0, 0.3, 0)).scale.set(0.72, 0.6, 1.5);
+      ADD(g, sphGeo(0.19, 10, 8), c1, 0, 0.52, 0.5);
+      ADD(g, sphGeo(0.1, 8, 6), c2, 0, 0.48, 0.66);
+      ADD(g, sphGeo(0.03, 6, 5), BASIC(0x1a1a1a), -0.08, 0.6, 0.6); ADD(g, sphGeo(0.03, 6, 5), BASIC(0x1a1a1a), 0.08, 0.6, 0.6);
+      const fl = [ADD(g, boxGeo(0.26, 0.05, 0.16), c2, -0.28, 0.22, 0.34), ADD(g, boxGeo(0.26, 0.05, 0.16), c2, 0.28, 0.22, 0.34)];
+      const tail = ADD(g, boxGeo(0.3, 0.05, 0.24), c2, 0, 0.26, -0.58);
+      g.position.set(rockX - 4 - i * 2.5, -0.1, rockZ - 1 + i * 1.2); g.rotation.y = 0.9; G.add(g);
+      seals.push({ g: g, fl: fl, tail: tail, i: i, ph: i * 4.2, x0: rockX - 4 - i * 2.5, z0: rockZ - 1 + i * 1.2 });
+    }
+    env.anims.push(function (dt, time) {
+      seals.forEach(function (s) {
+        const T = 15; const t = (time + s.ph) % T; const tx = rockX + 0.2 + (s.i - 1) * 0.85, tz = rockZ + 0.9 + (s.i % 2) * 0.4, ty = 1.02;
+        if (t < 4.2) { const a = t * 0.7 + s.ph; s.g.position.set(tx + Math.cos(a) * 1.6 - 0.6, -0.15 + Math.sin(a * 2.4) * 0.1, tz + 1.0 + Math.sin(a) * 1.0); s.g.rotation.y = -a + 1.2; s.g.rotation.x = 0; }
+        else if (t < 5.6) { const k = (t - 4.2) / 1.4; s.g.position.set(lerp(tx - 0.3, tx, k), lerp(-0.1, ty, k) + Math.sin(k * Math.PI) * 0.3, lerp(tz + 1.4, tz, k)); s.g.rotation.y = 0.35; s.g.rotation.x = -0.35 * (1 - k); }
+        else if (t < 10.6) {
+          const ct = t - 5.6; s.g.position.set(tx, ty + Math.sin(ct * 2.2) * 0.03, tz); s.g.rotation.y = 0.35 + Math.sin(ct * 1.1) * 0.25; s.g.rotation.x = 0;
+          const clap = Math.max(0, Math.sin(ct * 9)) * (ct < 3.4 ? 1 : 0.25);
+          s.fl[0].rotation.z = -0.2 - clap * 0.9; s.fl[1].rotation.z = 0.2 + clap * 0.9; s.tail.rotation.y = Math.sin(ct * 3.4) * 0.5;
+          if (Math.floor((ct + dt) / 1.6) !== Math.floor(ct / 1.6) && ct < 3.6 && GD.place === 'dest' && GD.dest && GD.dest.id === 'laguna') AU.sfx('seal');
+        }
+        else if (t < 12.2) { const k = (t - 10.6) / 1.6; s.g.position.set(tx + k * 1.1, lerp(ty, -0.3, k) + Math.sin(k * Math.PI * 0.5) * 0.5, tz + k * 1.8); s.g.rotation.x = k * 1.2; s.fl[0].rotation.z = 0; s.fl[1].rotation.z = 0; }
+        else { const k = (t - 12.2) / 2.8; s.g.position.set(tx + 1.1 + (s.x0 - tx - 1.1) * k, -0.35, tz + 1.8 + (s.z0 - tz - 1.8) * k); s.g.rotation.x = 0; s.g.rotation.y = 0.9; }
+      });
+    });
+    /* ---- dolphins breaching ---- */
+    const dol = [];
+    for (let i = 0; i < 2; i++) {
+      const g = new THREE.Group();
+      SH(ADD(g, sphGeo(0.4, 10, 8), MAT(0x6a8aa4, { rough: 0.45 }), 0, 0, 0)).scale.set(0.55, 0.5, 2.0);
+      ADD(g, sphGeo(0.19, 8, 6), MAT(0x7a9ab4, { rough: 0.45 }), 0, 0.02, 0.78);
+      SH(ADD(g, new THREE.ConeGeometry(0.16, 0.36, 4), MAT(0x5a7a94, { rough: 0.5 }), 0, 0.22, 0.0)).rotation.x = 0.4; SH(ADD(g, boxGeo(0.06, 0.22, 0.5), MAT(0x5a7a94, { rough: 0.5 }), 0, 0.28, -0.05));
+      ADD(g, boxGeo(0.5, 0.05, 0.28), MAT(0x5a7a94, { rough: 0.5 }), 0, 0, -0.86);
+      g.visible = false; G.add(g); dol.push({ g: g, i: i, T: 11 + i * 5, off: i * 3.3, x0: -3 + i * 6 });
+    }
+    env.anims.push(function (dt, time) {
+      dol.forEach(function (d) {
+        const t = (time + d.off) % d.T;
+        if (t < 2.6) { d.g.visible = true; const k = t / 2.6; d.g.position.set(d.x0 + k * 4.2, -0.8 + Math.sin(k * Math.PI) * 1.9, -24 + k * 1.2); d.g.rotation.x = -Math.cos(k * Math.PI) * 0.9; d.g.rotation.z = Math.sin(k * Math.PI) * 0.2; }
+        else d.g.visible = false;
+      });
+    });
+    /* ---- surfing NPCs riding the waves ---- */
+    for (let i = 0; i < 2; i++) {
+      const m = makePerson({ hair: i ? 0xd9b25c : 0x2a1c18, top: i ? 0xf2a25e : 0x2f9fd0, bottom: 0x3b8ea5, bare: true, scale: 0.98 }); G.add(m.group);
+      const bd = new THREE.Group(); G.add(bd); SH(ADD(bd, boxGeo(0.42, 0.07, 1.85), MAT(i ? 0xf2c04a : 0xf6ecd8, { rough: 0.5 }), 0, 0.06, 0)); ADD(bd, boxGeo(0.08, 0.05, 1.7), MAT(0xd94f6a, { rough: 0.6 }), 0, 0.1, 0);
+      m.armL.rotation.z = 1.1; m.armR.rotation.z = -1.1; m.armL.rotation.x = -0.2; m.armR.rotation.x = -0.2;
+      G.add(m.group);
+      env.anims.push(function (dt, time) {
+        const k = (time * (0.16 + i * 0.05) + i * 0.5) % 1; const dir = i ? -1 : 1;
+        const x = dir * (1 - k * 2) * 13; const z = -11.6 - i * 2.3; const y = Math.sin(time * 1.6 + i * 2) * 0.16;
+        m.group.position.set(x, y + 0.02, z); bd.position.set(x, y + 0.02, z);
+        m.group.rotation.y = Math.PI / 2 + (i ? 0.25 : -0.2) + (dir < 0 ? Math.PI : 0);
+        m.group.rotation.z = Math.sin(time * 1.6 + i * 2) * 0.12; bd.rotation.z = m.group.rotation.z; bd.rotation.y = m.group.rotation.y;
+        m.group.rotation.x = 0.12; m.armL.rotation.z = 1.1 + Math.sin(time * 2 + i) * 0.2; m.armR.rotation.z = -1.1 - Math.sin(time * 2 + i) * 0.2;
+      });
+    }
+    /* ---- beach volleyball: net, two players, arcing ball ---- */
+    const vx = -2.2, vz = -5.2;
+    for (const sx of [-1.55, 1.55]) SH(ADD(G, cylGeo(0.05, 0.06, 2.1, 8), MAT(0xf6ecd8, { rough: 0.6 }), vx + sx, 1.05, vz));
+    ADD(G, boxGeo(3.1, 0.55, 0.03), MAT(0xf6f2e8, { rough: 0.8, transparent: true, opacity: 0.8 }), vx, 1.7, vz);
+    const pA = makePerson({ hair: 0x2a1c18, top: 0x2f9fd0, bottom: 0xf6ecd8, bare: true, scale: 0.98 }), pB = makePerson({ hair: 0xd9b25c, top: 0xf27a8a, bottom: 0xf6ecd8, bare: true, scale: 0.95 });
+    pA.group.position.set(vx - 0.7, 0, vz + 2.0); pA.group.rotation.y = Math.PI; pB.group.position.set(vx + 0.7, 0, vz - 2.0); pB.group.rotation.y = 0; G.add(pA.group); G.add(pB.group);
+    const ball = SH(ADD(G, sphGeo(0.16, 12, 10), MAT(0xf2d04a, { rough: 0.6 }), vx, 1.5, vz));
+    env.anims.push(function (dt, time) {
+      const cyc = time * 1.15; const ph = cyc % 1; const side = Math.floor(cyc) % 2;
+      const k = ph; const z0 = side === 0 ? vz + 1.6 : vz - 1.6, z1 = side === 0 ? vz - 1.6 : vz + 1.6;
+      ball.position.set(vx + Math.sin(k * Math.PI) * 0.3 * (side ? 1 : -1), 1.2 + Math.sin(k * Math.PI) * 1.9, z0 + (z1 - z0) * k);
+      const hit = Math.max(0, Math.sin(ph * Math.PI * 2 - 0.4));
+      pA.group.position.y = side === 0 ? Math.max(0, hit * hit) * 0.42 : Math.max(0, Math.sin(ph * Math.PI * 2 - 0.4) * 0.15) * 0.2;
+      pB.group.position.y = side === 1 ? Math.max(0, hit * hit) * 0.42 : Math.max(0, Math.sin(ph * Math.PI * 2 - 0.4) * 0.15) * 0.2;
+      pA.armR.rotation.x = side === 0 ? -2.3 - hit * 0.5 : -0.5; pA.armL.rotation.x = side === 0 ? -2.0 : -0.4; pA.armR.rotation.z = 0.2; pA.armL.rotation.z = -0.2;
+      pB.armR.rotation.x = side === 1 ? -2.3 - hit * 0.5 : -0.5; pB.armL.rotation.x = side === 1 ? -2.0 : -0.4; pB.armR.rotation.z = 0.2; pB.armL.rotation.z = -0.2;
+    });
+    env.colliders.push({ x: vx, z: vz, r: 0.3 });
+    /* ---- sunbathers on towels ---- */
+    [[-5.6, 2.2, 0.2, 0xf2a6c8], [5.4, 3.4, -0.25, 0x5fb0d0], [-6.2, 4.4, 0.4, 0xf2c04a]].forEach(function (t, i) {
+      const tw = ADD(G, boxGeo(0.95, 0.03, 1.9), MAT(t[3], { rough: 0.9 }), t[0], 0.035, t[1]); tw.rotation.y = t[2];
+      const m = makePerson({ hair: [0xd9b25c, 0x2a1c18, 0x6e4526][i], top: [0xf27a8a, 0x2f9fd0, 0xf2c04a][i], bottom: 0x2f3038, bare: true, scale: 0.95 });
+      m.group.position.set(t[0] - Math.sin(t[2]) * 0.55, 0.24, t[1] - Math.cos(t[2]) * 0.55);
+      m.group.rotation.set(-Math.PI / 2, 0, 0); m.group.rotateOnWorldAxis(new THREE.Vector3(0, 1, 0), t[2]);
+      m.armL.rotation.z = -0.5; m.armR.rotation.z = 0.5; m.armL.rotation.x = -0.3; m.armR.rotation.x = -0.3;
+      G.add(m.group); env.colliders.push({ x: t[0], z: t[1], r: 0.6 });
+    });
+    /* ---- cheeky gulls & a snack-stealing episode on the sand ---- */
+    const fry = new THREE.Group(); fry.position.set(1.9, 0.12, 1.2); G.add(fry);
+    SH(ADD(fry, boxGeo(0.34, 0.22, 0.26), MAT(0xd94f3a, { rough: 0.7 }), 0, 0.11, 0)); for (let i = 0; i < 4; i++) ADD(fry, boxGeo(0.05, 0.2, 0.05), MAT(0xf2c04a, { rough: 0.7 }), -0.1 + i * 0.07, 0.26 + (i % 2) * 0.03, (i % 2 ? 0.05 : -0.05)).rotation.z = (i - 1.5) * 0.16;
+    const gulls = [];
+    for (let i = 0; i < 3; i++) {
+      const gg = new THREE.Group();
+      SH(ADD(gg, sphGeo(0.22, 10, 8), MAT(0xf6f2e8, { rough: 0.8 }), 0, 0.3, 0)).scale.set(0.8, 0.85, 1.35);
+      ADD(gg, sphGeo(0.12, 8, 6), MAT(0xf6f2e8, { rough: 0.8 }), 0, 0.48, 0.22); ADD(gg, new THREE.ConeGeometry(0.045, 0.12, 6), MAT(0xf2c04a, { rough: 0.6 }), 0, 0.46, 0.36).rotation.x = Math.PI / 2;
+      const w1 = ADD(gg, boxGeo(0.42, 0.04, 0.2), MAT(0xd9d9e0, { rough: 0.8 }), -0.26, 0.36, 0), w2 = ADD(gg, boxGeo(0.42, 0.04, 0.2), MAT(0xd9d9e0, { rough: 0.8 }), 0.26, 0.36, 0);
+      G.add(gg); gulls.push({ g: gg, w1: w1, w2: w2, i: i });
+    }
+    env.anims.push(function (dt, time) {
+      const cycle = (time % 14);
+      gulls.forEach(function (q, i) {
+        if (i === 0) {
+          if (cycle < 7) { const a = time * 0.3; q.g.position.set(1.9 + Math.cos(a) * 1.9 - 0.2, 0.05 + Math.abs(Math.sin(time * 6)) * 0.05, 1.2 + Math.sin(a) * 1.6); q.g.rotation.y = -a + Math.PI / 2; q.g.rotation.x = 0; q.w1.rotation.z = 0; q.w2.rotation.z = 0; }
+          else if (cycle < 9.6) { const k = (cycle - 7) / 2.6; q.g.position.set(lerp(1.4, 2.0, k), 0.1 + Math.abs(Math.sin(time * 9)) * 0.06, lerp(2.2, 1.35, k)); q.g.rotation.y = 0.3; const pk = Math.max(0, Math.sin(k * Math.PI * 5)); q.g.rotation.x = pk * 0.5; q.g.position.y += pk * 0.08; }
+          else { const k = (cycle - 9.6) / 4.4; q.g.position.set(2.0 - k * 3.5, 0.4 + k * 4.0 + Math.sin(k * Math.PI) * 1.2, 1.35 - k * 3.0); q.g.rotation.x = -0.5; q.w1.rotation.z = 0.8 + Math.sin(time * 16) * 0.5; q.w2.rotation.z = -0.8 - Math.sin(time * 16) * 0.5; }
+        } else {
+          const a = time * 0.45 + i * 2.1; q.g.position.set(-2 + Math.cos(a) * (4 + i * 1.6), 4.6 + i * 0.7 + Math.sin(time * 1.5 + i) * 0.4, Math.sin(a) * (3 + i * 1.2)); q.g.rotation.y = -a + Math.PI / 2; q.w1.rotation.z = 0.5 + Math.sin(time * 7 + i) * 0.45; q.w2.rotation.z = -0.5 - Math.sin(time * 7 + i) * 0.45;
+        }
+      });
+    });
+    /* ---- #25 lagoon: walkable shoreline, rolling foam wave & feet dip ---- */
+    env.bounds = { minX: -12, maxX: 12, minZ: -8.3, maxZ: 11.2 };
+    const foam = ADD(G, boxGeo(30, 0.05, 0.9), new THREE.MeshBasicMaterial({ color: 0xf2fbff, transparent: true, opacity: 0.55, depthWrite: false }), 0, 0.07, -7.6);
+    env.lagDipCd = 0;
+    env.anims.push(function (dt, time) {
+      foam.position.z = -7.75 + Math.sin(time * 0.7) * 0.55; foam.material.opacity = 0.38 + Math.sin(time * 0.7 + 1) * 0.16;
+      if (GD.place === 'dest' && GD.dest && GD.dest.id === 'laguna') {
+        env.lagDipCd -= dt; const pz = GD.player.z;
+        const wet = pz < -6.95;
+        if (wet && !GD.lagDip) { GD.lagDip = true; lagDipSplash(GD.player.x, Math.min(pz, -7.0)); }
+        else if (!wet && pz > -6.5) GD.lagDip = false;
+      }
+    });
+    /* ---- #25 sand castle area ---- */
+    env.sandGroup = new THREE.Group(); G.add(env.sandGroup);
+    ADD(G, cylGeo(1.9, 1.9, 0.02, 24), MAT(0xefd49a, { rough: 0.95 }), -5.4, 0.045, 0.2);
+    /* ---- #25 beach dogs: frisbee dog + jogging dog ---- */
+    const makeDog = function (c1, c2) {
+      const g = new THREE.Group(); const m1 = MAT(c1, { rough: 0.85 }), m2 = MAT(c2, { rough: 0.85 });
+      SH(ADD(g, sphGeo(0.2, 10, 8), m1, 0, 0.34, 0)).scale.set(0.85, 0.8, 1.7);
+      SH(ADD(g, sphGeo(0.12, 10, 8), m1, 0, 0.5, 0.32)); ADD(g, sphGeo(0.065, 8, 6), m2, 0, 0.46, 0.44);
+      ADD(g, boxGeo(0.07, 0.12, 0.05), m2, -0.09, 0.6, 0.28); ADD(g, boxGeo(0.07, 0.12, 0.05), m2, 0.09, 0.6, 0.28);
+      ADD(g, sphGeo(0.03, 6, 5), BASIC(0x1a1a1a), -0.06, 0.53, 0.42); ADD(g, sphGeo(0.03, 6, 5), BASIC(0x1a1a1a), 0.06, 0.53, 0.42);
+      const legs = []; [[-0.11, 0.24], [0.11, 0.24], [-0.11, -0.22], [0.11, -0.22]].forEach(function (p) { const lg = SH(ADD(g, cylGeo(0.045, 0.04, 0.26, 6), m2, p[0], 0.13, p[1])); legs.push(lg); });
+      const tail = SH(ADD(g, boxGeo(0.05, 0.05, 0.24), m2, 0, 0.46, -0.36)); tail.rotation.x = -0.7;
+      return { g: g, legs: legs, tail: tail };
+    };
+    // frisbee dog + thrower
+    const thrower = makePerson({ hair: 0x2a1c18, top: 0xf2c04a, bottom: 0x3b8ea5, bare: true, scale: 0.98 }); thrower.group.position.set(3.0, 0, 5.2); thrower.group.rotation.y = Math.PI * 0.35; G.add(thrower.group);
+    const fdog = makeDog(0xc98a4a, 0xf6ecd8); G.add(fdog.g);
+    const fris = ADD(G, cylGeo(0.17, 0.17, 0.035, 14), MAT(0xf2703a, { rough: 0.5 }), 3.0, 1.2, 5.2); fris.rotation.x = 0.2;
+    env.anims.push(function (dt, time) {
+      const T = 4.6; const t = (time % T) / T;   // 0-.25 throw+fly, .25-.55 dog catches & returns, .55-.95 return to thrower
+      const px = 3.0, pz = 5.2, tx = 5.6, tz = 3.4;
+      if (t < 0.28) {
+        const k = t / 0.28; thrower.armR.rotation.x = -2.3 + k * 3.0; thrower.armL.rotation.x = -0.4;
+        fris.position.set(px + (tx - px) * k, 1.25 + Math.sin(k * Math.PI) * 1.6, pz + (tz - pz) * k); fris.rotation.z = time * 12;
+        fdog.g.position.set(tx - 0.9 + k * 0.4, Math.abs(Math.sin(time * 8)) * 0.05, tz + 0.6 - k * 0.4); fdog.g.rotation.y = -0.8;
+      } else if (t < 0.6) {
+        const k = (t - 0.28) / 0.32; thrower.armR.rotation.x = 0.2 + Math.sin(time * 2) * 0.05;
+        const jx = lerp(tx - 0.5, tx, Math.min(1, k * 3)), jy = Math.max(0, Math.sin(Math.min(1, k * 3) * Math.PI)) * 0.35;
+        fdog.g.position.set(jx, jy, tz); fdog.g.rotation.y = -0.8; fdog.g.rotation.x = -0.25 * Math.sin(Math.min(1, k * 3) * Math.PI);
+        fris.position.set(jx + 0.3, 0.55 + jy, tz + 0.32); fris.rotation.set(Math.PI / 2, 0, 0.4);
+      } else {
+        const k = (t - 0.6) / 0.4; thrower.armR.rotation.x = 0.2; fdog.g.rotation.x = 0; fdog.g.rotation.y = 0.36 * Math.PI + Math.PI;
+        const dx = lerp(tx, px + 0.75, k), dz = lerp(tz, pz - 0.5, k);
+        fdog.g.position.set(dx, Math.abs(Math.sin(time * 11)) * 0.07, dz); fris.position.set(dx + 0.32, 0.52 + Math.abs(Math.sin(time * 11)) * 0.05, dz + 0.12);
+        fdog.legs.forEach(function (l, i) { l.rotation.x = Math.sin(time * 12 + i * Math.PI) * 0.5; });
+      }
+      fdog.tail.rotation.z = Math.sin(time * 14) * 0.5;
+      if (t > 0.28 && t < 0.55) { fris.rotation.z = 0.4; }
+    });
+    // jogger + dog running along the shore
+    const jog = makePerson({ hair: 0x6e4526, top: 0xf27a8a, bottom: 0x2f3038, bare: true, scale: 1.0 }); G.add(jog.group);
+    const jdog = makeDog(0x5a4636, 0xf6ecd8); G.add(jdog.g);
+    env.anims.push(function (dt, time) {
+      const T = 12; const t = (time % T) / T; const dir = t < 0.5 ? 1 : -1; const k = dir > 0 ? t / 0.5 : (1 - t) / 0.5;
+      const x = lerp(-9.5, 9.5, k), z = -4.4;
+      jog.group.position.set(x, Math.abs(Math.sin(time * 7)) * 0.06, z); jog.group.rotation.y = dir > 0 ? Math.PI / 2 : -Math.PI / 2;
+      jog.legL.rotation.x = Math.sin(time * 7) * 0.6; jog.legR.rotation.x = -jog.legL.rotation.x; jog.armL.rotation.x = -jog.legR.rotation.x * 0.7; jog.armR.rotation.x = -jog.legL.rotation.x * 0.7; jog.armL.rotation.z = -0.15; jog.armR.rotation.z = 0.15;
+      jdog.g.position.set(x - dir * 1.1, Math.abs(Math.sin(time * 11)) * 0.08, z - 0.75); jdog.g.rotation.y = dir > 0 ? Math.PI / 2 : -Math.PI / 2;
+      jdog.legs.forEach(function (l, i) { l.rotation.x = Math.sin(time * 12 + i * Math.PI) * 0.55; }); jdog.tail.rotation.x = -0.7 + Math.sin(time * 10) * 0.2;
+    });
+    [[-11, 3], [11.5, 3.5], [-12, 9], [12, 9.6]].forEach(function (p, i) { const tr = makeTree('palm', 1.15); tr.position.set(p[0], 0, p[1]); tr.rotation.y = i; G.add(tr); env.colliders.push({ x: p[0], z: p[1], r: 0.45 }); });
+    const bn = makeBench(0xe8a070); bn.position.set(-2.4, 0, 8.4); bn.rotation.y = Math.PI; G.add(bn); env.colliders.push({ x: -2.4, z: 8.4, r: 0.55 });
+    for (let i = 0; i < 6; i++) { const l = makeLamp(0xffe0a8); l.position.set(-9 + i * 3.6, 0, 10.6); G.add(l); }
+    for (let i = 0; i < 3; i++) { const sb = SH(ADD(G, sphGeo(0.5, 12, 10), MAT([0xf2a6c8, 0x5fb0d0, 0xf2c04a][i], { rough: 0.5 }), -8.6 + i * 0.9, 1.05, 5.4 - i * 0.3)); sb.scale.set(0.36, 2.0, 0.09); sb.rotation.z = 0.16 - i * 0.05; env.colliders.push({ x: -8.6 + i * 0.9, z: 5.4 - i * 0.3, r: 0.35 }); }
+  },
   /* ---------- LOS ANGELES · GRIFFITH OBSERVATORY ---------- */
   griffith: function (env, G) {
     destPad(env, G, 0x7a8a5a, 'slabs');
@@ -6716,6 +6982,30 @@ function buildDiningEnv(city, world) {
   const host = spawnNPC(hostDef, env, G, city); host.stand = true;
   const baristaDef = { id: 'bar_' + id, ko: TH.host.ko, en: TH.host.en, role: 'barista', look: { hair: 0x2a211c, top: 0xf3ead8, bottom: 0x333a44, apron: TH.trim, hat: 0x4b3b52 }, stand: [-6.1, 2.6, -80], lines: [{ ko: '오늘의 메뉴는 칠판에 있어요!', en: 'Today’s menu is on the board!' }] };
   spawnNPC(baristaDef, env, G, city);
+  /* #20 — other diners at the tables: seated couples, a family & a guest ordering */
+  (function () {
+    const NAMES = { ny: ['부부 제임스 & 루시', 'James & Lucy'], la: ['친구 케이트 & 벤', 'Kate & Ben'], chi: ['가족 워커', 'The Walker Family'], tyo: ['커플 유토 & 아오이', 'Yuto & Aoi'], osa: ['친구 하루 & 켄', 'Haru & Ken'], sel: ['커플 도현 & 서아', 'Dohyun & Seoa'], pus: ['가족 박 씨', 'The Park Family'] }[id] || ['손님', 'Diners'];
+    const TAB = [[-3.9, 0.9], [3.9, 0.4], [-3.7, -2.9], [3.6, -3.0]];
+    const looks = [{ hair: 0x2a1c18, top: 0xd9554a, bottom: 0x2f3038 }, { hair: 0xd9b25c, top: 0x4f8a6a, bottom: 0x3a4a6a }, { hair: 0x6e4526, top: 0xf2c04a, bottom: 0x3f5f8a }, { hair: 0x1c1614, top: 0x8a5aa0, bottom: 0x2f3038 }];
+    const diners = [];
+    TAB.slice(0, 3).forEach(function (tp, i) {
+      const m = makePerson(looks[i % looks.length]); const ang = Math.atan2(-tp[0], -tp[1]) + (i % 2 ? 0.5 : -0.5);
+      const dx = tp[0] + Math.cos(ang) * 0.78, dz = tp[1] + Math.sin(ang) * 0.78;
+      m.group.position.set(dx, -0.3, dz); m.group.rotation.y = Math.atan2(tp[0] - dx, tp[1] - dz); G.add(m.group);
+      // plate + glass on the table
+      ADD(G, cylGeo(0.16, 0.15, 0.03, 12), MAT(0xf6f2e8, { rough: 0.4 }), tp[0] - Math.cos(ang) * 0.25, 0.79, tp[1] - Math.sin(ang) * 0.25);
+      ADD(G, cylGeo(0.045, 0.04, 0.12, 8), MAT(0xd8eef4, { rough: 0.25 }), tp[0] + 0.2 * Math.cos(ang + 1.2), 0.84, tp[1] + 0.2 * Math.sin(ang + 1.2));
+      diners.push({ m: m, x: dx, z: dz, ph: i * 1.9 });
+    });
+    const orderDef = { id: 'diner_order_' + id, ko: NAMES[0], en: NAMES[1], role: 'local', look: { skin: 0xf6d7bd, scale: 0.98, hair: 0x3a2a1a, top: 0x4f6a8a, bottom: 0x3a3a44, bag: null, hat: null }, stand: [1.9, 3.6, 150], lines: [{ ko: '오늘의 추천 메뉴가 뭐예요?', en: 'What is today’s special?' }, { ko: '두 명이요, 창가 자리로 부탁해요!', en: 'Table for two by the window, please!' }] };
+    spawnNPC(orderDef, env, G, city);
+    env.anims.push(function (dt, time) {
+      diners.forEach(function (d) {
+        d.m.group.rotation.z = Math.sin(time * 1.5 + d.ph) * 0.035; d.m.group.position.y = -0.3 + Math.abs(Math.sin(time * 1.8 + d.ph)) * 0.025;
+        if (GD.place === 'dine' && GD.mode === 'explore' && GD.bubble.t <= 0 && Math.hypot(GD.player.x - d.x, GD.player.z - d.z) < 3.2 && Math.sin(time * 0.5 + d.ph) > 0.995) showBubble(NAMES[1] || NAMES[0], S.lang === 'ko' ? '이 집 진짜 맛있어! 다음에 또 오자.' : 'This place is delicious! Let us come again.', { x: d.x, y: 1.2, z: d.z });
+      });
+    });
+  })();
   // entrance mat + door
   ADD(G, boxGeo(2.2, 0.04, 1.0), MAT(0x5a7a6a, { rough: 0.9 }), 0, 0.045, 5.4);
   ADD(G, boxGeo(1.8, 2.4, 0.12), MAT(0x5a3f2e, { rough: 0.7 }), 0, 1.2, 6.04);
@@ -7164,11 +7454,59 @@ function buildCafeEnv(city, world) {
     const bd = SH(ADD(sb, sphGeo(0.5, 12, 10), MAT(id === 'la' ? 0xf2a6b8 : 0x5fb0d0, { rough: 0.5 }), 0, 1.05, 0)); bd.scale.set(0.36, 2.0, 0.09); ADD(sb, boxGeo(0.06, 1.6, 0.11), MAT(0xf6f2e8, { rough: 0.5 }), 0, 1.05, 0);
   }
   if (id === 'ny' || id === 'chi') { const nsg = textPlane('CAFÉ · OPEN', { bg: 'rgba(232,74,90,0.92)', fg: '#fff4dc', border: '#ffd9a4', h: 0.44, maxW: 2.0 }); nsg.position.set(-2.6, 2.9, -3.5); G.add(nsg); }
+  /* #19 — interactive menu kiosk near the entrance */
+  (function () {
+    const kg = new THREE.Group(); kg.position.set(-2.95, 0, 1.9); kg.rotation.y = 0.75; G.add(kg);
+    SH(ADD(kg, boxGeo(0.16, 1.05, 0.12), MAT(0x2a2a30, { rough: 0.5 }), 0, 0.52, 0));
+    SH(ADD(kg, boxGeo(0.64, 0.8, 0.09), MAT(0x22242c, { rough: 0.35 }), 0, 1.42, 0)).rotation.x = -0.3;
+    const scr = textPlane('☕ MENU · 주문', { bg: 'rgba(70,140,220,0.96)', fg: '#fff8ea', border: '#bfe0ff', h: 0.24, maxW: 0.92 }); scr.position.set(0, 1.46, 0.2); scr.rotation.x = -0.3; kg.add(scr);
+    ADD(kg, boxGeo(0.34, 0.05, 0.24), MAT(0x3a3a44, { rough: 0.5 }), 0, 1.04, 0.12);
+    const gl = makeGlow(0x9fd0ff, 1.7, 0.3); gl.position.set(0, 1.38, 0.28); kg.add(gl);
+    env.colliders.push({ x: -2.95, z: 1.9, r: 0.42 });
+  })();
+  addDestSpot(env, G, { key: 'kiosk', x: -2.2, z: 1.35, icon: '🖥️', ko: T('kiosk_atKiosk'), en: T('kiosk_atKiosk'), kind: 'kiosk', hex: 0x9fd0ff });
+  /* #20 — lively customers inside the cafe: seated at the window & ordering at the counter */
+  (function () {
+    const AMB = {
+      ny: [['학생 클로이', 'Chloe the Student', { hair: 0x4a2f24, top: 0xf2c04a, bottom: 0x3f5f8a, hat: null, bag: null }, '이 카페 창가 자리는 진짜 최고야…'], ['화가 마르코', 'Marco the Painter', { hair: 0x2a1c18, top: 0xd9554a, bottom: 0x2f3038, hat: 0x2f3a4a, bag: null }, '아이스 아메리카노 한 잔 주세요!']],
+      la: [['서퍼 카일', 'Kyle the Surfer', { hair: 0xd9b25c, top: 0x4fb0c8, bottom: 0xf6ecd8, hat: null, bag: null }, '파도 보고 라떼 한 잔, 이게 LA지~'], ['사진가 니나', 'Nina the Photographer', { hair: 0x6e4526, top: 0xf2a6b8, bottom: 0x3f5f8a, hat: 0xf6ecd8, bag: 0xf2c04a }, '라벤더 라떼 아이스로 부탁해요!']],
+      chi: [['대학생 에밀리', 'Emily the Grad Student', { hair: 0x2a1c18, top: 0x33486a, bottom: 0x2f3038, hat: 0x3a3a44, bag: 0x8a4a36 }, '발표 전에 카페인 충전 중…'], ['작가 샘', 'Sam the Writer', { hair: 0x6a4a2a, top: 0x4f8a6a, bottom: 0x3a3a44, hat: null, bag: null }, '따뜻한 모카 한 잔 주세요!']],
+      tyo: [['학생 하나', 'Hana the Student', { hair: 0x1c1a22, top: 0xf3ead8, bottom: 0x2b3a5c, hat: null, bag: 0xd9607a }, '시험 공부는 창가 자리가 최고…'], ['출근객 렌', 'Ren the Salaryman', { hair: 0x2a1c18, top: 0x3a4a5a, bottom: 0x2f3038, hat: null, bag: 0x2a2a30 }, '아이스 말차 라떼 한 잔!']],
+      osa: [['유학생 아야', 'Aya the Student', { hair: 0x3a2a1a, top: 0xe8743a, bottom: 0x3a3a44, hat: null, bag: 0xf2c04a }, '여기 창밖 보는 거 진짜 좋아~'], ['상인 토모', 'Tomo the Shopkeeper', { hair: 0x6a6a6a, top: 0x4f7a5a, bottom: 0x3a3a44, hat: 0x5a3f2e, bag: null }, '따뜻한 차이 한 잔 부탁하네!']],
+      sel: [['대학생 지민', 'Jimin the Student', { hair: 0x1c1614, top: 0xd9607a, bottom: 0x3f6a8a, hat: null, bag: 0xf6ecd8 }, '한옥 카페에서 라떼라니, 너무 좋아…'], ['작가 수연', 'Suyeon the Writer', { hair: 0x4a2f24, top: 0xf6efdc, bottom: 0x5a4a52, hat: null, bag: 0x8a5a3a }, '아이스 라떼 한 잔 주세요!']],
+      pus: [['서퍼 민준', 'Minjun the Surfer', { hair: 0x2a1c18, top: 0x2f9fd0, bottom: 0xf6ecd8, hat: null, bag: null }, '바다 보고 마시는 커피는 꿀맛이야~'], ['여행객 소라', 'Sora the Traveler', { hair: 0x6e4526, top: 0xf2c04a, bottom: 0x2f6f8a, hat: 0xf6ecd8, bag: 0xf27a5a }, '콜드브루 아이스로 주세요!']]
+    }[id] || [];
+    const L2 = function (ko, en) { return (S && S.lang === 'en') ? en : ko; };
+    const seats = [[-2.1, -3.32, 0], [0.55, -3.32, 0.15]];   // window-bench customers
+    const chats = [];
+    AMB.slice(0, 2).forEach(function (a, i) {
+      const m = makePerson(a[2]); const st2 = seats[i];
+      m.group.position.set(st2[0], 0.47 - 0.78, st2[1]); m.group.rotation.y = st2[2]; G.add(m.group);
+      // a cup on the window table in front of them
+      const cup = makeCafeCup(); cup.position.set(st2[0] + 0.1, 0.745, st2[1] + 0.5); G.add(cup);
+      // chair they are sitting on (against the bench inside)
+      chats.push({ m: m, name: L2(a[0], a[1]), line: a[3], x: st2[0], z: st2[1], t: 0, ph: i * 1.7 });
+    });
+    // one customer ordering at the counter (standing)
+    const ordDef = { id: 'cust_order_' + id, ko: AMB[1][0], en: AMB[1][1], role: 'local', look: Object.assign({ skin: 0xf6d7bd, scale: 0.98 }, AMB[1][2]), stand: [2.45, 1.55, 100], lines: [{ ko: AMB[1][3], en: 'One iced oat latte, please!' }, { ko: '바리스타님, 오늘 라떼 향 진짜 좋네요!', en: 'Barista, the latte smells amazing today!' }] };
+    spawnNPC(ordDef, env, G, city);
+    // one more customer browsing by the shelves (standing)
+    const brDef = { id: 'cust_browse_' + id, ko: AMB[0][0], en: AMB[0][1], role: 'local', look: Object.assign({ skin: 0xf2cfb4, scale: 0.97 }, AMB[0][2]), stand: [-4.15, 0.4, -90], lines: [{ ko: '이 카페 창가 자리는 진짜 최고야…', en: 'The window seats here are simply the best…' }, { ko: '레코드도 구경하고, 커피도 한 잔.', en: 'Browsing records and sipping coffee.' }] };
+    spawnNPC(brDef, env, G, city);
+    env.cafeSeated = chats.length;
+    env.anims.push(function (dt, time) {
+      chats.forEach(function (c) {
+        c.m.group.rotation.z = Math.sin(time * 1.4 + c.ph) * 0.03; c.m.group.position.y = 0.47 - 0.78 + Math.sin(time * 2 + c.ph) * 0.008;
+        c.t -= dt; if (c.t <= 0) { c.t = 9 + (c.ph * 3 % 5); if (GD.place === 'cafe' && GD.mode === 'explore' && GD.bubble.t <= 0 && Math.hypot(GD.player.x - c.x, GD.player.z - c.z) < 4.5) showBubble(c.name, c.line, { x: c.x, y: 1.15, z: c.z }); }
+      });
+    });
+  })();
   // ---- window-seat camera (reused by the sunset/window mode) ----
   env.terrace = { x: 0.95, y: 1.74, z: -1.5, lx: -2.3, ly: 3.0, lz: -16 };
   env.cafeRest = { seatX: 0, seatZ: -3.28, seatYaw: Math.PI, hostX: host.x, hostZ: host.z, amb: TH.amb, sfx: TH.sfx };
   // ---- live street outside the window ----
   buildCafeStreet(city, TH, env, G);
+  buildCafeHero(city, TH, env, G);
   return env;
 }
 function makeCafeCup(icon) {
@@ -7178,6 +7516,120 @@ function makeCafeCup(icon) {
   ADD(g, cylGeo(0.058, 0.058, 0.06, 12, 1, true), MAT(0xd98a4a, { rough: 0.7 }), 0, 0.07, 0);
   const gl = makeGlow(0xfff2e0, 0.5, 0.22); gl.position.set(0, 0.24, 0); g.add(gl);
   return g;
+}
+
+/* =====================================================================
+   ITEM #21 — UNIQUE ANIMATED STREET SCENE OUTSIDE EACH CITY'S CAFE WINDOW
+   (visible through the window from the window seat)
+   ===================================================================== */
+function buildCafeHero(city, TH, env, G) {
+  const id = city.id; const anims = env.anims;
+  const person = function (look, x, z, yaw) { const m = makePerson(look); m.group.position.set(x, 0, z); m.group.rotation.y = yaw || 0; G.add(m.group); return m; };
+  const wave = function (m, t, sp) { m.armR.rotation.x = -2.4 + Math.sin(t * (sp || 9)) * 0.35; };
+  if (id === 'ny') {
+    /* Carrie-style woman hails a yellow cab → the cab pulls up, she hops in & they drive off */
+    const her = person({ hair: 0xd9b25c, top: 0xf6ecd8, bottom: 0xf2a6c8, hat: null, bag: 0xf2a6c8, scale: 1.0 }, 1.9, -5.25, Math.PI);
+    SH(ADD(her.group, new THREE.ConeGeometry(0.5, 0.62, 14), MAT(0xf2a6c8, { rough: 0.9 }), 0, 0.72, 0));
+    const bag2 = SH(ADD(her.group, boxGeo(0.16, 0.2, 0.3), MAT(0xf6ecd8, { rough: 0.6 }), 0.34, 1.05, 0));
+    const cab = makeCafeCar(0xf2c02a, 'cab'); G.add(cab);
+    const T = 15;
+    anims.push(function (dt, time) {
+      const t = time % T; let cx = -20, hx = 1.9, hy = 0, showHer = true;
+      if (t < 3.2) { cx = -18 + (t / 3.2) * 19.0; }
+      else if (t < 6.4) { cx = 1.0; if (t > 3.9) { const k = (t - 3.9) / 2.5; hx = 1.9 + k * 0.85; her.legL.rotation.x = Math.sin(k * 14) * 0.6; her.legR.rotation.x = -Math.sin(k * 14) * 0.6; hy = Math.max(0, Math.sin(k * Math.PI)) * 0.25; if (k > 0.9) showHer = false; } }
+      else if (t < 12.4) { const k = (t - 6.4) / 6.0; cx = 1.0 + k * 19.5; showHer = false; }
+      else { showHer = false; }
+      cab.position.set(cx, 0, -7.35); cab.rotation.y = Math.PI / 2;
+      her.group.position.set(hx, hy, -5.25); her.group.visible = showHer;
+      if (t < 3.2) { wave(her, time, 10); } else if (t > 3.9 && t < 6.4) { her.armR.rotation.x = 0; } else { her.armR.rotation.x = 0; her.legL.rotation.x = 0; her.legR.rotation.x = 0; }
+      bag2.rotation.z = Math.sin(time * 2.2) * 0.1;
+    });
+  } else if (id === 'la') {
+    /* classic convertible cruising past + skater rolling along the boardwalk sidewalk */
+    const conv = makeCafeCar(0x4fb0c8, 'convertible'); G.add(conv);
+    const driver = person({ hair: 0xd9b25c, top: 0xf2a6b8, bottom: 0xf6ecd8, hat: 0xf6ecd8, scale: 0.95 }, 0, 0, 0); conv.add(driver.group); driver.group.position.set(0.3, 0.55, -0.1); driver.group.rotation.y = Math.PI / 2;
+    const sk = person({ hair: 0x2a1c18, top: 0xf27a5a, bottom: 0x3f6a9a, hat: 0x2f8f9d, scale: 0.95 }, -10, -5.0, Math.PI / 2);
+    const board = new THREE.Group(); SH(ADD(board, boxGeo(0.26, 0.05, 0.8), MAT(0x3f6fa8, { rough: 0.5 }), 0, 0.1, 0)); sk.group.add(board); board.position.set(0, 0, 0.3);
+    anims.push(function (dt, time) {
+      const t = time % 12; const k = t / 12; const cx = -20 + k * 42; conv.position.set(cx, 0, -8.2); conv.rotation.y = Math.PI / 2;
+      driver.armR.rotation.x = -1.1 + Math.sin(time * 2) * 0.1;
+      const sx = ((time * 3.2 + 14) % 30) - 15; sk.group.position.x = sx; sk.group.position.y = Math.abs(Math.sin(time * 6)) * 0.05; sk.group.rotation.z = Math.sin(time * 3) * 0.08;
+    });
+  } else if (id === 'chi') {
+    /* elevated L-train crossing + a hat tumbling on the Windy City breeze */
+    const trk = new THREE.Group(); G.add(trk);
+    SH(ADD(trk, boxGeo(44, 0.3, 1.5), MAT(0x5a5a66, { rough: 0.7 }), 0, 4.6, -12.8));
+    for (const px of [-12, -4, 4, 12]) SH(ADD(trk, boxGeo(0.4, 4.6, 0.4), MAT(0x4a4a54, { rough: 0.8 }), px, 2.3, -12.8));
+    const train = new THREE.Group(); G.add(train);
+    for (let c = 0; c < 3; c++) { SH(ADD(train, boxGeo(3.4, 1.5, 1.3), MAT(0xc9ccd4, { rough: 0.4, metal: 0.4 }), c * 3.6, 0, 0)); ADD(train, boxGeo(3.0, 0.5, 1.34), MAT(0x2a2f3a, { rough: 0.3 }), c * 3.6, 0.2, 0); ADD(train, boxGeo(3.42, 0.16, 1.32), MAT(c === 0 ? 0xd94f3a : c === 1 ? 0xf2c04a : 0x3f6fb0, { rough: 0.5 }), c * 3.6, -0.5, 0); ADD(train, sphGeo(0.14, 8, 6), MAT(0xfff2c0, { rough: 0.4, emissive: 0xffe0a0, emissiveIntensity: 1 }), c * 3.6 + 1.7, -0.1, 0.66); }
+    const hm = new THREE.Group(); SH(ADD(hm, cylGeo(0.24, 0.26, 0.03, 12), MAT(0x5a3f2e, { rough: 0.85 }), 0, 0.02, 0)); SH(ADD(hm, cylGeo(0.13, 0.15, 0.16, 12), MAT(0x5a3f2e, { rough: 0.85 }), 0, 0.11, 0)); ADD(hm, cylGeo(0.152, 0.155, 0.04, 12), MAT(0xd9b25c, { rough: 0.8 }), 0, 0.07, 0); G.add(hm);
+    anims.push(function (dt, time) {
+      const t = time % 11; let x = -26;
+      if (t < 4.2) x = -24 + (t / 4.2) * 38; else if (t < 6.0) x = 14 + (t - 4.2) * 8; else x = -30;
+      train.position.set(x, 5.55, -12.8);
+      const k = (time * 0.25) % 1; hm.position.set(-8 + k * 20, 1.4 + Math.sin(time * 5) * 0.4 + Math.sin(k * Math.PI) * 1.5, -5.0 + Math.sin(time * 2.4) * 0.8); hm.rotation.y = time * 6; hm.rotation.x = Math.sin(time * 4) * 0.5;
+    });
+  } else if (id === 'tyo') {
+    /* neon scramble crossing: pedestrians cross back & forth, delivery scooter zips past */
+    for (let i = 0; i < 6; i++) ADD(G, boxGeo(0.42, 0.02, 4.4), MAT(0xf2f0e8, { rough: 0.8 }), -1.25 + i * 0.5, 0.085, -8.6);
+    const peds = [];
+    for (let i = 0; i < 4; i++) { const look = [{ hair: 0x1c1a22, top: 0x2b3a5c, bottom: 0x2f3038, hat: null }, { hair: 0x4a2f24, top: 0xf2a6b8, bottom: 0x3a3a44, hat: 0xf6ecd8, bag: 0xd9607a }, { hair: 0x2a1c18, top: 0xf3ead8, bottom: 0x2b3a5c, hat: null, bag: 0x3a3a44 }, { hair: 0x6a6a6a, top: 0x8a6a4a, bottom: 0x3a3a44, hat: 0x5a3f2e }][i]; const m = person(look, -0.9 + i * 0.55, -5.6, 0); m.scale = 1; peds.push({ m: m, x: -0.95 + i * 0.55, ph: i * 0.27, sp: 1.0 + i * 0.12 }); }
+    const sc = new THREE.Group(); G.add(sc);
+    SH(ADD(sc, boxGeo(0.5, 0.4, 1.5), MAT(0xd94f3a, { rough: 0.5 }), 0, 0.62, 0)); SH(ADD(sc, boxGeo(0.42, 0.5, 0.5), MAT(0xf2c04a, { rough: 0.5 }), 0, 0.95, -0.55)); for (const wz of [-0.55, 0.6]) { const w = ADD(sc, cylGeo(0.26, 0.26, 0.12, 10), MAT(0x1a1a20, { rough: 0.7 }), 0, 0.28, wz); w.rotation.z = Math.PI / 2; } ADD(sc, sphGeo(0.1, 8, 6), MAT(0xfff2c0, { rough: 0.4, emissive: 0xffd070, emissiveIntensity: 1 }), 0, 0.7, 0.78);
+    anims.push(function (dt, time) {
+      peds.forEach(function (p) {
+        const ph = (time * 0.11 * p.sp + p.ph) % 1; // 0..1 walk across, then back
+        const k = ph < 0.5 ? ph * 2 : (1 - ph) * 2;
+        const z = -5.7 - k * 5.4; p.m.group.position.set(p.x + Math.sin(time * 1.2 + p.ph * 9) * 0.08, Math.abs(Math.sin(time * 7 * p.sp + p.ph * 5)) * 0.05, z);
+        p.m.group.rotation.y = ph < 0.5 ? Math.PI : 0; p.m.legL.rotation.x = Math.sin(time * 8 * p.sp + p.ph * 4) * 0.5; p.m.legR.rotation.x = -p.m.legL.rotation.x;
+      });
+      const t = (time % 8); const x = t < 3.6 ? -18 + (t / 3.6) * 36 : (t < 5.6 ? 18 + 4 : -60);
+      sc.position.set(x, 0, -7.0); sc.rotation.y = Math.PI / 2;
+    });
+  } else if (id === 'osa') {
+    /* takoyaki yatai stall with rising steam & blinking lanterns + a boat gliding on the canal */
+    const stall = new THREE.Group(); G.add(stall); stall.position.set(2.2, 0, -5.0);
+    SH(ADD(stall, boxGeo(1.7, 0.9, 0.8), MAT(0x8a5a3a, { rough: 0.8 }), 0, 0.45, 0)); ADD(stall, boxGeo(1.9, 0.08, 0.95), MAT(0xd9b25c, { rough: 0.5 }), 0, 0.94, 0);
+    SH(ADD(stall, boxGeo(2.0, 0.12, 1.2), MAT(0xc9342e, { rough: 0.7 }), 0, 1.9, -0.1)).rotation.x = 0.12;
+    ADD(stall, boxGeo(0.4, 0.08, 0.36), MAT(0x3a3a44, { rough: 0.5 }), -0.35, 1.0, 0.1);
+    const lant = []; [-0.8, 0, 0.8].forEach(function (lx, i) { const l = ADD(stall, sphGeo(0.14, 10, 8), MAT(i === 1 ? 0xfff0d8 : 0xd94f3a, { rough: 0.4, emissive: i === 1 ? 0xffe0a0 : 0xff5040, emissiveIntensity: 0.9 }), lx, 1.68, 0.42); l.scale.set(1, 1.25, 1); lant.push(l); const gl = makeGlow(i === 1 ? 0xffe2a8 : 0xff6a4a, 1.8, 0.35); gl.position.set(lx, 1.68, 0.42); stall.add(gl); });
+    const vendor = person({ hair: 0x2a1c18, top: 0xe8743a, bottom: 0x3a3a44, hat: 0xf2c04a }, 2.6, -5.05, -0.4);
+    const puffs = []; for (let i = 0; i < 4; i++) { const p = ADD(stall, sphGeo(0.16 + i * 0.03, 8, 6), MAT(0xfff4e4, { rough: 1, transparent: true, opacity: 0.5 }), -0.35, 1.15, 0.1); puffs.push(p); }
+    anims.push(function (dt, time) {
+      puffs.forEach(function (p, i) { const ph = (time * 0.45 + i * 0.25) % 1; p.position.y = 1.12 + ph * 1.3; p.position.x = -0.35 + Math.sin(ph * 5 + i) * 0.16; p.scale.setScalar(0.6 + ph * 1.1); p.material.opacity = 0.5 * (1 - ph); });
+      lant.forEach(function (l, i) { l.rotation.z = Math.sin(time * 2.2 + i) * 0.1; l.material.emissiveIntensity = 0.75 + Math.sin(time * 4 + i * 1.7) * 0.3; });
+      vendor.armR.rotation.x = -1.0 + Math.sin(time * 5) * 0.35; vendor.armL.rotation.x = -0.7 + Math.sin(time * 5 + 1.2) * 0.3;
+    });
+  } else if (id === 'sel') {
+    /* street busker with a guitar + steaming tteokbokki cart on the sidewalk */
+    const busk = person({ hair: 0x2a1c18, top: 0x4f6a8a, bottom: 0x3a3a44, hat: 0x5a3f2e, scale: 0.98 }, -1.8, -5.1, 0.25);
+    const gt = new THREE.Group(); gt.position.set(0.08, 1.02, 0.24); gt.rotation.x = 0.3; gt.rotation.y = 0.5; busk.group.add(gt);
+    SH(ADD(gt, cylGeo(0.2, 0.24, 0.09, 12), MAT(0xc98a4a, { rough: 0.6 }), 0, 0, 0)).rotation.x = Math.PI / 2; ADD(gt, boxGeo(0.06, 0.5, 0.05), MAT(0x5a3f2e, { rough: 0.7 }), 0, 0.3, 0.06); ADD(gt, cylGeo(0.018, 0.018, 0.62, 6), MAT(0x3a2a1a, { rough: 0.6 }), 0, 0.12, -0.06);
+    const notes = []; for (let i = 0; i < 3; i++) { const n = makeGlow(0xffe09a, 0.9, 0.55); n.position.set(-1.8, 1.4, -5.0); G.add(n); notes.push(n); }
+    const cart = new THREE.Group(); G.add(cart); cart.position.set(2.6, 0, -5.05);
+    SH(ADD(cart, boxGeo(1.4, 0.7, 0.7), MAT(0xb8bcc4, { rough: 0.5, metal: 0.4 }), 0, 0.55, 0)); ADD(cart, boxGeo(1.5, 0.08, 0.8), MAT(0xd9b25c, { rough: 0.5 }), 0, 0.93, 0);
+    SH(ADD(cart, boxGeo(1.6, 0.1, 0.9), MAT(0xd94f3a, { rough: 0.7 }), 0, 1.62, 0)).rotation.x = 0.1; ADD(cart, sphGeo(0.12, 8, 6), MAT(0xd94f3a, { rough: 0.5, emissive: 0xff5030, emissiveIntensity: 0.8 }), 1.0, 1.35, 0.3);
+    for (const wx of [-0.45, 0.45]) { const w = ADD(cart, cylGeo(0.24, 0.24, 0.1, 10), MAT(0x2a2a30, { rough: 0.7 }), wx, 0.24, 0.3); w.rotation.x = Math.PI / 2; }
+    const steam = []; for (let i = 0; i < 3; i++) { const p = ADD(cart, sphGeo(0.18, 8, 6), MAT(0xfff4e8, { rough: 1, transparent: true, opacity: 0.45 }), 0, 1.0, 0); steam.push(p); }
+    const seller = person({ hair: 0x6a6a6a, top: 0xf6efdc, bottom: 0x3a3a44, hat: null, bag: 0xd9554a }, 2.6, -5.05, 0.2);
+    anims.push(function (dt, time) {
+      busk.armR.rotation.x = -0.9 + Math.sin(time * 6.5) * 0.45; busk.armL.rotation.x = -0.7 + Math.sin(time * 3.2) * 0.18; busk.group.rotation.z = Math.sin(time * 3.2) * 0.05;
+      notes.forEach(function (n, i) { const ph = (time * 0.5 + i * 0.33) % 1; n.position.set(-1.8 + Math.sin(ph * 6 + i) * 0.35, 1.35 + ph * 1.6, -5.0 + Math.cos(ph * 5 + i) * 0.2); n.material.opacity = 0.55 * (1 - ph); });
+      steam.forEach(function (p, i) { const ph = (time * 0.5 + i * 0.33) % 1; p.position.y = 0.98 + ph * 1.2; p.position.x = Math.sin(ph * 4 + i) * 0.25; p.scale.setScalar(0.6 + ph); p.material.opacity = 0.45 * (1 - ph); });
+      seller.armR.rotation.x = -0.6 + Math.sin(time * 2.2) * 0.25;
+    });
+  } else if (id === 'pus') {
+    /* little seaside tram gliding along the coast road + circling gulls */
+    const tm = new THREE.Group(); G.add(tm);
+    SH(ADD(tm, boxGeo(2.9, 1.5, 1.35), MAT(0x2f9fd0, { rough: 0.5 }), 0, 0.95, 0)); ADD(tm, boxGeo(3.0, 0.16, 1.4), MAT(0xf6ecd8, { rough: 0.5 }), 0, 0.38, 0); ADD(tm, boxGeo(2.7, 0.56, 1.38), MAT(0xfff2d0, { rough: 0.3, emissive: 0xffe2a0, emissiveIntensity: 0.6 }), 0, 1.18, 0); ADD(tm, boxGeo(3.0, 0.12, 1.4), MAT(0xf2c04a, { rough: 0.5 }), 0, 1.76, 0);
+    for (const wx of [-0.9, 0.9]) { const w = ADD(tm, cylGeo(0.28, 0.28, 0.14, 10), MAT(0x1a1a20, { rough: 0.7 }), wx, 0.28, 0.68); w.rotation.x = Math.PI / 2; }
+    const gulls = []; for (let i = 0; i < 4; i++) { const g = new THREE.Group(); G.add(g); ADD(g, boxGeo(0.5, 0.05, 0.14), MAT(0xf6f2e8, { rough: 0.8 }), 0, 0, 0); ADD(g, boxGeo(0.22, 0.04, 0.13), MAT(0x9a9aa4, { rough: 0.8 }), -0.28, 0, 0).rotation.z = 0.35; ADD(g, boxGeo(0.22, 0.04, 0.13), MAT(0x9a9aa4, { rough: 0.8 }), 0.28, 0, 0).rotation.z = -0.35; gulls.push({ g: g, r: 2.6 + i * 0.8, h: 5.2 + i * 0.5, ph: i * 1.5 }); }
+    anims.push(function (dt, time) {
+      const t = time % 13; const x = t < 9 ? -22 + (t / 9) * 44 : -60;
+      tm.position.set(x, 0, -8.0); tm.rotation.y = Math.PI / 2;
+      gulls.forEach(function (q, i) { const a = time * 0.5 + q.ph; q.g.position.set(-2 + Math.cos(a) * q.r, q.h + Math.sin(time * 1.4 + i) * 0.4, -9 + Math.sin(a) * q.r * 0.6); q.g.rotation.y = -a + Math.PI / 2; q.g.rotation.z = Math.sin(time * 5 + i) * 0.25; });
+    });
+  }
 }
 
 /* =====================================================================
@@ -7196,7 +7648,7 @@ const GD = {
   sunset: { active: false, drink: null, mood: -1, moodDone: false, saveT: 0, auto: true, dragging: false },
   surf: null, ride: null, fire: null, park: { action: null }, noteDraft: '', noteOpen: false, articleOpen: null,
   place: 'city', cityEnv: null, dest: null, placeReturn: null, dine: null, selfie: null, ferry: null, ferryStage: null, shopFrom: null,
-  sheetMsg: null, sunUiHidden: false, selfieFlashT: 0, selfieBusy: false, wearZoom: null, parkWalk: null, cafe: null, cafeHandCup: null,
+  sheetMsg: null, sunUiHidden: false, selfieFlashT: 0, selfieBusy: false, wearZoom: null, parkWalk: null, cafe: null, cafeHandCup: null, kiosk: null,
   bubble: { npc: null, t: 0 }, jazzT: 0, toastT: 0, hearts: [], notes: [], fxGuitar: null, picnicG: null,
   debugLog: []
 };
@@ -7224,7 +7676,7 @@ function defaultState() {
     closet: [], paid: {}, worn: Object.assign({}, BASE_WORN), journal: [], scraps: [], museumLog: {}, read: {},
     cats: {}, catDay: {}, bought: {}, haggles: {}, treasure: {}, rummage: {}, cafeOrder: {}, parkDay: {}, fireDay: {},
     smores: 0, tours: 0, ridesDone: {}, surfBest: 0, sound: true, view: 0, seenIntro: false, npcDay: {},
-    ferryBest: 0, selfies: [], destSeen: {}, destDay: {}, hair: { style: 'bob', color: 0x4a2f24 }, picnic: {}, skitDay: {}
+    ferryBest: 0, selfies: [], destSeen: {}, destDay: {}, hair: { style: 'bob', color: 0x4a2f24 }, picnic: {}, skitDay: {}, pkLand: {}
   };
 }
 function loadState() {
@@ -7240,6 +7692,7 @@ function loadState() {
       if (!S.hair || typeof S.hair !== 'object') S.hair = { style: 'bob', color: 0x4a2f24 };
       if (!S.picnic || typeof S.picnic !== 'object') S.picnic = {};
       if (!S.skitDay || typeof S.skitDay !== 'object') S.skitDay = {};
+      if (!S.pkLand || typeof S.pkLand !== 'object') S.pkLand = {};
       if (p && p.worn && p.worn.acc && !p.worn.hat) S.worn.hat = p.worn.acc;
       if (S.worn.acc) delete S.worn.acc;
       S.worn = sanitizeWorn(S.worn);
@@ -7390,7 +7843,7 @@ function loadCity(cityId, keepSky) {
   GD.city = city;
   if (!keepSky) GD.skyT = (S.skyT[cityId] != null && S.skyT[cityId] < 1) ? S.skyT[cityId] : city.defaultSkyT;
   GD.env = buildCityEnv(city, { scene: scene, time: GD.time, skyT: GD.skyT });
-  GD.cityEnv = GD.env; GD.place = 'city'; GD.dest = null; GD.dine = null; GD.selfie = null; GD.selfieBusy = false; GD.sheetMsg = null; GD.sunUiHidden = false; GD.wearZoom = null; GD.parkWalk = null; GD.cafe = null;
+  GD.cityEnv = GD.env; GD.place = 'city'; GD.dest = null; GD.dine = null; GD.selfie = null; GD.selfieBusy = false; GD.sheetMsg = null; GD.sunUiHidden = false; GD.wearZoom = null; GD.parkWalk = null; GD.cafe = null; GD.kiosk = null;
   if (GD.cafeHandCup) { try { GD.player.rig.armR.remove(GD.cafeHandCup); } catch (e) { } GD.cafeHandCup = null; }
   if (dom.parkHud) dom.parkHud.hidden = true;
   document.body.classList.remove('sun-collapsed');
@@ -7913,6 +8366,7 @@ function handleTap(rc) {
     }
     return;
   }
+  if (GD.place === 'dest' && GD.dest && GD.dest.id === 'laguna' && GD.sandBuild && GD.sandBuild.mode === 'free') { if (sandPlaceFromRay(rc)) return; }
   const p = GD.player;
   // 1. spot rings
   let best = null;
@@ -7988,6 +8442,7 @@ function doInteract(near) {
     if (k === 'exit') { leaveInterior(); return; }
     if (k === 'seat') { cafeWindowSeat(); return; }
     if (k === 'counter') { cafeCounterInteract(); return; }
+    if (k === 'kiosk') { openSheet('cafeKiosk'); return; }
     return;
   }
   if (GD.place === 'wc') {
@@ -8003,6 +8458,7 @@ function doInteract(near) {
   else if (k === 'library') { GD.articleOpen = null; GD.noteOpen = false; openSheet('library'); }
   else if (k === 'museum') openSheet('museum');
   else if (k === 'park') { GD.park.angle = 0; openSheet('park'); }
+  else if (k.indexOf('pk_') === 0) parkLandmarkInteract(k);
   else if (k === 'ride') openSheet('ride');
   else if (k === 'rodeo') openSheet('rodeo');
   else if (k === 'campfire') startCampfire();
@@ -8129,6 +8585,8 @@ function buildSheet() {
   else if (n === 'closet') out = sheetCloset();
   else if (n === 'konbini') out = sheetKonbini();
   else if (n === 'cafe') out = sheetCafe();
+  else if (n === 'cafeKiosk') { if (!GD.kiosk) GD.kiosk = { id: null, temp: 'hot', milk: 'oat' }; out = sheetCafeKiosk(); }
+  else if (n === 'sandCastle') out = sheetSandCastle();
   else if (n === 'dine') out = sheetDine();
   else if (n === 'ride') out = sheetRide();
   else if (n === 'library') out = GD.articleOpen ? sheetArticle() : sheetLibrary();
@@ -8181,10 +8639,15 @@ function onSheetClick(e) {
     case 'buyTreasure': buyTreasure(); break;
     case 'konBuy': konBuy(id); break;
     case 'cafeOrder': cafeOrder(id); break;
+    case 'kioskPick': { GD.kiosk = GD.kiosk || { temp: 'hot', milk: 'oat' }; GD.kiosk.id = id; GD.sheetMsg = null; AU.sfx('ui'); refreshSheet(); break; }
+    case 'kioskTemp': if (GD.kiosk) { GD.kiosk.temp = v; AU.sfx('ui'); refreshSheet(); } break;
+    case 'kioskMilk': if (GD.kiosk) { GD.kiosk.milk = v; AU.sfx('ui'); refreshSheet(); } break;
+    case 'kioskPay': kioskPay(); break;
     case 'cafeSit': startSunset(); break;
     case 'dineOrder': dineOrder(id); break;
     case 'rideGo': startRide(parseInt(el.dataset.idx, 10)); break;
     case 'destAct': destAct(el.dataset.key || GD.sheetOpts.key); break;
+    case 'sandPreset': sandPreset(el.dataset.v); break;
     case 'destSelfie': startSelfie({ where: 'dest', key: el.dataset.key || GD.sheetOpts.key, destId: GD.dest && GD.dest.id }); break;
     case 'destGo': if (id) goDestination(id); break;
     case 'destPlaza': leaveDestToPlaza(); break;
@@ -8500,7 +8963,7 @@ function cafeOrder(id) {
     // real-life cafe flow: pay at the counter, the barista brews it, pick it up, then window seat
     if (GD.cafe && (GD.cafe.phase === 'brewing' || GD.cafe.phase === 'ready')) { GD.sheetMsg = { ok: false, text: T('cafe_alreadyOrdered') }; refreshSheet(); return; }
     addCoins(-d.price); addEnergy(16); addChill(5);
-    S.cafeOrder[S.city] = { day: today(), id: id, paid: true, picked: false };
+    S.cafeOrder[S.city] = { day: today(), id: id, paid: true, picked: false, temp: 'hot', milk: 'oat' };
     closeSheet(true);
     GD.cafe.phase = 'brewing'; GD.cafe.brewT = 2.8; GD.cafe.drinkId = id;
     setSpotLabel('counter', '⏳', T('cafe_brewing'), T('cafe_brewing'));
@@ -8548,7 +9011,7 @@ function startSunset() {
   camera.position.set(t.x, t.y, t.z); camera.lookAt(t.lx, t.ly, t.lz);
   GD.player.root.visible = false; hideBubble();
   if (GD.env.spots.cafe) { GD.env.spots.cafe.ring.visible = false; GD.env.spots.cafe.sprite.visible = false; }
-  dom.sunDrinkTag.textContent = T('sun_drink') + ' · ' + itemName(ord.id, S.lang);
+  dom.sunDrinkTag.textContent = T('sun_drink') + ' · ' + cafeOrderLabel(ord.id);
   dom.sunTitle.textContent = T('sun_title') + ' · ' + LO(GD.city.cafe); dom.sunHint.textContent = T('sun_hint');
   dom.sunScaleA.textContent = T('sun_golden'); dom.sunScaleB.textContent = T('sun_twilight');
   dom.sunMoodTitle.textContent = T('sun_moodTitle');
@@ -8578,7 +9041,7 @@ function sunPickMood(mood) {
   S.journal.push({ kind: 'sunset', ts: Date.now(), date: today(), city: S.city, drink: su.drink, mood: mood, quote: quote });
   S.skyT[S.city] = GD.skyT;
   addChill(12); AU.sfx('chime'); toast(T('sun_moodSaved', { n: 12 }), 3000); save();
-  dom.btnSunJournal.textContent = '✓ ' + T('sun_moodSaved', { n: 12 });
+  dom.btnSunJournal.textContent = T('sun_savedShort');
 }
 function endSunset() {
   if (!GD.sunset.active) return;
@@ -8737,23 +9200,32 @@ function parkDo(key) {
 }
 
 /* ---------- real 3D park stroll (city-unique parks) ---------- */
+function parkRouteFor(env) {
+  const pts = []; const defs = (typeof PARK_LANDMARKS !== 'undefined' && PARK_LANDMARKS[GD.city.id]) || [];
+  defs.forEach(function (d) { const sp = env.spots[d.key]; if (sp) pts.push({ x: sp.x, z: sp.z, label: d.icon + ' ' + LO({ ko: d.ko, en: d.en }) }); });
+  const ps = env.spots.park; if (ps) pts.push({ x: ps.x, z: ps.z, label: '🌳 ' + T('park_stroll') });
+  return pts;
+}
 function startParkStroll() {
   if (GD.mode !== 'explore') return;
   const env = GD.env; const area = env && env.parkArea; if (!area) return;
   closeSheet(true);
   GD.mode = 'park'; GD.near = null; GD.sheetMsg = null;
   const p = GD.player;
-  const a0 = Math.atan2(p.z - area.z, p.x - area.x);
-  GD.parkWalk = { phase: 'stroll', t: 0, dur: 13, cx: area.x, cz: area.z, r: 2.95, ang0: a0, ang: a0, heartT: 0, noteT: 0, startX: p.x, startZ: p.z, area: area };
+  const route = parkRouteFor(env);
+  const pts = route.length ? route : [{ x: area.x - 0.6, z: area.z + 1.1, label: '' }];
+  let total = 0, lx = p.x, lz = p.z; pts.forEach(function (q) { total += Math.hypot(q.x - lx, q.z - lz); lx = q.x; lz = q.z; });
+  GD.parkWalk = { phase: 'stroll', t: 0, dur: Math.max(9, total / 2.5), speed: 2.5, pts: pts, seg: 0, total: total, walked: 0, cx: area.x, cz: area.z, heartT: 0, noteT: 0, area: area };
   p.root.visible = true; p.rig.setPose('stand'); hideBubble();
   dom.parkHud.hidden = false; dom.parkFill.style.width = '0%';
   dom.parkKicker.textContent = '🚶 ' + T('park_stroll'); dom.parkTitle.textContent = LO(PARKS[S.city]);
   dom.parkMsg.textContent = LO(PARKS[S.city].lines.stroll) + ' · ' + T('park_walkTip');
   dom.btnParkStop.hidden = false; dom.btnParkStop.textContent = '⏹ ' + T('park_stop'); dom.btnParkAuto.hidden = true;
-  GD.cam.yaw = Math.atan2(p.x - area.x, p.z - area.z); GD.cam.pitchOff = 0; GD.cam.pitch = 0.14;
+  GD.cam.yaw = Math.atan2(p.x - pts[0].x, p.z - pts[0].z); GD.cam.pitchOff = 0; GD.cam.pitch = 0.14;
   GD.camVec.px = camera.position.x; GD.camVec.py = camera.position.y; GD.camVec.pz = camera.position.z;
   if (env.spots.park) { env.spots.park.ring.visible = false; env.spots.park.sprite.visible = false; }
   setBodyMode(); updateHUD(); AU.sfx('ui');
+  if (pts[0].label) { showBubble('📍', pts[0].label, { x: pts[0].x, y: 2.0, z: pts[0].z }); }
 }
 function startParkPicnic() {
   if (GD.mode !== 'explore') return;
@@ -8850,7 +9322,7 @@ function choosePicnicCamAz(x, z) {
 }
 function updateParkHud() {
   const pw = GD.parkWalk; if (!pw) return;
-  if (pw.phase === 'stroll') dom.parkFill.style.width = Math.round(clamp(pw.t / pw.dur, 0, 1) * 100) + '%';
+  if (pw.phase === 'stroll') dom.parkFill.style.width = Math.round(clamp((pw.pts && pw.pts.length) ? pw.seg / pw.pts.length : pw.t / pw.dur, 0, 1) * 100) + '%';
   else if (pw.phase === 'spread') dom.parkFill.style.width = Math.round(clamp(pw.t / 2.7, 0, 1) * 100) + '%';
   else if (pw.phase === 'enjoy') dom.parkFill.style.width = '100%';
 }
@@ -8859,19 +9331,32 @@ function stepPark(dt) {
   const p = GD.player;
   if (pw.phase === 'stroll') {
     pw.t += dt;
-    pw.ang = pw.ang0 + pw.t / pw.dur * TAU;
-    const R = pw.r;
-    const nx = pw.cx + Math.cos(pw.ang) * R, nz = pw.cz + Math.sin(pw.ang) * R;
-    const vx = nx - p.x, vz = nz - p.z; p.x = nx; p.z = nz;
-    p.yaw = Math.atan2(vx, vz); p.root.position.set(p.x, 0, p.z); p.root.rotation.set(0, p.yaw, 0);
-    p.rig.setPose('stand'); p.rig.update(dt, 2.4, GD.time);
+    const tgt = pw.pts[Math.min(pw.seg, pw.pts.length - 1)];
+    let dx = tgt.x - p.x, dz = tgt.z - p.z; const dd = Math.hypot(dx, dz);
+    const step = pw.speed * dt;
+    if (dd <= Math.max(0.35, step)) {
+      p.x = tgt.x; p.z = tgt.z; pw.walked += dd; pw.seg++;
+      if (pw.seg >= pw.pts.length) { p.root.position.set(p.x, 0, p.z); finishParkStroll(); return; }
+      const nxt = pw.pts[pw.seg];
+      spawnHearts(p.x, 1.3, p.z, 2); AU.sfx('chime');
+      if (nxt.label) showBubble('📍', nxt.label, { x: nxt.x, y: 2.0, z: nxt.z });
+    } else {
+      const vx = dx / dd, vz = dz / dd;
+      p.x += vx * step; p.z += vz * step; pw.walked += step;
+      const ty = Math.atan2(vx, vz); let dy = ty - p.yaw; while (dy > Math.PI) dy -= TAU; while (dy < -Math.PI) dy += TAU;
+      p.yaw += dy * Math.min(1, dt * 7);
+    }
+    p.root.position.set(p.x, 0, p.z); p.root.rotation.set(0, p.yaw, 0);
+    // stay inside the walk ring
+    const rr = Math.hypot(p.x, p.z); if (rr > WALK_R) { p.x *= WALK_R / rr; p.z *= WALK_R / rr; }
+    p.rig.setPose('stand'); p.rig.update(dt, pw.speed, GD.time);
     // camera trails behind the walker
-    let ty = p.yaw + Math.PI; let dyaw = ty - GD.cam.yaw; while (dyaw > Math.PI) dyaw -= TAU; while (dyaw < -Math.PI) dyaw += TAU;
+    let ty2 = p.yaw + Math.PI; let dyaw = ty2 - GD.cam.yaw; while (dyaw > Math.PI) dyaw -= TAU; while (dyaw < -Math.PI) dyaw += TAU;
     GD.cam.yaw += dyaw * Math.min(1, dt * 2.6); GD.cam.pitchOff = 0;
-    pw.heartT -= dt; if (pw.heartT <= 0) { pw.heartT = 2.1; spawnHearts(p.x, 1.3, p.z, 2); }
-    pw.noteT -= dt; if (pw.noteT <= 0) { pw.noteT = 3.4; AU.sfx('chime'); }
+    pw.heartT -= dt; if (pw.heartT <= 0) { pw.heartT = 2.4; spawnHearts(p.x, 1.3, p.z, 1); }
+    pw.noteT -= dt; if (pw.noteT <= 0) { pw.noteT = 4.0; AU.sfx('chime'); }
     updateParkHud();
-    if (pw.t >= pw.dur) finishParkStroll();
+    if (pw.t >= pw.dur + 6) finishParkStroll();
     return;
   }
   if (pw.phase === 'spread') {
@@ -9341,8 +9826,11 @@ function makeDebugApi() {
       hair: S.hair || null, wearZoom: GD.wearZoom ? { t: +GD.wearZoom.t.toFixed(2), dur: GD.wearZoom.dur, slot: GD.wearZoom.slot } : null,
       cafe: GD.cafe ? { phase: GD.cafe.phase, brewT: +(GD.cafe.brewT || 0).toFixed(2), drinkId: GD.cafe.drinkId || null, inCafe: GD.place === 'cafe' } : null,
       cafeTheme: (GD.env && GD.env.cafeRest) ? GD.env.cafeRest.amb : null,
-      cafeStreetAnims: (GD.env && GD.env.interior === 'cafe') ? GD.env.anims.length : 0,
-      cafeOrder: S.cafeOrder[S.city] ? { id: S.cafeOrder[S.city].id, paid: !!S.cafeOrder[S.city].paid, picked: !!S.cafeOrder[S.city].picked } : null,
+      cafeStreetAnims: (GD.env && GD.env.interior === 'cafe') ? GD.env.anims.length : 0, dineNpcs: (GD.env && GD.env.interior === 'dine') ? GD.env.npcs.map(function (n) { return n.def.id; }) : [], dineAnims: (GD.env && GD.env.interior === 'dine') ? GD.env.anims.length : 0,
+      cafeOrder: S.cafeOrder[S.city] ? { id: S.cafeOrder[S.city].id, paid: !!S.cafeOrder[S.city].paid, picked: !!S.cafeOrder[S.city].picked, temp: S.cafeOrder[S.city].temp || null, milk: S.cafeOrder[S.city].milk || null } : null,
+      cafeSeated: (GD.env && GD.env.cafeSeated) || 0,
+      swimsuit: !!(GD.player && GD.player.rig && GD.player.rig.swimOn), sandBuild: GD.sandBuild ? { mode: GD.sandBuild.mode || 'preset', preset: GD.sandBuild.preset || null, blocks: (GD.sandBuild.blocks || []).length } : null, destId: GD.dest ? GD.dest.id : null, lagoonDip: !!GD.lagDip,
+      kiosk: GD.kiosk ? { id: GD.kiosk.id, temp: GD.kiosk.temp, milk: GD.kiosk.milk } : null, parkLandmarks: ((PARK_LANDMARKS[GD.city.id]) || []).map(function (x) { return { key: x.key, ko: x.ko, x: GD.cityEnv && GD.cityEnv.spots[x.key] ? +GD.cityEnv.spots[x.key].x.toFixed(2) : null, z: GD.cityEnv && GD.cityEnv.spots[x.key] ? +GD.cityEnv.spots[x.key].z.toFixed(2) : null, done: S.pkLand[x.key] === today() }; }), parkRoute: (GD.parkWalk && GD.parkWalk.pts) ? GD.parkWalk.pts.length : 0, parkSeg: (GD.parkWalk && GD.parkWalk.seg) || 0, cafeSpots: (GD.env && GD.env.spots) ? Object.keys(GD.env.spots) : [], cafeNpcs: (GD.env && GD.env.npcs) ? GD.env.npcs.map(function (n) { return n.def.id; }) : [],
       skit: (function () { const ls = (GD.cityEnv && GD.cityEnv.skits) || []; const a = ls.find(function (s) { return s.t >= 0; }); return { count: ls.length, active: a ? a.id : null, t: a ? +a.t.toFixed(2) : 0, done: ls.filter(function (s) { return S.skitDay[s.id] === today(); }).map(function (s) { return s.id; }) }; })(),
       bubble: (!dom.bubble.hidden && GD.bubble.npc) ? { name: dom.bubbleName.textContent, line: dom.bubbleLine.textContent } : null,
       rig: { hairStyle: GD.player.rig.hairStyle, hairColor: GD.player.rig.hairColor }, picnic: S.picnic || {},
@@ -9417,6 +9905,9 @@ function makeDebugApi() {
     enterCafe: enterCafeInterior, cafeCounterInteract: cafeCounterInteract, cafePickup: cafePickup, cafeWindowSeat: cafeWindowSeat, cafeForceReady: function () { if (GD.cafe && GD.cafe.phase === 'brewing') { GD.cafe.brewT = 0.01; } },
     teleportXY: function (x, z) { const p = GD.player; p.x = x; p.z = z; p.root.position.set(x, 0, z); GD.camVec.px = camera.position.x; GD.camVec.py = camera.position.y; GD.camVec.pz = camera.position.z; },
     clearCafeOrder: function () { delete S.cafeOrder[S.city]; if (GD.cafe) GD.cafe.phase = 'enter'; save(); },
+    dippFeet: function () { if (GD.place === 'dest' && GD.dest && GD.dest.id === 'laguna') { lagDipSplash(GD.player.x, GD.player.z); } }, sandCastle: function (v) { sandPreset(v); }, sandBuildAt: function (x, z) { sandPlaceAt(x, z); },
+    parkLandmark: parkLandmarkInteract, parkRouteFor: function () { return (GD.cityEnv ? parkRouteFor(GD.cityEnv) : []); },
+    kioskOpen: function () { openSheet('cafeKiosk'); }, kioskSet: function (id, temp, milk) { GD.kiosk = { id: id, temp: temp || 'hot', milk: milk || 'oat' }; refreshSheet(); }, kioskPay: kioskPay, cafeOrderLabel: cafeOrderLabel,
     skitList: function () { return ((GD.cityEnv && GD.cityEnv.skits) || []).map(function (s) { return { id: s.id, x: +s.x.toFixed(2), z: +s.z.toFixed(2), title: s.title.ko, dur: s.dur, done: S.skitDay[s.id] === today() }; }); },
     playSkit: function (id) { const s = ((GD.cityEnv && GD.cityEnv.skits) || []).find(function (q) { return q.id === id; }); if (!s) return false; if (s.t >= 0) return false; s.t = 0; s.li = 0; S.skitDay[s.id] = today(); if (s.hint) s.hint.visible = false; save(); return true; },
     skitSkip: function () { const s = ((GD.cityEnv && GD.cityEnv.skits) || []).find(function (q) { return q.t >= 0; }); if (!s) return false; s.t = s.dur - 0.25; return true; },
@@ -9509,8 +10000,9 @@ function leaveInterior(silent) {
   dom.btnJump.hidden = true;
   if (GD.env && GD.env !== GD.cityEnv) { try { disposeGroup(GD.env.group); } catch (e) { } }
   GD.env = GD.cityEnv; if (GD.cityEnv) GD.cityEnv.group.visible = true;
-  GD.place = 'city'; GD.dest = null; GD.dine = null; GD.selfie = null; GD.selfieBusy = false; GD.cafe = null;
+  GD.place = 'city'; GD.dest = null; GD.dine = null; GD.selfie = null; GD.selfieBusy = false; GD.cafe = null; GD.kiosk = null;
   if (GD.cafeHandCup) { try { GD.player.rig.armR.remove(GD.cafeHandCup); } catch (e) { } GD.cafeHandCup = null; }
+  applySwimsuit(false);
   GD.player.root.visible = true; GD.player.rig.setPose('stand'); GD.player.rig.guitarStrum = false;
   restoreReturnPoint();
   GD.near = null; GD.nearKey = ''; GD.nearCat = null;
@@ -9575,6 +10067,7 @@ function goDestination(destId) {
     GD.env = buildDestEnv(destId, { scene: scene, time: GD.time, skyT: GD.skyT });
     GD.place = 'dest'; GD.dest = { id: destId, city: GD.city.id, rideId: (GD.dest && GD.dest.rideId) || null };
     placePlayerInScene(0, 4.2);
+    applySwimsuit(destId === 'laguna'); GD.sandBuild = null;
     GD.skyT = clamp(GD.city.defaultSkyT + 0.16, 0.12, 0.42); GD.appliedSky = -1; GD.cloudT = -1;
     GD.near = null; GD.nearKey = ''; GD.nearCat = null; GD.mode = 'explore';
     const info = DEST_INFO[destId]; const first = !S.destSeen[destId];
@@ -9594,6 +10087,7 @@ function enterDestination(opt) {
     GD.env = buildDestEnv(destId, { scene: scene, time: GD.time, skyT: GD.skyT });
     GD.place = 'dest'; GD.dest = { id: destId, city: GD.city.id, rideId: opt.id, rideIdx: GD.city.rides.indexOf(opt) };
     placePlayerInScene(0, 4.2);
+    applySwimsuit(destId === 'laguna'); GD.sandBuild = null;
     GD.skyT = clamp(GD.city.defaultSkyT + 0.16, 0.12, 0.42); GD.appliedSky = -1; GD.cloudT = -1;
     GD.near = null; GD.nearKey = ''; GD.nearCat = null; GD.mode = 'explore';
     const info = DEST_INFO[destId]; const first = !S.destSeen[destId];
@@ -9657,6 +10151,21 @@ function sheetDestBack() {
 }
 function destAct(key) {
   const destId = GD.dest && GD.dest.id; const sp = getDestSpot(destId, key); if (!sp) return;
+  if (key === 'lag_castle') { openSheet('sandCastle'); return; }
+  if (key === 'lag_dip') {
+    lagDipSplash(GD.player.x, Math.min(GD.player.z, -7.0));
+    const dk2 = destId + '|' + key + '|' + today(); const ft = S.destDay[dk2] !== today(); S.destDay[dk2] = today();
+    if (ft) { addChill(8); addEnergy(3); }
+    const msg = '🦶 ' + LO(sp) + (ft ? ' · 🌤 +8 · ⚡ +3' : '');
+    GD.sheetMsg = { ok: true, text: msg }; toast(msg, 2400); save(); refreshSheet(); return;
+  }
+  if (key === 'lag_dogs') {
+    const dk3 = destId + '|' + key + '|' + today(); const ft = S.destDay[dk3] !== today(); S.destDay[dk3] = today();
+    AU.sfx('gull'); spawnHearts(GD.player.x, 1.4, GD.player.z, 4);
+    const c3 = ft ? 8 : 2, e3 = ft ? 2 : 0; addChill(c3); if (e3) addEnergy(e3);
+    const msg = '🐕 ' + LO(sp) + ' +' + c3 + (e3 ? ' · ⚡ +' + e3 : '');
+    GD.sheetMsg = { ok: true, text: msg }; toast(msg, 2400); save(); refreshSheet(); return;
+  }
   const dk = destId + '|' + key + '|' + today(); const firstToday = S.destDay[dk] !== today();
   S.destDay[dk] = today();
   const rw = sp.reward || { c: 6, e: 4 };
@@ -9801,6 +10310,8 @@ function selfieCaptionFor(sf) {
   if (GD.place === 'dine') return '🍽️ ' + LO(GD.city.dine);
   if (GD.place === 'shop') return '👜 ' + LO(GD.city.shop);
   if (GD.place === 'wc') return '🚻 ' + T('wc_title');
+  if (GD.place === 'city' && sf.where === 'park') { const d = (typeof parkLandmarkDef === 'function' ? parkLandmarkDef(sf.key) : null); if (d) return '📸 ' + d.icon + ' ' + LO({ ko: d.ko, en: d.en }) + ' · ' + LO(GD.city); }
+  if (GD.place === 'city' && sf.where === 'park') return '📸 ' + LO(PARKS[GD.city.id]) + ' · ' + LO(GD.city);
   return '📍 ' + LO(GD.city);
 }
 function startSelfie(opts) {
@@ -10314,7 +10825,7 @@ function stepCafe(dt) {
 function cafeReady() {
   const c = GD.cafe; if (!c) return;
   c.phase = 'ready';
-  const nm = itemName(c.drinkId, S.lang);
+  const nm = cafeOrderLabel(c.drinkId);
   cafeSpawnCup();
   setSpotLabel('counter', '🥤', T('cafe_actPickup'), T('cafe_actPickup'));
   toast('🥤 ' + T('cafe_ready', { name: nm }), 2800); AU.sfx('chime');
@@ -10328,7 +10839,7 @@ function cafePickup() {
   if (GD.cafeHandCup) { try { GD.player.rig.armR.remove(GD.cafeHandCup); } catch (e) { } }
   const cup = makeCafeCup(); cup.position.set(0, -0.52, 0.14); GD.player.rig.armR.add(cup); GD.cafeHandCup = cup;
   setSpotLabel('counter', '☕', T('cafe_actOrder'), T('cafe_actOrder'));
-  const nm = itemName(c.drinkId, S.lang);
+  const nm = cafeOrderLabel(c.drinkId);
   toast('🥤 ' + T('cafe_picked', { name: nm }), 3000); AU.sfx('chime'); spawnHearts(GD.player.x, 1.4, GD.player.z, 3);
   addChill(4); save(); updateHUD();
 }
@@ -10350,7 +10861,7 @@ function cafeWindowSeat() {
   GD.camVec.px = t.x; GD.camVec.py = t.y; GD.camVec.pz = t.z;
   GD.camVec.lx = t.lx; GD.camVec.ly = t.ly; GD.camVec.lz = t.lz;
   camera.position.set(t.x, t.y, t.z); camera.lookAt(t.lx, t.ly, t.lz);
-  dom.sunDrinkTag.textContent = T('sun_drink') + ' · ' + itemName(ord.id, S.lang);
+  dom.sunDrinkTag.textContent = T('sun_drink') + ' · ' + cafeOrderLabel(ord.id);
   dom.sunTitle.textContent = '☕ ' + LO(GD.city.cafe) + ' · ' + T('sun_title');
   dom.sunView.textContent = T('sun_viewLabel') + ' · ' + sunViewName(GD.city.id);
   dom.sunHint.textContent = T('cafe_windowHint');
@@ -10361,6 +10872,282 @@ function cafeWindowSeat() {
   Array.prototype.forEach.call(document.querySelectorAll('.moodBtn'), function (b) { b.classList.remove('sel'); });
   dom.sunSlider.value = Math.round(GD.skyT * 100);
   dom.sunsetHud.hidden = false; setBodyMode(); updateSunHUD(); AU.sfx('chime'); updateHUD();
+}
+
+/* =====================================================================
+   v6 — INTERACTIVE CAFE MENU KIOSK (#19): pick item, Hot/Iced, milk, pay
+   ===================================================================== */
+function cafeIsDrink(d) {
+  const nm = ((d.ko || '') + ' ' + (d.en || '')).toLowerCase();
+  if (/(라떼|모카|차이|에이드|커피|아메리카노|콜드브루|에스프레소|카푸치노|마키아토|말차|밀크|우유|주스|스무디|쉐이크|소다|탄산|latte|mocha|chai|ade|coffee|americano|cold brew|espresso|cappuccino|macchiato|matcha|milk|juice|smoothie|shake|soda|horchata)/.test(nm)) return true;
+  if (/(크루아상|쿠키|도넛|머핀|스콘|와플|타르트|브라우니|마들렌|베이글|케이크|파이|브레드|소금빵|붕어빵|식빵|croissant|donut|muffin|scone|waffle|tart|brownie|madeleine|bagel|cake|pie|bread|bun)/.test(nm)) return false;
+  return true;
+}
+function cafeOrderLabel(id) {
+  const d = GD.city.cafe.drinks.find(function (x) { return x.id === id; }); const nm = itemName(id, S.lang);
+  const ord = S.cafeOrder[S.city]; if (!d || !ord || ord.id !== id) return nm;
+  let out = nm;
+  if (ord.temp) out += ' · ' + T(ord.temp === 'iced' ? 'cafe_opt_iced' : 'cafe_opt_hot');
+  if (ord.milk) out += ' · ' + T(ord.milk === 'oat' ? 'cafe_opt_oat' : ord.milk === 'soy' ? 'cafe_opt_soy' : 'cafe_opt_2');
+  return out;
+}
+function sheetCafeKiosk() {
+  const c = GD.city.cafe; const k = GD.kiosk || { id: null, temp: 'hot', milk: 'oat' };
+  const rows = c.drinks.map(function (d) {
+    const on = k.id === d.id;
+    return '<div class="card kioskPick ' + (on ? 'on' : '') + '"><div class="itemRow"><div class="icoTile">' + d.icon + '</div><div class="itemMain">' +
+      '<div class="itemName">' + esc(LO({ ko: d.ko, en: d.en })) + '</div><div class="itemNote">' + esc(LO({ ko: d.noteKo, en: d.noteEn })) + '</div></div>' +
+      '<div class="itemBtns"><span class="price">🪙 ' + fmtNum(d.price) + '</span><button class="btn sm ' + (on ? '' : 'ghost') + '" data-act="kioskPick" data-id="' + d.id + '">' + (on ? '✓' : '＋') + '</button></div></div></div>';
+  }).join('');
+  let cfg = '';
+  if (k.id) {
+    const d = c.drinks.find(function (x) { return x.id === k.id; });
+    const drink = cafeIsDrink(d);
+    cfg = '<div class="sheetSec">' + d.icon + ' ' + esc(LO({ ko: d.ko, en: d.en })) + '</div>' +
+      (drink ? '<div class="itemNote" style="margin:2px 0 4px">' + esc(T('kiosk_temp')) + '</div><div class="kioskOpts">' +
+        '<button class="kioskChip ' + (k.temp === 'hot' ? 'on' : '') + '" data-act="kioskTemp" data-v="hot">' + T('kiosk_hot') + '</button>' +
+        '<button class="kioskChip ' + (k.temp === 'iced' ? 'on' : '') + '" data-act="kioskTemp" data-v="iced">' + T('kiosk_iced') + '</button></div>' +
+        '<div class="itemNote" style="margin:2px 0 4px">' + esc(T('kiosk_milk')) + '</div><div class="kioskOpts">' +
+        '<button class="kioskChip ' + (k.milk === 'oat' ? 'on' : '') + '" data-act="kioskMilk" data-v="oat">' + T('kiosk_milk_oat') + '</button>' +
+        '<button class="kioskChip ' + (k.milk === '2' ? 'on' : '') + '" data-act="kioskMilk" data-v="2">' + T('kiosk_milk_2') + '</button>' +
+        '<button class="kioskChip ' + (k.milk === 'soy' ? 'on' : '') + '" data-act="kioskMilk" data-v="soy">' + T('kiosk_milk_soy') + '</button></div>'
+        : '<div class="notice">' + esc(T('kiosk_bakery')) + '</div>') +
+      '<button class="btn wide" data-act="kioskPay" style="margin-top:8px">💳 ' + esc(T('kiosk_pay')) + ' · 🪙 ' + fmtNum(d.price) + '</button>';
+  } else cfg = '<div class="notice" style="margin-top:8px">' + esc(T('kiosk_pickFirst')) + '</div>';
+  return { title: '🖥️ ' + T('kiosk_title') + ' · ' + LO(c), sub: T('kiosk_sub'), html: '<div class="sheetSec">' + esc(T('kiosk_pick')) + '</div>' + rows + '<div style="margin-top:10px">' + cfg + '</div>' };
+}
+function kioskPay() {
+  const k = GD.kiosk; if (!k || !k.id) { toast(T('kiosk_pickFirst'), 1800); return; }
+  const d = GD.city.cafe.drinks.find(function (x) { return x.id === k.id; }); if (!d) return;
+  if (S.coins < d.price) { const need = d.price - S.coins; const msg = T('shop_needMore', { n: fmtNum(need), p: fmtNum(d.price) }); GD.sheetMsg = { ok: false, text: msg }; toast(msg, 2600); AU.sfx('no'); refreshSheet(); return; }
+  if (GD.cafe && (GD.cafe.phase === 'brewing' || GD.cafe.phase === 'ready')) { GD.sheetMsg = { ok: false, text: T('cafe_alreadyOrdered') }; refreshSheet(); return; }
+  const drink = cafeIsDrink(d);
+  addCoins(-d.price); addEnergy(16); addChill(5);
+  S.cafeOrder[S.city] = { day: today(), id: d.id, paid: true, picked: false, temp: drink ? k.temp : null, milk: drink ? k.milk : null };
+  closeSheet(true);
+  GD.cafe.phase = 'brewing'; GD.cafe.brewT = 2.8; GD.cafe.drinkId = d.id;
+  setSpotLabel('counter', '⏳', T('cafe_brewing'), T('cafe_brewing'));
+  const h = GD.env && GD.env.npcs[0]; if (h) showBubble(S.lang === 'ko' ? h.def.ko : h.def.en, T('cafe_brewing'), { x: h.x, y: 2.05, z: h.z });
+  AU.sfx('chime'); toast('🖥️ ' + T('kiosk_ordered', { name: cafeOrderLabel(d.id) }), 2800); save(); updateHUD();
+}
+
+/* =====================================================================
+   ITEM #22 — LANDMARK-RICH 3D PARKS: walk-up spots with real-life moments
+   ===================================================================== */
+const PARK_LANDMARKS = {
+  ny: [
+    { key: 'pk_fountain', a: 275.5, r: 19.3, icon: '⛲', ko: '베데스다 분수', en: 'Bethesda Fountain', act: 'coin', say: { ko: '소원 동전을 던졌어요 — 물보라가 반짝!', en: 'Tossed a wish coin — the mist sparkles!' } },
+    { key: 'pk_bridge', a: 297.0, r: 19.4, icon: '🌉', ko: '보우 브리지', en: 'Bow Bridge', act: 'photo', say: { ko: '보우 브리지 위로 노을이 걸렸어요. 한 장 찍어요!', en: 'Sunset over Bow Bridge — photo time!' } },
+    { key: 'pk_boat', a: 281.0, r: 16.3, icon: '🚣', ko: '조정 보트 연못', en: 'Rowboat Pond', act: 'boat', say: { ko: '조정 보트가 살랑살랑 노를 저어요.', en: 'Rowboats drift lazily across the pond.' } },
+    { key: 'pk_music', a: 291.0, r: 16.3, icon: '🎷', ko: '색소폰 연주자', en: 'Saxophonist Corner', act: 'listen', say: { ko: '공원 색소폰 선율에 발걸음이 절로 멈춰요.', en: 'The sax melody stops you in your tracks.' } }
+  ],
+  la: [
+    { key: 'pk_swan', a: 275.5, r: 19.3, icon: '🦢', ko: '백조 보트 호수', en: 'Swan Boat Lake', act: 'boat', say: { ko: '백조 보트가 호수 위를 미끄러져요.', en: 'Swan boats glide across the lake.' } },
+    { key: 'pk_palm', a: 297.0, r: 19.4, icon: '🌴', ko: '그리피스 야자 전망대', en: 'Griffith Palm Overlook', act: 'photo', say: { ko: '야자수 너머로 노을 지는 LA가 한눈에!', en: 'Sunset LA spreads out beyond the palms!' } },
+    { key: 'pk_skate', a: 281.0, r: 16.3, icon: '🛹', ko: '스케이트 광장', en: 'Skate Plaza', act: 'listen', say: { ko: '쇠 파이프 소리와 킥플립!', en: 'Rail slides and kickflips everywhere!' } },
+    { key: 'pk_lawn', a: 291.0, r: 16.3, icon: '🌅', ko: '선셋 잔디 벤치', en: 'Sunset Lawn Bench', act: 'relax', say: { ko: '잔디에 앉아 노을을 한참 바라봤어요.', en: 'Sat on the lawn watching the sunset for ages.' } }
+  ],
+  chi: [
+    { key: 'pk_bean', a: 275.5, r: 19.3, icon: '🫘', ko: '클라우드 게이트', en: 'Cloud Gate', act: 'photo', say: { ko: '더 빈에 도시와 노을이 거꾸로 비쳐요!', en: 'The Bean mirrors the skyline and the sunset!' } },
+    { key: 'pk_buck', a: 297.0, r: 19.4, icon: '⛲', ko: '버킹엄 분수', en: 'Buckingham Fountain', act: 'coin', say: { ko: '분수 물줄기 아래로 소원을 빌었어요.', en: 'Made a wish under the fountain spray.' } },
+    { key: 'pk_busker', a: 281.0, r: 16.3, icon: '🎸', ko: '잔디 버스커', en: 'Lawn Busker', act: 'listen', say: { ko: '블루스 기타에 어깨가 들썩여요.', en: 'Blues guitar gets your shoulders moving.' } },
+    { key: 'pk_bench', a: 291.0, r: 16.3, icon: '🪑', ko: '보드워크 벤치', en: 'Boardwalk Bench', act: 'relax', say: { ko: '호숫가 벤치에서 잠깐 숨을 돌려요.', en: 'A quiet breather on the lakeside bench.' } }
+  ],
+  tyo: [
+    { key: 'pk_torii', a: 275.5, r: 19.3, icon: '⛩️', ko: '요요기 도리이 신사길', en: 'Yoyogi Torii Path', act: 'pray', say: { ko: '도리이 앞에서 두 번 박수, 소원을 빌었어요.', en: 'Two claps before the torii and a quiet wish.' } },
+    { key: 'pk_koi', a: 297.0, r: 19.4, icon: '🐟', ko: '잉어 연못', en: 'Koi Pond', act: 'feed', say: { ko: '비단잉어들이 우르르 몰려와요!', en: 'Koi crowd over for a snack!' } },
+    { key: 'pk_lantern', a: 281.0, r: 16.3, icon: '🏮', ko: '등불 다리', en: 'Lantern Bridge', act: 'photo', say: { ko: '붉은 등불이 연못 위로 흔들려요.', en: 'Red lanterns sway over the pond.' } },
+    { key: 'pk_ginkgo', a: 291.0, r: 16.3, icon: '🍃', ko: '은행나무 벤치', en: 'Ginkgo Bench', act: 'relax', say: { ko: '노란 은행잎이 후두둑 내려앉아요.', en: 'Golden ginkgo leaves flutter down.' } }
+  ],
+  osa: [
+    { key: 'pk_moat', a: 275.5, r: 19.3, icon: '🏯', ko: '오사카성 해자', en: 'Osaka Castle Moat', act: 'photo', say: { ko: '해자에 비친 천수각과 노을, 완벽해요!', en: 'The castle keep mirrored in the moat at sunset!' } },
+    { key: 'pk_sakura', a: 297.0, r: 19.4, icon: '🌸', ko: '벚꽃 등불 산책로', en: 'Sakura-Lantern Promenade', act: 'relax', say: { ko: '벚꽃잎과 등불이 바람에 실려요.', en: 'Petals and lanterns ride the breeze.' } },
+    { key: 'pk_tako', a: 281.0, r: 16.3, icon: '🐙', ko: '공원 타코야키 노점', en: 'Park Takoyaki Stall', act: 'eat', say: { ko: '뜨끈한 타코야키 한 팩! 배가 든든해요.', en: 'A hot tray of takoyaki — so comforting!' } },
+    { key: 'pk_stone', a: 291.0, r: 16.3, icon: '🏮', ko: '석등 정원', en: 'Stone Lantern Garden', act: 'pray', say: { ko: '석등 불빛 아래 조용히 소원을 빌었어요.', en: 'A quiet wish under the stone lantern.' } }
+  ],
+  sel: [
+    { key: 'pk_moon', a: 275.5, r: 19.3, icon: '⛲', ko: '달빛 분수', en: 'Moonlight Fountain', act: 'mist', say: { ko: '달빛 분수의 물보라가 무지개를 만들어요!', en: 'The moonlight fountain mist makes a little rainbow!' } },
+    { key: 'pk_ramen', a: 297.0, r: 19.4, icon: '🍜', ko: '강변 편의점 라면 벤치', en: 'Riverside Ramen Bench', act: 'eat', say: { ko: '한강 바람 맞으며 컵라면 한 그릇 — 이게 인생이지!', en: 'A cup of ramyeon by the river — that is living!' } },
+    { key: 'pk_busking', a: 281.0, r: 16.3, icon: '🎸', ko: '버스킹 잔디밭', en: 'Busking Lawn', act: 'listen', say: { ko: '기타 소리에 지나가던 사람들이 박자를 맞춰요.', en: 'Passers-by clap along to the guitar.' } },
+    { key: 'pk_pav', a: 291.0, r: 16.3, icon: '🏯', ko: '한옥 정자', en: 'Hanok Pavilion', act: 'photo', say: { ko: '정자 기와 위로 노을이 걸렸어요. 찰칵!', en: 'Sunset resting on the tiled pavilion roof. Click!' } }
+  ],
+  pus: [
+    { key: 'pk_board', a: 275.5, r: 19.3, icon: '🌊', ko: '동백 보드워크', en: 'Dongbaek Boardwalk', act: 'relax', say: { ko: '동백숲 사이 바닷길을 천천히 걸어요.', en: 'A slow walk along the camellia boardwalk.' } },
+    { key: 'pk_lighthouse', a: 297.0, r: 19.4, icon: '🗼', ko: '등대 전망대', en: 'Lighthouse Overlook', act: 'photo', say: { ko: '빨간 등대 너머로 수평선 노을이 번져요!', en: 'Sunset spills across the sea beyond the red lighthouse!' } },
+    { key: 'pk_pine', a: 281.0, r: 16.3, icon: '🌲', ko: '소나무 피크닉 자리', en: 'Pine Picnic Point', act: 'relax', say: { ko: '소나무 그늘 아래 솔솔 부는 바닷바람.', en: 'Sea breeze under the pine shade.' } },
+    { key: 'pk_gull', a: 291.0, r: 16.3, icon: '🕊️', ko: '갈매기 난간', en: 'Gulls & Waves Rail', act: 'listen', say: { ko: '갈매기 울음과 파도 소리가 어우러져요.', en: 'Gull cries and waves blend together.' } }
+  ]
+};
+function parkLandmarkDef(key) { const l = PARK_LANDMARKS[GD.city.id] || []; for (let i = 0; i < l.length; i++) if (l[i].key === key) return l[i]; return null; }
+function addParkLandmarkSpots(env, G, city) {
+  (PARK_LANDMARKS[city.id] || []).forEach(function (d) {
+    const p = pd(d.a, d.r);
+    addDestSpot(env, G, { key: d.key, x: p.x, z: p.z, icon: d.icon, ko: d.ko, en: d.en, kind: 'pk', hex: 0xa8e690 });
+  });
+}
+function parkLandmarkInteract(key) {
+  const def = parkLandmarkDef(key); if (!def) return;
+  const env = GD.env; const sp = env && env.spots[key]; const px = sp ? sp.x : GD.player.x, pz = sp ? sp.z : GD.player.z;
+  const once = S.pkLand[key] !== today();
+  const say = LO(def.say);
+  if (def.act === 'photo') {
+    startSelfie({ where: 'park', key: key }); GD.selfie.caption = selfieCaptionFor(GD.selfie);
+    if (once) { S.pkLand[key] = today(); addChill(8); save(); toast('📸 ' + LO({ ko: def.ko, en: def.en }) + ' · 🌤 +8', 2400); }
+    return;
+  }
+  if (def.act === 'coin') {
+    // toss a wish coin in an arc into the fountain
+    const coin = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.025, 14), MAT(0xffd766, { rough: 0.3, metal: 0.7, emissive: 0xffb43a, emissiveIntensity: 0.5 }));
+    coin.rotation.x = Math.PI / 2; env.group.add(coin);
+    const p = GD.player; const sx = p.x, sz = p.z, sy = 1.3, ex = px, ez = pz; let tt = 0;
+    let done = false;
+    env.anims.push(function (dt) {
+      if (done) return; tt += dt; const k = Math.min(1, tt / 1.1);
+      coin.position.set(sx + (ex - sx) * k, sy + (ey0(sy)) * 0 + Math.sin(k * Math.PI) * 1.9 - k * 0.9, sz + (ez - sz) * k);
+      coin.rotation.z += dt * 14;
+      if (k >= 1) { done = true; env.group.remove(coin); spawnHearts(ex, 1.2, ez, 5); AU.sfx('coin'); const gl = makeGlow(0xbfe8ff, 2.4, 0.5); gl.position.set(ex, 1.0, ez); env.group.add(gl); let gt = 0; env.anims.push(function (d2) { gt += d2; gl.material.opacity = Math.max(0, 0.5 - gt * 0.4); gl.position.y = 1.0 + gt * 0.6; if (gt > 1.3) { env.group.remove(gl); } }); }
+    });
+    AU.sfx('jump');
+  } else if (def.act === 'mist') {
+    for (let i = 0; i < 5; i++) { const gl = makeGlow(0xcfeaff, 1.8, 0.4); gl.position.set(px + Math.cos(i * 1.3) * 0.4, 1.0 + i * 0.15, pz + Math.sin(i * 1.3) * 0.4); env.group.add(gl); let gt = -i * 0.12; env.anims.push(function (d2) { gt += d2; gl.position.y += d2 * 0.8; gl.material.opacity = Math.max(0, 0.4 - gt * 0.22); if (gt > 1.9) { env.group.remove(gl); } }); }
+    AU.sfx('wave');
+  } else if (def.act === 'boat') {
+    let boat = env['boat_' + key];
+    if (!boat) {
+      boat = new THREE.Group(); SH(ADD(boat, boxGeo(0.8, 0.22, 1.9), MAT(0x8a5a34, { rough: 0.8 }), 0, 0.12, 0)); ADD(boat, boxGeo(0.66, 0.3, 0.4), MAT(0xf6ecd8, { rough: 0.8 }), 0, 0.22, -0.3); ADD(boat, boxGeo(0.7, 0.06, 1.5), MAT(0xd9b25c, { rough: 0.6 }), 0, 0.24, 0.1);
+      const oars = [ADD(boat, cylGeo(0.02, 0.02, 1.0, 6), MAT(0xc9a06a, { rough: 0.7 }), -0.55, 0.3, 0), ADD(boat, cylGeo(0.02, 0.02, 1.0, 6), MAT(0xc9a06a, { rough: 0.7 }), 0.55, 0.3, 0)];
+      oars[0].rotation.z = 0.6; oars[1].rotation.z = -0.6;
+      boat.position.set(px + 0.3, 0.02, pz - 0.4); boat.rotation.y = 0.4; env.group.add(boat); env['boat_' + key] = boat;
+      env.anims.push(function (dt, t) { boat.position.y = 0.02 + Math.sin(t * 1.6) * 0.04; boat.rotation.z = Math.sin(t * 1.3) * 0.05; boat.position.x = px + 0.3 + Math.sin(t * 0.4) * 0.5; });
+    }
+    AU.sfx('wave'); spawnHearts(px, 1.1, pz, 3);
+  } else if (def.act === 'listen') {
+    spawnNotes(px, 1.5, pz, 4); spawnHearts(px, 1.4, pz, 2); AU.sfx('chime');
+  } else if (def.act === 'feed') {
+    for (let i = 0; i < 4; i++) { const koi = ADD(env.group, sphGeo(0.12, 8, 6), MAT(i % 2 ? 0xf2703a : 0xf6d05a, { rough: 0.6 }), px + Math.cos(i * 1.6) * 0.5, 0.16, pz + Math.sin(i * 1.6) * 0.5); koi.scale.set(1.4, 0.6, 0.8); let kt = -i * 0.15; env.anims.push(function (d2, t) { kt += d2; if (kt < 0) return; koi.position.y = 0.16 + Math.max(0, Math.sin(kt * 3.2)) * 0.35; koi.position.x = px + Math.cos(i * 1.6 + t) * 0.5; koi.position.z = pz + Math.sin(i * 1.6 + t) * 0.5; if (kt > 2.2) { env.group.remove(koi); } }); }
+    AU.sfx('splash'); spawnHearts(px, 0.8, pz, 3);
+  } else if (def.act === 'pray') {
+    AU.sfx('chime'); AU.sfx('heart'); spawnHearts(px, 1.5, pz, 5);
+  } else if (def.act === 'eat') {
+    AU.sfx('buy'); spawnHearts(px, 1.3, pz, 3);
+    if (once) addEnergy(10);
+  } else { // relax
+    spawnHearts(px, 1.3, pz, 4); AU.sfx('heart');
+  }
+  if (once) { S.pkLand[key] = today(); addChill(8); save(); toast('📍 ' + def.icon + ' ' + LO({ ko: def.ko, en: def.en }) + ' · ' + say + ' · 🌤 +8', 3200); }
+  else { toast('📍 ' + def.icon + ' ' + LO({ ko: def.ko, en: def.en }) + ' · ' + say, 2400); }
+  updateHUD();
+}
+function ey0(v) { return 0; }
+
+/* =====================================================================
+   ITEMS #24/#25 — LAGUNA BEACH: swimsuit, sand castle builder, wave dip, dogs
+   ===================================================================== */
+function applySwimsuit(on) {
+  const rig = GD.player && GD.player.rig; if (!rig) return;
+  if (on) {
+    if (rig.swimOn) return;
+    rig.swimOn = true; rig.applySwimsuit(); GD.swimsuitOn = true;
+  } else {
+    if (!rig.swimOn) return;
+    rig.swimOn = false; rig.applyWorn(S.worn); rig.setHair(S.hair.style, S.hair.color); GD.swimsuitOn = false;
+  }
+}
+function lagDipSplash(x, z) {
+  const env = GD.env; if (!env) return;
+  AU.sfx('splash'); 
+  // ripple ring + splash droplets at the feet
+  const ring = new THREE.Mesh(new THREE.RingGeometry(0.2, 0.34, 20), new THREE.MeshBasicMaterial({ color: 0xdff4ff, transparent: true, opacity: 0.75, side: THREE.DoubleSide, depthWrite: false }));
+  ring.rotation.x = -Math.PI / 2; ring.position.set(x, 0.1, z); env.group.add(ring);
+  let t = 0; const drops = [];
+  for (let i = 0; i < 6; i++) { const d = ADD(env.group, sphGeo(0.05, 6, 5), MAT(0xdff4ff, { rough: 0.3, transparent: true, opacity: 0.85 }), x, 0.15, z); drops.push({ m: d, vx: Math.cos(i) * 0.5, vz: Math.sin(i) * 0.5 }); }
+  env.anims.push(function (dt) {
+    t += dt; ring.scale.setScalar(1 + t * 2.4); ring.material.opacity = Math.max(0, 0.75 - t * 0.6);
+    drops.forEach(function (q) { q.m.position.y = 0.15 + Math.sin(Math.min(1, t * 2.4) * Math.PI) * 0.45; q.m.position.x += q.vx * dt; q.m.position.z += q.vz * dt; q.m.material.opacity = Math.max(0, 0.85 - t * 0.7); });
+    if (t > 1.3) { env.group.remove(ring); drops.forEach(function (q) { env.group.remove(q.m); }); }
+  });
+  spawnHearts(x, 0.9, z, 2);
+}
+function sandBlockMesh(kind) {
+  const sand = MAT(0xe8c98a, { rough: 0.95 }), sand2 = MAT(0xd9b878, { rough: 0.95 }), shell = MAT(0xf6b8c4, { rough: 0.6 }), shell2 = MAT(0xf6ecd8, { rough: 0.6 });
+  const g = new THREE.Group();
+  if (kind === 'tower') {
+    SH(ADD(g, cylGeo(0.13, 0.17, 0.28, 12), sand, 0, 0.14, 0));
+    SH(ADD(g, new THREE.ConeGeometry(0.17, 0.2, 12), sand2, 0, 0.38, 0));
+    ADD(g, cylGeo(0.012, 0.012, 0.16, 5), MAT(0x8a5a34, { rough: 0.7 }), 0, 0.54, 0);
+    const fl = ADD(g, new THREE.ConeGeometry(0.06, 0.12, 4), MAT(0xd94f5a, { rough: 0.6 }), 0.06, 0.58, 0); fl.rotation.z = -Math.PI / 2;
+  } else if (kind === 'wall') {
+    SH(ADD(g, boxGeo(0.36, 0.2, 0.16), sand, 0, 0.1, 0));
+    for (let i = 0; i < 3; i++) SH(ADD(g, boxGeo(0.09, 0.08, 0.16), sand2, -0.12 + i * 0.12, 0.24, 0));
+  } else if (kind === 'dome') {
+    const d = SH(ADD(g, sphGeo(0.2, 14, 10), sand, 0, 0.02, 0)); d.scale.set(1, 0.85, 1);
+    ADD(g, sphGeo(0.05, 8, 6), MAT(0x6a4a3a, { rough: 0.9 }), 0, 0.05, 0.19);
+    SH(ADD(g, new THREE.ConeGeometry(0.08, 0.14, 8), sand2, 0, 0.22, 0));
+  } else { // shell
+    const s = SH(ADD(g, sphGeo(0.11, 10, 8), shell, 0, 0.06, 0)); s.scale.set(1.1, 0.7, 0.45);
+    for (let i = 0; i < 3; i++) ADD(g, boxGeo(0.014, 0.1, 0.02), shell2, -0.05 + i * 0.05, 0.07, 0.035);
+  }
+  return g;
+}
+function sandPlaceAt(x, z, kind, y) {
+  const env = GD.env; if (!env || !env.sandGroup) return;
+  if (!GD.sandBuild) GD.sandBuild = { mode: 'free', preset: null, blocks: [] };
+  const ORD = ['tower', 'wall', 'shell', 'dome']; const k = kind || (ORD.indexOf(GD.sandBuild.next) >= 0 ? GD.sandBuild.next : 'tower'); GD.sandBuild.next = ORD[(ORD.indexOf(k) + 1) % ORD.length];
+  const m = sandBlockMesh(k); m.position.set(x, y != null ? y : 0.06, z); m.rotation.y = (GD.sandBuild.blocks.length * 0.7) % 6.28; env.sandGroup.add(m);
+  GD.sandBuild.blocks.push({ kind: k, x: x, y: y != null ? y : 0.06, z: z });
+  if (GD.sandBuild.mode === 'free') { AU.sfx('coin'); spawnHearts(x, 0.6, z, 1); }
+}
+function sandPreset(v) {
+  closeSheet(true);
+  const env = GD.env; if (!env) return;
+  const sp = env.spots.lag_castle; const bx = sp ? sp.x : 0, bz = sp ? sp.z - 1.2 : 0;
+  if (env.sandGroup) { env.group.remove(env.sandGroup); }
+  const sg = new THREE.Group(); env.group.add(sg); env.sandGroup = sg;
+  GD.sandBuild = { mode: v === 'free' ? 'free' : 'preset', preset: v === 'free' ? null : v, blocks: [], next: 'tower' };
+  if (v === 'fortress') {
+    [[-0.55, 0], [0.55, 0], [-0.55, 0.75], [0.55, 0.75]].forEach(function (p) { sandPlaceAt(bx + p[0], bz + p[1], 'tower', 0.06); });
+    sandPlaceAt(bx, bz + 0.38, 'wall', 0.06); sandPlaceAt(bx, bz + 0.38, 'wall', 0.27); sandPlaceAt(bx, bz + 0.38, 'dome', 0.5);
+    sandPlaceAt(bx - 0.95, bz + 0.3, 'shell', 0.06); sandPlaceAt(bx + 0.95, bz + 0.45, 'shell', 0.06);
+  } else if (v === 'tower') {
+    sandPlaceAt(bx, bz, 'dome', 0.06); sandPlaceAt(bx, bz, 'dome', 0.26); sandPlaceAt(bx, bz, 'tower', 0.34); sandPlaceAt(bx, bz, 'tower', 0.62);
+    sandPlaceAt(bx - 0.4, bz + 0.25, 'shell', 0.06); sandPlaceAt(bx + 0.42, bz + 0.18, 'wall', 0.06); sandPlaceAt(bx, bz - 0.42, 'shell', 0.06);
+  } else if (v === 'dome') {
+    sandPlaceAt(bx, bz, 'dome', 0.06); sandPlaceAt(bx - 0.42, bz + 0.2, 'dome', 0.06); sandPlaceAt(bx + 0.42, bz + 0.2, 'dome', 0.06); sandPlaceAt(bx, bz - 0.36, 'shell', 0.06); sandPlaceAt(bx - 0.75, bz, 'shell', 0.06); sandPlaceAt(bx + 0.78, bz, 'shell', 0.06);
+  }
+  if (v !== 'free') {
+    const first = !S.lagCastleDay || S.lagCastleDay !== today(); S.lagCastleDay = today(); if (first) addChill(8);
+    AU.sfx('buy'); spawnHearts(bx, 0.9, bz, 4);
+    const nm = { fortress: S.lang === 'ko' ? '클래식 요새' : 'Classic Fortress', tower: S.lang === 'ko' ? '인어 탑' : 'Mermaid Tower', dome: S.lang === 'ko' ? '아늑한 돔' : 'Cozy Dome' }[v];
+    toast('🏰 ' + nm + (S.lang === 'ko' ? ' 모래성 완성!' : ' sand castle complete!') + (first ? ' · 🌤 +8' : ''), 2800); save(); updateHUD();
+  } else {
+    toast(S.lang === 'ko' ? '🏰 자유 건축! 모래 위를 탭해서 블록·탑·조개를 쌓아보세요' : '🏰 Free build! Tap the sand to stack blocks, towers & shells', 3200);
+    AU.sfx('ui');
+  }
+}
+function sandPlaceFromRay(rc) {
+  const env = GD.env; if (!env) return false;
+  const p = rc.ray.origin.clone().add(rc.ray.direction.clone().multiplyScalar(8));
+  let t = -rc.ray.origin.y / (rc.ray.direction.y || -0.0001); if (t < 0) t = 8;
+  const pt = rc.ray.origin.clone().add(rc.ray.direction.clone().multiplyScalar(t));
+  if (pt.z < -5.6 || pt.z > 9.5 || Math.abs(pt.x) > 11) return false;
+  // stack on the nearest block if tapped close to one
+  let top = 0.06; const bl = (GD.sandBuild && GD.sandBuild.blocks) || [];
+  for (let i = 0; i < bl.length; i++) { if (Math.hypot(bl[i].x - pt.x, bl[i].z - pt.z) < 0.22) top = Math.max(top, bl[i].y + 0.2); }
+  sandPlaceAt(pt.x, pt.z, null, top);
+  return true;
+}
+function sheetSandCastle() {
+  const opt = function (v, icon, ko, en, note) {
+    return '<div class="card"><div class="itemRow"><div class="icoTile">' + icon + '</div><div class="itemMain"><div class="itemName">' + esc(LO({ ko: ko, en: en })) + '</div><div class="itemNote">' + esc(note) + '</div></div>' +
+      '<div class="itemBtns"><button class="btn sm" data-act="sandPreset" data-v="' + v + '">' + esc(T('cafe_orderBtn').replace('주문', '만들기')) + '</button></div></div></div>';
+  };
+  const K = S.lang === 'ko';
+  const html = '<div class="sheetSec">' + esc(K ? '프리셋 3가지 중 하나를 고르거나, 자유롭게 쌓아 보세요' : 'Pick one of 3 presets, or build freely') + '</div>' +
+    opt('fortress', '🏰', '클래식 요새', 'Classic Fortress', K ? '네 개의 탑과 성벽, 중앙 돔까지 — 든든한 모래 요새' : 'Four towers, a rampart and a central dome — a sturdy sand fortress') +
+    opt('tower', '🧜', '인어 탑', 'Mermaid Tower', K ? '조개껍질로 단장한 높다란 노을 전망 탑' : 'A tall sunset watch-tower trimmed with shells') +
+    opt('dome', '🏖️', '아늑한 돔', 'Cozy Dome', K ? '둥글둥글 아기자기한 모래 돔 마을' : 'A cluster of round, cozy sand domes') +
+    opt('free', '🧱', '자유 건축', 'Free Build', K ? '모래 위를 탭해서 블록·탑·조개를 원하는 만큼 쌓아요' : 'Tap the sand to stack blocks, towers and shells however you like');
+  return { title: '🏰 ' + (K ? '라구나 모래성 만들기' : 'Laguna Sand Castle'), sub: K ? '자갈색 모래사장에서 나만의 모래성을!' : 'Build your own castle on the golden sand!', html: html };
 }
 
 })();
