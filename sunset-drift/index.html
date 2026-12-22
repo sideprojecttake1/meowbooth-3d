@@ -352,7 +352,7 @@ body.mode-selfie #hud, body.mode-selfie #sunsetHud, body.mode-selfie #dineHud { 
 .selfiePreview[hidden] { display: none; }
 .selfiePreview img { width: 100%; border-radius: 14px; display: block; border: 3px solid #f3d9a8; background: #2a2030; }
 .selfiePreviewCap { font-size: 12.5px; font-weight: 700; color: #6b4632; margin: 8px 0 8px; line-height: 1.4; }
-.selfiePreviewBtns { display: flex; gap: 8px; }
+.selfiePreviewBtns { display: flex; gap: 8px; flex-wrap: wrap; }
 .selfiePreviewBtns .btn { flex: 1; }
 .selfieGallery { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .selfieCard { background: #fffdf8; border: 1px solid var(--line); border-radius: 14px; padding: 6px; }
@@ -751,7 +751,8 @@ body.mode-breathe #camZone { pointer-events: auto; }
     <div class="cutPreview" id="cutPreview" hidden>
       <img id="cutPreviewImg" alt="4-cut">
       <div class="cutPreviewBtns">
-        <button id="btnCutSave" class="btn teal sm" type="button">⬇️ PNG 저장</button>
+        <button id="btnCutSave" class="btn teal sm" type="button"></button>
+        <button id="btnCutShare" class="btn rose sm" type="button"></button>
         <button id="btnCutAgain" class="btn ghost sm" type="button"></button>
         <button id="btnCutDone" class="btn ghost sm" type="button"></button>
       </div>
@@ -1463,10 +1464,10 @@ const CITIES = [
       ]
     },
     rides: [
-      { id: 'sel_r1', ko: '서울 지하철 3호선 · 남산서울타워', en: 'Seoul Metro Line 3 · Namsan Seoul Tower', type: 'train', badge: '3호선', badgeColor: '#fe5d10', vehicle: 'metro_sel', dest: 'namsan',
+      { id: 'sel_r1', ko: '서울 지하철 3호선 · 남산서울타워', en: 'Seoul Metro Line 3 · Namsan Seoul Tower', type: 'train', badge: '3호선', badgeEn: 'Line 3', badgeColor: '#fe5d10', vehicle: 'metro_sel', dest: 'namsan',
         destKo: '명동역 · 남산서울타워', destEn: 'Myeongdong · Namsan Seoul Tower', lineKo: '경복궁역 → 충무로 → 남산', lineEn: 'Gyeongbokgung → Chungmuro → Namsan',
         flavorKo: '주황색 3호선이 도시 한복판을 가로질러 남산의 노을로 데려가요.', flavorEn: 'The orange Line 3 glides across the city toward Namsan’s sunset.' },
-      { id: 'sel_r2', ko: '서울 지하철 2호선 · 성수 & 한강', en: 'Seoul Metro Line 2 · Seongsu & Han River', type: 'train', badge: '2호선', badgeColor: '#00a84d', vehicle: 'metro_sel', dest: 'hanriver',
+      { id: 'sel_r2', ko: '서울 지하철 2호선 · 성수 & 한강', en: 'Seoul Metro Line 2 · Seongsu & Han River', type: 'train', badge: '2호선', badgeEn: 'Line 2', badgeColor: '#00a84d', vehicle: 'metro_sel', dest: 'hanriver',
         destKo: '서울숲역 · 성수 & 한강', destEn: 'Seoul Forest · Seongsu & Han River', lineKo: '을지로입구역 → 성수 → 한강', lineEn: 'Euljiro → Seongsu → Han River',
         flavorKo: '초록색 2호선을 타고 한강 노을과 성수 카페 골목으로.', flavorEn: 'Ride the green Line 2 to the Han River sunset and Seongsu’s café lanes.' }
     ],
@@ -1545,10 +1546,10 @@ const CITIES = [
       ]
     },
     rides: [
-      { id: 'pus_r1', ko: '해운대 해변열차 · 광안리 → 해운대', en: 'Haeundae Beach Train · Gwangalli → Haeundae', type: 'train', badge: '해변열차', badgeColor: '#2f9fd0', vehicle: 'beachtrain_pus', dest: 'haeundae',
+      { id: 'pus_r1', ko: '해운대 해변열차 · 광안리 → 해운대', en: 'Haeundae Beach Train · Gwangalli → Haeundae', type: 'train', badge: '해변열차', badgeEn: 'Beach Train', badgeColor: '#2f9fd0', vehicle: 'beachtrain_pus', dest: 'haeundae',
         destKo: '해운대 해수욕장 & 광안대교', destEn: 'Haeundae Beach & Gwangan Bridge', lineKo: '광안리 → 광안대교 아래 → 해운대', lineEn: 'Gwangalli → under the bridge → Haeundae',
         flavorKo: '하늘색 열차가 바다를 옆에 두고 달려요. 파도가 창문만큼 가까워요.', flavorEn: 'A sky-blue train runs beside the sea, waves as close as the window.' },
-      { id: 'pus_r2', ko: '부산 마을버스 · 감천문화마을', en: 'Busan Village Bus · Gamcheon Culture Village', type: 'train', badge: '감천1', badgeColor: '#e8743a', vehicle: 'beachtrain_pus', dest: 'gamcheon',
+      { id: 'pus_r2', ko: '부산 마을버스 · 감천문화마을', en: 'Busan Village Bus · Gamcheon Culture Village', type: 'train', badge: '감천1', badgeEn: 'Gamcheon 1', badgeColor: '#e8743a', vehicle: 'beachtrain_pus', dest: 'gamcheon',
         destKo: '감천문화마을 · 토성역', destEn: 'Gamcheon Culture Village', lineKo: '광안리 → 토성역 → 감천문화마을', lineEn: 'Gwangalli → Toseong → Gamcheon Village',
         flavorKo: '산비탈 파스텔 마을과 무지개 계단이 노을에 물들어요.', flavorEn: 'Pastel houses on the hillside and rainbow stairs bathe in the sunset.' }
     ],
@@ -1570,6 +1571,8 @@ const CITIES = [
 const CITY_BY_ID = {};
 CITIES.forEach(function (c) { CITY_BY_ID[c.id] = c; });
 const CITY_ORDER = CITIES.map(function (c) { return c.id; });
+const CITY_PLAZA = { ny: { ko: '소호', en: 'SoHo' }, la: { ko: 'LA', en: 'LA' }, chi: { ko: '시카고', en: 'Chicago' }, tyo: { ko: '도쿄', en: 'Tokyo' }, osa: { ko: '오사카', en: 'Osaka' }, sel: { ko: '서울', en: 'Seoul' }, pus: { ko: '부산', en: 'Busan' } };
+function plazaName(cid) { const id = cid || (typeof S !== 'undefined' && S && S.city) || 'sel'; const p = CITY_PLAZA[id] || CITY_PLAZA.sel; return (typeof S !== 'undefined' && S && S.lang === 'en') ? p.en : p.ko; }
 
 /* ---------- stray cats: 2 per city = 14 ---------- */
 const CATS = [
@@ -1657,8 +1660,8 @@ const I18N = {
     ferry_resultTitle: '페리 여행 완료! ⛴️', ferry_resultScore: '사진 {p}장 · 스코어 {n}', ferry_resultCoins: '+{c} 코인', ferry_resultChill: '마음 온도 +{ch}',
     ferry_again: '한 번 더 타기', ferry_back: '부두로 돌아가기', ferry_loaded: '페리에 오르는 중…',
     land_liberty: '자유의 여신상', land_ellis: '엘리스 아일랜드', land_bridge: '브루클린 브리지', land_manhattan: '로어 맨해튼 스카이라인',
-    ride_disembark: '내려서 구경하기', ride_toDest: '{name}로', ride_plaza: '소호 광장으로 돌아가기', ride_returningTitle: '돌아가는 길', ride_backPlaza: '광장에 도착했어요!',
-    dest_arrive: '{name}에 도착했어요!', dest_backInstant: '바로 광장으로 돌아가기', dest_takeSubway: '🚇 지하철 타고 소호 광장으로', dest_subwaySub: '다시 지하철을 타고 원래 광장으로 돌아가요',
+    ride_disembark: '내려서 구경하기', ride_toDest: '{name}로', ride_plaza: '{city} 광장으로 돌아가기', ride_returningTitle: '돌아가는 길', ride_backPlaza: '광장에 도착했어요!',
+    dest_arrive: '{name}에 도착했어요!', dest_backInstant: '바로 광장으로 돌아가기', dest_takeSubway: '🚇 지하철 타고 {city} 광장으로', dest_subwaySub: '다시 지하철을 타고 원래 광장으로 돌아가요',
     dest_again: '다시 둘러보기', dest_found: '이 장소를 처음 둘러봤어요!',
     shop_welcome: '어서 오세요! 오늘 들어온 물건을 천천히 둘러보세요 ✨', shop_insideSub: '가게 안 — 옷걸이와 선반, 다락방 보물 상자',
     shop_rackA: '옷걸이 A', shop_rackB: '옷걸이 B', shop_shelf: '진열 선반', shop_attic: '다락방 보물 상자', shop_counter: '계산대 · 전체 가격표', shop_exit: '골목으로 나가기',
@@ -1690,14 +1693,14 @@ const I18N = {
     cafe_brewing: '바리스타가 정성껏 음료를 만드는 중…', cafe_ready: '{name} 나왔어요! 카운터에서 픽업하세요', cafe_picked: '{name} 픽업 완료! 창가 자리에 앉아 노을을 즐겨 보세요',
     cafe_needPickup: '먼저 카운터에서 음료를 픽업해 주세요', cafe_sitLabel: '창가 자리에 앉기', cafe_exitLabel: '카페 나가기', cafe_alreadyOrdered: '오늘은 이미 주문했어요 — 창가 자리에서 즐겨요',
     cafe_windowHint: '창밖으로 도시의 거리와 노을이 흘러요. 슬라이더로 해 질 녘을 바꿔 보세요.',
-    kiosk_title: '메뉴 키오스크', kiosk_sub: '화면을 눌러 음료를 고르고, 온도와 우유를 골라 주문하세요', kiosk_pick: '메뉴 선택', kiosk_temp: '온도', kiosk_hot: '🔥 HOT', kiosk_iced: '🧊 ICED', kiosk_milk: '우유', kiosk_milk_oat: '오트밀크', kiosk_milk_2: '2% 우유', kiosk_milk_soy: '두유', kiosk_pay: '결제하고 주문', kiosk_ordered: '{name} 주문 완료! 카운터에서 픽업하세요', kiosk_pickFirst: '메뉴를 먼저 선택해 주세요', kiosk_bakery: '베이커리 메뉴는 온도·우유 선택 없이 바로 주문해요', kiosk_atKiosk: '키오스크에서 주문하기',
+    kiosk_title: '메뉴 키오스크', kiosk_sub: '화면을 눌러 음료를 고르고, 온도와 우유를 골라 주문하세요', kiosk_pick: '메뉴 선택', kiosk_temp: '온도', kiosk_hot: '🔥 HOT', kiosk_iced: '🧊 ICED', kiosk_milk: '우유', kiosk_milk_none: '우유 없음', kiosk_milk_oat: '오트밀크', kiosk_milk_2: '2% 우유', kiosk_milk_soy: '두유', kiosk_pay: '결제하고 주문', kiosk_ordered: '{name} 주문 완료! 카운터에서 픽업하세요', kiosk_pickFirst: '메뉴를 먼저 선택해 주세요', kiosk_bakery: '베이커리 메뉴는 온도·우유 선택 없이 바로 주문해요', kiosk_atKiosk: '키오스크에서 주문하기',
     sun_savedShort: '✓ 저장됨 · +12',
     dine_snap: '음식 사진 찍기',
     wc_arcade: '푸드 아케이드',
-    cafe_opt_hot: 'HOT', cafe_opt_iced: 'ICED', cafe_opt_oat: '오트밀크', cafe_opt_2: '2% 우유', cafe_opt_soy: '두유', cafe_pickupSpot: '카운터 픽업대', cafe_counterPickupLabel: '픽업 카운터에서 받기'
+    cafe_opt_hot: 'HOT', cafe_opt_iced: 'ICED', cafe_opt_none: '우유 없음', cafe_opt_oat: '오트밀크', cafe_opt_2: '2% 우유', cafe_opt_soy: '두유', cafe_pickupSpot: '카운터 픽업대', cafe_counterPickupLabel: '픽업 카운터에서 받기'
   },
   en: {
-    appTitle: 'Sunset Drift', appSub: '노을산책 3D', play: 'Begin Stroll', cont: 'Continue Strolling',
+    appTitle: 'Sunset Drift', appSub: 'Sunset Drift 3D', play: 'Begin Stroll', cont: 'Continue Strolling',
     tagline: 'Seven cities, one golden hour. A slow 3D stroll for the soul.',
     feat1: '7 cities', feat2: 'Vintage & luxury', feat3: 'Sunset cafés', feat4: 'Stray cats', feat5: 'Surf & transit',
     introHint: 'Walk with the joystick, drag the screen to look around.',
@@ -1760,8 +1763,8 @@ const I18N = {
     ferry_resultTitle: 'Ferry ride complete! ⛴️', ferry_resultScore: '{p} photos · score {n}', ferry_resultCoins: '+{c} coins', ferry_resultChill: 'Chill +{ch}',
     ferry_again: 'Ride again', ferry_back: 'Back to the dock', ferry_loaded: 'Boarding the ferry…',
     land_liberty: 'Statue of Liberty', land_ellis: 'Ellis Island', land_bridge: 'Brooklyn Bridge', land_manhattan: 'Lower Manhattan skyline',
-    ride_disembark: 'Get off & explore', ride_toDest: 'To {name}', ride_plaza: 'Back to SoHo plaza', ride_returningTitle: 'Heading back', ride_backPlaza: 'Back at the plaza!',
-    dest_arrive: 'Arrived at {name}!', dest_backInstant: 'Return to the plaza now', dest_takeSubway: '🚇 Subway back to SoHo plaza', dest_subwaySub: 'Ride the subway back to the original plaza',
+    ride_disembark: 'Get off & explore', ride_toDest: 'To {name}', ride_plaza: 'Back to {city} Plaza', ride_returningTitle: 'Heading back', ride_backPlaza: 'Back at the plaza!',
+    dest_arrive: 'Arrived at {name}!', dest_backInstant: 'Return to the plaza now', dest_takeSubway: '🚇 Subway back to {city} Plaza', dest_subwaySub: 'Ride the subway back to the original plaza',
     dest_again: 'Look around again', dest_found: 'First visit to this spot!',
     shop_welcome: 'Welcome in! Take your time browsing today’s finds ✨', shop_insideSub: 'Inside — racks, display shelves, and the attic treasure box',
     shop_rackA: 'Rack A', shop_rackB: 'Rack B', shop_shelf: 'Display Shelf', shop_attic: 'Attic Treasure Box', shop_counter: 'Counter · Full price list', shop_exit: 'Back to the alley',
@@ -1793,11 +1796,11 @@ const I18N = {
     cafe_brewing: 'The barista is making your drink…', cafe_ready: '{name} is ready! Pick it up at the counter', cafe_picked: '{name} picked up! Take a window seat and enjoy the sunset',
     cafe_needPickup: 'Pick up your drink at the counter first', cafe_sitLabel: 'Sit by the window', cafe_exitLabel: 'Leave the café', cafe_alreadyOrdered: 'Already ordered today — enjoy your window seat',
     cafe_windowHint: 'City streets and the sunset drift past the window. Drag the slider to change the dusk.',
-    kiosk_title: 'Menu Kiosk', kiosk_sub: 'Tap the screen to pick a drink, choose Hot / Iced and milk, then pay', kiosk_pick: 'Pick a menu item', kiosk_temp: 'Temperature', kiosk_hot: '🔥 HOT', kiosk_iced: '🧊 ICED', kiosk_milk: 'Milk', kiosk_milk_oat: 'Oat milk', kiosk_milk_2: '2% milk', kiosk_milk_soy: 'Soy milk', kiosk_pay: 'Pay & order', kiosk_ordered: '{name} ordered! Pick it up at the counter', kiosk_pickFirst: 'Pick a menu item first', kiosk_bakery: 'Bakery items have no temperature or milk options', kiosk_atKiosk: 'Order at the kiosk',
+    kiosk_title: 'Menu Kiosk', kiosk_sub: 'Tap the screen to pick a drink, choose Hot / Iced and milk, then pay', kiosk_pick: 'Pick a menu item', kiosk_temp: 'Temperature', kiosk_hot: '🔥 HOT', kiosk_iced: '🧊 ICED', kiosk_milk: 'Milk', kiosk_milk_none: 'No Milk', kiosk_milk_oat: 'Oat milk', kiosk_milk_2: '2% milk', kiosk_milk_soy: 'Soy milk', kiosk_pay: 'Pay & order', kiosk_ordered: '{name} ordered! Pick it up at the counter', kiosk_pickFirst: 'Pick a menu item first', kiosk_bakery: 'Bakery items have no temperature or milk options', kiosk_atKiosk: 'Order at the kiosk',
     sun_savedShort: '✓ Saved · +12',
     dine_snap: 'Snap food photo',
     wc_arcade: 'Food Arcade',
-    cafe_opt_hot: 'HOT', cafe_opt_iced: 'ICED', cafe_opt_oat: 'Oat milk', cafe_opt_2: '2% milk', cafe_opt_soy: 'Soy milk', cafe_pickupSpot: 'Counter pickup tray', cafe_counterPickupLabel: 'Pick up at the pickup counter'
+    cafe_opt_hot: 'HOT', cafe_opt_iced: 'ICED', cafe_opt_none: 'No Milk', cafe_opt_oat: 'Oat milk', cafe_opt_2: '2% milk', cafe_opt_soy: 'Soy milk', cafe_pickupSpot: 'Counter pickup tray', cafe_counterPickupLabel: 'Pick up at the pickup counter'
   }
 };
 
@@ -6896,9 +6899,9 @@ const DEST_BUILD = {
     SH(ADD(st, boxGeo(2.2, 1.0, 1.0), MAT(0xc98a4a, { rough: 0.85 }), 0, 0.5, 0));
     for (let i = 0; i < 5; i++) ADD(st, cylGeo(0.02, 0.02, 1.0, 4), MAT(0xd9c8a8, { rough: 0.6 }), -0.7 + i * 0.35, 1.25, 0.1).rotation.z = 0.15;
     for (let i = 0; i < 5; i++) ADD(st, boxGeo(0.22, 0.14, 0.04), MAT(0xf2d9a0, { rough: 0.6 }), -0.7 + i * 0.35, 1.0, 0.12);
-    const sf = textPlane('어묵 · 호떡', { bg: 'rgba(190,44,32,0.95)', fg: '#fff3d8', h: 0.4 }); sf.position.set(0, 2.2, 0); st.add(sf);
+    const sf = textPlane(signTxt('어묵 · 호떡', 'EOMUK · HOTTEOK'), { bg: 'rgba(190,44,32,0.95)', fg: '#fff3d8', h: 0.4 }); sf.position.set(0, 2.2, 0); st.add(sf);
     // Haeundae sign
-    const sg = textPlane('해운대 HAEUNDAE', { bg: 'rgba(20,58,74,0.92)', fg: '#fff2d4', h: 0.5 }); sg.position.set(0, 2.4, -10.4); G.add(sg);
+    const sg = textPlane(signTxt('해운대 HAEUNDAE', 'HAEUNDAE'), { bg: 'rgba(20,58,74,0.92)', fg: '#fff2d4', h: 0.5 }); sg.position.set(0, 2.4, -10.4); G.add(sg);
     [[-12, 4], [11, 5], [-9, 8], [12, 9]].forEach(function (p, i) { const tr = makeTree('palm', 1.05); tr.position.set(p[0], 0, p[1]); G.add(tr); env.colliders.push({ x: p[0], z: p[1], r: 0.4 }); });
   },
   /* ---------- BUSAN · GAMCHEON CULTURE VILLAGE ---------- */
@@ -6927,12 +6930,12 @@ const DEST_BUILD = {
     const mw = new THREE.Group(); mw.position.set(-4.8, 0, -3.0); mw.rotation.y = 0.6; G.add(mw);
     SH(ADD(mw, boxGeo(3.6, 2.0, 0.4), MAT(0xf6efdc, { rough: 0.9 }), 0, 1.0, 0));
     for (let i = 0; i < 5; i++) ADD(mw, sphGeo(0.2, 8, 6), MAT([0xf07a62, 0xf6c94a, 0x3f8fd0, 0x6fd0a0, 0xd9607a][i], { rough: 0.7 }), -1.2 + i * 0.6, 1.15 + (i % 2) * 0.35, 0.22);
-    const gs = textPlane('감천문화마을', { bg: 'rgba(60,40,50,0.9)', fg: '#ffe9c2', h: 0.44 }); gs.position.set(0, 2.8, 0.3); mw.add(gs);
+    const gs = textPlane(signTxt('감천문화마을', 'GAMCHEON VILLAGE'), { bg: 'rgba(60,40,50,0.9)', fg: '#ffe9c2', h: 0.44 }); gs.position.set(0, 2.8, 0.3); mw.add(gs);
     // tea house (left front)
     const th = new THREE.Group(); th.position.set(-3.8, 0, 2.4); th.rotation.y = 0.5; G.add(th);
     SH(ADD(th, boxGeo(2.8, 2.4, 2.4), MAT(0xf6e6c8, { rough: 0.9 }), 0, 1.2, 0));
     SH(ADD(th, boxGeo(3.1, 0.24, 2.7), MAT(0x8a5a3a, { rough: 0.85 }), 0, 2.5, 0));
-    const ts = textPlane('찻집 TEA', { bg: 'rgba(120,70,40,0.92)', fg: '#fff2d4', h: 0.42 }); ts.position.set(0, 2.1, 1.25); th.add(ts);
+    const ts = textPlane(signTxt('찻집 TEA', 'TEA HOUSE'), { bg: 'rgba(120,70,40,0.92)', fg: '#fff2d4', h: 0.42 }); ts.position.set(0, 2.1, 1.25); th.add(ts);
     for (let i = 0; i < 3; i++) { const tr = makeTree(i === 1 ? 'pine' : 'maple', 0.9); tr.position.set(9.5 - i * 1.5, 0, -6.5 - i * 2); G.add(tr); }
     [[-9, 6], [9, 4]].forEach(function (p) { const l = makeLamp(0xffe0a8); l.position.set(p[0], 0, p[1]); G.add(l); env.colliders.push({ x: p[0], z: p[1], r: 0.25 }); });
   },
@@ -8104,7 +8107,7 @@ function buildCafeEnv(city, world) {
   for (let i = 0; i < 4; i++) ADD(G, cylGeo(0.045, 0.04, 0.1, 10), MAT(0xf6f2e8, { rough: 0.4 }), 4.3, 1.1 + i * 0.06, -1.5);
   // pickup tray on the counter
   ADD(G, boxGeo(0.46, 0.03, 0.34), MAT(0x9a6a44, { rough: 0.6 }), 3.68, 1.06, 0.42);
-  const pkSign = textPlane('PICKUP · 픽업', { bg: 'rgba(40,28,36,0.9)', fg: '#ffeccb', h: 0.3, maxW: 1.1 }); pkSign.position.set(3.66, 1.32, 0.42); pkSign.rotation.y = -Math.PI / 2; G.add(pkSign);
+  const pkSign = textPlane(signTxt('PICKUP · 픽업', 'PICKUP'), { bg: 'rgba(40,28,36,0.9)', fg: '#ffeccb', h: 0.3, maxW: 1.1 }); pkSign.position.set(3.66, 1.32, 0.42); pkSign.rotation.y = -Math.PI / 2; G.add(pkSign);
   // barista behind counter
   const hostDef = { id: 'barista_' + id, ko: TH.host.ko, en: TH.host.en, role: 'host', look: Object.assign({ skin: 0xf6d7bd }, TH.hostLook), stand: [4.75, 0.4, -90], lines: [{ ko: '어서 오세요! 오늘도 노을이 예쁘게 질 거예요.', en: 'Welcome in! The sunset is going to be lovely today.' }] };
   const host = spawnNPC(hostDef, env, G, city); host.stand = true;
@@ -8144,7 +8147,7 @@ function buildCafeEnv(city, world) {
     const kg = new THREE.Group(); kg.position.set(-2.95, 0, 1.9); kg.rotation.y = 0.75; G.add(kg);
     SH(ADD(kg, boxGeo(0.16, 1.05, 0.12), MAT(0x2a2a30, { rough: 0.5 }), 0, 0.52, 0));
     SH(ADD(kg, boxGeo(0.64, 0.8, 0.09), MAT(0x22242c, { rough: 0.35 }), 0, 1.42, 0)).rotation.x = -0.3;
-    const scr = textPlane('☕ MENU · 주문', { bg: 'rgba(70,140,220,0.96)', fg: '#fff8ea', border: '#bfe0ff', h: 0.24, maxW: 0.92 }); scr.position.set(0, 1.46, 0.2); scr.rotation.x = -0.3; kg.add(scr);
+    const scr = textPlane(signTxt('☕ MENU · 주문', '☕ MENU'), { bg: 'rgba(70,140,220,0.96)', fg: '#fff8ea', border: '#bfe0ff', h: 0.24, maxW: 0.92 }); scr.position.set(0, 1.46, 0.2); scr.rotation.x = -0.3; kg.add(scr);
     ADD(kg, boxGeo(0.34, 0.05, 0.24), MAT(0x3a3a44, { rough: 0.5 }), 0, 1.04, 0.12);
     const gl = makeGlow(0x9fd0ff, 1.7, 0.3); gl.position.set(0, 1.38, 0.28); kg.add(gl);
     env.colliders.push({ x: -2.95, z: 1.9, r: 0.42 });
@@ -8208,7 +8211,7 @@ function makeCafeCup(opt) {
     return g;
   }
   let liq = /말차|matcha/.test(nm) ? 0x8fb46a : /모카|mocha|초코|choc/.test(nm) ? 0x6a4632 : /차이|chai/.test(nm) ? 0xc98a5a : /에이드|ade|오렌지|orange/.test(nm) ? 0xf2a04a : /베리|berry/.test(nm) ? 0xd9607a : /차|tea/.test(nm) ? 0xb85a32 : 0x8a5a36;
-  if (opt.milk) { const mm = opt.milk === 'oat' ? 0xe0c9a2 : opt.milk === 'soy' ? 0xefe3c8 : 0xf6f2ea; const c = new THREE.Color(liq).lerp(new THREE.Color(mm), 0.42); liq = c.getHex(); }
+  if (opt.milk && opt.milk !== 'none') { const mm = opt.milk === 'oat' ? 0xe0c9a2 : opt.milk === 'soy' ? 0xefe3c8 : 0xf6f2ea; const c = new THREE.Color(liq).lerp(new THREE.Color(mm), 0.42); liq = c.getHex(); }
   const iced = opt.temp === 'iced';
   if (iced) {
     SH(ADD(g, cylGeo(0.072, 0.058, 0.2, 14), MAT(0xd8eef4, { rough: 0.15, transparent: true, opacity: 0.45 }), 0, 0.11, 0));
@@ -9293,6 +9296,7 @@ function fillIntro() {
   dom.introPlay.textContent = S.seenIntro ? T('cont') : T('play');
   dom.introHint.textContent = T('introHint');
   dom.introLang.textContent = S.lang === 'ko' ? '한국어 · English' : 'English · 한국어';
+  try { document.title = S.lang === 'ko' ? '노을산책 · Sunset Drift 3D' : 'Sunset Drift 3D'; document.documentElement.lang = S.lang === 'ko' ? 'ko' : 'en'; } catch (e) { }
 }
 function showIntro() { GD.introOpen = true; dom.intro.hidden = false; fillIntro(); setBodyMode(); }
 function hideIntro() {
@@ -9392,7 +9396,7 @@ function buildSheet() {
   else if (n === 'closet') out = sheetCloset();
   else if (n === 'konbini') out = sheetKonbini();
   else if (n === 'cafe') out = sheetCafe();
-  else if (n === 'cafeKiosk') { if (!GD.kiosk) GD.kiosk = { id: null, temp: 'hot', milk: 'oat' }; out = sheetCafeKiosk(); }
+  else if (n === 'cafeKiosk') { if (!GD.kiosk) GD.kiosk = { id: null, temp: 'hot', milk: 'none' }; out = sheetCafeKiosk(); }
   else if (n === 'sandCastle') out = sheetSandCastle();
   else if (n === 'arcade') out = sheetArcade();
   else if (n === 'dine') out = sheetDine();
@@ -9447,7 +9451,7 @@ function onSheetClick(e) {
     case 'buyTreasure': buyTreasure(); break;
     case 'konBuy': konBuy(id); break;
     case 'cafeOrder': cafeOrder(id); break;
-    case 'kioskPick': { GD.kiosk = GD.kiosk || { temp: 'hot', milk: 'oat' }; GD.kiosk.id = id; GD.sheetMsg = null; AU.sfx('ui'); refreshSheet(); break; }
+    case 'kioskPick': { GD.kiosk = GD.kiosk || { temp: 'hot', milk: 'none' }; GD.kiosk.id = id; const _kd = GD.city && GD.city.cafe && GD.city.cafe.drinks.find(function (x) { return x.id === id; }); GD.kiosk.milk = cafeMilkDefault(_kd); GD.sheetMsg = null; AU.sfx('ui'); refreshSheet(); break; }
     case 'kioskTemp': if (GD.kiosk) { GD.kiosk.temp = v; AU.sfx('ui'); refreshSheet(); } break;
     case 'kioskMilk': if (GD.kiosk) { GD.kiosk.milk = v; AU.sfx('ui'); refreshSheet(); } break;
     case 'kioskPay': kioskPay(); break;
@@ -9772,7 +9776,7 @@ function cafeOrder(id) {
     // real-life cafe flow: pay at the counter, the barista brews it, pick it up, then window seat
     if (GD.cafe && (GD.cafe.phase === 'brewing' || GD.cafe.phase === 'ready')) { GD.sheetMsg = { ok: false, text: T('cafe_alreadyOrdered') }; refreshSheet(); return; }
     addCoins(-d.price); addEnergy(16); addChill(5);
-    S.cafeOrder[S.city] = { day: today(), id: id, paid: true, picked: false, temp: 'hot', milk: 'oat' };
+    S.cafeOrder[S.city] = { day: today(), id: id, paid: true, picked: false, temp: 'hot', milk: cafeMilkDefault(d) };
     closeSheet(true);
     GD.cafe.phase = 'brewing'; GD.cafe.brewT = 2.8; GD.cafe.drinkId = id;
     setSpotLabel('counter', '⏳', T('cafe_brewing'), T('cafe_brewing'));
@@ -10258,7 +10262,7 @@ function sheetRide() {
     return '<div class="card"><div class="itemRow"><div class="icoTile">' + ico + '</div><div class="itemMain">' +
       '<div class="itemName">' + esc(LO({ ko: r.ko, en: r.en })) + '</div>' +
       '<div class="itemNote">' + esc(LO({ ko: r.lineKo, en: r.lineEn })) + '<br>' + esc(LO({ ko: r.flavorKo, en: r.flavorEn })) + '</div>' +
-      '<div class="itemTags"><span class="badge dark">' + esc(r.badge) + '</span>' + (r.tour ? '<span class="badge ok">🏛️ ' + esc(T('ride_tourBadge')) + '</span>' : '') + (r.outlet ? '<span class="badge steal">🛍️ Outlet</span>' : '') + '</div></div>' +
+      '<div class="itemTags"><span class="badge dark">' + esc(r.badgeEn && S.lang !== 'ko' ? r.badgeEn : r.badge) + '</span>' + (r.tour ? '<span class="badge ok">🏛️ ' + esc(T('ride_tourBadge')) + '</span>' : '') + (r.outlet ? '<span class="badge steal">🛍️ Outlet</span>' : '') + '</div></div>' +
       '<button class="btn sm" data-act="rideGo" data-idx="' + i + '">' + esc(T('ride_go')) + '</button></div></div>';
   }).join('');
   return { title: T('ride_title'), sub: T('ride_sub'), html: cards };
@@ -10271,7 +10275,7 @@ function startRide(idx, returning) {
   GD.mode = 'ride';
   GD.skyT = clamp(GD.city.defaultSkyT + 0.14, 0.08, 0.46);
   GD.env.group.visible = false; GD.player.root.visible = false; hideBubble();
-  dom.rideBannerBadge.textContent = opt.badge; dom.rideBannerBadge.style.background = opt.badgeColor || '';
+  dom.rideBannerBadge.textContent = (opt.badgeEn && S.lang !== 'ko') ? opt.badgeEn : opt.badge; dom.rideBannerBadge.style.background = opt.badgeColor || '';
   dom.rideBannerTitle.textContent = returning ? T('ride_returningTitle') : LO({ ko: opt.destKo, en: opt.destEn });
   dom.rideBannerSub.textContent = returning ? T('ride_backPlaza') : LO({ ko: opt.lineKo, en: opt.lineEn });
   dom.rideCaption.classList.remove('hide'); dom.rideArrive.hidden = true;
@@ -10279,7 +10283,7 @@ function startRide(idx, returning) {
   dom.rideDots.innerHTML = (opt.tour || []).map(function () { return '<i></i>'; }).join('');
   dom.rideDots.style.display = opt.tour ? 'flex' : 'none';
   if (opt.tour) { dom.rideCapTag.textContent = T('ride_tourTag') + ' 1 / ' + opt.tour.length; dom.rideCapTitle.textContent = LO(opt.tour[0].title); dom.rideCapText.textContent = LO(opt.tour[0].text); }
-  else { dom.rideCapTag.textContent = opt.badge; dom.rideCapTitle.textContent = LO({ ko: opt.destKo, en: opt.destEn }); dom.rideCapText.textContent = returning ? T('ride_plaza') : LO({ ko: opt.flavorKo, en: opt.flavorEn }); }
+  else { dom.rideCapTag.textContent = (opt.badgeEn && S.lang !== 'ko') ? opt.badgeEn : opt.badge; dom.rideCapTitle.textContent = LO({ ko: opt.destKo, en: opt.destEn }); dom.rideCapText.textContent = returning ? T('ride_plaza', { city: plazaName() }) : LO({ ko: opt.flavorKo, en: opt.flavorEn }); }
   dom.rideOverlay.hidden = false; setBodyMode();
   AU.sfx(opt.type === 'car' ? 'ride' : opt.type === 'boat' ? 'wave' : 'train');
 }
@@ -10321,7 +10325,7 @@ function arriveRide() {
   } else if (opt.dest) {
     const nm = destName(opt.dest);
     dom.btnRideAgain.textContent = '📍 ' + T('ride_disembark') + ' · ' + nm;
-    dom.btnRideBack.textContent = T('ride_plaza');
+    dom.btnRideBack.textContent = T('ride_plaza', { city: plazaName() });
   } else { dom.btnRideAgain.textContent = T('ride_again'); dom.btnRideBack.textContent = T('ride_back'); }
   AU.sfx('chime');
 }
@@ -10721,7 +10725,7 @@ function makeDebugApi() {
     sunLook: function (y, p) { GD.sunYaw = clamp(y || 0, -1.25, 1.25); GD.sunPitch = clamp(p || 0, -0.42, 0.5); },
     enterPark: enterParkMap, arcadeStart: function () { startArcade(); }, arcadePick: function (i) { arcadePick(i); },
     parkLandmark: parkLandmarkInteract, parkRouteFor: function () { return (GD.cityEnv ? parkRouteFor(GD.cityEnv) : []); },
-    kioskOpen: function () { openSheet('cafeKiosk'); }, kioskSet: function (id, temp, milk) { GD.kiosk = { id: id, temp: temp || 'hot', milk: milk || 'oat' }; refreshSheet(); }, kioskPay: kioskPay, cafeOrderLabel: cafeOrderLabel,
+    kioskOpen: function () { openSheet('cafeKiosk'); }, kioskSet: function (id, temp, milk) { const _d = GD.city && GD.city.cafe && GD.city.cafe.drinks.find(function (x) { return x.id === id; }); GD.kiosk = { id: id, temp: temp || 'hot', milk: milk || cafeMilkDefault(_d) }; refreshSheet(); }, kioskPay: kioskPay, cafeOrderLabel: cafeOrderLabel,
     skitList: function () { return ((GD.cityEnv && GD.cityEnv.skits) || []).map(function (s) { return { id: s.id, x: +s.x.toFixed(2), z: +s.z.toFixed(2), title: s.title.ko, dur: s.dur, done: S.skitDay[s.id] === today() }; }); },
     playSkit: function (id) { const s = ((GD.cityEnv && GD.cityEnv.skits) || []).find(function (q) { return q.id === id; }); if (!s) return false; if (s.t >= 0) return false; s.t = 0; s.li = 0; S.skitDay[s.id] = today(); if (s.hint) s.hint.visible = false; save(); return true; },
     skitSkip: function () { const s = ((GD.cityEnv && GD.cityEnv.skits) || []).find(function (q) { return q.t >= 0; }); if (!s) return false; s.t = s.dur - 0.25; return true; },
@@ -10957,7 +10961,7 @@ function sheetDestBack() {
     html += '<div class="card ' + (here ? 'hi' : '') + '"><div class="itemRow"><div class="icoTile">📍</div><div class="itemMain"><div class="itemName">' + esc(LO(d)) + '</div><div class="itemNote">' + esc(S.lang === 'ko' ? d.subKo : d.subEn) + '</div></div>' +
       (here ? '<span class="badge ok">✓ ' + esc(S.lang === 'ko' ? '지금 여기' : 'You are here') + '</span>' : '<button class="btn sm" data-act="destGo" data-id="' + id + '">🚇 ' + esc(S.lang === 'ko' ? '이동' : 'Go') + '</button>') + '</div></div>';
   });
-  html += '<div class="sheetSec">' + esc(T('ride_plaza')) + '</div>';
+  html += '<div class="sheetSec">' + esc(T('ride_plaza', { city: plazaName() })) + '</div>';
   html += '<div class="card"><div class="itemRow"><div class="icoTile">⛲</div><div class="itemMain"><div class="itemName">' + esc(LO(GD.city)) + ' · ' + esc(S.lang === 'ko' ? '광장' : 'Plaza') + '</div><div class="itemNote">' + esc(T('dest_subwaySub')) + '</div></div>' +
     '<button class="btn sm" data-act="destBack">🚇 ' + esc(S.lang === 'ko' ? '지하철 타기' : 'Ride back') + '</button></div></div>';
   html += '<button class="linkBtn" data-act="destInstant">' + esc(T('dest_backInstant')) + '</button>';
@@ -11230,6 +11234,16 @@ function selfieShoot() {
     if (dom.selfiePreviewCap) dom.selfiePreviewCap.textContent = '📸 ' + cap + ' · ' + T('selfie_shotSaved');
     if (dom.btnSelfieAgain) dom.btnSelfieAgain.textContent = T('selfie_again');
     if (dom.btnSelfieDone) dom.btnSelfieDone.textContent = T('selfie_done');
+    try {
+      const dlWrap2 = dom.selfiePreview ? dom.selfiePreview.querySelector('.selfiePreviewBtns') : null;
+      if (dlWrap2) {
+        ['btnSavePng', 'btnSharePhoto'].forEach(function (cls, i) {
+          let b = dlWrap2.querySelector('.' + cls);
+          if (!b) { b = document.createElement('button'); b.className = 'btn sm ' + cls + (i ? ' rose' : ''); b.type = 'button'; dlWrap2.appendChild(b); b.addEventListener('click', function () { if (i) sharePhotoAt(0); else savePhotoAt(0); }); }
+          b.textContent = (i ? '📤 ' + X('share_btn') : '⬇️ ' + X('save_png'));
+        });
+      }
+    } catch (e) { }
     dom.selfiePreview.hidden = false;
     GD.selfieBusy = false;
   }, 170);
@@ -11843,16 +11857,22 @@ function cafeIsDrink(d) {
   if (/(크루아상|쿠키|도넛|머핀|스콘|와플|타르트|브라우니|마들렌|베이글|케이크|파이|브레드|소금빵|붕어빵|식빵|croissant|donut|muffin|scone|waffle|tart|brownie|madeleine|bagel|cake|pie|bread|bun)/.test(nm)) return false;
   return true;
 }
+function cafeTakesMilk(d) {
+  const nm = ((d && d.ko) || '') + ' ' + ((d && d.en) || ''); const l = nm.toLowerCase();
+  if (/(라떼|모카|차이|카푸치노|마키아토|코르타도|플랫화이트|밀크셰이크|쉐이크|핫초코|초코|밀크티|달고나|밀크|latte|mocha|chai|cappuccino|macchiato|cortado|flat white|milkshake|shake|hot chocolate|chocolate|milk tea|au lait)/.test(l)) return true;
+  return false;
+}
+function cafeMilkDefault(d) { return cafeTakesMilk(d) ? 'oat' : 'none'; }
 function cafeOrderLabel(id) {
   const d = GD.city.cafe.drinks.find(function (x) { return x.id === id; }); const nm = itemName(id, S.lang);
   const ord = S.cafeOrder[S.city]; if (!d || !ord || ord.id !== id) return nm;
   let out = nm;
   if (ord.temp) out += ' · ' + T(ord.temp === 'iced' ? 'cafe_opt_iced' : 'cafe_opt_hot');
-  if (ord.milk) out += ' · ' + T(ord.milk === 'oat' ? 'cafe_opt_oat' : ord.milk === 'soy' ? 'cafe_opt_soy' : 'cafe_opt_2');
+  if (ord.milk) out += ' · ' + T(ord.milk === 'none' ? 'cafe_opt_none' : ord.milk === 'oat' ? 'cafe_opt_oat' : ord.milk === 'soy' ? 'cafe_opt_soy' : 'cafe_opt_2');
   return out;
 }
 function sheetCafeKiosk() {
-  const c = GD.city.cafe; const k = GD.kiosk || { id: null, temp: 'hot', milk: 'oat' };
+  const c = GD.city.cafe; const k = GD.kiosk || { id: null, temp: 'hot', milk: 'none' };
   const rows = c.drinks.map(function (d) {
     const on = k.id === d.id;
     return '<div class="card kioskPick ' + (on ? 'on' : '') + '"><div class="itemRow"><div class="icoTile">' + d.icon + '</div><div class="itemMain">' +
@@ -11868,6 +11888,7 @@ function sheetCafeKiosk() {
         '<button class="kioskChip ' + (k.temp === 'hot' ? 'on' : '') + '" data-act="kioskTemp" data-v="hot">' + T('kiosk_hot') + '</button>' +
         '<button class="kioskChip ' + (k.temp === 'iced' ? 'on' : '') + '" data-act="kioskTemp" data-v="iced">' + T('kiosk_iced') + '</button></div>' +
         '<div class="itemNote" style="margin:2px 0 4px">' + esc(T('kiosk_milk')) + '</div><div class="kioskOpts">' +
+        '<button class="kioskChip ' + ((k.milk === 'none' || !k.milk) ? 'on' : '') + '" data-act="kioskMilk" data-v="none">' + T('kiosk_milk_none') + '</button>' +
         '<button class="kioskChip ' + (k.milk === 'oat' ? 'on' : '') + '" data-act="kioskMilk" data-v="oat">' + T('kiosk_milk_oat') + '</button>' +
         '<button class="kioskChip ' + (k.milk === '2' ? 'on' : '') + '" data-act="kioskMilk" data-v="2">' + T('kiosk_milk_2') + '</button>' +
         '<button class="kioskChip ' + (k.milk === 'soy' ? 'on' : '') + '" data-act="kioskMilk" data-v="soy">' + T('kiosk_milk_soy') + '</button></div>'
@@ -12403,13 +12424,13 @@ const ROOM_SERVICE = {
 
 /* ---------- rooftop lounge signature mocktails ---------- */
 const ROOFTOP_DRINKS = {
-  ny: [{ id: 'rt_ny1', ko: '맨해튼 선셋 스파클러', en: 'Manhattan Sunset Spritz', icon: '🍹', price: 14, chill: 12, energy: 4, noteKo: '자몽·오렌지 껍질의 노을빛 스파클링.' }, { id: 'rt_ny2', ko: '브루클린 버지니아 모히토', en: 'Brooklyn Mint Fizz', icon: '🌿', price: 12, chill: 11, energy: 3, noteKo: '민트와 라임 향이 시원한 무알코올 모히토.' }, { id: 'rt_ny3', ko: '스카이라인 진저 토닉', en: 'Skyline Ginger Tonic', icon: '🥃', price: 12, chill: 10, energy: 4, noteKo: '생강의 알싸함이 톡 쏘는 토닉.' }],
-  la: [{ id: 'rt_la1', ko: '태평양 파인애플 스팽글러', en: 'Pacific Pineapple Spritz', icon: '🍍', price: 14, chill: 12, energy: 4, noteKo: '파인애플과 바다 소금의 열대 스파클링.' }, { id: 'rt_la2', ko: '야자수 민트 라임 소다', en: 'Palm Mint Lime Soda', icon: '🍈', price: 12, chill: 11, energy: 3, noteKo: '라임과 멜론 시럽의 상큼한 탄산.' }, { id: 'rt_la3', ko: '노을 샹그리아 논알콜', en: 'Sunset Virgin Sangria', icon: '🍷', price: 13, chill: 12, energy: 3, noteKo: '붉은 과일을 가득 채운 무알코올 샹그리아.' }],
-  chi: [{ id: 'rt_chi1', ko: '레이크 미시간 체리 스플래시', en: 'Lake Michigan Cherry Splash', icon: '🍒', price: 13, chill: 12, energy: 4, noteKo: '체리와 라임이 반짝이는 스파클링.' }, { id: 'rt_chi2', ko: '윈디시티 핑크 모히토', en: 'Windy City Pink Mojito', icon: '🌿', price: 12, chill: 11, energy: 3, noteKo: '민트와 산딸기를 넣은 무알콜 모히토.' }, { id: 'rt_chi3', ko: '스카이 라인 스파클링 사과', en: 'Skyline Sparkling Apple', icon: '🍏', price: 12, chill: 10, energy: 4, noteKo: '바삭한 사과향의 청량한 탄산.' }],
-  tyo: [{ id: 'rt_tyo1', ko: '도쿄 타워 유즈 스파클링', en: 'Tokyo Tower Yuzu Fizz', icon: '🍋', price: 13, chill: 12, energy: 4, noteKo: '유자와 탄산의 황금빛 거품.' }, { id: 'rt_tyo2', ko: '긴자 말차 플로트', en: 'Ginza Matcha Float', icon: '🍵', price: 14, chill: 12, energy: 4, noteKo: '말차 라떼 위에 바닐라 구슬.' }, { id: 'rt_tyo3', ko: '사쿠라 소다', en: 'Sakura Soda', icon: '🌸', price: 12, chill: 11, energy: 3, noteKo: '벚꽃 향이 은은한 연분홍 소다.' }],
-  osa: [{ id: 'rt_osa1', ko: '도톤보리 네온 소다', en: 'Dotonbori Neon Soda', icon: '🌈', price: 13, chill: 12, energy: 4, noteKo: '층층이 빛나는 무지개 소다.' }, { id: 'rt_osa2', ko: '오사카 믹스 베리 토닉', en: 'Osaka Berry Tonic', icon: '🍓', price: 12, chill: 11, energy: 4, noteKo: '딸기·라즈베리 향의 붉은 토닉.' }, { id: 'rt_osa3', ko: '유자 진저 에일', en: 'Yuzu Ginger Ale', icon: '🫚', price: 12, chill: 10, energy: 4, noteKo: '생강과 유자향의 청량감.' }],
-  sel: [{ id: 'rt_sel1', ko: '남산 벚꽃 스파클러', en: 'Namsan Blossom Spritz', icon: '🌸', price: 13, chill: 12, energy: 4, noteKo: '복숭아·벚꽃 향이 부드러운 스파클링.' }, { id: 'rt_sel2', ko: '유자 오미자 롤링 소다', en: 'Citron & Omija Fizz', icon: '🍹', price: 13, chill: 12, energy: 4, noteKo: '유자와 오미자의 분홍빛 탄산.' }, { id: 'rt_sel3', ko: '한옥 그린티 라떼', en: 'Hanok Green Tea Latte', icon: '🍵', price: 12, chill: 11, energy: 4, noteKo: '고소한 녹차 라떼 한 잔.' }],
-  pus: [{ id: 'rt_pus1', ko: '광안대교 블루 스파클러', en: 'Gwangan Blue Sparkler', icon: '🌊', price: 13, chill: 12, energy: 4, noteKo: '블루 큐라소 시럽의 푸른 바다빛 탄산.' }, { id: 'rt_pus2', ko: '부산 자몽 에이드', en: 'Busan Grapefruit Ade', icon: '🍊', price: 12, chill: 11, energy: 4, noteKo: '쌉싸름한 자몽이 톡 쏘는 에이드.' }, { id: 'rt_pus3', ko: '바다 소금 카라멜 밀크', en: 'Sea-Salt Caramel Milk', icon: '🥛', price: 12, chill: 11, energy: 4, noteKo: '바다 소금이 살짝 올라간 달콤한 밀크.' }]
+  ny: [{ id: 'rt_ny1', ko: '맨해튼 선셋 스파클러', en: 'Manhattan Sunset Spritz', icon: '🍹', price: 14, chill: 12, energy: 4, noteEn: 'Grapefruit & orange peel sparkling sunset.', noteKo: '자몽·오렌지 껍질의 노을빛 스파클링.' }, { id: 'rt_ny2', ko: '브루클린 버지니아 모히토', en: 'Brooklyn Mint Fizz', icon: '🌿', price: 12, chill: 11, energy: 3, noteEn: 'A cooling zero-proof mojito with mint & lime.', noteKo: '민트와 라임 향이 시원한 무알코올 모히토.' }, { id: 'rt_ny3', ko: '스카이라인 진저 토닉', en: 'Skyline Ginger Tonic', icon: '🥃', price: 12, chill: 10, energy: 4, noteEn: 'A zingy tonic with a ginger kick.', noteKo: '생강의 알싸함이 톡 쏘는 토닉.' }],
+  la: [{ id: 'rt_la1', ko: '태평양 파인애플 스팽글러', en: 'Pacific Pineapple Spritz', icon: '🍍', price: 14, chill: 12, energy: 4, noteEn: 'Tropical sparkle with pineapple & sea salt.', noteKo: '파인애플과 바다 소금의 열대 스파클링.' }, { id: 'rt_la2', ko: '야자수 민트 라임 소다', en: 'Palm Mint Lime Soda', icon: '🍈', price: 12, chill: 11, energy: 3, noteEn: 'Bright fizz with lime & melon syrup.', noteKo: '라임과 멜론 시럽의 상큼한 탄산.' }, { id: 'rt_la3', ko: '노을 샹그리아 논알콜', en: 'Sunset Virgin Sangria', icon: '🍷', price: 13, chill: 12, energy: 3, noteEn: 'Zero-proof sangria packed with red fruit.', noteKo: '붉은 과일을 가득 채운 무알코올 샹그리아.' }],
+  chi: [{ id: 'rt_chi1', ko: '레이크 미시간 체리 스플래시', en: 'Lake Michigan Cherry Splash', icon: '🍒', price: 13, chill: 12, energy: 4, noteEn: 'Sparkling cherry & lime with a pop.', noteKo: '체리와 라임이 반짝이는 스파클링.' }, { id: 'rt_chi2', ko: '윈디시티 핑크 모히토', en: 'Windy City Pink Mojito', icon: '🌿', price: 12, chill: 11, energy: 3, noteEn: 'Zero-proof mojito with mint & raspberry.', noteKo: '민트와 산딸기를 넣은 무알콜 모히토.' }, { id: 'rt_chi3', ko: '스카이 라인 스파클링 사과', en: 'Skyline Sparkling Apple', icon: '🍏', price: 12, chill: 10, energy: 4, noteEn: 'Crisp apple fizz, cool and bright.', noteKo: '바삭한 사과향의 청량한 탄산.' }],
+  tyo: [{ id: 'rt_tyo1', ko: '도쿄 타워 유즈 스파클링', en: 'Tokyo Tower Yuzu Fizz', icon: '🍋', price: 13, chill: 12, energy: 4, noteEn: 'Golden bubbles of yuzu and soda.', noteKo: '유자와 탄산의 황금빛 거품.' }, { id: 'rt_tyo2', ko: '긴자 말차 플로트', en: 'Ginza Matcha Float', icon: '🍵', price: 14, chill: 12, energy: 4, noteEn: 'Vanilla pearls over a matcha latte.', noteKo: '말차 라떼 위에 바닐라 구슬.' }, { id: 'rt_tyo3', ko: '사쿠라 소다', en: 'Sakura Soda', icon: '🌸', price: 12, chill: 11, energy: 3, noteEn: 'Pastel-pink soda with a soft cherry-blossom aroma.', noteKo: '벚꽃 향이 은은한 연분홍 소다.' }],
+  osa: [{ id: 'rt_osa1', ko: '도톤보리 네온 소다', en: 'Dotonbori Neon Soda', icon: '🌈', price: 13, chill: 12, energy: 4, noteEn: 'A rainbow soda that glows in layers.', noteKo: '층층이 빛나는 무지개 소다.' }, { id: 'rt_osa2', ko: '오사카 믹스 베리 토닉', en: 'Osaka Berry Tonic', icon: '🍓', price: 12, chill: 11, energy: 4, noteEn: 'Red tonic with strawberry & raspberry notes.', noteKo: '딸기·라즈베리 향의 붉은 토닉.' }, { id: 'rt_osa3', ko: '유자 진저 에일', en: 'Yuzu Ginger Ale', icon: '🫚', price: 12, chill: 10, energy: 4, noteEn: 'Refreshing ginger and yuzu fizz.', noteKo: '생강과 유자향의 청량감.' }],
+  sel: [{ id: 'rt_sel1', ko: '남산 벚꽃 스파클러', en: 'Namsan Blossom Spritz', icon: '🌸', price: 13, chill: 12, energy: 4, noteEn: 'Soft sparkling with peach & cherry blossom.', noteKo: '복숭아·벚꽃 향이 부드러운 스파클링.' }, { id: 'rt_sel2', ko: '유자 오미자 롤링 소다', en: 'Citron & Omija Fizz', icon: '🍹', price: 13, chill: 12, energy: 4, noteEn: 'Pink fizz of yuzu and omija.', noteKo: '유자와 오미자의 분홍빛 탄산.' }, { id: 'rt_sel3', ko: '한옥 그린티 라떼', en: 'Hanok Green Tea Latte', icon: '🍵', price: 12, chill: 11, energy: 4, noteEn: 'A smooth, nutty green tea latte.', noteKo: '고소한 녹차 라떼 한 잔.' }],
+  pus: [{ id: 'rt_pus1', ko: '광안대교 블루 스파클러', en: 'Gwangan Blue Sparkler', icon: '🌊', price: 13, chill: 12, energy: 4, noteEn: 'Ocean-blue fizz with blue curaçao syrup.', noteKo: '블루 큐라소 시럽의 푸른 바다빛 탄산.' }, { id: 'rt_pus2', ko: '부산 자몽 에이드', en: 'Busan Grapefruit Ade', icon: '🍊', price: 12, chill: 11, energy: 4, noteEn: 'Tangy-sweet grapefruit sparkling ade.', noteKo: '쌉싸름한 자몽이 톡 쏘는 에이드.' }, { id: 'rt_pus3', ko: '바다 소금 카라멜 밀크', en: 'Sea-Salt Caramel Milk', icon: '🥛', price: 12, chill: 11, energy: 4, noteEn: 'Sweet milk with a pinch of sea salt.', noteKo: '바다 소금이 살짝 올라간 달콤한 밀크.' }]
 };
 
 /* ---------- complimentary in-flight / train snack choices ---------- */
@@ -13755,6 +13776,46 @@ function savePhotoAt(idx) {
     else toast(X('save_failed'), 2000);
   });
 }
+/* ---------- Share to Instagram / Snapchat / Facebook (Web Share API with files, PNG fallback) ---------- */
+function dataUrlToPngBlob(dataUrl) {
+  const parts = String(dataUrl || '').split(',');
+  const bin = atob(parts[1] || '');
+  const arr = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+  return new Blob([arr], { type: 'image/png' });
+}
+function shareImageDataUrl(dataUrl, filename, caption) {
+  return new Promise(function (resolve) {
+    function fallback() {
+      downloadDataUrlAsPng(dataUrl, filename).then(function (ok) {
+        if (ok) { toast('📤 ' + X('share_dl'), 3000); AU.sfx('chime'); }
+        else toast(X('share_fail'), 2200);
+        resolve(ok ? 'downloaded' : 'failed');
+      });
+    }
+    try {
+      const blob = dataUrlToPngBlob(dataUrl);
+      const file = new File([blob], filename, { type: 'image/png' });
+      const title = S.lang === 'ko' ? '노을산책 · Sunset Drift 3D' : 'Sunset Drift 3D';
+      const text = caption || (S.lang === 'ko' ? '노을산책에서 담은 노을 한 장 🌇' : 'A golden-hour moment from Sunset Drift 🌇');
+      if (typeof navigator !== 'undefined' && navigator.share && typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file], title: title, text: text }).then(function () {
+          toast('📤 ' + X('share_ok'), 2600); AU.sfx('chime'); resolve('shared');
+        }).catch(function (err) {
+          if (err && err.name === 'AbortError') { resolve('cancelled'); return; }
+          fallback();
+        });
+        return;
+      }
+      fallback();
+    } catch (e) { fallback(); }
+  });
+}
+function sharePhotoAt(idx) {
+  const list = S.selfies || []; const item = list[idx]; if (!item || !item.url) return;
+  const name = photoFileName(item, idx);
+  return shareImageDataUrl(item.url, name, item.caption || '');
+}
 
 /* ---------- film filter + grain + vignette ---------- */
 function drawFilmPhoto(ctx, img, x, y, w, h, crop) {
@@ -13918,6 +13979,9 @@ function selfieShoot() {
       let pb = dlWrap.querySelector('.btnSavePng');
       if (!pb) { pb = document.createElement('button'); pb.className = 'btn sm btnSavePng'; pb.type = 'button'; dlWrap.appendChild(pb); pb.addEventListener('click', function () { savePhotoAt(0); }); }
       pb.textContent = '⬇️ ' + X('save_png');
+      let shb = dlWrap.querySelector('.btnSharePhoto');
+      if (!shb) { shb = document.createElement('button'); shb.className = 'btn rose sm btnSharePhoto'; shb.type = 'button'; dlWrap.appendChild(shb); shb.addEventListener('click', function () { sharePhotoAt(0); }); }
+      shb.textContent = '📤 ' + X('share_btn');
     }
     GD.selfieBusy = false;
   }, 170);
@@ -13959,7 +14023,7 @@ function composeFourCut(frames, caption, cityId) {
   x.fillStyle = bg; x.fillRect(0, 0, W, H);
   // header
   x.fillStyle = '#3a271f'; x.textAlign = 'center'; x.textBaseline = 'middle';
-  x.font = '800 34px "Hahmlet","Noto Serif KR",Georgia,serif'; x.fillText('4-CUT · 노을산책', W / 2, 40);
+  x.font = '800 34px "Hahmlet","Noto Serif KR",Georgia,serif'; x.fillText(S.lang === 'ko' ? '4-CUT · 노을산책' : 'SUNSET DRIFT · 4-CUT', W / 2, 40);
   x.font = '600 19px "Pretendard",sans-serif'; x.fillStyle = '#8a6a54';
   x.fillText('SUNSET DRIFT · ' + LO(CITY_BY_ID[cityId] || { ko: cityId, en: cityId }) + ' · ' + fmtTodayKR(), W / 2, 72);
   // 4 stacked frames
@@ -13974,7 +14038,7 @@ function composeFourCut(frames, caption, cityId) {
   let shortCap = caption; x.font = '700 22px "Hahmlet",Georgia,serif';
   while (x.measureText(shortCap).width > W - 190 && shortCap.length > 6) shortCap = shortCap.slice(0, -2);
   x.fillText(shortCap, 30, fy + 30);
-  x.font = '600 17px "Pretendard",sans-serif'; x.fillStyle = '#8a6a54'; x.fillText('노을산책 · Sunset Drift 4-CUT', 30, fy + 58);
+  x.font = '600 17px "Pretendard",sans-serif'; x.fillStyle = '#8a6a54'; x.fillText(S.lang === 'ko' ? '노을산책 · Sunset Drift 4-CUT' : 'Sunset Drift · 4-CUT', 30, fy + 58);
   drawCityStamp(x, cityId, W - 72, fy + 40, 50, -0.2, 0.88);
   return cv.toDataURL('image/jpeg', 0.85);
 }
@@ -14000,8 +14064,8 @@ function extraSheet(name) {
   if (name === 'turntable') return sheetTurntable();
   if (name === 'rooftopBar') return sheetRooftopBar();
   if (name === 'collection') return sheetCollection();
-  if (name === 'passport') { const o = sheetPassport(); o.html += '<div style="margin-top:10px"><button class="btn wide" data-act="scrapbook">🎞️ ' + esc(X('sb_btn')) + '</button><div class="itemNote" style="margin-top:5px;text-align:center">' + esc(X('sb_hint')) + '</div></div>'; return o; }
-  if (name === 'journal') { const o = sheetJournal(); o.html += '<div style="margin-top:10px"><button class="btn wide" data-act="scrapbook">🎞️ ' + esc(X('sb_btn')) + '</button></div>'; return o; }
+  if (name === 'passport') { const o = sheetPassport(); o.html += '<div style="margin-top:10px"><button class="btn wide" data-act="scrapbook">🎞️ ' + esc(X('sb_btn')) + '</button><button class="btn ghost wide" style="margin-top:6px" data-act="shareScrapbook">📤 ' + esc(X('share_btn')) + '</button><div class="itemNote" style="margin-top:5px;text-align:center">' + esc(X('sb_hint')) + '</div></div>'; return o; }
+  if (name === 'journal') { const o = sheetJournal(); o.html += '<div style="margin-top:10px"><button class="btn wide" data-act="scrapbook">🎞️ ' + esc(X('sb_btn')) + '</button><button class="btn ghost wide" style="margin-top:6px" data-act="shareScrapbook">📤 ' + esc(X('share_btn')) + '</button></div>'; return o; }
   if (name === 'menu') { const o = sheetMenu(); o.html = o.html.replace('</div><div class="sheetSec">' + esc(T('menu_info')) + '</div>', '') ; return null; }
   return null;
 }
@@ -14233,11 +14297,11 @@ function sheetCollection() {
     progRow('🏰', X('book_sand'), st.sand) +
     progRow('📍', X('book_dest'), st.dest) +
     progRow('🌳', X('book_pk'), st.pk) +
-    progRow('📸', X('book_photos'), st.photos, ' <span class="badge slot">4컷 ' + st.cuts + '</span>') +
+    progRow('📸', X('book_photos'), st.photos, ' <span class="badge slot">' + esc(X('book_cuts')) + ' ' + st.cuts + '</span>') +
     progRow('🛍️', X('book_flea'), st.flea, ' <span class="badge">LP ' + st.lp.n + '</span>') +
     '<div class="card"><div class="itemRow"><div class="icoTile sm">🔹</div><div class="itemMain"><div class="itemName">' + esc(X('book_loot')) + '</div>' +
     '<div class="itemTags"><span class="badge">🔹 ' + (st.beach.glass || 0) + '</span><span class="badge">🐚 ' + (st.beach.shell || 0) + '</span><span class="badge">🪙 ' + (st.beach.coin || 0) + '</span><span class="badge rare">🐾 ' + esc(X('book_trinkets')) + ' ' + st.trinkets + '</span><span class="badge slot">👗 ' + st.outfits + '</span></div></div></div></div>' +
-    '<div class="btnRow" style="margin-top:6px"><button class="btn wide" data-act="scrapbook">🎞️ ' + esc(X('sb_btn')) + '</button></div>' +
+    '<div class="btnRow" style="margin-top:6px;flex-direction:column"><button class="btn wide" data-act="scrapbook">🎞️ ' + esc(X('sb_btn')) + '</button><button class="btn ghost wide" data-act="shareScrapbook">📤 ' + esc(X('share_btn')) + '</button></div>' +
     '<div class="itemNote" style="text-align:center;margin-top:5px">' + esc(X('sb_hint')) + '</div>';
   return { title: '📖 ' + X('book_title'), sub: X('book_sub'), html: html };
 }
@@ -14662,7 +14726,8 @@ function updateFourCut(dt) {
       save();
       if (dom.cutPreviewImg) dom.cutPreviewImg.src = strip;
       dom.cutPreview.hidden = false;
-      dom.btnCutSave.textContent = '⬇️ PNG 저장';
+      dom.btnCutSave.textContent = '⬇️ ' + X('save_png');
+      if (dom.btnCutShare) dom.btnCutShare.textContent = '📤 ' + X('share_btn');
       dom.btnCutAgain.textContent = T('selfie_again');
       dom.btnCutDone.textContent = T('selfie_done');
       AU.sfx('buy');
@@ -14695,7 +14760,8 @@ function sheetAlbum() {
       const kindTag = s.kind === '4cut' ? '🎞️ 4-CUT' : s.kind === 'food' ? '🍽️ Food' : s.kind === 'ootd' ? '👗 OOTD' : '📸 Polaroid';
       const city = CITY_BY_ID[s.city || S.city];
       html += '<div class="selfieCard ' + (s.kind === '4cut' ? 'strip' : '') + '"><img src="' + s.url + '" alt="photo"><div class="photoMeta"><span class="badge">' + kindTag + '</span>' + (city ? ' ' + esc(LO(city)) : '') + '</div><div class="photoCap">' + esc(s.caption || '') + '</div>' +
-        '<button class="btn teal xs wide" data-act="savePhoto" data-v="' + i + '">⬇️ ' + esc(X('save_png')) + '</button></div>';
+        '<button class="btn teal xs wide" data-act="savePhoto" data-v="' + i + '">⬇️ ' + esc(X('save_png')) + '</button>' +
+        '<button class="btn ghost xs wide" style="margin-top:4px" data-act="sharePhoto" data-v="' + i + '">📤 ' + esc(X('share_btn')) + '</button></div>';
     });
     html += '</div>';
     html += '<div class="btnRow" style="margin-top:10px"><button class="btn sm" data-act="scrapbook">🎞️ ' + esc(X('sb_btn')) + '</button><button class="btn rose sm" data-act="selfieClear">' + esc(GD.resetArm ? T('selfie_clearArm') : T('selfie_clear')) + '</button></div>';
@@ -14814,7 +14880,7 @@ function makeScrapbookPoster() {
       const foot = (S.lang === 'ko' ? '도시 ' + st.visited + '/7 · 사진 ' + st.photos.n + '장 · 빈티지 ' + st.lux.n + '/' + st.lux.t + ' · 요리 ' + st.dishes.n + '/' + st.dishes.t + ' · 4컷 ' + st.cuts + '장' : 'Cities ' + st.visited + '/7 · Photos ' + st.photos.n + ' · Vintage ' + st.lux.n + '/' + st.lux.t + ' · Dishes ' + st.dishes.n + '/' + st.dishes.t + ' · 4-cuts ' + st.cuts);
       x.fillText(foot, W / 2, 1078);
       x.fillStyle = '#a0896e'; x.font = '500 15px "Pretendard",sans-serif';
-      x.fillText('Made with ♥ by Atelier Elaine · 노을산책 Sunset Drift 3D', W / 2, 1104);
+      x.fillText('Made with ♥ by Atelier Elaine · ' + (S.lang === 'ko' ? '노을산책 Sunset Drift 3D' : 'Sunset Drift 3D'), W / 2, 1104);
       try { resolve(cv.toDataURL('image/jpeg', 0.86)); } catch (e) { reject(e); }
     }).catch(reject);
   });
@@ -14829,12 +14895,22 @@ function doScrapbookDownload() {
     });
   }).catch(function (e) { console.warn(e); return false; });
 }
+function doScrapbookShare() {
+  toast('🎞️ ' + X('sb_making'), 2200);
+  return makeScrapbookPoster().then(function (url) {
+    const name = 'SunsetDrift_Scrapbook_' + today().replace(/-/g, '') + '.png';
+    const cap = S.lang === 'ko' ? '나의 노을산책 여행 스크랩북 🎞️' : 'My Sunset Drift travel scrapbook 🎞️';
+    return shareImageDataUrl(url, name, cap);
+  }).catch(function (e) { console.warn(e); return 'failed'; });
+}
 
 /* =====================================================================
    EXTRA ACTIONS (sheet buttons)
    ===================================================================== */
 const EXTRA_ACTS = {
   savePhoto: function (el) { savePhotoAt(parseInt(el.dataset.v, 10) || 0); },
+  sharePhoto: function (el) { sharePhotoAt(parseInt(el.dataset.v, 10) || 0); },
+  shareScrapbook: function () { doScrapbookShare(); },
   outfitSave: function () { saveOutfit(); },
   outfitApply: function (el) { applyOutfit(parseInt(el.dataset.v, 10) || 0); },
   outfitDel: function (el) { delOutfit(parseInt(el.dataset.v, 10) || 0); },
@@ -14887,6 +14963,8 @@ const X_KO = {
   travel_sub: '기내 창밖으로 노을이 흘러가요 · 무료 기내식을 골라 보세요', travel_skip: '건너뛰기', travel_pick: '🍊 오늘의 무료 기내식 — 하나 골라 보세요!', travel_enjoy: '즐거운 여행되세요',
   cut_shoot: '4컷 찍기', cut_saved: '4컷 사진이 앨범에 저장되었어요!', album_intro: '도시 스탬프와 날짜가 찍힌 폴라로이드 앨범 — 각 사진을 PNG로 저장해 보세요!',
   save_png: 'PNG 저장', saved_png: '{name} 저장 완료!', save_failed: '저장할 수 없어요',
+  share_btn: '공유 (인스타·스냅·페북)', share_ok: '공유 창을 열었어요 — 인스타·스냅·페북으로 보내 보세요!', share_dl: '이미지를 저장했어요 — 인스타·스냅·페북에 올려 보세요!', share_fail: '공유할 수 없어요',
+  stall_free: '무료', book_cuts: '4컷',
   umbrella_get: '여우비를 만나 {city}의 우산 「{name}」을 받았어요! ☂️', rain_start: '🌦️ 황금빛 여우비가 내려요 — 웅덩이를 밟으면 물이 튀어요!', rain_stop: '여우비가 그쳤어요',
   friend_feed: '{name}에게 간식을 줬어요 — 잠시 따라와요!', friend_fetch_coin: '{name}가 🪙 {n}을 물어왔어요!', friend_fetch_trinket: '{name}가 {item}을 물어왔어요!',
   loot_get: '{name}을 주웠어요!', loot_coin: '{name} 발견! 🪙 +15'
@@ -14919,6 +14997,8 @@ const X_EN = {
   travel_sub: 'Sunset drifts past the window · pick a complimentary snack', travel_skip: 'Skip', travel_pick: '🍊 Today’s complimentary snack — pick one!', travel_enjoy: 'Have a lovely trip',
   cut_shoot: 'Snap 4-cut', cut_saved: 'Your 4-cut strip is saved to the album!', album_intro: 'City-stamped, dated polaroids — save any photo as a PNG!',
   save_png: 'Save PNG', saved_png: '{name} saved!', save_failed: 'Could not save',
+  share_btn: 'Share (IG / Snap / FB)', share_ok: 'Share sheet opened — send it to Instagram, Snapchat or Facebook!', share_dl: 'Saved & downloaded — upload it to Instagram, Snapchat or Facebook!', share_fail: 'Could not share',
+  stall_free: 'Free', book_cuts: '4-cut',
   umbrella_get: 'Golden rain! Received {city}’s umbrella “{name}” ☂️', rain_start: '🌦️ Golden rain is falling — splash through the puddles!', rain_stop: 'The golden rain has stopped',
   friend_feed: 'Gave {name} a snack — they’ll trot along for a while!', friend_fetch_coin: '{name} fetched 🪙 {n}!', friend_fetch_trinket: '{name} fetched {item}!',
   loot_get: 'Found a {name}!', loot_coin: 'Found a {name}! 🪙 +15'
@@ -15152,12 +15232,14 @@ function extraBoot() {
   dom.btnRain = $('btnRain');
   if (dom.btnRain) dom.btnRain.addEventListener('click', function () { AU.init(); if (GD.rainOn) stopGoldenRain(); else startGoldenRain(); });
   // 4-cut overlay buttons
-  ['cutHud', 'cutDots', 'cutPoseName', 'cutFlash', 'btnCutClose', 'btnCutShoot', 'cutShootLabel', 'cutPreview', 'cutPreviewImg', 'btnCutSave', 'btnCutAgain', 'btnCutDone'].forEach(function (id) { dom[id] = $(id); });
+  ['cutHud', 'cutDots', 'cutPoseName', 'cutFlash', 'btnCutClose', 'btnCutShoot', 'cutShootLabel', 'cutPreview', 'cutPreviewImg', 'btnCutSave', 'btnCutShare', 'btnCutAgain', 'btnCutDone'].forEach(function (id) { dom[id] = $(id); });
   if (dom.btnCutShoot) dom.btnCutShoot.addEventListener('pointerdown', function (e) { e.preventDefault(); AU.init(); cutShoot(); });
   if (dom.btnCutClose) dom.btnCutClose.addEventListener('click', function () { AU.init(); endFourCut(); });
   if (dom.btnCutAgain) dom.btnCutAgain.addEventListener('click', function () { AU.init(); cutAgain(); });
   if (dom.btnCutDone) dom.btnCutDone.addEventListener('click', function () { AU.init(); endFourCut(); });
   if (dom.btnCutSave) dom.btnCutSave.addEventListener('click', function () { AU.init(); savePhotoAt(0); });
+  if (dom.btnCutShare) dom.btnCutShare.addEventListener('click', function () { AU.init(); sharePhotoAt(0); });
+  if (dom.btnCutShare) dom.btnCutShare.textContent = '📤 ' + X('share_btn');
   // travel overlay
   ['travelHud', 'travelCanvas', 'travelTitle', 'travelSub', 'travelFill', 'travelSnacks', 'travelSnackMsg', 'btnTravelSkip'].forEach(function (id) { dom[id] = $(id); });
   if (dom.btnTravelSkip) dom.btnTravelSkip.addEventListener('click', function (e) { e.preventDefault(); AU.init(); finishTravel(); });
@@ -16266,8 +16348,8 @@ function parkEntrance(env, G, cityId, z0) {
   else if (cityId === 'chi') { signTxt = 'MILLENNIUM PARK'; col = 0x2f4a5a; }
   else if (cityId === 'tyo') { signTxt = '上野公園 · UENO PARK'; col = 0xb83a2e; }
   else if (cityId === 'osa') { signTxt = '大阪城公園 · OSAKA CASTLE'; col = 0x3a4a3a; }
-  else if (cityId === 'sel') { signTxt = '한강 공원 · HANGANG PARK'; col = 0x3f6a4a; }
-  else if (cityId === 'pus') { signTxt = '해운대 해변공원 · HAEUNDAE'; col = 0x2f6f8a; }
+  else if (cityId === 'sel') { signTxt = (S.lang === 'en' ? 'HANGANG PARK' : '한강 공원 · HANGANG PARK'); col = 0x3f6a4a; }
+  else if (cityId === 'pus') { signTxt = (S.lang === 'en' ? 'HAEUNDAE BEACH PARK' : '해운대 해변공원 · HAEUNDAE'); col = 0x2f6f8a; }
   if (cityId === 'tyo') {
     // big red torii + stone lanterns
     const red = MAT(0xc9342e, { rough: 0.6 }), dark = MAT(0x2a2428, { rough: 0.7 });
@@ -16961,7 +17043,7 @@ function buildHanRamenStall(G, env) {
   // kettle & thermos
   SH(ADD(g, cylGeo(0.12, 0.14, 0.3, 10), steel, 1.05, 1.2, -0.15));
   // sign
-  const sg = textPlane('🍜 한강 라면 · HAN RIVER RAMEN', { bg: 'rgba(150,36,30,0.95)', fg: '#fff2d4', border: '#f2c04a', h: 0.42, maxW: 3.4 }); sg.position.set(0, 3.05, 0.35); g.add(sg);
+  const sg = textPlane(signTxt('🍜 한강 라면 · HAN RIVER RAMEN', '🍜 HAN RIVER RAMEN'), { bg: 'rgba(150,36,30,0.95)', fg: '#fff2d4', border: '#f2c04a', h: 0.42, maxW: 3.4 }); sg.position.set(0, 3.05, 0.35); g.add(sg);
   const gl = makeGlow(0xffb070, 5.2, 0.42); gl.position.set(0, 2.2, 0.4); g.add(gl);
   // warm lanterns
   for (const sx of [-1.2, 1.2]) { const l = ADD(g, sphGeo(0.15, 10, 8), MAT(0xffc878, { rough: 0.4, emissive: 0xffa850, emissiveIntensity: 0.9 }), sx, 2.25, 0.5); l.scale.set(1, 1.15, 1); const lgl = makeGlow(0xffb050, 1.8, 0.5); lgl.position.set(sx, 2.25, 0.5); g.add(lgl); }
@@ -17139,7 +17221,7 @@ function snapHanRamen() {
     renderer.render(scene, camera);
     const cv = grabSceneCanvas(560, Math.round(560 * 0.74), 1.33);
     const itms = hanTodayItems(); const hr = (itms[0] && itms[0].kind) || 'beef'; const d = hanRamenById(hr);
-    const cap = '🍜 ' + d.icon + ' ' + LO(d) + ' · 한강공원 벤치';
+    const cap = '🍜 ' + d.icon + ' ' + LO(d) + ' · ' + (S.lang === 'ko' ? '한강공원 벤치' : 'Hangang Park bench');
     const url = makePolaroid(cv, { cityId: 'sel', caption: cap, accent: 'none', space: 'landscape' });
     S.selfies.unshift({ url: url, caption: cap, city: 'sel', ts: Date.now(), kind: 'food', date: today() });
     if (S.selfies.length > 20) S.selfies.length = 20;
@@ -17428,7 +17510,7 @@ function snapLakeBoat() {
   try {
     renderer.render(scene, camera);
     const cv = grabSceneCanvas(560, Math.round(560 * 0.74), 1.33);
-    const cap = (lr.type === 'duckboat' ? '🦆 덕 보트' : '🚣 로맨틱 로우보트') + ' · ' + LO(GD.city);
+    const cap = (lr.type === 'duckboat' ? (S.lang === 'ko' ? '🦆 덕 보트' : '🦆 Duck Boat') : (S.lang === 'ko' ? '🚣 로맨틱 로우보트' : '🚣 Romantic Rowboat')) + ' · ' + LO(GD.city);
     const url = makePolaroid(cv, { cityId: GD.city.id, caption: cap, accent: 'heart', space: 'landscape' });
     S.selfies.unshift({ url: url, caption: cap, city: GD.city.id, ts: Date.now(), kind: 'boat', date: today() });
     if (S.selfies.length > 20) S.selfies.length = 20;
@@ -17917,7 +17999,7 @@ function snapRideShow() {
   try {
     renderer.render(scene, camera);
     const cv = grabSceneCanvas(560, Math.round(560 * 0.74), 1.33);
-    const cap = (rs.type === 'ferris' ? '🎡 오션프런트 관람차' : '🎢 선셋 코스터') + ' · ' + LO(GD.city);
+    const cap = (rs.type === 'ferris' ? (S.lang === 'ko' ? '🎡 오션프런트 관람차' : '🎡 Oceanfront Ferris Wheel') : (S.lang === 'ko' ? '🎢 선셋 코스터' : '🎢 Sunset Coaster')) + ' · ' + LO(GD.city);
     const url = makePolaroid(cv, { cityId: GD.city.id, caption: cap, accent: 'gold', space: 'landscape' });
     S.selfies.unshift({ url: url, caption: cap, city: GD.city.id, ts: Date.now(), kind: 'ride', date: today() });
     if (S.selfies.length > 20) S.selfies.length = 20;
@@ -18008,9 +18090,11 @@ const GREET_IN = {
   jp: { tyo: 'いらっしゃいませ! · Irasshaimase!', osa: 'まいど! いらっしゃい! · Maido! Irasshaimase!' },
   kr: { sel: '어서 오세요~', pus: '어서 오이소~' }
 };
+const GREET_IN_EN = { ny: 'Hey, what can I getcha?', la: 'Loving the sunset?', chi: 'Staying warm today?', tyo: 'Welcome in! · Irasshaimase!', osa: 'Welcome in! · Maido!', sel: 'Welcome in!', pus: 'Welcome in!' };
 const GREET_OUT = { us: 'Have a good one!', jp: 'ありがとうございました! · Arigatō gozaimashita!', kr: '또 오세요~' };
-function greetIn(cid) { const r = CULT_REGION[cid] || 'us'; return (GREET_IN[r] && (GREET_IN[r][cid] || GREET_IN[r][r])) || ''; }
-function greetOut(cid) { return GREET_OUT[CULT_REGION[cid] || 'us'] || ''; }
+const GREET_OUT_EN = { us: 'Have a good one!', jp: 'Thank you! · Arigatō gozaimashita!', kr: 'Come back soon!' };
+function greetIn(cid) { if (S.lang === 'en') return GREET_IN_EN[cid] || 'Welcome in!'; const r = CULT_REGION[cid] || 'us'; return (GREET_IN[r] && (GREET_IN[r][cid] || GREET_IN[r][r])) || ''; }
+function greetOut(cid) { if (S.lang === 'en') return GREET_OUT_EN[CULT_REGION[cid] || 'us'] || 'Have a good one!'; return GREET_OUT[CULT_REGION[cid] || 'us'] || ''; }
 
 /* ---------- store state normalisation ---------- */
 (function () {
@@ -18104,8 +18188,8 @@ function makeGoldCat() {
           env.goldCat.taken = true; env.goldCat.mesh.visible = false; S.goldCats[GD.city.id] = today(); addCoins(15); addChill(4); AU.sfx('levelup');
           spawnHearts(GD.player.x, 1.2, GD.player.z, 5);
           const n = Object.keys(S.goldCats).length;
-          toast('🐈✨ 황금 고양이 행운 참을 찾았어요! (' + n + '/7) · 🪙 +15 🌤 +4', 2800);
-          if (n >= 7 && S.closet.indexOf('gold_crown') < 0) { S.closet.push('gold_crown'); toast('👑 7마리 황금 고양이를 모두 찾아 「골든 선셋 크라운」을 획득했어요!', 3400); }
+          toast(S.lang === 'ko' ? '🐈✨ 황금 고양이 행운 참을 찾았어요! (' + n + '/7) · 🪙 +15 🌤 +4' : '🐈✨ Found a Golden Cat Charm! (' + n + '/7) · 🪙 +15 🌤 +4', 2800);
+          if (n >= 7 && S.closet.indexOf('gold_crown') < 0) { S.closet.push('gold_crown'); toast(S.lang === 'ko' ? '👑 7마리 황금 고양이를 모두 찾아 「골든 선셋 크라운」을 획득했어요!' : '👑 Found all 7 Golden Cats — you earned the Golden Sunset Crown!', 3400); }
           save();
         }
       }
@@ -18154,7 +18238,7 @@ I18N.ko['x_fin_menu'] = '도시 문화 한 스푼'; I18N.en['x_fin_menu'] = 'Cit
 function finAct(kind) {
   const cid = GD.city.id; const reg = CULT_REGION[cid];
   if (kind === 'vending') { if (S.coins < 2) return toast(T('shop_needMore', { n: 2 - S.coins, p: 2 })); addCoins(-2); AU.sfx('can'); addEnergy(8); AU.sfx('coin'); toast(S.lang === 'ko' ? '🥤 자판기 캔 드롭! 시원한 음료를 뽑았어요 · ⚡ +8' : '🥤 Vending machine clunk! Cold drink · ⚡ +8', 2200); save(); updateHUD(); }
-  else if (kind === 'gachapon') { if (S.coins < 3) return toast(T('shop_needMore', { n: 3 - S.coins, p: 3 })); addCoins(-3); const toys = ['🐱 고양이 키링', '🐙 타코야키 키링', '🗼 타워 키링', '🌸 사쿠라 키링']; const t = toys[Math.floor(Math.random() * toys.length)]; S.gachapon.push({ day: today(), toy: t }); AU.sfx('coin'); addChill(2); toast(S.lang === 'ko' ? '🎰 가챠캡슐이 데구루루… ' + t + ' 획득!' : '🎰 Gachapon roll… got ' + t + '!', 2200); save(); }
+  else if (kind === 'gachapon') { if (S.coins < 3) return toast(T('shop_needMore', { n: 3 - S.coins, p: 3 })); addCoins(-3); const toys = S.lang === 'ko' ? ['🐱 고양이 키링', '🐙 타코야키 키링', '🗼 타워 키링', '🌸 사쿠라 키링'] : ['🐱 Cat Keychain', '🐙 Takoyaki Keychain', '🗼 Tower Keychain', '🌸 Sakura Keychain']; const t = toys[Math.floor(Math.random() * toys.length)]; S.gachapon.push({ day: today(), toy: t }); AU.sfx('coin'); addChill(2); toast(S.lang === 'ko' ? '🎰 가챠캡슐이 데구루루… ' + t + ' 획득!' : '🎰 Gachapon roll… got ' + t + '!', 2200); save(); }
   else if (kind === 'claw') { if (S.coins < 3) return toast(T('shop_needMore', { n: 3 - S.coins, p: 3 })); addCoins(-3); AU.sfx('coin'); const win = Math.random() < 0.4; if (win) { addChill(4); toast(S.lang === 'ko' ? '🕹️ 인형 뽑기 성공! 집게가 인형을 들었어요!' : '🕹️ Claw machine success! The claw grabbed a plush!', 2200); } else toast(S.lang === 'ko' ? '🕹️ 앗, 집게가 인형을 놓쳤어요… 한 번 더?' : '🕹️ Oops, the claw slipped… one more try?', 2000); save(); }
   else if (kind === 'busker') { if (S.coins < 1) return toast(T('shop_needMore', { n: 1, p: 1 })); addCoins(-1); const vibes = ['jazz', 'lofi', 'citypop', 'cafe']; const v = vibes[Math.floor(Math.random() * vibes.length)]; AU.setVibe && AU.setVibe(v); addChill(4); AU.sfx('jazzSax'); toast(S.lang === 'ko' ? '🎸 버스커에게 🪙 1코인 — ' + v + ' 곡으로 바꿔 연주해요!' : '🎸 Gave the busker 🪙 1 — now playing ' + v + '!', 2200); save(); }
   else if (kind === 'eki') { const c = CITY_BY_ID[cid]; S.ekiStamps[cid] = today(); addChill(3); AU.sfx('chime'); toast(S.lang === 'ko' ? '🚉 ' + LO(c) + ' 역 에키 스탬프를 여권에 찍었어요!' : '🚉 Stamped the ' + LO(c) + ' station Eki Stamp into your passport!', 2200); save(); }
@@ -18235,7 +18319,7 @@ Object.assign(EXTRA_ACTS, {
    ===================================================================== */
 
 /* i18n */
-I18N.ko['x_view_kicker'] = '감상 카메라 · SCENIC VIEW'; I18N.en['x_view_kicker'] = 'SCENIC VIEW · 감상 카메라';
+I18N.ko['x_view_kicker'] = '감상 카메라 · SCENIC VIEW'; I18N.en['x_view_kicker'] = 'SCENIC VIEW';
 I18N.ko['x_view_hint'] = '👆 드래그해 360° 둘러보기 · 핀치/휠로 확대'; I18N.en['x_view_hint'] = '👆 Drag to look around 360° · pinch / wheel to zoom';
 I18N.ko['x_view_snap'] = '📷 사진 찍기'; I18N.en['x_view_snap'] = '📷 Snap Photo';
 I18N.ko['x_view_leave'] = '✕ 나가기'; I18N.en['x_view_leave'] = '✕ Leave View';
@@ -18792,7 +18876,7 @@ function sheetStall() {
   if (def.broth) {
     const bkey = today() + '|' + key; const taken = S.stallBrothDay === bkey;
     html += '<div class="card"><div class="itemRow"><div class="icoTile">🥤</div><div class="itemMain"><div class="itemName">' + esc(LO({ ko: '어묵 국물 한 컵 (무료)', en: 'Warm Eomuk Broth Cup (Free)' })) + '</div>' +
-      '<div class="itemNote">' + esc(LO({ ko: def.brothKo, en: def.brothEn })) + '</div><div class="itemTags"><span class="badge ok">⚡ +5 🌤 +2</span><span class="badge">무료 · Free</span></div></div>' +
+      '<div class="itemNote">' + esc(LO({ ko: def.brothKo, en: def.brothEn })) + '</div><div class="itemTags"><span class="badge ok">⚡ +5 🌤 +2</span><span class="badge">' + esc(X('stall_free')) + '</span></div></div>' +
       '<button class="btn sm ' + (taken ? 'ghost' : '') + '" data-act="stallBroth" data-key="' + key + '">' + esc(taken ? LO({ ko: '오늘 완료 ✓', en: 'Enjoyed today ✓' }) : LO({ ko: '한 컵 받기 · 무료', en: 'Get a cup · Free' })) + '</button></div></div>';
   }
   html += '<div class="sheetSec">🍢 ' + esc(X('stall_menu')) + '</div>';
@@ -19060,7 +19144,7 @@ function buildBusanPochaTent(G, env) {
   const ls = makeLanternString(2.6, 5, [0xffb050, 0xff7a5a, 0xffe0a0]); ls.position.set(0, 3.25, 0.75); g.add(ls);
   env.anims.push(function (dt, t) { ls.userData.lanterns.forEach(function (q, i) { q.rotation.z = Math.sin(t * 1.2 + i) * 0.08; }); });
   for (const q of [[-0.95, 1.35], [0.05, 1.45], [1.0, 1.3]]) { SH(ADD(g, cylGeo(0.2, 0.18, 0.34, 10), q[0] < 0 ? red : (q[0] > 0.5 ? blueStall() : cream), q[0], 0.17, q[1])); SH(ADD(g, boxGeo(0.36, 0.05, 0.36), MAT(0xd9b25c, { rough: 0.6 }), q[0], 0.36, q[1])).rotation.y = 0.2; env.colliders.push({ x: -3.6 + q[0], z: 2.2 + q[1], r: 0.26 }); }
-  const sg = textPlane('🍢 어서 오이소~ 어묵포차', { bg: 'rgba(170,36,30,0.95)', fg: '#fff3d8', border: '#f2c04a', h: 0.4, maxW: 2.7 }); sg.position.set(0, 2.95, 0.5); g.add(sg);
+  const sg = textPlane(signTxt('🍢 어서 오이소~ 어묵포차', '🍢 EOMUK POCHA'), { bg: 'rgba(170,36,30,0.95)', fg: '#fff3d8', border: '#f2c04a', h: 0.4, maxW: 2.7 }); sg.position.set(0, 2.95, 0.5); g.add(sg);
   const gl = makeGlow(0xffb070, 5.4, 0.4); gl.position.set(0, 2.0, 0.5); g.add(gl);
 }
 function blueStall() { return MAT(0x3f6f9a, { rough: 0.8 }); }
@@ -19631,7 +19715,7 @@ function dbiBuildDongbaekIsland(env, G) {
     for (let z = 17.0; z <= 26.8; z += 0.6) { env.colliders.push({ x: -2.62, z: z, r: 0.5 }, { x: 2.62, z: z, r: 0.5 }); }
     // lamp posts along the causeway
     for (const q of [[-2.02, 19.6], [2.02, 23.6]]) { SH(ADD(G, cylGeo(0.045, 0.06, 2.3, 6), dark, q[0], 1.15, q[1])); const gl = makeGlow(0xffd08a, 2.6, 0.4); gl.position.set(q[0], 2.4, q[1]); G.add(gl); ADD(G, sphGeo(0.1, 8, 6), MAT(0xfff2d0, { rough: 0.3, emissive: 0xffc070, emissiveIntensity: 0.9 }), q[0], 2.34, q[1]); }
-    const sg = textPlane('🌺 동백섬 · DONGBAEK ISLAND', { bg: 'rgba(20,58,74,0.94)', fg: '#ffeccd', border: '#f2a0a8', h: 0.5, maxW: 4.6 }); sg.position.set(0, 3.1, 18.4); G.add(sg);
+    const sg = textPlane(signTxt('🌺 동백섬 · DONGBAEK ISLAND', '🌺 DONGBAEK ISLAND'), { bg: 'rgba(20,58,74,0.94)', fg: '#ffeccd', border: '#f2a0a8', h: 0.5, maxW: 4.6 }); sg.position.set(0, 3.1, 18.4); G.add(sg);
     for (const sx of [-2.35, 2.35]) SH(ADD(G, cylGeo(0.07, 0.09, 3.3, 6), dark, sx, 1.65, 18.45));
     SH(ADD(G, boxGeo(5.1, 0.14, 0.16), wood2, 0, 3.3, 18.45));
     for (let i = 0; i < 9; i++) { const px = -1.9 + i * 0.48, py = 3.42 + Math.sin(i / 8 * Math.PI) * 0.2; ADD(G, sphGeo(0.11, 8, 6), MAT(i % 2 ? 0xd62a3c : 0xe8506a, { rough: 0.55, emissive: 0x7a1018, emissiveIntensity: 0.25 }), px, py, 0.12).scale.set(1, 0.7, 1); }
@@ -19683,7 +19767,7 @@ function dbiBuildDongbaekIsland(env, G) {
     for (const q of [[-0.95, -19.6, 0.25], [0.95, -19.6, -0.25]]) { const tg = new THREE.Group(); tg.position.set(q[0], 0, q[1]); tg.rotation.y = q[2]; G.add(tg); SH(ADD(tg, cylGeo(0.045, 0.06, 1.05, 8), dark, 0, 0.55, 0)); const tube = SH(ADD(tg, cylGeo(0.07, 0.095, 0.6, 10), MAT(0xd9b25c, { rough: 0.3, metal: 0.75 }), 0, 1.18, 0.12)); tube.rotation.x = 1.25; env.colliders.push({ x: q[0], z: q[1], r: 0.26 }); }
     // bench facing the sea
     const bn = makeBench(0x9a7a54); bn.position.set(-1.25, 0, -17.5); bn.rotation.y = Math.PI; G.add(bn); env.colliders.push({ x: -1.25, z: -17.5, r: 0.5 });
-    const sg = textPlane('🌉 광안대교 온 브리지 뷰', { bg: 'rgba(20,58,74,0.9)', fg: '#ffeccd', border: '#f2c04a', h: 0.34, maxW: 2.6 }); sg.position.set(0, 1.5, -18.52); G.add(sg);
+    const sg = textPlane(signTxt('🌉 광안대교 온 브리지 뷰', '🌉 GWANGAN BRIDGE VIEW'), { bg: 'rgba(20,58,74,0.9)', fg: '#ffeccd', border: '#f2c04a', h: 0.34, maxW: 2.6 }); sg.position.set(0, 1.5, -18.52); G.add(sg);
   })();
 
   // ---------- 8) camellia forest ----------
@@ -19714,7 +19798,7 @@ function dbiBuildDongbaekIsland(env, G) {
     ADD(pg, sphGeo(0.16, 10, 8), gold, 0, 5.16, 0); SH(ADD(pg, cylGeo(0.03, 0.05, 0.42, 6), gold, 0, 5.42, 0));
     const gl2 = makeGlow(0xffd9a0, 10, 0.32); gl2.position.set(0, 3.4, 0); pg.add(gl2);
     // sign above the entrance facing the island
-    const sg = textPlane('누리마루 APEC 하우스 · NURIMARU', { bg: 'rgba(18,42,58,0.94)', fg: '#fff2d4', border: '#6fd0e8', h: 0.42, maxW: 3.6 }); sg.position.set(0, 3.42, 2.62); pg.add(sg);
+    const sg = textPlane(signTxt('누리마루 APEC 하우스 · NURIMARU', 'NURIMARU APEC HOUSE'), { bg: 'rgba(18,42,58,0.94)', fg: '#fff2d4', border: '#6fd0e8', h: 0.42, maxW: 3.6 }); sg.position.set(0, 3.42, 2.62); pg.add(sg);
     env.colliders.push({ x: 21.0, z: 0.4, r: 2.55 });
     // small wooden pier linking the boardwalk to the platform
     dbiBoardwalk(G, [[17.5, 1.0], [18.6, 0.75]], 1.6, { rail: false });
@@ -19751,7 +19835,7 @@ function dbiBuildDongbaekIsland(env, G) {
       prev = { x: x, z: z };
     }
     // decorative white picket planter + name plaque at the lighthouse
-    const pl = textPlane('🗼 하얀 등대 · WHITE LIGHTHOUSE', { bg: 'rgba(20,58,74,0.9)', fg: '#ffeccd', border: '#f2a0a8', h: 0.34, maxW: 2.6 }); pl.position.set(cx, 1.42, cz); pl.position.set(cx - cx / Math.hypot(cx, cz) * 3.3, 1.5, cz - cz / Math.hypot(cx, cz) * 3.3); G.add(pl);
+    const pl = textPlane(signTxt('🗼 하얀 등대 · WHITE LIGHTHOUSE', '🗼 WHITE LIGHTHOUSE'), { bg: 'rgba(20,58,74,0.9)', fg: '#ffeccd', border: '#f2a0a8', h: 0.34, maxW: 2.6 }); pl.position.set(cx, 1.42, cz); pl.position.set(cx - cx / Math.hypot(cx, cz) * 3.3, 1.5, cz - cz / Math.hypot(cx, cz) * 3.3); G.add(pl);
   })();
 
   // ---------- 11) Gwangan Bridge across the north horizon ----------
@@ -20305,7 +20389,7 @@ function gbnBuildGamcheon(env, G, info) {
   for (const sx of [-2.6, 2.6]) SH(ADD(G, cylGeo(0.09, 0.11, 2.7, 8), MAT(0xf6ecd8, { rough: 0.6 }), sx, TH + 1.35, -8.95));
   SH(ADD(G, boxGeo(5.7, 0.26, 0.26), MAT(0xf6ecd8, { rough: 0.6 }), 0, TH + 2.68, -8.95));
   for (let i = 0; i < 7; i++) ADD(G, sphGeo(0.11, 8, 6), MAT(RC[i], { rough: 0.5, emissive: RC[i], emissiveIntensity: 0.35 }), -2.1 + i * 0.7, TH + 2.68, -8.8);
-  const vsign = textPlane('🌈 무지개 계단 전망대 · VIEWPOINT', { bg: 'rgba(70,40,70,0.92)', fg: '#fff2d8', border: '#f2c04a', h: 0.42, maxW: 4.6 }); vsign.position.set(0, TH + 2.25, -8.95); G.add(vsign);
+  const vsign = textPlane(signTxt('🌈 무지개 계단 전망대 · VIEWPOINT', '🌈 RAINBOW STAIRS VIEWPOINT'), { bg: 'rgba(70,40,70,0.92)', fg: '#fff2d8', border: '#f2c04a', h: 0.42, maxW: 4.6 }); vsign.position.set(0, TH + 2.25, -8.95); G.add(vsign);
   // terrace dressing: benches facing the village, lamps, planters, potted camellias, string lights
   for (const q of [[-4.6, -10.3], [4.9, -10.3]]) { const bn = makeBench(0xf2c9a0); bn.position.set(q[0], TH, q[1]); bn.rotation.y = 0; G.add(bn); env.colliders.push({ x: q[0], z: q[1], r: 0.55 }); }
   for (const q of [[-5.6, -13.9], [5.6, -13.9]]) { const lp = makeLamp(0xffe0a8); lp.position.set(q[0], TH, q[1]); G.add(lp); env.colliders.push({ x: q[0], z: q[1], r: 0.24 }); }
@@ -20349,7 +20433,7 @@ function gbnBuildGamcheon(env, G, info) {
     for (let i = 0; i < 2; i++) ADD(th, boxGeo(0.9, 0.14, 0.9), MAT(i ? 0xd9607a : 0x6fa8c8, { rough: 0.7 }), -0.85 + i * 1.7, 2.15, 1.62).rotation.x = 0.45;
     for (let i = 0; i < 2; i++) ADD(th, boxGeo(0.7, 0.8, 0.06), MAT(0xffe2a8, { rough: 0.3, emissive: 0xffb460, emissiveIntensity: 0.55 }), 0.85, 1.5, 1.28).rotation.y = 0;
     ADD(th, boxGeo(0.62, 1.15, 0.08), MAT(0x5a3f2e, { rough: 0.8 }), 0.85, 0.58, 1.28);
-    const ts = textPlane('찻집 TEA', { bg: 'rgba(120,70,40,0.92)', fg: '#fff2d4', h: 0.4, maxW: 1.8 }); ts.position.set(0, 2.18, 1.3); th.add(ts);
+    const ts = textPlane(signTxt('찻집 TEA', 'TEA HOUSE'), { bg: 'rgba(120,70,40,0.92)', fg: '#fff2d4', h: 0.4, maxW: 1.8 }); ts.position.set(0, 2.18, 1.3); th.add(ts);
     env.obbs.push({ x: -8.2, z: 4.6, hw: 1.5, hd: 1.25, rot: 0 });
     for (const q of [[-5.4, 5.4], [-5.4, 3.4]]) { const st = ADD(G, cylGeo(0.22, 0.26, 0.44, 10), MAT(0x8fd0e8, { rough: 0.6 }), q[0], 0.22, q[1]); env.colliders.push({ x: q[0], z: q[1], r: 0.26 }); }
   })();
@@ -20359,7 +20443,7 @@ function gbnBuildGamcheon(env, G, info) {
     SH(ADD(mw, boxGeo(0.4, 2.3, 3.4), MAT(0xf6efdc, { rough: 0.9 }), 0, 1.15, 0));
     const fish = [0xf07a62, 0xf6c94a, 0x3f8fd0, 0x6fd0a0, 0xd9607a, 0xf2a0d0];
     for (let i = 0; i < 6; i++) { const fz = -1.15 + i * 0.46; const b = ADD(mw, sphGeo(0.17, 8, 6), MAT(fish[i], { rough: 0.65 }), -0.24, 1.2 + (i % 2) * 0.42, fz); b.scale.set(0.5, 0.8, 1.5); ADD(mw, boxGeo(0.06, 0.05, 0.16), MAT(fish[i], { rough: 0.65 }), -0.26, 1.2 + (i % 2) * 0.42, fz + 0.24).rotation.y = 0.5; }
-    const gs = textPlane('감천문화마을 · GAMCHEON', { bg: 'rgba(60,40,50,0.92)', fg: '#ffe9c2', border: '#f2c04a', h: 0.38, maxW: 2.6 }); gs.position.set(-0.26, 2.52, 0); gs.rotation.y = -Math.PI / 2; mw.add(gs);
+    const gs = textPlane(signTxt('감천문화마을 · GAMCHEON', 'GAMCHEON VILLAGE'), { bg: 'rgba(60,40,50,0.92)', fg: '#ffe9c2', border: '#f2c04a', h: 0.38, maxW: 2.6 }); gs.position.set(-0.26, 2.52, 0); gs.rotation.y = -Math.PI / 2; mw.add(gs);
     env.obbs.push({ x: 8.9, z: 5.0, hw: 0.26, hd: 1.75, rot: 0 });
   })();
   // ---------- photo-spot frame ----------
@@ -21461,7 +21545,14 @@ function xrFinishAct(silent) {
       document.body.classList.toggle('salon-ui', active);
       document.body.classList.toggle('hair-peek', peek);
       // hide floating spot labels while styling so they never cover the character
-      if (GD.env && GD.env.spots) { const hide = active || peek; Object.keys(GD.env.spots).forEach(function (k) { const sp = GD.env.spots[k]; if (sp && sp.sprite && sp.sprite.visible === hide) sp.sprite.visible = !hide; }); }
+      if (GD.env && GD.env.spots) {
+        const hide = active || peek;
+        Object.keys(GD.env.spots).forEach(function (k) {
+          const sp = GD.env.spots[k]; if (!sp || !sp.sprite) return;
+          if (hide) { if (sp.sprite.visible) { sp._salonHid = true; sp.sprite.visible = false; } }
+          else if (sp._salonHid) { sp._salonHid = false; if (!(window.__PHOTO_CLEAN && window.__PHOTO_CLEAN.hidden()) && GD.mode !== 'breathe') sp.sprite.visible = true; }
+        });
+      }
       if (active && dom.toast) dom.toast.classList.remove('show');
       if (ui) {
         const h = curHair(); const sig = ui + '|' + GD.sheet + '|' + h.style + '|' + h.color + '|' + (GD.salonDrawer || '') + '|' + S.lang + '|' + (active ? ((S.hair || {}).style + (S.hair || {}).color) : '');
@@ -21795,19 +21886,15 @@ function healHideWorldLabels(hide, seat) {
       if (sp.ring) sp.ring.visible = false;
       if (sp.sprite) { sp.sprite.visible = false; if (sp.sprite.material) sp.sprite.material.visible = false; }
     });
-    // also fade out big floating landmark name-boards near the seat (vista framing only)
+    // also hide every floating text plane / name-board in the scene (Ashiyu, Sit & Breathe, vista)
     GD._healHiddenSigns = [];
-    if (seat && seat.shot === 'vista' && env.group && env.group.traverse) {
-      env.group.updateMatrixWorld(true);
-      const _v = new THREE.Vector3();
-      env.group.traverse(function (o) {
+    try {
+      scene.traverse(function (o) {
         if (!o.isMesh || !o.userData || !o.userData.isSign) return;
-        o.getWorldPosition(_v);
-        if (Math.hypot(_v.x - seat.x, _v.z - seat.z) < 6.5 && _v.y > 1.4) {
-          GD._healHiddenSigns.push({ m: o, vis: o.visible }); o.visible = false;
-        }
+        if (!o.visible) return;
+        GD._healHiddenSigns.push({ m: o, vis: o.visible }); o.visible = false;
       });
-    }
+    } catch (e) { }
   } else {
     if (GD._healHidden) {
       GD._healHidden.forEach(function (o) { try { if (o.sp.ring) o.sp.ring.visible = o.ringV; if (o.sp.sprite) { if (o.sp.sprite.material) o.sp.sprite.material.visible = o.matV; o.sp.sprite.visible = o.sprV; } } catch (e) { } });
@@ -22208,6 +22295,81 @@ function addHotelBalconyView(env, city) {
       }
     } catch (e) { console.warn(e); }
   };
+})();
+
+/* =====================================================================
+   photo_clean.js — hide floating 3D spot labels / rings / text planes
+   whenever the player is in a photo / snap mode (selfie, 4-cut, scenic
+   view, food stall & pocha eating, ride/feed act, café window sunset
+   snap, dining food snap, ferry, lake boat, Han River ramen, carnival
+   ride show) and restore them cleanly afterwards.
+   Ashiyu / Sit & Breathe is handled by healHideWorldLabels (breathe).
+   ===================================================================== */
+(function () {
+  const PHOTO_MODES = { selfie: 1, fourcut: 1, view: 1, stall: 1, act: 1, sunset: 1, ferry: 1, dine: 1 };
+  function photoModeActive() {
+    if (GD.mode && PHOTO_MODES[GD.mode]) return true;
+    if (GD.lakeRide || GD.hanEat || GD.rideShow) return true;
+    return false;
+  }
+  function hideList() {
+    if (GD._photoHidden) {
+      // keep them hidden even if some mode code touches a spot sprite
+      const rec0 = GD._photoHidden;
+      rec0.spots.forEach(function (o) { try { if (o.sp.ring) o.sp.ring.visible = false; if (o.sp.sprite) { o.sp.sprite.visible = false; if (o.sp.sprite.material) o.sp.sprite.material.visible = false; } } catch (e) { } });
+      rec0.signs.forEach(function (o) { try { o.m.visible = false; } catch (e) { } });
+      return;
+    }
+    const rec = { spots: [], signs: [] };
+    const envs = [];
+    if (GD.env) envs.push(GD.env);
+    if (GD.cityEnv && GD.cityEnv !== GD.env) envs.push(GD.cityEnv);
+    envs.forEach(function (env) {
+      if (!env || !env.spots) return;
+      Object.keys(env.spots).forEach(function (k) {
+        const sp = env.spots[k]; if (!sp) return;
+        rec.spots.push({ sp: sp, ringV: sp.ring ? sp.ring.visible : null, sprV: sp.sprite ? sp.sprite.visible : null, matV: (sp.sprite && sp.sprite.material) ? sp.sprite.material.visible : null });
+        if (sp.ring) sp.ring.visible = false;
+        if (sp.sprite) { sp.sprite.visible = false; if (sp.sprite.material) sp.sprite.material.visible = false; }
+      });
+    });
+    try {
+      scene.traverse(function (o) {
+        if (!o.isMesh || !o.userData || !o.userData.isSign) return;
+        if (!o.visible) return;
+        rec.signs.push({ m: o, vis: true }); o.visible = false;
+      });
+    } catch (e) { }
+    GD._photoHidden = rec;
+  }
+  function restoreList() {
+    const rec = GD._photoHidden; if (!rec) return;
+    rec.spots.forEach(function (o) { try { if (o.sp.ring) o.sp.ring.visible = o.ringV; if (o.sp.sprite) { if (o.sp.sprite.material) o.sp.sprite.material.visible = o.matV; o.sp.sprite.visible = o.sprV; } } catch (e) { } });
+    rec.signs.forEach(function (o) { try { o.m.visible = o.vis; } catch (e) { } });
+    GD._photoHidden = null;
+  }
+  function syncPhotoLabels() {
+    if (GD.mode === 'breathe') return; // handled by healHideWorldLabels
+    if (photoModeActive()) hideList(); else restoreList();
+  }
+  // per-frame sync (also makes labels disappear on the exact frame a mode starts)
+  const prevStep = step;
+  step = function (dt) {
+    prevStep(dt);
+    try { syncPhotoLabels(); } catch (e) { }
+  };
+  // failsafe: always hide during a single grabSceneCanvas capture
+  const prevGrab = typeof grabSceneCanvas === 'function' ? grabSceneCanvas : null;
+  if (prevGrab) {
+    grabSceneCanvas = function (a, b, c) {
+      const breathe = GD.mode === 'breathe';
+      try { if (!breathe) hideList(); } catch (e) { }
+      try { return prevGrab(a, b, c); }
+      finally { try { if (!breathe && !photoModeActive()) restoreList(); } catch (e) { } }
+    };
+  }
+  // when leaving a mode before the next frame, restore immediately on next tick too
+  window.__PHOTO_CLEAN = { active: photoModeActive, hidden: function () { return !!GD._photoHidden; }, sync: syncPhotoLabels };
 })();
 
 })();
