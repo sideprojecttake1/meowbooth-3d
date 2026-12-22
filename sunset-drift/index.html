@@ -8085,8 +8085,13 @@ function updateCamera(dt) {
   if (GD.mode === 'dine') { updateDineCamera(dt); return; }
   if (GD.mode === 'sunset' && GD.env && GD.env.terrace) {
     const t = GD.env.terrace; const k = 1 - Math.exp(-dt * 3.2);
+    // #33 free-look: drag anywhere on the view to pan/tilt from the window seat
+    const dx = t.lx - t.x, dy = t.ly - t.y, dz = t.lz - t.z; const R = Math.hypot(dx, dy, dz) || 1;
+    const yaw = Math.atan2(dx, dz) + (GD.sunYaw || 0); const pit = clamp(Math.atan2(dy, Math.hypot(dx, dz)) + (GD.sunPitch || 0), -0.55, 0.6);
+    const cp = Math.cos(pit);
+    const wx = t.x + Math.sin(yaw) * cp * R, wy = t.y + Math.sin(pit) * R, wz = t.z + Math.cos(yaw) * cp * R;
     GD.camVec.px = lerp(GD.camVec.px, t.x, k); GD.camVec.py = lerp(GD.camVec.py, t.y, k); GD.camVec.pz = lerp(GD.camVec.pz, t.z, k);
-    GD.camVec.lx = lerp(GD.camVec.lx, t.lx, k); GD.camVec.ly = lerp(GD.camVec.ly, t.ly, k); GD.camVec.lz = lerp(GD.camVec.lz, t.lz, k);
+    GD.camVec.lx = lerp(GD.camVec.lx, wx, k); GD.camVec.ly = lerp(GD.camVec.ly, wy, k); GD.camVec.lz = lerp(GD.camVec.lz, wz, k);
     camera.position.set(GD.camVec.px, GD.camVec.py, GD.camVec.pz); camera.lookAt(GD.camVec.lx, GD.camVec.ly, GD.camVec.lz);
     camera.fov = lerp(camera.fov, 52, k); camera.updateProjectionMatrix(); return;
   }
@@ -8496,6 +8501,26 @@ function bindInput() {
   if (dom.btnSunToggle) dom.btnSunToggle.addEventListener('click', function () { AU.init(); toggleSunUi(); });
   if (dom.btnSunFold) dom.btnSunFold.addEventListener('click', function () { AU.init(); toggleSunUi(); });
   if (dom.btnDineSnap) dom.btnDineSnap.addEventListener('click', function () { AU.init(); foodSnap(); });
+  // #33 drag free-look at the cafe window seat (ignores drags that start on buttons/sliders)
+  (function () {
+    const cv = renderer.domElement;
+    cv.addEventListener('pointerdown', function (e) {
+      if (GD.mode !== 'sunset' || GD.sunset == null) return;
+      if (e.target !== cv && e.target !== document.body) return;
+      GD.sunDrag = { id: e.pointerId, x: e.clientX, y: e.clientY, yaw: GD.sunYaw || 0, pit: GD.sunPitch || 0 };
+      try { cv.setPointerCapture(e.pointerId); } catch (er) { }
+    });
+    cv.addEventListener('pointermove', function (e) {
+      const dr = GD.sunDrag; if (!dr || e.pointerId !== dr.id || GD.mode !== 'sunset') return;
+      const dxp = e.clientX - dr.x, dyp = e.clientY - dr.y;
+      GD.sunYaw = clamp(dr.yaw - dxp * 0.0052, -1.25, 1.25);
+      GD.sunPitch = clamp(dr.pit + dyp * 0.0038, -0.42, 0.5);
+    });
+    const end = function (e) { if (GD.sunDrag && (!e || e.pointerId === GD.sunDrag.id)) GD.sunDrag = null; };
+    cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+    window.addEventListener('pointerup', end); window.addEventListener('pointercancel', end);
+  })();
+
   if (dom.btnSunMiniLeave) dom.btnSunMiniLeave.addEventListener('click', function () { AU.init(); endSunset(); });
   if (dom.btnFerryAgain) dom.btnFerryAgain.addEventListener('click', function () { AU.init(); restartFerry(); });
   if (dom.btnFerryBack) dom.btnFerryBack.addEventListener('click', function () { AU.init(); endFerry(); });
@@ -9192,7 +9217,7 @@ function startSunset() {
   const ord = S.cafeOrder[S.city]; if (!ord || ord.day !== today()) return;
   closeSheet(true);
   GD.mode = 'sunset';
-  GD.sunUiHidden = true; document.body.classList.add('sun-collapsed');
+  GD.sunUiHidden = true; document.body.classList.add('sun-collapsed'); GD.sunYaw = 0; GD.sunPitch = 0; GD.sunDrag = null;
   ensureSunVista();
   if (dom.btnSunToggle) dom.btnSunToggle.textContent = '☰ ' + T('sun_showUi');
   GD.sunset = { active: true, drink: ord.id, mood: -1, moodDone: false, auto: true, dragging: false, saveT: 0 };
@@ -10021,7 +10046,7 @@ function makeDebugApi() {
       cafeStreetAnims: (GD.env && GD.env.interior === 'cafe') ? GD.env.anims.length : 0, dineNpcs: (GD.env && GD.env.interior === 'dine') ? GD.env.npcs.map(function (n) { return n.def.id; }) : [], dineAnims: (GD.env && GD.env.interior === 'dine') ? GD.env.anims.length : 0,
       cafeOrder: S.cafeOrder[S.city] ? { id: S.cafeOrder[S.city].id, paid: !!S.cafeOrder[S.city].paid, picked: !!S.cafeOrder[S.city].picked, temp: S.cafeOrder[S.city].temp || null, milk: S.cafeOrder[S.city].milk || null } : null,
       cafeSeated: (GD.env && GD.env.cafeSeated) || 0,
-      swimsuit: !!(GD.player && GD.player.rig && GD.player.rig.swimOn), foodSnapBtn: !!(dom.btnDineSnap && !dom.btnDineSnap.hidden), foodSnapped: !!(GD.dine && GD.dine.foodSnapped), sandBuild: GD.sandBuild ? { mode: GD.sandBuild.mode || 'preset', preset: GD.sandBuild.preset || null, blocks: (GD.sandBuild.blocks || []).length } : null, destId: GD.dest ? GD.dest.id : null, lagoonDip: !!GD.lagDip,
+      swimsuit: !!(GD.player && GD.player.rig && GD.player.rig.swimOn), sunYaw: +(GD.sunYaw || 0).toFixed(3), sunPitch: +(GD.sunPitch || 0).toFixed(3), foodSnapBtn: !!(dom.btnDineSnap && !dom.btnDineSnap.hidden), foodSnapped: !!(GD.dine && GD.dine.foodSnapped), sandBuild: GD.sandBuild ? { mode: GD.sandBuild.mode || 'preset', preset: GD.sandBuild.preset || null, blocks: (GD.sandBuild.blocks || []).length } : null, destId: GD.dest ? GD.dest.id : null, lagoonDip: !!GD.lagDip,
       kiosk: GD.kiosk ? { id: GD.kiosk.id, temp: GD.kiosk.temp, milk: GD.kiosk.milk } : null, parkLandmarks: ((PARK_LANDMARKS[GD.city.id]) || []).map(function (x) { const sp = GD.env && GD.env.spots[x.key]; return { key: x.key, ko: x.ko, x: sp ? +sp.x.toFixed(2) : null, z: sp ? +sp.z.toFixed(2) : null, done: S.pkLand[x.key] === today() }; }), parkSpots: (GD.env && GD.env.spots) ? Object.keys(GD.env.spots) : [], parkZone: GD.place, parkRoute: (GD.parkWalk && GD.parkWalk.pts) ? GD.parkWalk.pts.length : 0, parkSeg: (GD.parkWalk && GD.parkWalk.seg) || 0, cafeSpots: (GD.env && GD.env.spots) ? Object.keys(GD.env.spots) : [], cafeNpcs: (GD.env && GD.env.npcs) ? GD.env.npcs.map(function (n) { return n.def.id; }) : [],
       skit: (function () { const ls = (GD.cityEnv && GD.cityEnv.skits) || []; const a = ls.find(function (s) { return s.t >= 0; }); return { count: ls.length, active: a ? a.id : null, t: a ? +a.t.toFixed(2) : 0, done: ls.filter(function (s) { return S.skitDay[s.id] === today(); }).map(function (s) { return s.id; }) }; })(),
       bubble: (!dom.bubble.hidden && GD.bubble.npc) ? { name: dom.bubbleName.textContent, line: dom.bubbleLine.textContent } : null,
@@ -10098,6 +10123,7 @@ function makeDebugApi() {
     teleportXY: function (x, z) { const p = GD.player; p.x = x; p.z = z; p.root.position.set(x, 0, z); GD.camVec.px = camera.position.x; GD.camVec.py = camera.position.y; GD.camVec.pz = camera.position.z; },
     clearCafeOrder: function () { delete S.cafeOrder[S.city]; if (GD.cafe) GD.cafe.phase = 'enter'; save(); },
     dippFeet: function () { if (GD.place === 'dest' && GD.dest && GD.dest.id === 'laguna') { lagDipSplash(GD.player.x, GD.player.z); } }, sandCastle: function (v) { sandPreset(v); }, sandBuildAt: function (x, z) { sandPlaceAt(x, z); },
+    sunLook: function (y, p) { GD.sunYaw = clamp(y || 0, -1.25, 1.25); GD.sunPitch = clamp(p || 0, -0.42, 0.5); },
     enterPark: enterParkMap,
     parkLandmark: parkLandmarkInteract, parkRouteFor: function () { return (GD.cityEnv ? parkRouteFor(GD.cityEnv) : []); },
     kioskOpen: function () { openSheet('cafeKiosk'); }, kioskSet: function (id, temp, milk) { GD.kiosk = { id: id, temp: temp || 'hot', milk: milk || 'oat' }; refreshSheet(); }, kioskPay: kioskPay, cafeOrderLabel: cafeOrderLabel,
@@ -11160,7 +11186,7 @@ function cafeWindowSeat() {
   if (env.spots.seat) { env.spots.seat.ring.visible = false; env.spots.seat.sprite.visible = false; }
   hideBubble();
   GD.mode = 'sunset';
-  GD.sunUiHidden = true; document.body.classList.add('sun-collapsed');
+  GD.sunUiHidden = true; document.body.classList.add('sun-collapsed'); GD.sunYaw = 0; GD.sunPitch = 0; GD.sunDrag = null;
   if (dom.btnSunToggle) dom.btnSunToggle.textContent = '☰ ' + T('sun_showUi');
   GD.sunset = { active: true, drink: ord.id, mood: -1, moodDone: false, auto: true, dragging: false, saveT: 0, inCafe: true };
   GD.skyT = clamp(GD.city.defaultSkyT * 0.62, 0.02, 0.28);
