@@ -4832,7 +4832,7 @@ function spawnNPC(def, env, G, city) {
    ===================================================================== */
 function buildStreetSkits(city, env, G) {
   const list = []; env.skits = list;
-  const L = function (ko, en) { if (city.id === 'tyo' || city.id === 'osa' || city.id === 'ny' || city.id === 'la' || city.id === 'chi') return en; return (S && S.lang === 'en') ? en : ko; };
+  const L = function (ko, en) { return (S && S.lang === 'en') ? en : ko; };
   const per = function (g, x, z, yaw) { g.position.set(x, 0, z); if (yaw != null) g.rotation.y = yaw; G.add(g); return g; };
   const P = function (look, x, z, yaw) { const m = makePerson(look); per(m.group, x, z, yaw); return m.group; };
   const CAT = function (coat, coat2, pattern, x, z, yaw) { const c = makeCat({ coat: coat, coat2: coat2, pattern: pattern || 'tabby', eye: 0x64b25a }); per(c.group, x, z, yaw); return c; };
@@ -5218,7 +5218,7 @@ function buildStreetSkits(city, env, G) {
 
 /* #27 — dialogue language rule per city: Tokyo/Osaka (and NY/LA/Chicago) NPCs never speak Korean;
    Seoul/Busan speak Korean (or English in EN locale). */
-function npcUseEn(cityId) { return cityId === 'tyo' || cityId === 'osa' || cityId === 'ny' || cityId === 'la' || cityId === 'chi'; }
+function npcUseEn(cityId) { return false; }
 function npcSay(cityId, ko, en) { return (npcUseEn(cityId) || (S && S.lang === 'en')) ? en : ko; }
 
 /* =====================================================================
@@ -8342,7 +8342,7 @@ function updateNPCs(dt) {
     if (n.waveT > 0) { n.waveT -= dt; if (n.waveT > 0 && !moving) { const ty = Math.atan2(p.x - n.x, p.z - n.z); let df = ty - n.yaw; while (df > Math.PI) df -= TAU; while (df < -Math.PI) df += TAU; n.yaw += df * Math.min(1, dt * 5); } }
     if (GD.mode === 'explore' && !GD.sheet && pd < 2.5 && n.waveT <= 0 && GD.time > (n.cool || 0)) {
       n.waveT = 1.6; n.cool = GD.time + 14; n.lineIdx = (n.lineIdx + 1) % n.def.lines.length;
-      const line = n.def.lines[n.lineIdx]; const _cid = (env && env.cityId) || S.city; const _en = S.lang === 'en' || (typeof npcUseEn === 'function' && npcUseEn(_cid)); const nm = _en ? n.def.en : n.def.ko;
+      const line = n.def.lines[n.lineIdx]; const _cid = (env && env.cityId) || S.city; const _en = S.lang === 'en'; const nm = _en ? n.def.en : n.def.ko;
       showBubble(nm, (_en ? line.en : line.ko), { x: n.x, y: 2.15, z: n.z });
       AU.sfx('hello');
       if (S.npcDay[n.def.id] !== today()) { S.npcDay[n.def.id] = today(); addChill(1); }
