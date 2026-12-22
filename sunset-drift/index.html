@@ -9416,6 +9416,7 @@ function makeDebugApi() {
     ensureSunVista: ensureSunVista, toggleSunUi: toggleSunUi,
     enterCafe: enterCafeInterior, cafeCounterInteract: cafeCounterInteract, cafePickup: cafePickup, cafeWindowSeat: cafeWindowSeat, cafeForceReady: function () { if (GD.cafe && GD.cafe.phase === 'brewing') { GD.cafe.brewT = 0.01; } },
     teleportXY: function (x, z) { const p = GD.player; p.x = x; p.z = z; p.root.position.set(x, 0, z); GD.camVec.px = camera.position.x; GD.camVec.py = camera.position.y; GD.camVec.pz = camera.position.z; },
+    clearCafeOrder: function () { delete S.cafeOrder[S.city]; if (GD.cafe) GD.cafe.phase = 'enter'; save(); },
     skitList: function () { return ((GD.cityEnv && GD.cityEnv.skits) || []).map(function (s) { return { id: s.id, x: +s.x.toFixed(2), z: +s.z.toFixed(2), title: s.title.ko, dur: s.dur, done: S.skitDay[s.id] === today() }; }); },
     playSkit: function (id) { const s = ((GD.cityEnv && GD.cityEnv.skits) || []).find(function (q) { return q.id === id; }); if (!s) return false; if (s.t >= 0) return false; s.t = 0; s.li = 0; S.skitDay[s.id] = today(); if (s.hint) s.hint.visible = false; save(); return true; },
     skitSkip: function () { const s = ((GD.cityEnv && GD.cityEnv.skits) || []).find(function (q) { return q.t >= 0; }); if (!s) return false; s.t = s.dur - 0.25; return true; },
