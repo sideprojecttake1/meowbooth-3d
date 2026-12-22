@@ -394,6 +394,12 @@ body.sheet-closet #sheetWrap { background: linear-gradient(180deg, rgba(18,8,18,
 .kioskChip.on { background: linear-gradient(180deg, #ffd88a, #f2b457); border-color: #c98a3a; color: #3a2416; box-shadow: 0 3px 10px rgba(201,138,58,0.35); }
 .kioskPick.on { outline: 2px solid #e8a04a; }
 
+/* #28 — Sunset Terrace controls fold into tiny right-side icons by default */
+.sunFold { display: none; pointer-events: auto; position: absolute; right: 10px; width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255,220,170,0.45); background: rgba(34,20,30,0.62); color: #ffedc8; font-size: 19px; line-height: 1; align-items: center; justify-content: center; padding: 0; cursor: pointer; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 6px 18px rgba(10,4,12,0.35); }
+#btnSunFold { top: 62px; }
+#btnSunMiniLeave { top: 114px; font-size: 16px; }
+body.sun-collapsed #sunsetHud .sunFold { display: flex; }
+
 </style>
 </head>
 <body>
@@ -430,6 +436,8 @@ body.sheet-closet #sheetWrap { background: linear-gradient(180deg, rgba(18,8,18,
   <div id="toast"></div>
 
   <div id="sunsetHud" hidden>
+    <button id="btnSunFold" class="sunFold" type="button">🌇</button>
+    <button id="btnSunMiniLeave" class="sunFold leave" type="button">🚪</button>
     <button id="btnSunToggle" type="button" aria-label="Toggle sunset UI">▾</button>
     <div class="sunTop" id="sunTop">
       <div class="sunKicker" id="sunTitle">노을 테라스</div>
@@ -535,7 +543,7 @@ body.sheet-closet #sheetWrap { background: linear-gradient(180deg, rgba(18,8,18,
     <div class="dinePanel">
       <div class="dineBar"><div id="dineFill"></div></div>
       <div class="dineMsg" id="dineMsg"></div>
-      <div class="dineBtns"><button id="btnDineSkip" class="btn ghost sm" type="button"></button></div>
+      <div class="dineBtns"><button id="btnDineSnap" class="btn sm" type="button" hidden></button><button id="btnDineSkip" class="btn ghost sm" type="button"></button></div>
     </div>
   </div>
 
@@ -1373,6 +1381,7 @@ const I18N = {
     cafe_windowHint: '창밖으로 도시의 거리와 노을이 흘러요. 슬라이더로 해 질 녘을 바꿔 보세요.',
     kiosk_title: '메뉴 키오스크', kiosk_sub: '화면을 눌러 음료를 고르고, 온도와 우유를 골라 주문하세요', kiosk_pick: '메뉴 선택', kiosk_temp: '온도', kiosk_hot: '🔥 HOT', kiosk_iced: '🧊 ICED', kiosk_milk: '우유', kiosk_milk_oat: '오트밀크', kiosk_milk_2: '2% 우유', kiosk_milk_soy: '두유', kiosk_pay: '결제하고 주문', kiosk_ordered: '{name} 주문 완료! 카운터에서 픽업하세요', kiosk_pickFirst: '메뉴를 먼저 선택해 주세요', kiosk_bakery: '베이커리 메뉴는 온도·우유 선택 없이 바로 주문해요', kiosk_atKiosk: '키오스크에서 주문하기',
     sun_savedShort: '✓ 저장됨 · +12',
+    dine_snap: '음식 사진 찍기',
     cafe_opt_hot: 'HOT', cafe_opt_iced: 'ICED', cafe_opt_oat: '오트밀크', cafe_opt_2: '2% 우유', cafe_opt_soy: '두유', cafe_pickupSpot: '카운터 픽업대', cafe_counterPickupLabel: '픽업 카운터에서 받기'
   },
   en: {
@@ -1474,6 +1483,7 @@ const I18N = {
     cafe_windowHint: 'City streets and the sunset drift past the window. Drag the slider to change the dusk.',
     kiosk_title: 'Menu Kiosk', kiosk_sub: 'Tap the screen to pick a drink, choose Hot / Iced and milk, then pay', kiosk_pick: 'Pick a menu item', kiosk_temp: 'Temperature', kiosk_hot: '🔥 HOT', kiosk_iced: '🧊 ICED', kiosk_milk: 'Milk', kiosk_milk_oat: 'Oat milk', kiosk_milk_2: '2% milk', kiosk_milk_soy: 'Soy milk', kiosk_pay: 'Pay & order', kiosk_ordered: '{name} ordered! Pick it up at the counter', kiosk_pickFirst: 'Pick a menu item first', kiosk_bakery: 'Bakery items have no temperature or milk options', kiosk_atKiosk: 'Order at the kiosk',
     sun_savedShort: '✓ Saved · +12',
+    dine_snap: 'Snap food photo',
     cafe_opt_hot: 'HOT', cafe_opt_iced: 'ICED', cafe_opt_oat: 'Oat milk', cafe_opt_2: '2% milk', cafe_opt_soy: 'Soy milk', cafe_pickupSpot: 'Counter pickup tray', cafe_counterPickupLabel: 'Pick up at the pickup counter'
   }
 };
@@ -4822,7 +4832,7 @@ function spawnNPC(def, env, G, city) {
    ===================================================================== */
 function buildStreetSkits(city, env, G) {
   const list = []; env.skits = list;
-  const L = function (ko, en) { return (S && S.lang === 'en') ? en : ko; };
+  const L = function (ko, en) { if (city.id === 'tyo' || city.id === 'osa' || city.id === 'ny' || city.id === 'la' || city.id === 'chi') return en; return (S && S.lang === 'en') ? en : ko; };
   const per = function (g, x, z, yaw) { g.position.set(x, 0, z); if (yaw != null) g.rotation.y = yaw; G.add(g); return g; };
   const P = function (look, x, z, yaw) { const m = makePerson(look); per(m.group, x, z, yaw); return m.group; };
   const CAT = function (coat, coat2, pattern, x, z, yaw) { const c = makeCat({ coat: coat, coat2: coat2, pattern: pattern || 'tabby', eye: 0x64b25a }); per(c.group, x, z, yaw); return c; };
@@ -5204,6 +5214,12 @@ function buildStreetSkits(city, env, G) {
     }
   });
 }
+
+
+/* #27 — dialogue language rule per city: Tokyo/Osaka (and NY/LA/Chicago) NPCs never speak Korean;
+   Seoul/Busan speak Korean (or English in EN locale). */
+function npcUseEn(cityId) { return cityId === 'tyo' || cityId === 'osa' || cityId === 'ny' || cityId === 'la' || cityId === 'chi'; }
+function npcSay(cityId, ko, en) { return (npcUseEn(cityId) || (S && S.lang === 'en')) ? en : ko; }
 
 /* =====================================================================
    rides.js — transit cutscenes (subway / L / Yamanote / metro / beach
@@ -7085,7 +7101,7 @@ function buildDiningEnv(city, world) {
     env.anims.push(function (dt, time) {
       diners.forEach(function (d) {
         d.m.group.rotation.z = Math.sin(time * 1.5 + d.ph) * 0.035; d.m.group.position.y = -0.3 + Math.abs(Math.sin(time * 1.8 + d.ph)) * 0.025;
-        if (GD.place === 'dine' && GD.mode === 'explore' && GD.bubble.t <= 0 && Math.hypot(GD.player.x - d.x, GD.player.z - d.z) < 3.2 && Math.sin(time * 0.5 + d.ph) > 0.995) showBubble(NAMES[1] || NAMES[0], S.lang === 'ko' ? '이 집 진짜 맛있어! 다음에 또 오자.' : 'This place is delicious! Let us come again.', { x: d.x, y: 1.2, z: d.z });
+        if (GD.place === 'dine' && GD.mode === 'explore' && GD.bubble.t <= 0 && Math.hypot(GD.player.x - d.x, GD.player.z - d.z) < 3.2 && Math.sin(time * 0.5 + d.ph) > 0.995) showBubble(NAMES[1] || NAMES[0], npcSay(id, '이 집 진짜 맛있어! 다음에 또 오자.', 'This place is delicious! Let us come again.'), { x: d.x, y: 1.2, z: d.z });
       });
     });
   })();
@@ -7101,6 +7117,7 @@ function buildDiningEnv(city, world) {
   addDestSpot(env, G, { key: 'table', x: 0, z: 0.9, icon: '🍽️', ko: T('dine_table'), en: T('dine_table'), kind: 'table', hex: 0xffc06a });
   addDestSpot(env, G, { key: 'exit', x: 0, z: 4.6, icon: '🚪', ko: T('dine_exit'), en: T('dine_exit'), kind: 'exit', hex: 0xf6a6c8 });
   env.rest = { host: host, hostX: host.x, hostZ: host.z, hostYaw: host.yaw, seatX: 0, seatZ: 0.22, seatYaw: Math.PI, tableX: 0, tableZ: -1.35, hostTableX: 1.5, hostTableZ: -0.6, amb: TH.amb, sfx: TH.sfx };
+  scaleInteriorEnv(env, 1.3);
   return env;
 }
 
@@ -7148,6 +7165,7 @@ function buildRestroomEnv(city, world) {
   addDestSpot(env, G, { key: 'mirror', x: 0, z: -0.9, icon: '🪞', ko: T('wc_mirror'), en: T('wc_mirror'), kind: 'mirror', hex: 0xf6a6c8 });
   addDestSpot(env, G, { key: 'sink', x: -1.5, z: -0.6, icon: '💧', ko: T('wc_sink'), en: T('wc_sink'), kind: 'sink', hex: 0x8fd8ff });
   addDestSpot(env, G, { key: 'exit', x: 0, z: 2.2, icon: '🚪', ko: T('wc_exit'), en: T('wc_exit'), kind: 'exit', hex: 0xf6a6c8 });
+  scaleInteriorEnv(env, 1.75);
   return env;
 }
 
@@ -7559,7 +7577,7 @@ function buildCafeEnv(city, world) {
       sel: [['대학생 지민', 'Jimin the Student', { hair: 0x1c1614, top: 0xd9607a, bottom: 0x3f6a8a, hat: null, bag: 0xf6ecd8 }, '한옥 카페에서 라떼라니, 너무 좋아…'], ['작가 수연', 'Suyeon the Writer', { hair: 0x4a2f24, top: 0xf6efdc, bottom: 0x5a4a52, hat: null, bag: 0x8a5a3a }, '아이스 라떼 한 잔 주세요!']],
       pus: [['서퍼 민준', 'Minjun the Surfer', { hair: 0x2a1c18, top: 0x2f9fd0, bottom: 0xf6ecd8, hat: null, bag: null }, '바다 보고 마시는 커피는 꿀맛이야~'], ['여행객 소라', 'Sora the Traveler', { hair: 0x6e4526, top: 0xf2c04a, bottom: 0x2f6f8a, hat: 0xf6ecd8, bag: 0xf27a5a }, '콜드브루 아이스로 주세요!']]
     }[id] || [];
-    const L2 = function (ko, en) { return (S && S.lang === 'en') ? en : ko; };
+    const L2 = function (ko, en) { return npcSay(id, ko, en); };
     const seats = [[-2.1, -3.32, 0], [0.55, -3.32, 0.15]];   // window-bench customers
     const chats = [];
     AMB.slice(0, 2).forEach(function (a, i) {
@@ -7568,7 +7586,8 @@ function buildCafeEnv(city, world) {
       // a cup on the window table in front of them
       const cup = makeCafeCup(); cup.position.set(st2[0] + 0.1, 0.745, st2[1] + 0.5); G.add(cup);
       // chair they are sitting on (against the bench inside)
-      chats.push({ m: m, name: L2(a[0], a[1]), line: a[3], x: st2[0], z: st2[1], t: 0, ph: i * 1.7 });
+      const AMB_EN = { ny: ['The window seat here is simply the best…', 'One iced americano, please!'], la: ['Waves and a latte — that is LA.', 'An iced lavender latte, please!'], chi: ['Caffeine before my presentation…', 'One warm mocha, please!'], tyo: ['すみません、窓際の席が最高…', 'アイス抹茶ラテをお願いします!'], osa: ['ここからの景色、最高やな〜', '温かいチャイを一つ!'], sel: ['This café is lovely.', 'One iced latte, please!'], pus: ['Sea view and coffee, perfect.', 'One cold brew, please!'] }[id] || ['Lovely café!', 'One latte, please!'];
+      chats.push({ m: m, name: L2(a[0], a[1]), line: a[3], lineEn: AMB_EN[i], x: st2[0], z: st2[1], t: 0, ph: i * 1.7 });
     });
     // one customer ordering at the counter (standing)
     const ordDef = { id: 'cust_order_' + id, ko: AMB[1][0], en: AMB[1][1], role: 'local', look: Object.assign({ skin: 0xf6d7bd, scale: 0.98 }, AMB[1][2]), stand: [2.45, 1.55, 100], lines: [{ ko: AMB[1][3], en: 'One iced oat latte, please!' }, { ko: '바리스타님, 오늘 라떼 향 진짜 좋네요!', en: 'Barista, the latte smells amazing today!' }] };
@@ -7580,7 +7599,7 @@ function buildCafeEnv(city, world) {
     env.anims.push(function (dt, time) {
       chats.forEach(function (c) {
         c.m.group.rotation.z = Math.sin(time * 1.4 + c.ph) * 0.03; c.m.group.position.y = 0.47 - 0.78 + Math.sin(time * 2 + c.ph) * 0.008;
-        c.t -= dt; if (c.t <= 0) { c.t = 9 + (c.ph * 3 % 5); if (GD.place === 'cafe' && GD.mode === 'explore' && GD.bubble.t <= 0 && Math.hypot(GD.player.x - c.x, GD.player.z - c.z) < 4.5) showBubble(c.name, c.line, { x: c.x, y: 1.15, z: c.z }); }
+        c.t -= dt; if (c.t <= 0) { c.t = 9 + (c.ph * 3 % 5); if (GD.place === 'cafe' && GD.mode === 'explore' && GD.bubble.t <= 0 && Math.hypot(GD.player.x - c.x, GD.player.z - c.z) < 4.5) showBubble(c.name, npcSay(id, c.line, c.lineEn), { x: c.x, y: 1.15, z: c.z }); }
       });
     });
   })();
@@ -7590,13 +7609,34 @@ function buildCafeEnv(city, world) {
   // ---- live street outside the window ----
   buildCafeStreet(city, TH, env, G);
   buildCafeHero(city, TH, env, G);
+  scaleInteriorEnv(env, 1.45);
   return env;
 }
-function makeCafeCup(icon) {
-  const g = new THREE.Group();
-  SH(ADD(g, cylGeo(0.055, 0.042, 0.14, 12), MAT(0xf6f2e8, { rough: 0.35 }), 0, 0.07, 0));
-  ADD(g, cylGeo(0.046, 0.046, 0.02, 12), MAT(0x6a3a22, { rough: 0.5 }), 0, 0.13, 0);
-  ADD(g, cylGeo(0.058, 0.058, 0.06, 12, 1, true), MAT(0xd98a4a, { rough: 0.7 }), 0, 0.07, 0);
+function makeCafeCup(opt) {
+  const g = new THREE.Group(); opt = opt || {};
+  const d = (opt.id && GD.city && GD.city.cafe && GD.city.cafe.drinks) ? GD.city.cafe.drinks.find(function (x) { return x.id === opt.id; }) : null;
+  const nm = d ? ((d.ko || '') + ' ' + (d.en || '')).toLowerCase() : '';
+  if (opt.id && d && typeof cafeIsDrink === 'function' && !cafeIsDrink(d)) {
+    // pastry: croissant on a small plate
+    SH(ADD(g, cylGeo(0.14, 0.11, 0.025, 14), MAT(0xf6f2e8, { rough: 0.4 }), 0, 0.015, 0));
+    const cr = SH(ADD(g, new THREE.TorusGeometry(0.07, 0.045, 6, 12, Math.PI * 1.25), MAT(0xd9a05a, { rough: 0.65 }), 0, 0.075, 0)); cr.rotation.x = Math.PI / 2; cr.rotation.z = 0.4;
+    const gl = makeGlow(0xfff2e0, 0.5, 0.22); gl.position.set(0, 0.2, 0); g.add(gl);
+    return g;
+  }
+  let liq = /말차|matcha/.test(nm) ? 0x8fb46a : /모카|mocha|초코|choc/.test(nm) ? 0x6a4632 : /차이|chai/.test(nm) ? 0xc98a5a : /에이드|ade|오렌지|orange/.test(nm) ? 0xf2a04a : /베리|berry/.test(nm) ? 0xd9607a : /차|tea/.test(nm) ? 0xb85a32 : 0x8a5a36;
+  if (opt.milk) { const mm = opt.milk === 'oat' ? 0xe0c9a2 : opt.milk === 'soy' ? 0xefe3c8 : 0xf6f2ea; const c = new THREE.Color(liq).lerp(new THREE.Color(mm), 0.42); liq = c.getHex(); }
+  const iced = opt.temp === 'iced';
+  if (iced) {
+    SH(ADD(g, cylGeo(0.072, 0.058, 0.2, 14), MAT(0xd8eef4, { rough: 0.15, transparent: true, opacity: 0.45 }), 0, 0.11, 0));
+    ADD(g, cylGeo(0.062, 0.055, 0.15, 14), MAT(liq, { rough: 0.4 }), 0, 0.095, 0);
+    for (let i = 0; i < 3; i++) { const ice = ADD(g, boxGeo(0.045, 0.045, 0.045), MAT(0xe8f8ff, { rough: 0.2, transparent: true, opacity: 0.7 }), -0.02 + (i % 2) * 0.04, 0.155 + i * 0.015, 0.01); ice.rotation.y = i; }
+    SH(ADD(g, cylGeo(0.01, 0.01, 0.27, 5), MAT(0xd9607a, { rough: 0.5 }), 0.035, 0.28, 0)).rotation.z = -0.2;
+  } else {
+    SH(ADD(g, cylGeo(0.062, 0.05, 0.13, 14), MAT(0xf6f2e8, { rough: 0.35 }), 0, 0.065, 0));
+    ADD(g, cylGeo(0.055, 0.055, 0.02, 14), MAT(liq, { rough: 0.5 }), 0, 0.125, 0);
+    const hd = ADD(g, new THREE.TorusGeometry(0.036, 0.011, 6, 12), MAT(0xf6f2e8, { rough: 0.35 }), 0.072, 0.075, 0); hd.rotation.y = Math.PI / 2;
+    SH(ADD(g, cylGeo(0.06, 0.072, 0.018, 14), MAT(0xf6f2e8, { rough: 0.35 }), 0, 0.009, 0));
+  }
   const gl = makeGlow(0xfff2e0, 0.5, 0.22); gl.position.set(0, 0.24, 0); g.add(gl);
   return g;
 }
@@ -7713,6 +7753,21 @@ function buildCafeHero(city, TH, env, G) {
       gulls.forEach(function (q, i) { const a = time * 0.5 + q.ph; q.g.position.set(-2 + Math.cos(a) * q.r, q.h + Math.sin(time * 1.4 + i) * 0.4, -9 + Math.sin(a) * q.r * 0.6); q.g.rotation.y = -a + Math.PI / 2; q.g.rotation.z = Math.sin(time * 5 + i) * 0.25; });
     });
   }
+}
+
+
+/* #29 — enlarge restaurant / cafe / restroom interiors (2x-ish roomy floorplan, no overlapping rings) */
+function scaleInteriorEnv(env, k) {
+  const G = env.group; G.scale.multiplyScalar(k);
+  if (env.bounds) { env.bounds.minX *= k; env.bounds.maxX *= k; env.bounds.minZ *= k; env.bounds.maxZ *= k; }
+  Object.keys(env.spots || {}).forEach(function (key) { const sp = env.spots[key]; sp.x *= k; sp.z *= k; sp.ring.position.set(sp.x, 0, sp.z); sp.sprite.position.set(sp.x, sp.sprite.position.y * k, sp.z); });
+  (env.colliders || []).forEach(function (c) { c.x *= k; c.z *= k; c.r = (c.r || 0.4) * k; if (c.h) c.h *= k; });
+  (env.obbs || []).forEach(function (o) { o.x *= k; o.z *= k; o.hw *= k; o.hd *= k; });
+  (env.npcs || []).forEach(function (n) { n.x *= k; n.z *= k; n.tx *= k; n.tz *= k; if (n.path) n.path = n.path.map(function (p) { return [p[0] * k, p[1] * k]; }); if (n.def && n.def.stand) n.def.stand = [n.def.stand[0] * k, n.def.stand[1] * k, n.def.stand[2]]; });
+  if (env.cafeRest) { env.cafeRest.seatX *= k; env.cafeRest.seatZ *= k; if (env.cafeRest.hostX != null) { env.cafeRest.hostX *= k; env.cafeRest.hostZ *= k; } }
+  if (env.rest) { env.rest.seatX *= k; env.rest.seatZ *= k; env.rest.tableX *= k; env.rest.tableZ *= k; env.rest.hostTableX *= k; env.rest.hostTableZ *= k; }
+  if (env.terrace) { env.terrace.x *= k; env.terrace.y *= k; env.terrace.z *= k; env.terrace.lx *= k; env.terrace.ly *= k; env.terrace.lz *= k; }
+  env.scale = k;
 }
 
 /* =====================================================================
@@ -8242,8 +8297,8 @@ function updateNPCs(dt) {
     if (n.waveT > 0) { n.waveT -= dt; if (n.waveT > 0 && !moving) { const ty = Math.atan2(p.x - n.x, p.z - n.z); let df = ty - n.yaw; while (df > Math.PI) df -= TAU; while (df < -Math.PI) df += TAU; n.yaw += df * Math.min(1, dt * 5); } }
     if (GD.mode === 'explore' && !GD.sheet && pd < 2.5 && n.waveT <= 0 && GD.time > (n.cool || 0)) {
       n.waveT = 1.6; n.cool = GD.time + 14; n.lineIdx = (n.lineIdx + 1) % n.def.lines.length;
-      const line = n.def.lines[n.lineIdx]; const nm = S.lang === 'ko' ? n.def.ko : n.def.en;
-      showBubble(nm, S.lang === 'ko' ? line.ko : line.en, { x: n.x, y: 2.15, z: n.z });
+      const line = n.def.lines[n.lineIdx]; const _cid = (env && env.cityId) || S.city; const _en = S.lang === 'en' || (typeof npcUseEn === 'function' && npcUseEn(_cid)); const nm = _en ? n.def.en : n.def.ko;
+      showBubble(nm, (_en ? line.en : line.ko), { x: n.x, y: 2.15, z: n.z });
       AU.sfx('hello');
       if (S.npcDay[n.def.id] !== today()) { S.npcDay[n.def.id] = today(); addChill(1); }
     }
@@ -8394,6 +8449,9 @@ function bindInput() {
   if (dom.btnSelfieAgain) dom.btnSelfieAgain.addEventListener('click', function () { AU.init(); selfieAgain(); });
   if (dom.btnSelfieDone) dom.btnSelfieDone.addEventListener('click', function () { AU.init(); endSelfie(); });
   if (dom.btnSunToggle) dom.btnSunToggle.addEventListener('click', function () { AU.init(); toggleSunUi(); });
+  if (dom.btnSunFold) dom.btnSunFold.addEventListener('click', function () { AU.init(); toggleSunUi(); });
+  if (dom.btnDineSnap) dom.btnDineSnap.addEventListener('click', function () { AU.init(); foodSnap(); });
+  if (dom.btnSunMiniLeave) dom.btnSunMiniLeave.addEventListener('click', function () { AU.init(); endSunset(); });
   if (dom.btnFerryAgain) dom.btnFerryAgain.addEventListener('click', function () { AU.init(); restartFerry(); });
   if (dom.btnFerryBack) dom.btnFerryBack.addEventListener('click', function () { AU.init(); endFerry(); });
   if (dom.btnDineSkip) dom.btnDineSkip.addEventListener('click', function () { AU.init(); dineSkip(); });
@@ -8621,7 +8679,7 @@ function boot() {
   buildItemIndex();
   const ids = ['gl', 'camZone', 'bubble', 'bubbleName', 'bubbleLine', 'hud', 'btnCity', 'cityEmoji', 'cityName', 'citySub', 'btnPov', 'btnMute', 'btnMenu', 'coinVal', 'energyVal', 'chillVal', 'lvlName', 'lvlFill', 'toast', 'joyZone', 'joyBase', 'joyKnob', 'btnInteract', 'interactIcon', 'interactLabel', 'btnJump', 'sunsetHud', 'sunTitle', 'sunPhase', 'sunDrinkTag', 'sunHint', 'sunSlider', 'sunScaleA', 'sunScaleB', 'sunMoodPanel', 'sunMoodTitle', 'moodL0', 'moodL1', 'moodL2', 'btnSunJournal', 'btnSunLeave', 'surfHud', 'surfTimeFill', 'surfScore', 'surfBest', 'surfMsg', 'surfResult', 'surfResultTitle', 'surfResultScore', 'surfResultCoins', 'surfResultChill', 'btnSurfAgain', 'btnSurfBack', 'fireHud', 'fireTitle', 'fireSub', 'fireRoastFill', 'fireMsg', 'btnFireGuitar', 'btnFireLeave', 'rideOverlay', 'rideBannerBadge', 'rideBannerTitle', 'rideBannerSub', 'btnRideSkip', 'rideCaption', 'rideCapTag', 'rideCapTitle', 'rideCapText', 'rideDots', 'rideArrive', 'rideArriveTitle', 'rideArriveDest', 'rideArriveFlavor', 'btnRideAgain', 'btnRideBack', 'sheetWrap', 'sheet', 'sheetTitle', 'sheetSub', 'sheetClose', 'sheetBody', 'intro', 'introKicker', 'introTitle', 'introSub', 'introTag', 'introFeats', 'introPlay', 'introHint', 'introLang', 'fade'];
   ids.forEach(function (id) { dom[id] = $(id); });
-  ['btnSelfie', 'btnSunToggle', 'sunView', 'sunTop', 'sunPanel', 'ferryHud', 'ferryTimeFill', 'ferryScore', 'ferryBest', 'ferryMsg', 'ferryResult', 'ferryResultTitle', 'ferryResultScore', 'ferryResultCoins', 'ferryResultChill', 'btnFerryAgain', 'btnFerryBack', 'selfieHud', 'selfieFrame', 'selfieCaption', 'selfieFlash', 'btnSelfieShoot', 'selfieShootLabel', 'btnSelfiePose', 'btnSelfieFrameSel', 'btnSelfieClose', 'selfiePreview', 'selfiePreviewImg', 'selfiePreviewCap', 'btnSelfieAgain', 'btnSelfieDone', 'dineHud', 'dineKicker', 'dineTitle', 'dineFill', 'dineMsg', 'btnDineSkip', 'sheetCoins', 'parkHud', 'parkKicker', 'parkTitle', 'parkFill', 'parkMsg', 'btnParkAuto', 'btnParkStop'].forEach(function (id) { dom[id] = $(id); });
+  ['btnSelfie', 'btnSunToggle', 'btnSunFold', 'btnSunMiniLeave', 'btnDineSnap', 'sunView', 'sunTop', 'sunPanel', 'ferryHud', 'ferryTimeFill', 'ferryScore', 'ferryBest', 'ferryMsg', 'ferryResult', 'ferryResultTitle', 'ferryResultScore', 'ferryResultCoins', 'ferryResultChill', 'btnFerryAgain', 'btnFerryBack', 'selfieHud', 'selfieFrame', 'selfieCaption', 'selfieFlash', 'btnSelfieShoot', 'selfieShootLabel', 'btnSelfiePose', 'btnSelfieFrameSel', 'btnSelfieClose', 'selfiePreview', 'selfiePreviewImg', 'selfiePreviewCap', 'btnSelfieAgain', 'btnSelfieDone', 'dineHud', 'dineKicker', 'dineTitle', 'dineFill', 'dineMsg', 'btnDineSkip', 'sheetCoins', 'parkHud', 'parkKicker', 'parkTitle', 'parkFill', 'parkMsg', 'btnParkAuto', 'btnParkStop'].forEach(function (id) { dom[id] = $(id); });
   loadState();
   initEngine($('gl'));
   worldRef = { scene: scene };
@@ -9089,9 +9147,9 @@ function startSunset() {
   const ord = S.cafeOrder[S.city]; if (!ord || ord.day !== today()) return;
   closeSheet(true);
   GD.mode = 'sunset';
-  GD.sunUiHidden = false; document.body.classList.remove('sun-collapsed');
+  GD.sunUiHidden = true; document.body.classList.add('sun-collapsed');
   ensureSunVista();
-  if (dom.btnSunToggle) dom.btnSunToggle.textContent = '▾';
+  if (dom.btnSunToggle) dom.btnSunToggle.textContent = '☰ ' + T('sun_showUi');
   GD.sunset = { active: true, drink: ord.id, mood: -1, moodDone: false, auto: true, dragging: false, saveT: 0 };
   GD.skyT = clamp(GD.city.defaultSkyT * 0.6, 0.02, 0.26);
   const t = GD.env.terrace;
@@ -9918,7 +9976,7 @@ function makeDebugApi() {
       cafeStreetAnims: (GD.env && GD.env.interior === 'cafe') ? GD.env.anims.length : 0, dineNpcs: (GD.env && GD.env.interior === 'dine') ? GD.env.npcs.map(function (n) { return n.def.id; }) : [], dineAnims: (GD.env && GD.env.interior === 'dine') ? GD.env.anims.length : 0,
       cafeOrder: S.cafeOrder[S.city] ? { id: S.cafeOrder[S.city].id, paid: !!S.cafeOrder[S.city].paid, picked: !!S.cafeOrder[S.city].picked, temp: S.cafeOrder[S.city].temp || null, milk: S.cafeOrder[S.city].milk || null } : null,
       cafeSeated: (GD.env && GD.env.cafeSeated) || 0,
-      swimsuit: !!(GD.player && GD.player.rig && GD.player.rig.swimOn), sandBuild: GD.sandBuild ? { mode: GD.sandBuild.mode || 'preset', preset: GD.sandBuild.preset || null, blocks: (GD.sandBuild.blocks || []).length } : null, destId: GD.dest ? GD.dest.id : null, lagoonDip: !!GD.lagDip,
+      swimsuit: !!(GD.player && GD.player.rig && GD.player.rig.swimOn), foodSnapBtn: !!(dom.btnDineSnap && !dom.btnDineSnap.hidden), foodSnapped: !!(GD.dine && GD.dine.foodSnapped), sandBuild: GD.sandBuild ? { mode: GD.sandBuild.mode || 'preset', preset: GD.sandBuild.preset || null, blocks: (GD.sandBuild.blocks || []).length } : null, destId: GD.dest ? GD.dest.id : null, lagoonDip: !!GD.lagDip,
       kiosk: GD.kiosk ? { id: GD.kiosk.id, temp: GD.kiosk.temp, milk: GD.kiosk.milk } : null, parkLandmarks: ((PARK_LANDMARKS[GD.city.id]) || []).map(function (x) { const sp = GD.env && GD.env.spots[x.key]; return { key: x.key, ko: x.ko, x: sp ? +sp.x.toFixed(2) : null, z: sp ? +sp.z.toFixed(2) : null, done: S.pkLand[x.key] === today() }; }), parkSpots: (GD.env && GD.env.spots) ? Object.keys(GD.env.spots) : [], parkZone: GD.place, parkRoute: (GD.parkWalk && GD.parkWalk.pts) ? GD.parkWalk.pts.length : 0, parkSeg: (GD.parkWalk && GD.parkWalk.seg) || 0, cafeSpots: (GD.env && GD.env.spots) ? Object.keys(GD.env.spots) : [], cafeNpcs: (GD.env && GD.env.npcs) ? GD.env.npcs.map(function (n) { return n.def.id; }) : [],
       skit: (function () { const ls = (GD.cityEnv && GD.cityEnv.skits) || []; const a = ls.find(function (s) { return s.t >= 0; }); return { count: ls.length, active: a ? a.id : null, t: a ? +a.t.toFixed(2) : 0, done: ls.filter(function (s) { return S.skitDay[s.id] === today(); }).map(function (s) { return s.id; }) }; })(),
       bubble: (!dom.bubble.hidden && GD.bubble.npc) ? { name: dom.bubbleName.textContent, line: dom.bubbleLine.textContent } : null,
@@ -10545,7 +10603,7 @@ function enterRestaurant() {
     if (GD.cityEnv) GD.cityEnv.group.visible = false;
     GD.env = buildDiningEnv(GD.city, { scene: scene, time: GD.time, skyT: GD.skyT });
     GD.place = 'dine'; GD.dest = null; GD.selfie = null;
-    placePlayerInScene(0, 2.8);
+    placePlayerInScene(0, 3.5);
     GD.skyT = clamp(GD.city.defaultSkyT * 0.72, 0.05, 0.3); GD.appliedSky = -1; GD.cloudT = -1;
     GD.near = null; GD.nearKey = ''; GD.nearCat = null; GD.mode = 'dine';
     GD.dine = { phase: 'greet', t: 0, elapsed: 0, sel: {}, order: [], bill: 0, eatIdx: -1, waitTotal: 5.6, done: false, dishes: [], cutlery: null, biteN: 0 };
@@ -10642,26 +10700,138 @@ function placeDineOrder() {
   d.journalPushed = false;
 }
 function dineSkip() { const d = GD.dine; if (d && d.phase === 'wait') { d.t = d.waitTotal; } }
+function dishKindFor(it) {
+  const nm = ((it.ko || '') + ' ' + (it.en || '')).toLowerCase();
+  const has = function (arr) { for (let k = 0; k < arr.length; k++) if (nm.indexOf(arr[k]) >= 0) return true; return false; };
+  if (has(['라멘', 'ramen', '우동', 'udon', '소바', 'soba'])) return 'ramen';
+  if (has(['스테이크', 'steak', '바비큐', 'bbq', '립', 'ribs'])) return 'steak';
+  if (has(['스시', 'sushi', '니기리', 'nigiri', '사시미', 'sashimi', '초밥'])) return 'sushi';
+  if (has(['파스타', 'pasta', '스파게티', 'spaghetti', '리조또', 'risotto'])) return 'pasta';
+  if (has(['비빔밥', 'bibimbap', '돌솥', 'dolsot'])) return 'bibimbap';
+  if (has(['버거', 'burger'])) return 'burger';
+  if (has(['치즈케이크', 'cheesecake', '케이크', 'cake', '타르트', 'tart'])) return 'cake';
+  if (has(['티라미수', 'tiramisu', '푸딩', 'pudding', '판나코타', 'panna'])) return 'tiramisu';
+  if (has(['파르페', 'parfait', '선데', 'sundae', '아이스크림', 'gelato', '빙수'])) return 'parfait';
+  if (has(['크루아상', 'croissant', '도넛', 'donut', '머핀', 'muffin', '스콘', 'scone', '빵', 'bread', '베이글', 'bagel'])) return 'croissant';
+  if (has(['덮밥', 'donburi', '카레', 'curry', '텐동', '규동', '볶음밥', 'fried rice', '오므라이스'])) return 'bowl';
+  if (has(['수프', 'soup', '스튜', 'stew', '차우더', 'chowder', '포', 'pho', '누들', 'noodle'])) return 'soup';
+  if (has(['피자', 'pizza'])) return 'pizza';
+  if (has(['샐러드', 'salad', '포케', 'poke'])) return 'salad';
+  if (has(['타코', 'taco', '퀘사디아', 'quesadilla', '부리토', 'burrito'])) return 'taco';
+  if (has(['연어', 'salmon', '생선', 'fish', '새우', 'shrimp', '해산물', 'seafood', '장어', 'eel', '게', 'crab'])) return 'fish';
+  return 'plate';
+}
+function makeDishModel(it) {
+  const grp = new THREE.Group(); let top = null;
+  const W = MAT(0xf6f2e8, { rough: 0.4 }), PL = MAT(0xf3efe6, { rough: 0.45 }), SOD = MAT(0xf2c04a, { rough: 0.5 });
+  const kind = it.course === 'drinks' ? 'drink' : (it.course === 'desserts' ? dishKindFor(it) : dishKindFor(it));
+  if (kind === 'drink') {
+    const nm = ((it.ko || '') + ' ' + (it.en || '')).toLowerCase(); const cold = /아이스|iced|cold|에이드|ade|스무디|smoothie|스파클|sparkl|소다|soda/.test(nm);
+    const liq = /말차|matcha/.test(nm) ? 0x8fb46a : /모카|mocha|초코|choc/.test(nm) ? 0x6a4632 : /차이|chai|라떼|latte|밀크|milk/.test(nm) ? 0xd9b48a : /에이드|ade|오렌지|orange/.test(nm) ? 0xf2a04a : /베리|berry/.test(nm) ? 0xd9607a : 0x4a2e1c;
+    if (cold) {
+      SH(ADD(grp, cylGeo(0.072, 0.058, 0.2, 12), MAT(0xd8eef4, { rough: 0.15, transparent: true, opacity: 0.45 }), 0, 0.11, 0));
+      ADD(grp, cylGeo(0.062, 0.055, 0.14, 12), MAT(liq, { rough: 0.4 }), 0, 0.09, 0);
+      for (let i = 0; i < 3; i++) { const ice = ADD(grp, boxGeo(0.045, 0.045, 0.045), MAT(0xe8f8ff, { rough: 0.2, transparent: true, opacity: 0.7 }), -0.02 + (i % 2) * 0.04, 0.15 + i * 0.015, 0.01); ice.rotation.y = i; }
+      SH(ADD(grp, cylGeo(0.01, 0.01, 0.28, 5), MAT(0xd9607a, { rough: 0.5 }), 0.035, 0.29, 0)).rotation.z = -0.2;
+    } else {
+      SH(ADD(grp, cylGeo(0.075, 0.06, 0.16, 12), W, 0, 0.09, 0));
+      ADD(grp, cylGeo(0.067, 0.067, 0.025, 12), MAT(liq, { rough: 0.5 }), 0, 0.165, 0);
+      const hd = ADD(grp, new THREE.TorusGeometry(0.045, 0.012, 6, 12), W, 0.08, 0.1, 0); hd.rotation.y = Math.PI / 2;
+      SH(ADD(grp, cylGeo(0.07, 0.085, 0.02, 14), W, 0, 0.01, 0));
+    }
+  } else if (kind === 'ramen') {
+    SH(ADD(grp, cylGeo(0.24, 0.17, 0.16, 18), MAT(0xb83a34, { rough: 0.5 }), 0, 0.1, 0));
+    ADD(grp, cylGeo(0.215, 0.215, 0.02, 18), MAT(0xd9a04a, { rough: 0.35 }), 0, 0.175, 0);
+    for (let k = 0; k < 5; k++) { const nd = ADD(grp, new THREE.TorusGeometry(0.09 - k * 0.008, 0.014, 5, 10, Math.PI * 1.3), MAT(0xf6e2a8, { rough: 0.5 }), -0.03 + k * 0.015, 0.185, 0.03 - k * 0.01); nd.rotation.x = Math.PI / 2; nd.rotation.z = k * 0.7; }
+    ADD(grp, cylGeo(0.07, 0.07, 0.02, 12), MAT(0xf6ecd8, { rough: 0.5 }), 0.09, 0.195, 0.05);
+    ADD(grp, sphGeo(0.032, 8, 6), MAT(0xf2c04a, { rough: 0.5 }), 0.09, 0.205, 0.05);
+    ADD(grp, cylGeo(0.085, 0.085, 0.022, 12), MAT(0xa8603a, { rough: 0.6 }), -0.08, 0.195, -0.03);
+    for (let k = 0; k < 3; k++) ADD(grp, boxGeo(0.06, 0.015, 0.09), MAT(0x4f8a4a, { rough: 0.7 }), -0.02 + k * 0.05, 0.2, -0.1).rotation.y = k * 0.5;
+    const ch = ADD(grp, boxGeo(0.05, 0.1, 0.3), MAT(0x22242c, { rough: 0.5 }), 0.2, 0.26, 0); ch.rotation.z = 0.2;
+    top = SH(ADD(grp, sphGeo(0.02, 6, 5), MAT(0x4f8a4a, { rough: 0.7 }), 0.12, 0.21, -0.08)); top.scale.set(1, 0.5, 1);
+  } else if (kind === 'steak') {
+    SH(ADD(grp, cylGeo(0.23, 0.19, 0.03, 18), PL, 0, 0.03, 0));
+    top = SH(ADD(grp, boxGeo(0.22, 0.05, 0.15), MAT(0x8a4a2e, { rough: 0.55 }), -0.04, 0.08, 0)); top.rotation.y = 0.3;
+    for (let k = 0; k < 2; k++) ADD(grp, boxGeo(0.13, 0.03, 0.06), MAT(0xc98a5a, { rough: 0.6 }), -0.04, 0.115, -0.03 + k * 0.06).rotation.y = 0.3;
+    for (let k = 0; k < 5; k++) ADD(grp, boxGeo(0.02, 0.02, 0.14), SOD, 0.1 + (k % 2) * 0.035, 0.06, -0.06 + k * 0.045).rotation.y = k * 0.3;
+    ADD(grp, sphGeo(0.05, 8, 6), MAT(0x4f8a4a, { rough: 0.7 }), -0.12, 0.08, 0.1);
+  } else if (kind === 'sushi') {
+    SH(ADD(grp, boxGeo(0.42, 0.04, 0.2), MAT(0xa87a4a, { rough: 0.8 }), 0, 0.03, 0));
+    for (let k = 0; k < 4; k++) { const rx = -0.15 + k * 0.1; SH(ADD(grp, sphGeo(0.055, 8, 6), MAT(0xf6f2e8, { rough: 0.5 }), rx, 0.08, 0)).scale.set(1, 0.6, 1.5); top = SH(ADD(grp, boxGeo(0.07, 0.025, 0.1), MAT([0xf27a5a, 0xd9554a, 0xf2a04a, 0xe8c06a][k], { rough: 0.5 }), rx, 0.12, 0)); }
+    ADD(grp, sphGeo(0.04, 8, 6), MAT(0x8fb46a, { rough: 0.7 }), 0.19, 0.07, 0.05);
+  } else if (kind === 'pasta') {
+    SH(ADD(grp, cylGeo(0.22, 0.15, 0.08, 18), W, 0, 0.06, 0));
+    top = SH(ADD(grp, new THREE.TorusGeometry(0.1, 0.045, 6, 16), MAT(0xf2d27a, { rough: 0.6 }), 0, 0.13, 0)); top.rotation.x = Math.PI / 2;
+    ADD(grp, cylGeo(0.085, 0.095, 0.02, 14), MAT(0xc94a34, { rough: 0.5 }), 0, 0.155, 0);
+    for (let k = 0; k < 3; k++) ADD(grp, sphGeo(0.035, 6, 5), MAT(0x4f8a4a, { rough: 0.7 }), -0.04 + k * 0.04, 0.17, 0.02 * (k - 1));
+    ADD(grp, sphGeo(0.05, 8, 6), MAT(0xa8603a, { rough: 0.6 }), 0.06, 0.15, -0.04).scale.set(1.3, 0.6, 1);
+  } else if (kind === 'bibimbap') {
+    SH(ADD(grp, cylGeo(0.2, 0.15, 0.14, 16), MAT(0x3a3632, { rough: 0.5 }), 0, 0.09, 0));
+    ADD(grp, cylGeo(0.17, 0.17, 0.02, 16), MAT(0xf6f2e8, { rough: 0.5 }), 0, 0.16, 0);
+    [[-0.07, 0.06, 0x4f8a4a], [0.06, 0.07, 0xe8743a], [0.0, -0.07, 0x8a5a3a], [-0.07, -0.05, 0xf2c04a], [0.07, -0.05, 0xd9554a]].forEach(function (v) { ADD(grp, sphGeo(0.045, 8, 6), MAT(v[2], { rough: 0.7 }), v[0], 0.18, v[1]).scale.set(1.1, 0.5, 1.1); });
+    top = SH(ADD(grp, sphGeo(0.045, 8, 6), MAT(0xf6b24a, { rough: 0.4 }), 0, 0.2, 0)); top.scale.set(1, 0.6, 1);
+  } else if (kind === 'burger') {
+    SH(ADD(grp, cylGeo(0.15, 0.14, 0.05, 14), MAT(0xd9a05a, { rough: 0.7 }), 0, 0.04, 0));
+    top = SH(ADD(grp, sphGeo(0.15, 14, 8), MAT(0xd9a05a, { rough: 0.7 }), 0, 0.19, 0)); top.scale.set(1, 0.55, 1);
+    ADD(grp, cylGeo(0.16, 0.16, 0.03, 14), MAT(0x5fa05a, { rough: 0.7 }), 0, 0.09, 0);
+    ADD(grp, cylGeo(0.15, 0.15, 0.045, 14), MAT(0x6a3a22, { rough: 0.6 }), 0, 0.125, 0);
+    ADD(grp, boxGeo(0.22, 0.015, 0.22), MAT(0xf2c04a, { rough: 0.5 }), 0, 0.155, 0).rotation.y = 0.6;
+    ADD(grp, cylGeo(0.14, 0.14, 0.025, 14), MAT(0xd9554a, { rough: 0.6 }), 0, 0.17, 0);
+  } else if (kind === 'cake' || kind === 'tiramisu') {
+    SH(ADD(grp, cylGeo(0.16, 0.13, 0.025, 16), PL, 0, 0.02, 0));
+    const slice = SH(ADD(grp, cylGeo(0.14, 0.14, 0.09, 3), kind === 'cake' ? MAT(0xf6e6c2, { rough: 0.5 }) : MAT(0xe8d4b0, { rough: 0.6 }), 0, 0.08, 0)); slice.rotation.y = Math.PI / 6;
+    top = SH(ADD(grp, cylGeo(0.13, 0.13, 0.025, 3), kind === 'cake' ? MAT(0xf2b6c2, { rough: 0.5 }) : MAT(0x6a4632, { rough: 0.5 }), 0, 0.135, 0)); top.rotation.y = Math.PI / 6;
+    if (kind === 'tiramisu') { ADD(grp, boxGeo(0.12, 0.03, 0.05), MAT(0x6a4632, { rough: 0.5 }), 0.0, 0.1, 0.0); }
+    ADD(grp, sphGeo(0.025, 8, 6), MAT(0xd93a4a, { rough: 0.4 }), 0.03, 0.16, 0.03);
+  } else if (kind === 'parfait') {
+    SH(ADD(grp, cylGeo(0.06, 0.045, 0.05, 12), MAT(0xd8eef4, { rough: 0.2, transparent: true, opacity: 0.6 }), 0, 0.025, 0));
+    SH(ADD(grp, cylGeo(0.085, 0.06, 0.22, 14), MAT(0xd8eef4, { rough: 0.15, transparent: true, opacity: 0.4 }), 0, 0.16, 0));
+    ADD(grp, cylGeo(0.075, 0.06, 0.06, 14), MAT(0x8fb46a, { rough: 0.5 }), 0, 0.09, 0); ADD(grp, cylGeo(0.072, 0.068, 0.055, 14), MAT(0xf6ecd8, { rough: 0.5 }), 0, 0.15, 0);
+    top = SH(ADD(grp, sphGeo(0.075, 10, 8), MAT(0xf6f2e8, { rough: 0.6 }), 0, 0.27, 0)); top.scale.set(1.1, 0.75, 1.1);
+    ADD(grp, sphGeo(0.028, 8, 6), MAT(0xd93a4a, { rough: 0.4 }), 0.03, 0.33, 0.02); ADD(grp, boxGeo(0.012, 0.14, 0.012), MAT(0x8fb46a, { rough: 0.6 }), -0.03, 0.35, 0.0);
+  } else if (kind === 'croissant') {
+    SH(ADD(grp, cylGeo(0.14, 0.11, 0.025, 14), PL, 0, 0.02, 0));
+    top = SH(ADD(grp, new THREE.TorusGeometry(0.07, 0.045, 6, 12, Math.PI * 1.25), MAT(0xd9a05a, { rough: 0.65 }), 0, 0.09, 0)); top.rotation.x = Math.PI / 2; top.rotation.z = 0.4;
+    for (let k = 0; k < 3; k++) ADD(grp, boxGeo(0.02, 0.03, 0.06), MAT(0xc98a4a, { rough: 0.6 }), -0.05 + k * 0.05, 0.115, 0.0).rotation.y = k * 0.6;
+  } else if (kind === 'bowl' || kind === 'soup') {
+    SH(ADD(grp, cylGeo(0.21, 0.14, 0.1, 16), kind === 'bowl' ? MAT(0x3a3632, { rough: 0.55 }) : W, 0, 0.07, 0));
+    ADD(grp, cylGeo(0.185, 0.185, 0.02, 16), MAT(kind === 'soup' ? 0xd9a04a : 0xf6ecd8, { rough: 0.5 }), 0, 0.125, 0);
+    top = SH(ADD(grp, sphGeo(0.08, 10, 8), MAT([0xc94a34, 0x4f8a4a, 0xe8743a, 0x8a5a3a][Math.floor(Math.random() * 4)], { rough: 0.6 }), 0, 0.14, 0)); top.scale.set(1.4, 0.5, 1.4);
+    for (let k = 0; k < 3; k++) ADD(grp, sphGeo(0.03, 6, 5), MAT([0xf2c04a, 0x5fa05a, 0xd9554a][k], { rough: 0.6 }), -0.08 + k * 0.08, 0.16, 0.05 - k * 0.05);
+  } else if (kind === 'pizza') {
+    SH(ADD(grp, cylGeo(0.2, 0.16, 0.03, 18), MAT(0xd9a05a, { rough: 0.7 }), 0, 0.04, 0));
+    ADD(grp, cylGeo(0.175, 0.175, 0.02, 18), MAT(0xf2c04a, { rough: 0.5 }), 0, 0.065, 0);
+    top = SH(ADD(grp, cylGeo(0.165, 0.165, 0.022, 18), MAT(0xd94f3a, { rough: 0.5 }), 0, 0.08, 0));
+    for (let k = 0; k < 5; k++) ADD(grp, cylGeo(0.035, 0.035, 0.015, 10), MAT(0x8a3a2a, { rough: 0.6 }), Math.cos(k * 1.26) * 0.1, 0.1, Math.sin(k * 1.26) * 0.1);
+    ADD(grp, sphGeo(0.025, 6, 5), MAT(0x4f8a4a, { rough: 0.7 }), 0.02, 0.105, 0.03);
+  } else if (kind === 'salad') {
+    SH(ADD(grp, cylGeo(0.2, 0.14, 0.08, 16), W, 0, 0.06, 0));
+    top = SH(ADD(grp, sphGeo(0.12, 10, 8), MAT(0x5fa05a, { rough: 0.75 }), 0, 0.13, 0)); top.scale.set(1.4, 0.55, 1.3);
+    for (let k = 0; k < 4; k++) ADD(grp, sphGeo(0.04, 6, 5), MAT([0xd9554a, 0xf2c04a, 0xf6f2e8, 0x8a5a3a][k], { rough: 0.6 }), Math.cos(k * 1.6) * 0.09, 0.16, Math.sin(k * 1.6) * 0.08);
+  } else if (kind === 'taco') {
+    for (let k = 0; k < 2; k++) { const sh = SH(ADD(grp, new THREE.TorusGeometry(0.1, 0.035, 6, 12, Math.PI), MAT(0xf2c04a, { rough: 0.7 }), -0.06 + k * 0.12, 0.11, 0)); sh.rotation.z = 0; sh.rotation.y = 0.4; }
+    top = SH(ADD(grp, boxGeo(0.14, 0.04, 0.08), MAT(0x6a3a22, { rough: 0.6 }), 0, 0.12, 0)); top.rotation.y = 0.4;
+    for (let k = 0; k < 3; k++) ADD(grp, sphGeo(0.03, 6, 5), MAT([0x5fa05a, 0xd9554a, 0xf2c04a][k], { rough: 0.6 }), -0.05 + k * 0.05, 0.15, 0.02);
+  } else if (kind === 'fish') {
+    SH(ADD(grp, cylGeo(0.23, 0.19, 0.03, 18), PL, 0, 0.03, 0));
+    top = SH(ADD(grp, sphGeo(0.1, 10, 8), MAT(0xe8a87a, { rough: 0.55 }), 0, 0.09, 0)); top.scale.set(1.7, 0.5, 0.9);
+    ADD(grp, boxGeo(0.06, 0.02, 0.12), MAT(0xd98a5a, { rough: 0.5 }), 0.19, 0.09, 0);
+    for (let k = 0; k < 3; k++) ADD(grp, boxGeo(0.05, 0.015, 0.09), MAT(0xf2c04a, { rough: 0.5 }), -0.08 + k * 0.07, 0.115, 0.02).rotation.y = k * 0.4;
+    ADD(grp, sphGeo(0.045, 8, 6), MAT(0xf2e07a, { rough: 0.5 }), -0.15, 0.09, -0.06);
+  } else {
+    SH(ADD(grp, cylGeo(0.21, 0.16, 0.03, 16), PL, 0, 0.03, 0));
+    top = SH(ADD(grp, sphGeo(0.11, 10, 8), MAT(0xd98a4a, { rough: 0.6 }), 0, 0.085, 0)); top.scale.set(1.35, 0.55, 1.15);
+    for (let k = 0; k < 2; k++) ADD(grp, sphGeo(0.045, 6, 5), MAT(k ? 0x5fa05a : 0xf2c04a, { rough: 0.7 }), -0.02 + k * 0.09, 0.12, 0.05 - k * 0.1);
+  }
+  return { group: grp, top: top, kind: kind };
+}
 function spawnDineDishes(order) {
   const env = GD.env; const g = new THREE.Group(); g.position.set(0, 0.8, -1.35); env.group.add(g);
   const spots = [[0, 0.0, -0.18, 1.0], [0.44, 0.0, 0.12, 0.72], [-0.42, 0.0, 0.10, 0.74]];
   const dishes = [];
   order.forEach(function (it, i) {
     const sp = spots[i] || spots[0]; const grp = new THREE.Group(); grp.position.set(sp[0], 0, sp[2] - (i > 0 ? 0 : 0)); g.add(grp);
-    let topMesh;
-    if (it.course === 'drinks') {
-      SH(ADD(grp, cylGeo(0.075, 0.06, 0.2, 12), MAT(0xf6f2e8, { rough: 0.35 }), 0, 0.11, 0));
-      ADD(grp, cylGeo(0.068, 0.068, 0.04, 12), MAT(0x6a3a22, { rough: 0.5 }), 0, 0.2, 0);
-      SH(ADD(grp, cylGeo(0.012, 0.012, 0.26, 5), MAT(0xd9607a, { rough: 0.5 }), 0.03, 0.28, 0)).rotation.z = -0.2;
-      topMesh = null;
-    } else if (it.course === 'desserts') {
-      SH(ADD(grp, cylGeo(0.15, 0.11, 0.035, 14), MAT(0xf6f2e8, { rough: 0.4 }), 0, 0.03, 0));
-      topMesh = SH(ADD(grp, sphGeo(0.085, 10, 8), MAT([0xf2c98a, 0xe8a25a, 0xf6e2c2, 0xd98a5a, 0xf2b6c2][i % 5], { rough: 0.55 }), 0, 0.115, 0)); topMesh.scale.set(1.2, 0.8, 1.2);
-      ADD(grp, sphGeo(0.022, 8, 6), MAT(0xd93a4a, { rough: 0.4 }), 0, 0.195, 0);
-    } else {
-      SH(ADD(grp, cylGeo(0.21, 0.16, 0.03, 16), MAT(0xf6f2e8, { rough: 0.4 }), 0, 0.03, 0));
-      topMesh = SH(ADD(grp, sphGeo(0.11, 10, 8), MAT([0xd98a4a, 0xc95a3a, 0xe8c06a, 0xcfd8b0, 0xb86a4a][i % 5], { rough: 0.6 }), 0, 0.085, 0)); topMesh.scale.set(1.35, 0.55, 1.15);
-    }
+    const model = makeDishModel(it); grp.add(model.group); const topMesh = model.top; it.dishKind = model.kind;
     const steam = makeGlow(0xfff2e0, 0.55, 0.2); steam.position.set(0, 0.3, 0); grp.add(steam);
     const fl = makeGlow(0xffdca0, 0.85, 0.14); fl.position.set(0, 0.16, 0); grp.add(fl);
     if (topMesh) topMesh.userData.bs = { x: topMesh.scale.x, y: topMesh.scale.y, z: topMesh.scale.z };
@@ -10740,9 +10910,11 @@ function stepDine(dt) {
     return;
   }
   if (d.phase === 'serve') {
+    if (dom.btnDineSnap) { dom.btnDineSnap.hidden = !!d.foodSnapped; if (!d.foodSnapped) dom.btnDineSnap.textContent = '📸 ' + T('dine_snap'); }
     rig.setPose('sit'); rig.update(dt, 0, GD.time); return;
   }
   if (d.phase === 'eat') {
+    if (dom.btnDineSnap) dom.btnDineSnap.hidden = true;
     const n = d.order.length; const courseDur = 3.1;
     const idx = Math.min(n - 1, Math.floor(d.t / courseDur));
     if (idx !== d.eatIdx) {
@@ -10796,7 +10968,7 @@ function finishDine() {
   // stand up & return to free roam inside the restaurant
   const p = GD.player, r = env.rest;
   p.rig.setPose('stand'); p.x = 1.9; p.z = 2.2; p.yaw = Math.PI; p.root.position.set(p.x, 0, p.z); p.root.rotation.set(0, p.yaw, 0);
-  dom.dineHud.hidden = true; dom.btnDineSkip.hidden = true;
+  dom.dineHud.hidden = true; dom.btnDineSkip.hidden = true; if (dom.btnDineSnap) dom.btnDineSnap.hidden = true;
   GD.mode = 'explore'; GD.near = null; GD.nearKey = ''; GD.nearCat = null;
   GD.camVec.px = camera.position.x; GD.camVec.py = camera.position.y; GD.camVec.pz = camera.position.z;
   GD.cam.yaw = 0; GD.cam.pitchOff = 0;
@@ -10841,7 +11013,7 @@ function enterRestroom() {
     if (GD.env && GD.env !== GD.cityEnv) { try { disposeGroup(GD.env.group); } catch (e) { } }
     GD.env = buildRestroomEnv(GD.city, { scene: scene, time: GD.time, skyT: GD.skyT });
     GD.place = 'wc';
-    placePlayerInScene(0, 0.5); GD.player.yaw = Math.PI; GD.player.root.rotation.set(0, Math.PI, 0);
+    placePlayerInScene(0, 0.9); GD.player.yaw = Math.PI; GD.player.root.rotation.set(0, Math.PI, 0);
     GD.mode = 'explore'; GD.near = null; GD.nearKey = ''; GD.nearCat = null;
     refreshRingsState(); updateHUD(); setBodyMode(); updateInteractBtn(); toast(T('dine_restroomFound'), 2400); AU.sfx('open');
   });
@@ -10852,7 +11024,7 @@ function leaveRestroom() {
     if (GD.env && GD.env !== GD.cityEnv) { try { disposeGroup(GD.env.group); } catch (e) { } }
     GD.env = buildDiningEnv(GD.city, { scene: scene, time: GD.time, skyT: GD.skyT });
     GD.place = 'dine';
-    placePlayerInScene(4.2, -1.8); GD.player.yaw = Math.PI; GD.player.root.rotation.set(0, Math.PI, 0);
+    placePlayerInScene(5.4, -2.3); GD.player.yaw = Math.PI; GD.player.root.rotation.set(0, Math.PI, 0);
     GD.mode = 'explore'; GD.near = null; GD.nearKey = ''; GD.nearCat = null;
     refreshRingsState(); updateHUD(); setBodyMode(); updateInteractBtn(); AU.sfx('close');
   });
@@ -10902,7 +11074,7 @@ function cafeCounterInteract() {
 }
 function cafeSpawnCup() {
   const env = GD.env, c = GD.cafe; if (!env || !c) return;
-  if (!c.cupMesh) { c.cupMesh = makeCafeCup(); env.group.add(c.cupMesh); }
+  if (!c.cupMesh) { const o0 = S.cafeOrder[S.city] || {}; c.cupMesh = makeCafeCup({ id: c.drinkId, temp: o0.temp || 'hot', milk: o0.milk || 'oat' }); env.group.add(c.cupMesh); }
   c.cupMesh.position.set(3.66, 1.075, 0.42); c.cupMesh.visible = true;
 }
 function stepCafe(dt) {
@@ -10927,7 +11099,7 @@ function cafePickup() {
   if (S.cafeOrder[S.city]) { S.cafeOrder[S.city].picked = true; save(); }
   if (c.cupMesh) c.cupMesh.visible = false;
   if (GD.cafeHandCup) { try { GD.player.rig.armR.remove(GD.cafeHandCup); } catch (e) { } }
-  const cup = makeCafeCup(); cup.position.set(0, -0.52, 0.14); GD.player.rig.armR.add(cup); GD.cafeHandCup = cup;
+  const o1 = S.cafeOrder[S.city] || {}; const cup = makeCafeCup({ id: c.drinkId, temp: o1.temp || 'hot', milk: o1.milk || 'oat' }); cup.position.set(0, -0.52, 0.14); GD.player.rig.armR.add(cup); GD.cafeHandCup = cup;
   setSpotLabel('counter', '☕', T('cafe_actOrder'), T('cafe_actOrder'));
   const nm = cafeOrderLabel(c.drinkId);
   toast('🥤 ' + T('cafe_picked', { name: nm }), 3000); AU.sfx('chime'); spawnHearts(GD.player.x, 1.4, GD.player.z, 3);
@@ -10943,8 +11115,8 @@ function cafeWindowSeat() {
   if (env.spots.seat) { env.spots.seat.ring.visible = false; env.spots.seat.sprite.visible = false; }
   hideBubble();
   GD.mode = 'sunset';
-  GD.sunUiHidden = false; document.body.classList.remove('sun-collapsed');
-  if (dom.btnSunToggle) dom.btnSunToggle.textContent = '▾';
+  GD.sunUiHidden = true; document.body.classList.add('sun-collapsed');
+  if (dom.btnSunToggle) dom.btnSunToggle.textContent = '☰ ' + T('sun_showUi');
   GD.sunset = { active: true, drink: ord.id, mood: -1, moodDone: false, auto: true, dragging: false, saveT: 0, inCafe: true };
   GD.skyT = clamp(GD.city.defaultSkyT * 0.62, 0.02, 0.28);
   const t = env.terrace;
@@ -11256,6 +11428,32 @@ function enterParkMap() {
     refreshRingsState(); setBodyMode(); updateHUD(); updateInteractBtn();
     toast('🌳 ' + LO(PARKS[S.city]) + (S.lang === 'en' ? ' · stroll between the landmarks!' : ' · 랜드마크 사이를 걸어 다녀보세요!'), 2800); AU.sfx('chime');
   });
+}
+
+
+/* ITEM #31 — snap a food photo during the serve phase & save it to the album */
+function foodSnap() {
+  const d = GD.dine; if (!d || d.phase !== 'serve' || d.foodSnapped) return;
+  d.foodSnapped = true; if (dom.btnDineSnap) dom.btnDineSnap.hidden = true;
+  try {
+    renderer.render(scene, camera);
+    const src = renderer.domElement; const W = 480, H = 360;
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const ctx = cv.getContext('2d');
+    const sc = Math.max(W / src.width, H / src.height); const dw = src.width * sc, dh = src.height * sc;
+    ctx.drawImage(src, (W - dw) / 2, (H - dh) / 2, dw, dh);
+    ctx.strokeStyle = '#fff6e6'; ctx.lineWidth = 12; ctx.strokeRect(6, 6, W - 12, H - 12);
+    ctx.fillStyle = 'rgba(34,20,30,0.66)'; ctx.fillRect(0, H - 54, W, 54);
+    ctx.fillStyle = '#ffedc8'; ctx.font = 'bold 19px sans-serif'; ctx.textAlign = 'center';
+    const names = d.order.map(function (it) { return it.icon + ' ' + LO({ ko: it.ko, en: it.en }); }).join('  ');
+    ctx.fillText(('📸 ' + names).slice(0, 40), W / 2, H - 20);
+    const url = cv.toDataURL('image/jpeg', 0.78);
+    const cap = '🍽️ ' + LO(GD.city.dine) + ' · ' + names;
+    S.selfies.unshift({ url: url, caption: cap, city: GD.city.id, ts: Date.now() });
+    if (S.selfies.length > 16) S.selfies.length = 16;
+    if (S.foodSnapDay !== today()) { S.foodSnapDay = today(); addChill(4); toast('📸 ' + (S.lang === 'ko' ? '음식 사진을 앨범에 저장했어요! 🌤 +4' : 'Food photo saved to your album! 🌤 +4'), 2600); }
+    else toast('📸 ' + (S.lang === 'ko' ? '음식 사진을 앨범에 저장했어요!' : 'Food photo saved to your album!'), 2000);
+    AU.sfx('chime'); save();
+  } catch (e) { }
 }
 
 })();
