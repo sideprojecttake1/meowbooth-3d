@@ -4367,7 +4367,6 @@ function buildPark(city, L, sp, env, G) {
   env.parkSpot = sp;
   buildParkUnique(city, park, c, pp, sp, env, G);
   spawnParkNPCs(city, env, G);
-  addParkLandmarkSpots(env, G, city);
   // restore today's picnic blanket if the player already spread one here
   try {
     const pv = (typeof S !== 'undefined' && S && S.picnic) ? S.picnic[city.id] : null;
@@ -6812,6 +6811,90 @@ function buildDestEnv(destId, world) {
 }
 function getDestSpot(destId, key) { const i = DEST_INFO[destId]; if (!i) return null; return i.spots.find(function (s) { return s.key === key; }) || null; }
 
+
+/* =====================================================================
+   ITEM #26 — DEDICATED SPACIOUS 3D PARK MAP (one clean Park entrance in
+   the plaza; landmarks widely spaced along paths, unique per city)
+   ===================================================================== */
+function buildParkMapEnv(cityId, world) {
+  const city = CITY_BY_ID[cityId]; const L = PARK_LANDMARKS[cityId] || [];
+  const env = { cityId: cityId, interior: 'parkmap', parkMap: true, group: new THREE.Group(), spots: {}, colliders: [], obbs: [], npcs: [], cats: [], motes: [], anims: [], terrace: null, parkCam: null, campfire: null, jazz: null,
+    bounds: { minX: -24, maxX: 24, minZ: -24, maxZ: 24.6 } };
+  const G = env.group; world.scene.add(G);
+  // grass field
+  const gt = pavingTex(0x6f9a52, 0x5f8a46, 'sand', 6, 6);
+  const gnd = ADD(G, new THREE.CircleGeometry(40, 48), new THREE.MeshStandardMaterial({ map: gt, roughness: 0.95 }), 0, 0, 0); gnd.rotation.x = -Math.PI / 2; gnd.receiveShadow = true;
+  // central picnic lawn
+  const lawn = ADD(G, new THREE.CircleGeometry(4.6, 36), MAT(0x86b262, { rough: 0.92 }), 0, 0.02, 0); lawn.rotation.x = -Math.PI / 2;
+  env.parkArea = { x: 0, z: 0, r: 4.2 };
+  // scenic ring path + cross paths
+  const pathM = MAT(0xd9c9a4, { rough: 0.92 });
+  const ring = ADD(G, new THREE.RingGeometry(8.6, 9.9, 48), pathM, 0, 0.03, 0); ring.rotation.x = -Math.PI / 2;
+  [[0, 15, 30, 3.0], [0, -15, 30, 3.0], [-15, 0, 3.0, 30], [15, 0, 3.0, 30]].forEach(function (p) { ADD(G, boxGeo(p[2], 0.04, p[3]), pathM, p[0], 0.028, p[1]); });
+  // perimeter trees, lamps & benches (widely spaced)
+  for (let i = 0; i < 18; i++) { const a = i / 18 * TAU + 0.17; const r = 26 + (i % 3) * 2.2; const tr = makeTree((PARKS[cityId] || {}).tree || 'maple', 1.1 + (i % 3) * 0.15); tr.position.set(Math.cos(a) * r, 0, Math.sin(a) * r); tr.rotation.y = i; G.add(tr); env.colliders.push({ x: tr.position.x, z: tr.position.z, r: 0.6, tree: 1 }); }
+  [[-13, 9], [13, 9], [-13, -9], [13, -9]].forEach(function (p, i) { const l = makeLamp(0xffe0a8); l.position.set(p[0], 0, p[1]); G.add(l); env.colliders.push({ x: p[0], z: p[1], r: 0.22, h: 2.7 }); });
+  [[-8.5, 15.5], [8.5, 15.5]].forEach(function (p, i) { const bn = makeBench(i ? 0xe8a070 : 0x9a8a6a); bn.position.set(p[0], 0, p[1]); bn.rotation.y = i ? 2.6 : -2.6; G.add(bn); env.colliders.push({ x: p[0], z: p[1], r: 0.55 }); });
+  // park sign
+  const sg = textPlane(LO(PARKS[cityId]) + '  ·  ' + (S.lang === 'en' ? 'CITY PARK' : '도시 공원'), { bg: 'rgba(30,58,40,0.92)', fg: '#fff2d4', h: 0.56, maxW: 9 }); sg.position.set(0, 3.1, 23.6); G.add(sg);
+  for (const sx of [-4.4, 4.4]) SH(ADD(G, cylGeo(0.1, 0.12, 3.0, 8), MAT(0x6a4a2e, { rough: 0.8 }), sx, 1.5, 23.6));
+  // four landmark zones far apart at the corners + centre lawn + back exit
+  const pos = [[11.5, 11.5], [-11.5, 11.5], [-11.5, -11.5], [11.5, -11.5]];
+  L.forEach(function (d, i) {
+    const p0 = pos[i] || [0, 0];
+    // each zone gets a recognisable signature prop
+    if (d.act === 'coin' || d.act === 'mist') {
+      SH(ADD(G, cylGeo(1.15, 1.25, 0.55, 20), MAT(0xc9c2b4, { rough: 0.85 }), p0[0], 0.28, p0[1]));
+      ADD(G, cylGeo(0.95, 0.95, 0.06, 20), MAT(0x8fd0e8, { rough: 0.2, metal: 0.2, emissive: 0x4f9ab8, emissiveIntensity: 0.3 }), p0[0], 0.57, p0[1]);
+      ADD(G, cylGeo(0.14, 0.2, 0.5, 10), MAT(0xbfb8a8, { rough: 0.8 }), p0[0], 0.8, p0[1]);
+      const gl = makeGlow(0xcfeaff, 2.4, 0.42); gl.position.set(p0[0], 1.2, p0[1]); G.add(gl);
+      env.colliders.push({ x: p0[0], z: p0[1], r: 1.3, h: 1.2 });
+    } else if (d.act === 'boat' || d.act === 'feed') {
+      const w = ADD(G, new THREE.CircleGeometry(3.2, 28), MAT(0x5fa8c0, { rough: 0.18, metal: 0.25, emissive: 0x2a6a88, emissiveIntensity: 0.3 }), p0[0], 0.05, p0[1]); w.rotation.x = -Math.PI / 2;
+      const wring = ADD(G, new THREE.RingGeometry(3.2, 3.55, 28), MAT(0xb8a888, { rough: 0.9 }), p0[0], 0.045, p0[1]); wring.rotation.x = -Math.PI / 2;
+      env.colliders.push({ x: p0[0], z: p0[1], r: 3.2, h: 0.3 });
+    } else if (d.act === 'photo') {
+      // arched scenic bridge / overlook
+      for (let k = 0; k < 5; k++) { const pl = ADD(G, boxGeo(2.2, 0.14, 0.9), MAT(0xa87a4a, { rough: 0.85 }), p0[0] - 2 + k, 0.55 + Math.sin(k / 4 * Math.PI) * 0.5, p0[1]); }
+      for (const sx of [-2.2, 2.2]) SH(ADD(G, cylGeo(0.09, 0.11, 1.2, 8), MAT(0xe8e0d0, { rough: 0.8 }), p0[0] + sx, 0.7, p0[1] - 0.5));
+      env.colliders.push({ x: p0[0], z: p0[1], r: 1.4, h: 1.2 });
+    } else if (d.act === 'listen') {
+      SH(ADD(G, boxGeo(1.6, 0.18, 1.2), MAT(0x8a5a3a, { rough: 0.8 }), p0[0], 0.12, p0[1]));
+      ADD(G, boxGeo(0.5, 0.62, 0.36), MAT(0x2a2a30, { rough: 0.5 }), p0[0] + 0.5, 0.5, p0[1]); ADD(G, cylGeo(0.03, 0.03, 1.2, 6), MAT(0x3a3a44, { rough: 0.5 }), p0[0] - 0.4, 0.8, p0[1]);
+      ADD(G, sphGeo(0.08, 8, 6), MAT(0x9a9aa4, { rough: 0.4 }), p0[0] - 0.4, 1.42, p0[1]);
+      const gl = makeGlow(0xffd08a, 2.2, 0.32); gl.position.set(p0[0], 1.3, p0[1]); G.add(gl);
+      env.colliders.push({ x: p0[0], z: p0[1], r: 0.8 });
+    } else if (d.act === 'pray') {
+      SH(ADD(G, cylGeo(0.34, 0.42, 0.3, 10), MAT(0xa8a294, { rough: 0.9 }), p0[0], 0.15, p0[1]));
+      ADD(G, boxGeo(0.55, 0.5, 0.55), MAT(0xc9c2b4, { rough: 0.85 }), p0[0], 0.52, p0[1]); SH(ADD(G, new THREE.ConeGeometry(0.62, 0.3, 4), MAT(0x6a6a66, { rough: 0.8 }), p0[0], 0.92, p0[1])).rotation.y = Math.PI / 4;
+      ADD(G, sphGeo(0.12, 8, 6), MAT(0xffe2a0, { rough: 0.4, emissive: 0xffc070, emissiveIntensity: 0.9 }), p0[0], 0.7, p0[1] + 0.26);
+      const gl = makeGlow(0xffd08a, 2.0, 0.3); gl.position.set(p0[0], 0.9, p0[1]); G.add(gl);
+      env.colliders.push({ x: p0[0], z: p0[1], r: 0.5, h: 1.0 });
+    } else if (d.act === 'eat') {
+      SH(ADD(G, boxGeo(1.5, 0.85, 0.9), MAT(0xd94f3a, { rough: 0.7 }), p0[0], 0.43, p0[1])); ADD(G, boxGeo(1.9, 0.1, 1.2), MAT(0xf6ecd8, { rough: 0.7 }), p0[0], 1.9, p0[1]);
+      ADD(G, sphGeo(0.14, 8, 6), MAT(0xffe2a0, { rough: 0.4, emissive: 0xffc070, emissiveIntensity: 0.8 }), p0[0], 1.6, p0[1] + 0.5);
+      env.colliders.push({ x: p0[0], z: p0[1], r: 0.95 });
+    } else {
+      const bn = makeBench(0xe8a070); bn.position.set(p0[0], 0, p0[1]); bn.rotation.y = i * 1.3; G.add(bn); env.colliders.push({ x: p0[0], z: p0[1], r: 0.6 });
+    }
+    addDestSpot(env, G, { key: d.key, x: p0[0], z: p0[1], icon: d.icon, ko: d.ko, en: d.en, kind: 'pk', hex: 0xa8e690 });
+  });
+  // centre lawn: picnic / stroll entry & playground
+  addDestSpot(env, G, { key: 'park', x: 0, z: 6.4, icon: '🧺', ko: '피크닉 잔디 · 산책', en: 'Picnic Lawn & Stroll', kind: 'pk', hex: 0xa8e690 });
+  addDestSpot(env, G, { key: 'back', x: 0, z: 25.8, icon: '🚪', ko: '광장으로 돌아가기', en: 'Back to Plaza', kind: 'exit', hex: 0xf6a6c8 });
+  // flowers & butterflies on the lawn
+  for (let i = 0; i < 14; i++) { const a = i / 14 * TAU, r = 5.2 + (i % 3) * 0.7; ADD(G, sphGeo(0.09, 6, 5), MAT([0xf2a6c8, 0xffe08a, 0xf6f2e8, 0xd9607a][i % 4], { rough: 0.7 }), Math.cos(a) * r, 0.14, Math.sin(a) * r); }
+  const bfs = []; for (let i = 0; i < 3; i++) { const bf = new THREE.Group(); const w1 = ADD(bf, boxGeo(0.16, 0.02, 0.12), MAT([0xffe08a, 0xf6a6c8, 0xbfe8ff][i], { rough: 0.6 }), -0.08, 0, 0), w2 = ADD(bf, boxGeo(0.16, 0.02, 0.12), MAT([0xffe08a, 0xf6a6c8, 0xbfe8ff][i], { rough: 0.6 }), 0.08, 0, 0); G.add(bf); bfs.push({ b: bf, w1: w1, w2: w2, ph: i * 2.1 }); }
+  env.anims.push(function (dt, time) { bfs.forEach(function (q, i) { const a = time * 0.4 + q.ph; q.b.position.set(Math.cos(a) * (4 + i), 0.9 + Math.sin(time * 2 + i) * 0.35, Math.sin(a * 1.3) * (3 + i)); q.b.rotation.y = -a; q.w1.rotation.x = Math.sin(time * 18 + i) * 0.9; q.w2.rotation.x = -Math.sin(time * 18 + i) * 0.9; }); });
+  // park NPCs walking the ring path
+  const npcDefs = [[13.5, 13.5, 200], [-13.5, 13.5, 130], [-13.5, -13.5, 40], [13.5, -13.5, 320]];
+  npcDefs.forEach(function (p, i) {
+    const def = { id: 'pm_' + cityId + '_' + i, ko: ['산책객 루시', '화가 마르코', '조깅객 마이크', '사진가 안나'][i], en: ['Lucy the Stroller', 'Marco the Painter', 'Mike the Jogger', 'Anna the Photographer'][i], role: 'local', look: { hair: [0xd9b25c, 0x2a1c18, 0x4a2f24, 0x6a4a2a][i], top: [0xf2a6b8, 0x3f6f9a, 0x4f8a6a, 0xf2c04a][i], bottom: 0x3a3a44, hat: i % 2 ? 0xf6ecd8 : null }, stand: [p[0], p[1], p[2]], lines: [{ ko: '공원 한 바퀴 산책하기 딱 좋아요!', en: 'A perfect loop for a park stroll!' }, { ko: '저기 분수대도 꼭 가 보세요!', en: 'Be sure to visit the fountain over there!' }] };
+    spawnNPC(def, env, G, city);
+  });
+  return env;
+}
+
 /* =====================================================================
    interiors.js — 3D interiors & special stages:
    · restaurant dining room + restroom (per-city themes, menus, cutlery)
@@ -8445,6 +8528,12 @@ function doInteract(near) {
     if (k === 'kiosk') { openSheet('cafeKiosk'); return; }
     return;
   }
+  if (GD.place === 'parkmap') {
+    if (k === 'back') { leaveInterior(); return; }
+    if (k === 'park') { GD.park.angle = 0; openSheet('park'); return; }
+    if (k.indexOf('pk_') === 0) { parkLandmarkInteract(k); return; }
+    return;
+  }
   if (GD.place === 'wc') {
     if (k === 'mirror') { openSheet('wcMirror'); return; }
     if (k === 'sink') { wcSink(); return; }
@@ -8457,7 +8546,7 @@ function doInteract(near) {
   else if (k === 'dine') enterRestaurant();
   else if (k === 'library') { GD.articleOpen = null; GD.noteOpen = false; openSheet('library'); }
   else if (k === 'museum') openSheet('museum');
-  else if (k === 'park') { GD.park.angle = 0; openSheet('park'); }
+  else if (k === 'park') enterParkMap();
   else if (k.indexOf('pk_') === 0) parkLandmarkInteract(k);
   else if (k === 'ride') openSheet('ride');
   else if (k === 'rodeo') openSheet('rodeo');
@@ -9830,7 +9919,7 @@ function makeDebugApi() {
       cafeOrder: S.cafeOrder[S.city] ? { id: S.cafeOrder[S.city].id, paid: !!S.cafeOrder[S.city].paid, picked: !!S.cafeOrder[S.city].picked, temp: S.cafeOrder[S.city].temp || null, milk: S.cafeOrder[S.city].milk || null } : null,
       cafeSeated: (GD.env && GD.env.cafeSeated) || 0,
       swimsuit: !!(GD.player && GD.player.rig && GD.player.rig.swimOn), sandBuild: GD.sandBuild ? { mode: GD.sandBuild.mode || 'preset', preset: GD.sandBuild.preset || null, blocks: (GD.sandBuild.blocks || []).length } : null, destId: GD.dest ? GD.dest.id : null, lagoonDip: !!GD.lagDip,
-      kiosk: GD.kiosk ? { id: GD.kiosk.id, temp: GD.kiosk.temp, milk: GD.kiosk.milk } : null, parkLandmarks: ((PARK_LANDMARKS[GD.city.id]) || []).map(function (x) { return { key: x.key, ko: x.ko, x: GD.cityEnv && GD.cityEnv.spots[x.key] ? +GD.cityEnv.spots[x.key].x.toFixed(2) : null, z: GD.cityEnv && GD.cityEnv.spots[x.key] ? +GD.cityEnv.spots[x.key].z.toFixed(2) : null, done: S.pkLand[x.key] === today() }; }), parkRoute: (GD.parkWalk && GD.parkWalk.pts) ? GD.parkWalk.pts.length : 0, parkSeg: (GD.parkWalk && GD.parkWalk.seg) || 0, cafeSpots: (GD.env && GD.env.spots) ? Object.keys(GD.env.spots) : [], cafeNpcs: (GD.env && GD.env.npcs) ? GD.env.npcs.map(function (n) { return n.def.id; }) : [],
+      kiosk: GD.kiosk ? { id: GD.kiosk.id, temp: GD.kiosk.temp, milk: GD.kiosk.milk } : null, parkLandmarks: ((PARK_LANDMARKS[GD.city.id]) || []).map(function (x) { const sp = GD.env && GD.env.spots[x.key]; return { key: x.key, ko: x.ko, x: sp ? +sp.x.toFixed(2) : null, z: sp ? +sp.z.toFixed(2) : null, done: S.pkLand[x.key] === today() }; }), parkSpots: (GD.env && GD.env.spots) ? Object.keys(GD.env.spots) : [], parkZone: GD.place, parkRoute: (GD.parkWalk && GD.parkWalk.pts) ? GD.parkWalk.pts.length : 0, parkSeg: (GD.parkWalk && GD.parkWalk.seg) || 0, cafeSpots: (GD.env && GD.env.spots) ? Object.keys(GD.env.spots) : [], cafeNpcs: (GD.env && GD.env.npcs) ? GD.env.npcs.map(function (n) { return n.def.id; }) : [],
       skit: (function () { const ls = (GD.cityEnv && GD.cityEnv.skits) || []; const a = ls.find(function (s) { return s.t >= 0; }); return { count: ls.length, active: a ? a.id : null, t: a ? +a.t.toFixed(2) : 0, done: ls.filter(function (s) { return S.skitDay[s.id] === today(); }).map(function (s) { return s.id; }) }; })(),
       bubble: (!dom.bubble.hidden && GD.bubble.npc) ? { name: dom.bubbleName.textContent, line: dom.bubbleLine.textContent } : null,
       rig: { hairStyle: GD.player.rig.hairStyle, hairColor: GD.player.rig.hairColor }, picnic: S.picnic || {},
@@ -9906,6 +9995,7 @@ function makeDebugApi() {
     teleportXY: function (x, z) { const p = GD.player; p.x = x; p.z = z; p.root.position.set(x, 0, z); GD.camVec.px = camera.position.x; GD.camVec.py = camera.position.y; GD.camVec.pz = camera.position.z; },
     clearCafeOrder: function () { delete S.cafeOrder[S.city]; if (GD.cafe) GD.cafe.phase = 'enter'; save(); },
     dippFeet: function () { if (GD.place === 'dest' && GD.dest && GD.dest.id === 'laguna') { lagDipSplash(GD.player.x, GD.player.z); } }, sandCastle: function (v) { sandPreset(v); }, sandBuildAt: function (x, z) { sandPlaceAt(x, z); },
+    enterPark: enterParkMap,
     parkLandmark: parkLandmarkInteract, parkRouteFor: function () { return (GD.cityEnv ? parkRouteFor(GD.cityEnv) : []); },
     kioskOpen: function () { openSheet('cafeKiosk'); }, kioskSet: function (id, temp, milk) { GD.kiosk = { id: id, temp: temp || 'hot', milk: milk || 'oat' }; refreshSheet(); }, kioskPay: kioskPay, cafeOrderLabel: cafeOrderLabel,
     skitList: function () { return ((GD.cityEnv && GD.cityEnv.skits) || []).map(function (s) { return { id: s.id, x: +s.x.toFixed(2), z: +s.z.toFixed(2), title: s.title.ko, dur: s.dur, done: S.skitDay[s.id] === today() }; }); },
@@ -10310,8 +10400,8 @@ function selfieCaptionFor(sf) {
   if (GD.place === 'dine') return '🍽️ ' + LO(GD.city.dine);
   if (GD.place === 'shop') return '👜 ' + LO(GD.city.shop);
   if (GD.place === 'wc') return '🚻 ' + T('wc_title');
-  if (GD.place === 'city' && sf.where === 'park') { const d = (typeof parkLandmarkDef === 'function' ? parkLandmarkDef(sf.key) : null); if (d) return '📸 ' + d.icon + ' ' + LO({ ko: d.ko, en: d.en }) + ' · ' + LO(GD.city); }
-  if (GD.place === 'city' && sf.where === 'park') return '📸 ' + LO(PARKS[GD.city.id]) + ' · ' + LO(GD.city);
+  if ((GD.place === 'city' || GD.place === 'parkmap') && sf.where === 'park') { const d = (typeof parkLandmarkDef === 'function' ? parkLandmarkDef(sf.key) : null); if (d) return '📸 ' + d.icon + ' ' + LO({ ko: d.ko, en: d.en }) + ' · ' + LO(GD.city); }
+  if ((GD.place === 'city' || GD.place === 'parkmap') && sf.where === 'park') return '📸 ' + LO(PARKS[GD.city.id]) + ' · ' + LO(GD.city);
   return '📍 ' + LO(GD.city);
 }
 function startSelfie(opts) {
@@ -11148,6 +11238,24 @@ function sheetSandCastle() {
     opt('dome', '🏖️', '아늑한 돔', 'Cozy Dome', K ? '둥글둥글 아기자기한 모래 돔 마을' : 'A cluster of round, cozy sand domes') +
     opt('free', '🧱', '자유 건축', 'Free Build', K ? '모래 위를 탭해서 블록·탑·조개를 원하는 만큼 쌓아요' : 'Tap the sand to stack blocks, towers and shells however you like');
   return { title: '🏰 ' + (K ? '라구나 모래성 만들기' : 'Laguna Sand Castle'), sub: K ? '자갈색 모래사장에서 나만의 모래성을!' : 'Build your own castle on the golden sand!', html: html };
+}
+
+/* =====================================================================
+   ITEM #26 — ENTER THE DEDICATED SPACIOUS 3D PARK MAP FROM THE PLAZA
+   ===================================================================== */
+function enterParkMap() {
+  if (GD.place !== 'city' || GD.mode !== 'explore') return;
+  closeSheet(true); savePlaceReturn();
+  fadeThen(function () {
+    if (GD.cityEnv) GD.cityEnv.group.visible = false;
+    GD.env = buildParkMapEnv(GD.city.id, { scene: scene, time: GD.time, skyT: GD.skyT });
+    GD.place = 'parkmap'; GD.dest = null; GD.dine = null; GD.selfie = null; GD.cafe = null;
+    placePlayerInScene(0, 19.4);
+    GD.skyT = clamp(GD.city.defaultSkyT * 0.9, 0.06, 0.32); GD.appliedSky = -1; GD.cloudT = -1;
+    GD.near = null; GD.nearKey = ''; GD.nearCat = null; GD.mode = 'explore';
+    refreshRingsState(); setBodyMode(); updateHUD(); updateInteractBtn();
+    toast('🌳 ' + LO(PARKS[S.city]) + (S.lang === 'en' ? ' · stroll between the landmarks!' : ' · 랜드마크 사이를 걸어 다녀보세요!'), 2800); AU.sfx('chime');
+  });
 }
 
 })();
