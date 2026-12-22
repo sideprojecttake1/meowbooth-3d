@@ -578,6 +578,20 @@ body.mode-view #joyZone, body.mode-stall #joyZone { display: none !important; }
   .viewHint { display: none; }
 }
 
+/* ---------- Healing 3-piece: Sit & Breathe, Ashiyu footbath, warm wind-down ---------- */
+#breatheHud { position: absolute; inset: 0; z-index: 60; pointer-events: none; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding: calc(12px + var(--safeT)) 14px calc(30px + var(--safeB)); box-sizing: border-box; }
+#breatheHud[hidden] { display: none !important; }
+.breatheLine { pointer-events: none; max-width: min(92%, 560px); text-align: center; font-family: 'Hahmlet', 'Jua', 'Noto Serif CJK KR', Georgia, serif; font-size: 15.5px; line-height: 1.62; color: #fff1d6; text-shadow: 0 2px 14px rgba(20,8,14,0.85), 0 0 26px rgba(255,180,110,0.35); background: rgba(26,14,24,0.42); border: 1px solid rgba(255,214,150,0.26); border-radius: 18px; padding: 10px 16px; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); opacity: 0; transform: translateY(8px); transition: opacity 1.4s ease, transform 1.4s ease; margin-bottom: 14px; word-break: keep-all; }
+.breatheLine.show { opacity: 1; transform: translateY(0); }
+.breatheLine.fade { opacity: 0; }
+#btnBreatheWake { pointer-events: auto; position: absolute; top: calc(12px + var(--safeT)); right: 12px; display: inline-flex; align-items: center; gap: 5px; padding: 6px 11px; border-radius: 999px; border: 1px solid rgba(255,232,200,0.24); background: rgba(26,16,24,0.34); color: #ffeccb; font-family: 'Pretendard', sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 0.02em; opacity: 0.42; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); transition: opacity 0.35s; min-height: 0; box-shadow: none; }
+#btnBreatheWake:hover, #btnBreatheWake:active { opacity: 0.95; }
+body.mode-breathe #hud, body.mode-breathe #bubble, body.mode-breathe #toast, body.mode-breathe #sunsetHud, body.mode-breathe #surfHud, body.mode-breathe #fireHud, body.mode-breathe #ferryHud, body.mode-breathe #selfieHud, body.mode-breathe #cutHud, body.mode-breathe #travelHud, body.mode-breathe #dineHud, body.mode-breathe #parkHud, body.mode-breathe #rideOverlay, body.mode-breathe #viewHud, body.mode-breathe #stallHud, body.mode-breathe #actHud, body.mode-breathe #salonHud, body.mode-breathe #sheetWrap { display: none !important; }
+body.mode-breathe #camZone { pointer-events: auto; }
+.viewBtn.breathe { background: linear-gradient(180deg, #d8f0df, #6fae8c); color: #17301f; }
+#viewHud .viewBar { gap: 8px; }
+#viewHud .viewBtn { padding: 0 12px; font-size: 13.5px; }
+
 </style>
 </head>
 <body>
@@ -814,8 +828,15 @@ body.mode-view #joyZone, body.mode-stall #joyZone { display: none !important; }
     <div class="viewHint" id="viewHint"></div>
     <div class="viewBar">
       <button id="btnViewSnap" class="viewBtn snap" type="button">📷 <span id="viewSnapLabel">사진 찍기</span></button>
+      <button id="btnViewBreathe" class="viewBtn breathe" type="button" hidden>🧘 <span id="viewBreatheLabel">멍때리기</span></button>
       <button id="btnViewLeave" class="viewBtn leave" type="button">✕ <span id="viewLeaveLabel">나가기</span></button>
     </div>
+  </div>
+
+  <!-- Healing: UI-free Sit & Breathe / cozy wind-down overlay (only a tiny wake button remains) -->
+  <div id="breatheHud" hidden>
+    <div id="breatheLine" class="breatheLine"></div>
+    <button id="btnBreatheWake" type="button" aria-label="Tap to wake"><span id="breatheWakeIcon">✕</span><span id="breatheWakeLbl">Tap to wake</span></button>
   </div>
 
   <!-- Stall / Pocha eating HUD -->
@@ -2479,7 +2500,8 @@ const AU = (function () {
       const fb = ctx.createGain(); fb.gain.value = 0.32;
       const wet = ctx.createGain(); wet.gain.value = 0.34;
       delay.connect(fb); fb.connect(delay); delay.connect(wet); wet.connect(musicBus);
-      buildNoise();
+      buildNoise(); buildWhite();
+      ensureAmbient(); applyAmbient();
       // vinyl hiss bed
       const hiss = ctx.createBufferSource(); hiss.buffer = noiseBuf; hiss.loop = true;
       const hp = ctx.createBiquadFilter(); hp.type = 'bandpass'; hp.frequency.value = 1400; hp.Q.value = 0.5;
@@ -2711,8 +2733,140 @@ const AU = (function () {
     return { vibe: curVibe.name, seed: curVibe.seed, tr: curVibe.tr, tempoMul: curVibe.tempoMul, rev: curVibe.rev };
   }
 
+  /* =====================================================================
+     LOCATION-BASED AMBIENT SOUNDSCAPES (ocean / park / cafe / golden rain)
+     Gentle procedural layers played on a dedicated ambBus → master, so the
+     existing sound / mute toggle silences them cleanly with the BGM.
+     ===================================================================== */
+  let ambBus = null, ambNodes = null, ambTimer = null, whiteBuf = null;
+  let ambWant = { scene: 'none', rain: false }, ambRev = 0;
+  let ambNext = { gull: 0, bird: 0, clink: 0, drop: 0 };
+  const ambCounts = { gull: 0, bird: 0, clink: 0, drop: 0 };
+
+  function buildWhite() {
+    const len = ctx.sampleRate * 2;
+    whiteBuf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const d = whiteBuf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * 0.5;
+  }
+  function ambLoop(buf) { const s = ctx.createBufferSource(); s.buffer = buf; s.loop = true; s.start(); return s; }
+  function ambFilter(type, freq, q) { const f = ctx.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q || 0.7; return f; }
+  function ambLfo(param, freq, depth) {
+    const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = freq;
+    const g = ctx.createGain(); g.gain.value = depth; o.connect(g); g.connect(param); o.start();
+    return o;
+  }
+  function ensureAmbient() {
+    if (!ctx || ambNodes) return;
+    try {
+      ambBus = ctx.createGain(); ambBus.gain.value = 0.55; ambBus.connect(master);
+      const mk = function () { const g = ctx.createGain(); g.gain.value = 0; g.connect(ambBus); return g; };
+      const ocean = mk(), park = mk(), cafe = mk(), rain = mk();
+      /* ---- ocean: rolling surf rumble + foamy shore wash + faint spray ---- */
+      { const n = ambLoop(noiseBuf), lp = ambFilter('lowpass', 360, 0.4), g = ctx.createGain(); g.gain.value = 0.30; n.connect(lp); lp.connect(g); g.connect(ocean); ambLfo(g.gain, 0.085, 0.19); ambLfo(g.gain, 0.047, 0.07); }
+      { const n = ambLoop(whiteBuf), bp = ambFilter('bandpass', 820, 0.55), g = ctx.createGain(); g.gain.value = 0.085; n.connect(bp); bp.connect(g); g.connect(ocean); ambLfo(g.gain, 0.105, 0.062); ambLfo(g.gain, 0.061, 0.02); }
+      { const n = ambLoop(whiteBuf), hp = ambFilter('highpass', 3200, 0.5), g = ctx.createGain(); g.gain.value = 0.012; n.connect(hp); hp.connect(g); g.connect(ocean); ambLfo(g.gain, 0.09, 0.008); }
+      /* ---- park: gentle breeze + leaf rustle ---- */
+      { const n = ambLoop(whiteBuf), lp = ambFilter('lowpass', 480, 0.45), g = ctx.createGain(); g.gain.value = 0.11; n.connect(lp); lp.connect(g); g.connect(park); ambLfo(g.gain, 0.07, 0.055); ambLfo(g.gain, 0.13, 0.022); }
+      { const n = ambLoop(whiteBuf), bp = ambFilter('bandpass', 2500, 0.8), g = ctx.createGain(); g.gain.value = 0.022; n.connect(bp); bp.connect(g); g.connect(park); ambLfo(g.gain, 0.17, 0.014); }
+      /* ---- cafe / restaurant: warm room murmur + room tone ---- */
+      { const n = ambLoop(noiseBuf), bp = ambFilter('bandpass', 400, 0.85), lp = ambFilter('lowpass', 1150, 0.5), g = ctx.createGain(); g.gain.value = 0.30; n.connect(bp); bp.connect(lp); lp.connect(g); g.connect(cafe); ambLfo(g.gain, 0.23, 0.06); ambLfo(g.gain, 0.42, 0.035); }
+      { const n = ambLoop(whiteBuf), bp = ambFilter('bandpass', 1700, 0.7), g = ctx.createGain(); g.gain.value = 0.018; n.connect(bp); bp.connect(g); g.connect(cafe); ambLfo(g.gain, 0.31, 0.008); }
+      /* ---- golden rain: steady rain sheet + soft body + rooftop patter ---- */
+      { const n = ambLoop(whiteBuf), hp = ambFilter('highpass', 650, 0.45), lp = ambFilter('lowpass', 5400, 0.45), g = ctx.createGain(); g.gain.value = 0.15; n.connect(hp); hp.connect(lp); lp.connect(g); g.connect(rain); ambLfo(g.gain, 0.33, 0.028); }
+      { const n = ambLoop(noiseBuf), lp = ambFilter('lowpass', 240, 0.4), g = ctx.createGain(); g.gain.value = 0.09; n.connect(lp); lp.connect(g); g.connect(rain); }
+      { const n = ambLoop(whiteBuf), bp = ambFilter('bandpass', 2300, 0.9), g = ctx.createGain(); g.gain.value = 0.05; n.connect(bp); bp.connect(g); g.connect(rain); ambLfo(g.gain, 5.2, 0.022); ambLfo(g.gain, 0.9, 0.012); }
+      ambNodes = { ocean: { out: ocean }, park: { out: park }, cafe: { out: cafe }, rain: { out: rain } };
+      if (!ambTimer) ambTimer = setInterval(ambEventTick, 420);
+    } catch (e) { ambNodes = null; }
+  }
+  function ambTone(freq, t, dur, vol, type, slideTo, filtFreq) {
+    try {
+      const o = ctx.createOscillator(); o.type = type || 'sine'; o.frequency.setValueAtTime(freq, t);
+      if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+      const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + Math.min(0.03, dur * 0.3)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g);
+      if (filtFreq) { const f = ambFilter('lowpass', filtFreq, 0.7); g.connect(f); f.connect(ambBus); } else g.connect(ambBus);
+      o.start(t); o.stop(t + dur + 0.03);
+    } catch (e) { }
+  }
+  function ambGullEvent(t) {
+    ambCounts.gull++;
+    const n = 2 + (Math.random() < 0.45 ? 1 : 0); let tt = t; const base = 1380 + Math.random() * 260;
+    for (let i = 0; i < n; i++) {
+      const f = base * (1 + (Math.random() - 0.5) * 0.08);
+      ambTone(f, tt, 0.17, 0.032, 'triangle', f * 1.42, 2600);
+      ambTone(f * 1.05, tt + 0.16, 0.24, 0.028, 'triangle', f * 0.78, 2400);
+      tt += 0.42 + Math.random() * 0.12;
+    }
+  }
+  function ambBirdEvent(t) {
+    ambCounts.bird++;
+    const notes = 2 + Math.floor(Math.random() * 3); let tt = t; const root = 2300 + Math.random() * 1100;
+    for (let i = 0; i < notes; i++) {
+      const f = root * (0.88 + Math.random() * 0.28); const up = Math.random() < 0.6;
+      ambTone(f, tt, 0.075 + Math.random() * 0.05, 0.026 + Math.random() * 0.022, 'sine', up ? f * (1.2 + Math.random() * 0.25) : f * 0.78, 5200);
+      tt += 0.085 + Math.random() * 0.09;
+    }
+  }
+  function ambClinkEvent(t) {
+    ambCounts.clink++;
+    const f = 2350 + Math.random() * 900;
+    ambTone(f, t, 0.26, 0.016, 'sine'); ambTone(f * 1.48, t, 0.2, 0.01, 'sine'); ambTone(f * 2.03, t + 0.004, 0.14, 0.006, 'sine');
+    if (Math.random() < 0.45) { const t2 = t + 0.12 + Math.random() * 0.08; ambTone(f * 0.94, t2, 0.2, 0.011, 'sine'); }
+  }
+  function ambDropEvent(t) {
+    ambCounts.drop++;
+    const f = 900 + Math.random() * 700;
+    ambTone(f, t, 0.05, 0.02, 'sine', f * 0.62, 3000);
+  }
+  function ambEventTick() {
+    if (!ctx || ctx.state !== 'running' || muted || !ambNodes) return;
+    const now = ctx.currentTime; const sc = ambWant.scene;
+    if (sc === 'ocean') {
+      if (ambNext.gull < now - 8) ambNext.gull = now + 3 + Math.random() * 6;
+      if (now >= ambNext.gull) { ambGullEvent(now + 0.05); ambNext.gull = now + 9 + Math.random() * 13; }
+    } else ambNext.gull = Math.max(ambNext.gull, now + 2);
+    if (sc === 'park') {
+      if (ambNext.bird < now - 8) ambNext.bird = now + 1.2 + Math.random() * 2.6;
+      if (now >= ambNext.bird) { ambBirdEvent(now + 0.05); ambNext.bird = now + 2.6 + Math.random() * 5.5; }
+    } else ambNext.bird = Math.max(ambNext.bird, now + 1);
+    if (sc === 'cafe') {
+      if (ambNext.clink < now - 8) ambNext.clink = now + 2.5 + Math.random() * 5;
+      if (now >= ambNext.clink) { ambClinkEvent(now + 0.05); ambNext.clink = now + 6 + Math.random() * 9; }
+    } else ambNext.clink = Math.max(ambNext.clink, now + 2);
+    if (ambWant.rain) {
+      if (ambNext.drop < now - 8) ambNext.drop = now + 0.4;
+      if (now >= ambNext.drop) { ambDropEvent(now + 0.03); ambNext.drop = now + 0.35 + Math.random() * 0.9; }
+    } else ambNext.drop = Math.max(ambNext.drop, now + 0.4);
+  }
+  function setAmbient(scene, rain) {
+    const s = scene || 'none'; const r = !!rain;
+    if (ambWant.scene === s && ambWant.rain === r) return;
+    ambWant.scene = s; ambWant.rain = r; ambRev++;
+    if (ctx && ctx.state === 'running') {
+      const now = ctx.currentTime;
+      // bring the first signature sound in shortly after arriving at a new place
+      if (s === 'park') ambNext.bird = now + 0.25 + Math.random() * 0.8;
+      else if (s === 'ocean') ambNext.gull = now + 0.5 + Math.random() * 1.5;
+      else if (s === 'cafe') ambNext.clink = now + 0.4 + Math.random() * 1.2;
+      if (r) ambNext.drop = now + 0.15;
+    }
+    if (ctx) applyAmbient();
+  }
+  function applyAmbient() {
+    if (!ctx) return;
+    ensureAmbient();
+    if (!ambNodes) return;
+    const now = ctx.currentTime;
+    const lv = { ocean: ambWant.scene === 'ocean' ? 1 : 0, park: ambWant.scene === 'park' ? 1 : 0, cafe: ambWant.scene === 'cafe' ? 1 : 0, rain: ambWant.rain ? 1 : 0 };
+    ['ocean', 'park', 'cafe', 'rain'].forEach(function (k) { try { ambNodes[k].out.gain.setTargetAtTime(lv[k], now, 0.7); } catch (e) { } });
+  }
+
   return {
     init: init, resume: resume, sfx: sfx, setMuted: setMuted, isMuted: isMuted, setVibe: setVibe,
+    setAmbient: setAmbient,
+    get ambient() { return { scene: ambWant.scene, rain: ambWant.rain, started: !!ambNodes, rev: ambRev, counts: { gull: ambCounts.gull, bird: ambCounts.bird, clink: ambCounts.clink, drop: ambCounts.drop } }; },
     get vibe() { return curVibe ? curVibe.name : 'default'; },
     get trackRev() { return trackRev; },
     get track() { return curVibe ? { vibe: curVibe.name, seed: curVibe.seed, tr: curVibe.tr, tempoMul: +curVibe.tempoMul.toFixed(3), chordLen: curVibe.chordLen, beat: curVibe.beat, padType: curVibe.padType, pluck: curVibe.pluck, bass: curVibe.bass, arp: curVibe.arp, rev: curVibe.rev } : null; },
@@ -3613,7 +3767,7 @@ function createPlayerRig() {
     if (!worn.hat) accs.unshift(BASE_ITEMS.base_hat);
     rig.setAccSet(accs);
   };
-  rig.setPose = function (p) { rig.pose = p; };
+  rig.setPose = function (p) { rig.pose = p; if (p !== 'sit') rig.breathe = false; };
 
   rig.update = function (dt, speed, time) {
     const moving = speed > 0.15;
@@ -3630,6 +3784,15 @@ function createPlayerRig() {
         armR.rotation.x = lerp(armR.rotation.x, -0.7, clamp(dt * 8, 0, 1)); armR.rotation.z = lerp(armR.rotation.z, 0.35, clamp(dt * 8, 0, 1));
       }
       body.position.x = 0; head.rotation.z = Math.sin(time * 0.8) * 0.04;
+      if (rig.breathe) {
+        // Sit & Breathe: gentle alternating leg swing + slow breathing rise, gazing across the sunset
+        const sw2 = Math.sin(time * 1.85) * 0.16;
+        legL.rotation.x = -1.32 + sw2; legR.rotation.x = -1.32 - sw2;
+        rig.body.position.y = -0.3 + Math.sin(time * 1.15) * 0.014;
+        head.rotation.x = 0.05 + Math.sin(time * 0.55) * 0.035;
+        head.rotation.y = Math.sin(time * 0.33) * 0.22;
+        head.rotation.z = Math.sin(time * 0.8) * 0.03;
+      }
       return;
     }
     if (rig.pose === 'surf') {
@@ -4531,6 +4694,7 @@ function buildSpot(city, L, sp, env, G, world, t0) {
   else if (key === 'booth') buildBoothSpot(city, L, sp, env, G);
   else if (key === 'night') buildNightSpot(city, L, sp, env, G);
   else if (key === 'salon') buildSalonSpot(city, L, sp, env, G);
+  else if (key === 'ashiyu') buildAshiyuSpot(city, L, sp, env, G);
 }
 
 function addClothesRack(G, env, x, z, rot, cols) {
@@ -21364,6 +21528,685 @@ function xrFinishAct(silent) {
         openHairPeek: enterPeek
       });
     }
+  };
+})();
+
+/* =====================================================================
+   extra_healing.js — Healing 3-Piece Suite:
+   1) Location-based ambient soundscapes (ocean / park / cafe / golden rain)
+      → drives AU.setAmbient() in audio.js from where the player currently is
+   2) UI-free "Sit & Breathe" sunset mode (🧘 멍때리기) — hides every HUD
+      pill, joystick, label & menu; only a tiny translucent wake button stays
+   3) Cozy wind-down: outdoor Ashiyu Footbath & warm Matcha (Tokyo / Osaka),
+      Warm Balcony Tea (Hotel Suite) + One-Line Travel Reflection
+   ===================================================================== */
+
+/* ---------- i18n ---------- */
+I18N.ko['tag_ashiyu'] = '노천 족욕'; I18N.en['tag_ashiyu'] = 'Ashiyu Footbath';
+I18N.ko['act_ashiyu'] = '족욕탕 쉬러 가기'; I18N.en['act_ashiyu'] = 'Visit the Ashiyu';
+I18N.ko['heal_breathe'] = '멍때리기 · Sit & Breathe'; I18N.en['heal_breathe'] = 'Sit & Breathe';
+I18N.ko['heal_breathe_short'] = '멍때리기'; I18N.en['heal_breathe_short'] = 'Breathe';
+I18N.ko['heal_breathe_hint'] = '모든 버튼을 숨기고 노을을 바라보며 잠시 멍때려요'; I18N.en['heal_breathe_hint'] = 'Hide every button and just breathe in the golden hour for a while';
+I18N.ko['heal_wake'] = '돌아가기'; I18N.en['heal_wake'] = 'Tap to wake';
+I18N.ko['x_ashiyu_title'] = '노천 족욕 · 따뜻한 말차'; I18N.en['x_ashiyu_title'] = 'Ashiyu Footbath · Warm Matcha';
+I18N.ko['x_ashiyu_desc'] = '찻집 앞 작은 노천 족욕탕이에요. 따뜻한 대나무 물줄기에 발을 담그고, 김이 오르는 말차 한 그릇을 손에 쥐고 노을을 바라봐요.';
+I18N.en['x_ashiyu_desc'] = 'A little outdoor footbath steaming beside the tea house. Soak your feet under the warm bamboo spout, cradle a bowl of hot matcha, and watch the sunset.';
+I18N.ko['x_ashiyu_soak'] = '족욕하며 말차 한 잔'; I18N.en['x_ashiyu_soak'] = 'Soak feet & sip matcha';
+I18N.ko['x_ashiyu_soak_note'] = '따뜻하게 몸을 녹이고 오늘 다녀온 곳을 한 줄로 되돌아봐요'; I18N.en['x_ashiyu_soak_note'] = 'Warm up and look back on today’s travels in one gentle line';
+I18N.ko['heal_balcony_tea'] = '따뜻한 발코니 차 · 오늘의 한 줄'; I18N.en['heal_balcony_tea'] = 'Warm Balcony Tea · Today’s Reflection';
+I18N.ko['heal_balcony_tea_note'] = '발코니에 앉아 따뜻한 차 한 잔과 함께 오늘 걸어온 곳을 한 줄로 돌아봐요'; I18N.en['heal_balcony_tea_note'] = 'Sit by the balcony with a warm cup of tea and one quiet line about where today took you';
+I18N.ko['heal_balcony_tea_btn'] = '🍵 차 한 잔'; I18N.en['heal_balcony_tea_btn'] = '🍵 Tea time';
+I18N.ko['heal_done_today'] = '오늘은 이미 마음이 따뜻해졌어요 — 한 번 더 앉아도 좋아요'; I18N.en['heal_done_today'] = 'Already warmed up today — sitting again is always welcome';
+
+/* =====================================================================
+   ASHIYU FOOTBATH — city plaza spot (Tokyo & Osaka only)
+   ===================================================================== */
+const ASHIYU_INFO = {
+  tyo: { ko: '시모키타자와 노천 족욕탕', en: 'Shimokitazawa Ashiyu Footbath' },
+  osa: { ko: '도톤보리 노천 족욕탕', en: 'Dotonbori Ashiyu Footbath' }
+};
+SPOT_DEFS.ashiyu = { a: 354, r: 7.5, only: ['tyo', 'osa'] };
+SPOT_ORDER.push('ashiyu');
+SPOT_META.ashiyu = { hex: 0xffb07a, icon: '♨️', tag: 'tag_ashiyu', act: 'act_ashiyu' };
+
+function buildAshiyuSpot(city, L, sp, env, G) {
+  const g = new THREE.Group(); G.add(g);
+  const _bb = spotBasis(sp); g.position.set(sp.x, 0, sp.z); g.rotation.y = Math.atan2(_bb.ox, _bb.oz); // local -Z faces the plaza centre
+  const rot = g.rotation.y;
+  const wood = MAT(0x8a5f3f, { rough: 0.85 }), wood2 = MAT(0xa8724a, { rough: 0.85 });
+  const stone = MAT(0xa8a29a, { rough: 0.92 }), stone2 = MAT(0x8a857c, { rough: 0.92 });
+  const bamboo = MAT(0x7a9a52, { rough: 0.7 }), bamboo2 = MAT(0x9ab86a, { rough: 0.65 });
+  const gold = MAT(0xd9b25c, { rough: 0.35, metal: 0.65 });
+  const glowWarm = 0xffc684;
+
+  // wooden deck platform (the character sits at local z≈-0.30, facing outward -Z into the basin)
+  SH(ADD(g, boxGeo(2.6, 0.10, 1.72), wood, 0, 0.05, 0.26));
+  for (let i = 0; i < 6; i++) ADD(g, boxGeo(2.56, 0.02, 0.05), wood2, 0, 0.105, -0.46 + i * 0.28);
+  // stone basin with warm steaming water (rim built as a hollow frame so the water shows)
+  SH(ADD(g, boxGeo(2.12, 0.52, 1.30), stone, 0, 0.26, -1.25));
+  ADD(g, boxGeo(0.17, 0.07, 1.38), stone2, -0.975, 0.555, -1.25);
+  ADD(g, boxGeo(0.17, 0.07, 1.38), stone2, 0.975, 0.555, -1.25);
+  ADD(g, boxGeo(2.2, 0.07, 0.16), stone2, 0, 0.555, -0.675);
+  ADD(g, boxGeo(2.2, 0.07, 0.16), stone2, 0, 0.555, -1.825);
+  const waterMat = new THREE.MeshStandardMaterial({ color: 0xf4c890, roughness: 0.14, metalness: 0.1, emissive: 0xd97a3a, emissiveIntensity: 0.55, transparent: true, opacity: 0.95 });
+  const water = ADD(g, boxGeo(1.82, 0.02, 0.98), waterMat, 0, 0.50, -1.25);
+  // smooth river stones peeking out of the water + wooden ladle
+  for (const q of [[-0.62, 0.515, -0.95, 0.16], [0.66, 0.515, -1.52, 0.2], [-0.3, 0.515, -1.62, 0.13]]) { const st = ADD(g, sphGeo(q[3], 10, 7), stone2, q[0], q[1], q[2]); st.scale.set(1.25, 0.55, 1); }
+  { const ld = SH(ADD(g, cylGeo(0.025, 0.025, 0.5, 6), wood2, 0.82, 0.56, -1.02)); ld.rotation.z = 0.9; ld.rotation.y = 0.5; ADD(g, cylGeo(0.07, 0.055, 0.1, 10), wood2, 0.64, 0.58, -0.88); }
+  // low wooden rim where knees rest
+  ADD(g, boxGeo(2.2, 0.08, 0.18), wood2, 0, 0.50, -0.54);
+  // bamboo spout post (back-right)
+  SH(ADD(g, cylGeo(0.06, 0.07, 1.9, 10), bamboo, 1.06, 0.95, -1.78));
+  for (let k = 0; k < 4; k++) ADD(g, cylGeo(0.074, 0.074, 0.04, 10), bamboo2, 1.06, 0.35 + k * 0.42, -1.78);
+  const spout = SH(ADD(g, cylGeo(0.045, 0.05, 0.66, 8), bamboo2, 0.72, 1.34, -1.78)); spout.rotation.z = Math.PI / 2; spout.rotation.x = 0.12;
+  ADD(g, cylGeo(0.052, 0.052, 0.08, 8), MAT(0x4a3324, { rough: 0.8 }), 0.4, 1.3, -1.78).rotation.z = Math.PI / 2;
+  const stream = ADD(g, cylGeo(0.018, 0.022, 0.74, 6), new THREE.MeshStandardMaterial({ color: 0xdff2ff, roughness: 0.1, transparent: true, opacity: 0.5, emissive: 0x9fd0e8, emissiveIntensity: 0.3 }), 0.4, 0.93, -1.78);
+  // bamboo fence behind the seat (outward side)
+  for (let i = 0; i < 9; i++) SH(ADD(g, cylGeo(0.035, 0.035, 1.55 + (i % 2) * 0.16, 6), i % 2 ? bamboo : bamboo2, -1.5 + i * 0.375, 0.78, 2.1));
+  for (const fy of [0.42, 1.08, 1.46]) { const rl = SH(ADD(g, cylGeo(0.03, 0.03, 3.2, 6), bamboo, 0, fy, 2.06)); rl.rotation.z = Math.PI / 2; }
+  // two warm paper lanterns on posts flanking the seat
+  for (const sx of [-1.42, 1.42]) {
+    SH(ADD(g, cylGeo(0.045, 0.05, 1.86, 8), wood, sx, 0.93, 1.12));
+    const lb = ADD(g, cylGeo(0.15, 0.15, 0.32, 12), MAT(0xffd9a0, { rough: 0.6, emissive: 0xffb060, emissiveIntensity: 0.8 }), sx, 1.72, 1.12);
+    ADD(g, cylGeo(0.16, 0.16, 0.035, 12), MAT(0x3a2a22, { rough: 0.7 }), sx, 1.9, 1.12); ADD(g, cylGeo(0.16, 0.16, 0.035, 12), MAT(0x3a2a22, { rough: 0.7 }), sx, 1.54, 1.12);
+    const gl = makeGlow(glowWarm, 2.0, 0.3); gl.position.set(sx, 1.72, 1.12); g.add(gl);
+    env.colliders.push((function () { const w = local2world({ x: sp.x, z: sp.z, rot: rot }, sx, 1.12); return { x: w.x, z: w.z, r: 0.22 }; })());
+  }
+  // little tea tray table (left of the deck): matcha bowl, teapot, skewer plate
+  SH(ADD(g, boxGeo(0.62, 0.07, 0.46), wood2, -1.16, 0.26, 0.1));
+  for (const c of [[-1.42, 0.02], [-0.9, 0.02], [-1.42, 0.31], [-0.9, 0.31]]) SH(ADD(g, cylGeo(0.025, 0.03, 0.23, 6), wood, c[0], 0.115, c[1]));
+  SH(ADD(g, cylGeo(0.075, 0.055, 0.07, 14), MAT(0xf2efe4, { rough: 0.4 }), -1.3, 0.335, 0.16));
+  ADD(g, cylGeo(0.063, 0.063, 0.014, 14), MAT(0x7fa050, { rough: 0.4, emissive: 0x3f5a22, emissiveIntensity: 0.3 }), -1.3, 0.372, 0.16);
+  SH(ADD(g, sphGeo(0.085, 12, 9), MAT(0x5e7a44, { rough: 0.45 }), -1.02, 0.38, 0.14)).scale.set(1, 0.85, 1);
+  ADD(g, cylGeo(0.02, 0.02, 0.13, 6), MAT(0x5e7a44, { rough: 0.5 }), -0.91, 0.42, 0.14).rotation.z = -0.9;
+  ADD(g, sphGeo(0.03, 8, 6), gold, -1.02, 0.47, 0.14);
+  env.colliders.push((function () { const w = local2world({ x: sp.x, z: sp.z, rot: rot }, -1.16, 0.12); return { x: w.x, z: w.z, r: 0.45 }; })());
+  // signboard (behind the fence, facing the plaza)
+  for (const sx of [-1.15, 1.15]) SH(ADD(g, cylGeo(0.05, 0.06, 2.5, 8), wood, sx, 1.25, 2.2));
+  SH(ADD(g, boxGeo(2.62, 0.1, 0.12), wood2, 0, 2.42, 2.2));
+  ADD(g, boxGeo(2.66, 0.07, 0.16), gold, 0, 2.5, 2.2);
+  const sg = textPlane('♨️ 足湯 · ASHIYU', { bg: 'rgba(56,30,22,0.94)', fg: '#ffeccb', border: '#ffb07a', h: 0.42, maxW: 2.5 }); sg.position.set(0, 2.76, 2.14); sg.rotation.y = Math.PI; g.add(sg);
+  const sg2 = textPlane(LO({ ko: '노천 족욕 & 따뜻한 말차', en: 'FOOTBATH & WARM MATCHA' }), { bg: 'rgba(255,176,122,0.95)', fg: '#3a1e14', h: 0.28, maxW: 2.4 }); sg2.position.set(0, 2.18, 2.14); sg2.rotation.y = Math.PI; g.add(sg2);
+  // little potted bamboo (behind the seat, flanking the fence)
+  for (const q of [[-1.95, 1.45], [1.95, 1.5]]) { SH(ADD(g, cylGeo(0.2, 0.16, 0.34, 10), MAT(0x8a5a3a, { rough: 0.85 }), q[0], 0.17, q[1])); for (let k = 0; k < 3; k++) { const st = SH(ADD(g, cylGeo(0.03, 0.035, 1.15 + k * 0.16, 6), k % 2 ? bamboo : bamboo2, q[0] + (k - 1) * 0.08, 0.85 + k * 0.05, q[1])); st.rotation.z = (k - 1) * 0.12; } }
+  // soft steam wisps rising from the warm water
+  const steams = [];
+  for (let i = 0; i < 4; i++) {
+    const s = makeGlow(0xfff2e0, 0.9, 0.0); g.add(s);
+    steams.push({ m: s, x: -0.62 + i * 0.42, z: -1.25 + (i % 2 ? 0.22 : -0.18), ph: i * 0.26 });
+  }
+  env.anims.push(function (dt, t) {
+    waterMat.emissiveIntensity = 0.62 + Math.sin(t * 1.6) * 0.1;
+    stream.scale.x = 1 + Math.sin(t * 9) * 0.12; stream.scale.z = 1 + Math.cos(t * 8) * 0.12;
+    steams.forEach(function (q, i) {
+      const u = ((t * 0.24 + q.ph) % 1);
+      q.m.position.set(q.x + Math.sin(t * 0.8 + i) * 0.12, 0.72 + u * 1.25, q.z);
+      q.m.scale.setScalar(0.5 + u * 1.1);
+      q.m.material.opacity = Math.sin(u * Math.PI) * 0.2;
+    });
+  });
+  ;(function () {
+    const gl = makeGlow(glowWarm, 2.6, 0.22); gl.position.set(0, 1.25, -1.2); g.add(gl);
+    const w = local2world({ x: sp.x, z: sp.z, rot: rot }, 0, -1.40);
+    env.colliders.push({ x: w.x, z: w.z, r: 1.2 });
+  })();
+  return g;
+}
+
+/* =====================================================================
+   SIT & BREATHE — which spots invite a quiet sit?
+   ===================================================================== */
+const HEAL_BREATHE_DEST_SPOTS = {
+  cp: ['cp_lake', 'cp_bridge', 'cp_fountain'],
+  bridge: ['br_view', 'br_walk'],
+  haeundae: ['hd_beach', 'hd_bridge', 'hd_drone2'],
+  laguna: ['lag_shore', 'lag_seals', 'lag_gulls', 'lag_tan'],
+  santamonica: ['sm_ocean', 'sm_pier', 'sm_wheel'],
+  rockaway: ['rk_stroll'],
+  navypier: ['np_lake'],
+  riverwalk: ['rw_walk', 'rw_bridge'],
+  dotonbori: ['db_canal', 'db_bridge'],
+  hanriver: ['hr_river', 'hr_bridge'],
+  blueline: ['bl_deck', 'bl_gulls'],
+  namsan: ['ns_tower']
+};
+const HEAL_BREATHE_PARK = {
+  ny: ['pk_music'],
+  la: ['pk_lawn'],
+  chi: ['pk_bench'],
+  tyo: ['pk_ginkgo'],
+  osa: ['pk_sakura'],
+  sel: ['pk_busking'],
+  pus: ['pk_board', 'pk_pine', 'pk_gull']
+};
+function isBreatheSpot(destId, key) {
+  const sp = destId ? getDestSpot(destId, key) : null;
+  if (sp && sp.kind === 'bench') return true;
+  return !!(destId && HEAL_BREATHE_DEST_SPOTS[destId] && HEAL_BREATHE_DEST_SPOTS[destId].indexOf(key) >= 0);
+}
+function isBreatheParkKey(key) {
+  const c = GD.city && GD.city.id; const l = HEAL_BREATHE_PARK[c];
+  return !!(l && l.indexOf(key) >= 0);
+}
+
+/* =====================================================================
+   AMBIENT SOUNDSCAPE MAPPING — drive AU.setAmbient(scene, rain)
+   ===================================================================== */
+const HEAL_WATER_DESTS = { haeundae: 1, blueline: 1, laguna: 1, santamonica: 1, rockaway: 1, navypier: 1, lakefront: 1, riverwalk: 1, dotonbori: 1, bridge: 1 };
+const HEAL_PARK_DESTS = { cp: 1, griffith: 1, millennium: 1, asakusa: 1, osakacastle: 1, hanriver: 1, namsan: 1 };
+const HEAL_NEAR_WATER = { cp: ['cp_lake', 'cp_bridge', 'cp_fountain'], hanriver: ['hr_river', 'hr_bridge', 'hr_rainbow2'] };
+function healAmbientScene() {
+  const p = GD.place;
+  if (GD.mode === 'ferry' || GD.mode === 'surf') return 'ocean';
+  if (p === 'cafe' || p === 'dine' || p === 'rooftop') return 'cafe';
+  if (p === 'dest' && GD.dest) {
+    const id = GD.dest.id; const env = GD.env, pl = GD.player;
+    if (HEAL_NEAR_WATER[id] && env && env.spots && pl) {
+      const ks = HEAL_NEAR_WATER[id];
+      for (let i = 0; i < ks.length; i++) { const sp = env.spots[ks[i]]; if (sp && Math.hypot(sp.x - pl.x, sp.z - pl.z) < 6.5) return 'ocean'; }
+    }
+    if (HEAL_WATER_DESTS[id]) return 'ocean';
+    if (HEAL_PARK_DESTS[id]) return 'park';
+    return 'none';
+  }
+  if (p === 'parkmap') return (GD.city && GD.city.id === 'pus') ? 'ocean' : 'park';
+  if (p === 'lakemap') return 'ocean';
+  if (p === 'city') {
+    if (GD.mode === 'sunset' || GD.mode === 'dine') return 'cafe';
+    if (GD.city && GD.city.water) return 'ocean';
+    return 'none';
+  }
+  return 'none';
+}
+
+/* =====================================================================
+   ONE-LINE TRAVEL REFLECTION — where did we wander today?
+   ===================================================================== */
+function healLogEnsure() {
+  const d = today();
+  if (!S.travelLog || S.travelLog.day !== d || !Array.isArray(S.travelLog.items)) S.travelLog = { day: d, items: [] };
+  return S.travelLog;
+}
+function healLogTouch() {
+  try {
+    const log = healLogEnsure(); let rec = null;
+    if (GD.place === 'dest' && GD.dest) { const d = DEST_INFO[GD.dest.id]; if (d) rec = { t: 'dest', id: GD.dest.id, ko: d.ko, en: d.en }; }
+    else if (GD.place === 'parkmap' && GD.city) { const pk = PARKS[GD.city.id]; if (pk) rec = { t: 'park', id: 'park|' + GD.city.id, ko: pk.ko, en: pk.en }; }
+    else if (GD.place === 'lakemap') rec = { t: 'lake', id: 'lakemap', ko: '노을 호수', en: 'Sunset Lake' };
+    else if (GD.place === 'city' || GD.place === 'cafe' || GD.place === 'dine' || GD.place === 'hotel' || GD.place === 'rooftop' || GD.place === 'salon' || GD.place === 'shop' || GD.place === 'wc') { if (GD.city) rec = { t: 'city', id: GD.city.id, ko: GD.city.ko, en: GD.city.en }; }
+    if (!rec) return;
+    const dup = log.items.some(function (x) { return x.id === rec.id; });
+    if (!dup) { log.items.push(rec); if (log.items.length > 12) log.items.shift(); save(); }
+  } catch (e) { }
+}
+function healReflectionLine() {
+  let items = [];
+  try { items = (S.travelLog && S.travelLog.day === today() && S.travelLog.items) || []; } catch (e) { }
+  const names = []; items.forEach(function (it) { const n = S.lang === 'ko' ? (it.ko || it.en) : (it.en || it.ko); if (n && names.indexOf(n) < 0) names.push(n); });
+  const ko = S.lang === 'ko';
+  if (!names.length) return ko ? '오늘의 노을은 여기서 천천히 식어 가요. 마음에 남는 한 장면을 떠올려 봐요.' : 'The sunset cools slowly here — let one quiet moment of today come to mind.';
+  const shown = names.length > 4 ? names.slice(0, 2).concat(['…'], names.slice(-2)) : names;
+  const list = shown.join(ko ? ' · ' : ' · ');
+  if (names.length === 1) return ko ? ('오늘은 ' + list + '에서 노을을 천천히 바라봤어요.') : ('Today you slowed down and watched the sunset in ' + list + '.');
+  return ko ? ('오늘은 ' + list + ' — ' + names.length + '곳을 걸었어요. 이 노을이 오늘 하루를 다정하게 접어 줍니다.')
+    : ('Today you wandered ' + list + ' — ' + names.length + ' places. May this sunset fold the day gently away.');
+}
+
+/* =====================================================================
+   WARM TEA / MATCHA CUP IN HAND
+   ===================================================================== */
+function makeHealTeaCup(kind) {
+  const g = new THREE.Group();
+  if (kind === 'balcony') {
+    ADD(g, cylGeo(0.085, 0.095, 0.012, 16), MAT(0xf6efe0, { rough: 0.4 }), 0, 0.008, 0);
+    SH(ADD(g, cylGeo(0.062, 0.052, 0.085, 16), MAT(0xf6efe0, { rough: 0.35 }), 0, 0.058, 0));
+    ADD(g, cylGeo(0.056, 0.056, 0.012, 16), MAT(0xc9852a, { rough: 0.25, emissive: 0x8a4a12, emissiveIntensity: 0.35 }), 0, 0.094, 0);
+    const hd = ADD(g, new THREE.TorusGeometry(0.036, 0.01, 6, 12), MAT(0xf6efe0, { rough: 0.35 }), 0.072, 0.06, 0); hd.rotation.y = Math.PI / 2;
+  } else {
+    SH(ADD(g, cylGeo(0.085, 0.062, 0.072, 16), MAT(0xf2efe4, { rough: 0.4 }), 0, 0.036, 0));
+    ADD(g, cylGeo(0.071, 0.071, 0.014, 16), MAT(0x7fa050, { rough: 0.4, emissive: 0x3f5a22, emissiveIntensity: 0.25 }), 0, 0.068, 0);
+    ADD(g, cylGeo(0.088, 0.088, 0.012, 16), MAT(0x8a5a3a, { rough: 0.6 }), 0, 0.008, 0);
+  }
+  const gl = makeGlow(0xffe8c0, 0.5, 0.22); gl.position.set(0, 0.16, 0); g.add(gl);
+  return g;
+}
+function healTea(on, kind) {
+  try {
+    if (GD.healTeaCup) { GD.player.rig.armR.remove(GD.healTeaCup); GD.healTeaCup = null; }
+    if (!on) return;
+    const cup = makeHealTeaCup(kind === 'balcony' ? 'balcony' : 'ashiyu');
+    cup.position.set(0, -0.52, 0.14);
+    GD.player.rig.armR.add(cup);
+    GD.healTeaCup = cup;
+  } catch (e) { }
+}
+
+/* =====================================================================
+   WORLD LABEL VISIBILITY (rings & floating sprites) while breathing
+   ===================================================================== */
+function healHideWorldLabels(hide, seat) {
+  const env = GD.env; if (!env || !env.spots) return;
+  if (hide) {
+    if (GD._healHidden) return;
+    GD._healHidden = [];
+    Object.keys(env.spots).forEach(function (k) {
+      const sp = env.spots[k];
+      GD._healHidden.push({ sp: sp, ringV: sp.ring ? sp.ring.visible : null, sprV: sp.sprite ? sp.sprite.visible : null, matV: (sp.sprite && sp.sprite.material) ? sp.sprite.material.visible : null });
+      if (sp.ring) sp.ring.visible = false;
+      if (sp.sprite) { sp.sprite.visible = false; if (sp.sprite.material) sp.sprite.material.visible = false; }
+    });
+    // also fade out big floating landmark name-boards near the seat (vista framing only)
+    GD._healHiddenSigns = [];
+    if (seat && seat.shot === 'vista' && env.group && env.group.traverse) {
+      env.group.updateMatrixWorld(true);
+      const _v = new THREE.Vector3();
+      env.group.traverse(function (o) {
+        if (!o.isMesh || !o.userData || !o.userData.isSign) return;
+        o.getWorldPosition(_v);
+        if (Math.hypot(_v.x - seat.x, _v.z - seat.z) < 6.5 && _v.y > 1.4) {
+          GD._healHiddenSigns.push({ m: o, vis: o.visible }); o.visible = false;
+        }
+      });
+    }
+  } else {
+    if (GD._healHidden) {
+      GD._healHidden.forEach(function (o) { try { if (o.sp.ring) o.sp.ring.visible = o.ringV; if (o.sp.sprite) { if (o.sp.sprite.material) o.sp.sprite.material.visible = o.matV; o.sp.sprite.visible = o.sprV; } } catch (e) { } });
+      GD._healHidden = null;
+    }
+    if (GD._healHiddenSigns) {
+      GD._healHiddenSigns.forEach(function (o) { try { o.m.visible = o.vis; } catch (e) { } });
+      GD._healHiddenSigns = null;
+    }
+  }
+}
+
+/* =====================================================================
+   SIT & BREATHE — enter / tick / camera / exit
+   ===================================================================== */
+function breatheEnter(opts) {
+  opts = opts || {};
+  if (GD.mode === 'breathe') return false;
+  if (GD.introOpen || !GD.ready) return false;
+  let kind = opts.kind || 'dest', key = opts.key || null, destId = opts.destId || (GD.dest ? GD.dest.id : null);
+  let tea = !!opts.tea, reflect = !!opts.reflect, labelKo = '', labelEn = '';
+  if (opts.from === 'view' && GD.scenic) {
+    const sc = GD.scenic; kind = sc.park ? 'park' : 'dest'; key = sc.key; destId = sc.destId || destId;
+    labelKo = sc.nameKo || ''; labelEn = sc.nameEn || '';
+    try { scenicEnd(true); } catch (e) { }
+  }
+  if (GD.mode !== 'explore') { try { if (GD.mode === 'view') scenicEnd(true); } catch (e) { } }
+  if (GD.sheet) closeSheet(true);
+  try { healLogTouch(); } catch (e) { } // make sure today's current place is in the reflection
+  const p = GD.player, env = GD.env; if (!p || !env) return false;
+
+  let seat = null;
+  if (kind === 'dest') {
+    const sp = env.spots[key]; if (!sp) { toast('❌ ' + (S.lang === 'ko' ? '이 장소에서는 쉬어 갈 수 없어요' : 'No seat here'), 1800); return false; }
+    const dst = (destId ? getDestSpot(destId, key) : null) || {};
+    let yaw;
+    if (dst.kind === 'bench') yaw = Math.atan2(0 - sp.x, -12 - sp.z);
+    else yaw = (Math.hypot(sp.x, sp.z) < 0.6) ? Math.PI : Math.atan2(sp.x, sp.z);
+    if (!labelKo) { labelKo = dst.ko || ''; labelEn = dst.en || ''; }
+    seat = { x: sp.x, z: sp.z, yaw: yaw, shot: 'vista', dist: 3.15, y: 0 };
+  } else if (kind === 'park') {
+    const sp = env.spots[key]; if (!sp) return false;
+    const cx = sp.centerX != null ? sp.centerX : sp.x, cz = sp.centerZ != null ? sp.centerZ : sp.z;
+    // face inward across the park lawn & lamps (camera sits behind on the outer side)
+    let yaw = Math.atan2(-cx, -cz); if (Math.hypot(cx, cz) < 0.4) yaw = Math.PI;
+    if (!labelKo) { const def = (typeof parkLandmarkDef === 'function') ? parkLandmarkDef(key) : null; if (def) { labelKo = def.ko; labelEn = def.en; } }
+    seat = { x: sp.x, z: sp.z, yaw: yaw, shot: 'vista', dist: 3.35, y: 0 };
+  } else if (kind === 'balcony' || kind === 'hotel') {
+    const k = env.scale || 1;
+    seat = { x: 0, z: -4.22 * k, yaw: Math.PI, shot: 'balcony', dist: 3.4, y: 0 };
+    labelKo = '스위트 발코니'; labelEn = 'Suite Balcony';
+  } else if (kind === 'ashiyu') {
+    const sp = env.spots.ashiyu; if (!sp) return false;
+    const r = Math.hypot(sp.x, sp.z) || 1; const ox = sp.x / r, oz = sp.z / r;
+    // seat on the deck front edge facing the plaza centre & the warm basin
+    seat = { x: sp.x - ox * 0.30, z: sp.z - oz * 0.30, yaw: Math.atan2(-ox, -oz), shot: 'front', dist: 3.3, y: 0.10 };
+    labelKo = '노천 족욕 · 따뜻한 말차'; labelEn = 'Ashiyu Footbath · Warm Matcha';
+    kind = 'ashiyu';
+  } else return false;
+
+  const refl = reflect ? healReflectionLine() : '';
+  GD.breathe = {
+    kind: kind, key: key, destId: destId || null, tea: tea, reflect: refl,
+    reflectShown: false, reflectFaded: false, reflectDur: 11.5,
+    x: seat.x, z: seat.z, yaw: seat.yaw, y: seat.y || 0, shot: seat.shot, dist: seat.dist,
+    yawOff: 0, pitchOff: 0, t: 0, labelKo: labelKo, labelEn: labelEn, drag: null
+  };
+  GD.mode = 'breathe';
+  GD.near = null; GD.nearKey = ''; GD.nearCat = null;
+  try { hideBubble(); } catch (e) { }
+  healHideWorldLabels(true, GD.breathe);
+  // seat the character
+  p.x = seat.x; p.z = seat.z; p.yaw = seat.yaw; p.speed = 0;
+  p.root.position.set(seat.x, seat.y || 0, seat.z); p.root.rotation.set(0, seat.yaw, 0); p.root.visible = true;
+  p.rig.setPose('sit'); p.rig.breathe = true; p.rig.guitarStrum = false;
+  healTea(tea, kind);
+  // camera starts already framed on the new shot (no long blend from the old camera)
+  snapBreatheCamera();
+  // HUD: everything goes away except the tiny wake pill
+  if (dom.breatheHud) dom.breatheHud.hidden = false;
+  if (dom.breatheWakeLbl) dom.breatheWakeLbl.textContent = T('heal_wake');
+  if (dom.breatheLine) { dom.breatheLine.textContent = ''; dom.breatheLine.className = 'breatheLine'; }
+  // first sit of the day per spot: gentle chill (and energy for the warm tea spots)
+  try {
+    if (!S.healDay || typeof S.healDay !== 'object') S.healDay = {};
+    const dk = 'breathe|' + (destId || GD.place || (GD.city && GD.city.id) || '') + '|' + (key || kind) + '|' + today();
+    let firstToday = false;
+    if (kind === 'ashiyu' || kind === 'balcony') {
+      const rk = kind + '|' + (GD.city && GD.city.id) + '|' + today();
+      if (S.healDay[rk] !== today()) { S.healDay[rk] = today(); addChill(10); addEnergy(4); firstToday = true; save(); }
+    } else if (S.healDay[dk] !== today()) { S.healDay[dk] = today(); addChill(4); firstToday = true; save(); }
+    GD.breathe.firstToday = firstToday;
+  } catch (e) { }
+  setBodyMode(); updateHUD(); updateInteractBtn();
+  try { AU.sfx((kind === 'ashiyu' || kind === 'balcony') ? 'chime' : 'open'); } catch (e) { }
+  return true;
+}
+
+function breatheEnd(silent) {
+  const b = GD.breathe; if (!b) return false;
+  GD.breathe = null;
+  if (dom.breatheHud) dom.breatheHud.hidden = true;
+  if (dom.breatheLine) { dom.breatheLine.textContent = ''; dom.breatheLine.className = 'breatheLine'; }
+  healHideWorldLabels(false);
+  healTea(false);
+  if (GD.mode === 'breathe') GD.mode = 'explore';
+  const p = GD.player;
+  if (p) { p.x = b.x; p.z = b.z; p.root.position.set(p.x, 0, p.z); p.root.rotation.set(0, p.yaw, 0); p.rig.setPose('stand'); p.rig.breathe = false; p.rig.guitarStrum = false; }
+  if (GD.sheet) closeSheet(true);
+  GD.camVec.px = camera.position.x; GD.camVec.py = camera.position.y; GD.camVec.pz = camera.position.z;
+  if (p) GD.cam.yaw = p.yaw + Math.PI;
+  GD.cam.yawVel = 0; GD.cam.pitchOff = 0;
+  setBodyMode(); updateHUD(); updateInteractBtn(); save();
+  if (!silent) { try { AU.sfx('close'); } catch (e) { } }
+  return true;
+}
+
+function breatheTick(dt) {
+  const b = GD.breathe; if (!b) return;
+  b.t += dt;
+  const p = GD.player;
+  if (p) { p.root.position.set(p.x, b.y || 0, p.z); p.root.rotation.set(0, p.yaw, 0); p.rig.setPose('sit'); p.rig.breathe = true; p.rig.update(dt, 0, GD.time); }
+  if (b.reflect && dom.breatheLine) {
+    if (!b.reflectShown && b.t >= 0.85) {
+      b.reflectShown = true;
+      dom.breatheLine.textContent = b.reflect;
+      dom.breatheLine.className = 'breatheLine';
+      void dom.breatheLine.offsetWidth;
+      dom.breatheLine.classList.add('show');
+    }
+    if (b.reflectShown && !b.reflectFaded && b.t >= b.reflectDur) {
+      b.reflectFaded = true; dom.breatheLine.classList.remove('show'); dom.breatheLine.classList.add('fade');
+    }
+  }
+}
+
+function breatheCamTarget(b) {
+  const p = GD.player; const t = GD.time; const fyaw = b.yaw; const fx = Math.sin(fyaw), fz = Math.cos(fyaw); const py0 = b.y || 0;
+  const rx0 = Math.cos(fyaw), rz0 = -Math.sin(fyaw);
+  const yawOff = b.yawOff || 0, pitOff = b.pitchOff || 0;
+  let cx, cy2, cz, lx, ly, lz;
+  if (b.shot === 'front') {
+    // ashiyu wind-down: warm 3/4 front-side view looking down into the basin — feet in the water, matcha in hand, steam rising
+    const camAz = fyaw + 0.50 + yawOff + Math.sin(t * 0.13) * 0.04;
+    const dist = b.dist; const h = 1.92 + pitOff * 1.5 + Math.sin(t * 1.05) * 0.02;
+    cx = p.x + Math.sin(camAz) * dist; cz = p.z + Math.cos(camAz) * dist; cy2 = py0 + h;
+    lx = p.x + fx * 0.62; ly = py0 + 0.70 + pitOff * 0.9; lz = p.z + fz * 0.62;
+  } else if (b.shot === 'balcony') {
+    // warm balcony tea: over-the-shoulder toward the sunset skyline window
+    const camAz = fyaw + Math.PI + 0.30 + yawOff + Math.sin(t * 0.12) * 0.04;
+    const dist = b.dist;
+    cx = p.x + Math.sin(camAz) * dist; cz = p.z + Math.cos(camAz) * dist; cy2 = py0 + 1.9 + pitOff * 1.1 + Math.sin(t * 1.02) * 0.02;
+    lx = p.x + fx * 3.4; ly = py0 + 1.82 + pitOff * 2.0 + Math.sin(t * 0.5) * 0.03; lz = p.z + fz * 3.4;
+  } else {
+    // vista: over-the-shoulder golden-hour framing — character rests in the lower-right third, horizon fills the frame
+    const elev = clamp(0.16 + pitOff * 0.5, 0.02, 0.7);
+    const camAz = fyaw + Math.PI - 0.36 + yawOff + Math.sin(t * 0.13) * 0.05;
+    const dist = b.dist;
+    cx = p.x + Math.sin(camAz) * dist * Math.cos(elev);
+    cz = p.z + Math.cos(camAz) * dist * Math.cos(elev);
+    cy2 = py0 + 1.72 + Math.sin(elev) * dist + Math.sin(t * 1.02) * 0.025;
+    lx = p.x + fx * 5.2; ly = py0 + 1.55 + pitOff * 3.0 + Math.sin(t * 0.5) * 0.04; lz = p.z + fz * 5.2;
+  }
+  return { cx: cx, cy: cy2, cz: cz, lx: lx, ly: ly, lz: lz };
+}
+function snapBreatheCamera() {
+  const b = GD.breathe; if (!b) return;
+  const tg = breatheCamTarget(b);
+  GD.camVec.px = tg.cx; GD.camVec.py = tg.cy; GD.camVec.pz = tg.cz;
+  GD.camVec.lx = tg.lx; GD.camVec.ly = tg.ly; GD.camVec.lz = tg.lz;
+  camera.position.set(tg.cx, tg.cy, tg.cz); camera.lookAt(tg.lx, tg.ly, tg.lz);
+  camera.fov = 50; camera.updateProjectionMatrix();
+}
+function updateBreatheCamera(dt) {
+  const b = GD.breathe; if (!b) return;
+  const k = 1 - Math.exp(-dt * 2.1);
+  const tg = breatheCamTarget(b);
+  GD.camVec.px = lerp(GD.camVec.px, tg.cx, k); GD.camVec.py = lerp(GD.camVec.py, tg.cy, k); GD.camVec.pz = lerp(GD.camVec.pz, tg.cz, k);
+  GD.camVec.lx = lerp(GD.camVec.lx, tg.lx, k); GD.camVec.ly = lerp(GD.camVec.ly, tg.ly, k); GD.camVec.lz = lerp(GD.camVec.lz, tg.lz, k);
+  camera.position.set(GD.camVec.px, GD.camVec.py, GD.camVec.pz);
+  camera.lookAt(GD.camVec.lx, GD.camVec.ly, GD.camVec.lz);
+  if (Math.abs(camera.fov - 50) > 0.05) { camera.fov = lerp(camera.fov, 50, k); camera.updateProjectionMatrix(); }
+}
+
+/* =====================================================================
+   ASHIYU SHEET
+   ===================================================================== */
+function sheetAshiyu() {
+  const info = ASHIYU_INFO[GD.city.id] || ASHIYU_INFO.tyo;
+  const done = !!(S.healDay && S.healDay['ashiyu|' + GD.city.id + '|' + today()] === today());
+  const rw = done ? { c: 0, e: 0 } : { c: 10, e: 4 };
+  const html = '<div class="sheetP" style="font-size:13.5px;line-height:1.66">' + esc(T('x_ashiyu_desc')) + '</div>' +
+    '<div class="sheetSec">' + esc(LO(GD.city)) + ' · ' + esc(LO(info)) + '</div>' +
+    '<div class="card hi"><div class="itemRow"><div class="icoTile">🍵</div><div class="itemMain">' +
+    '<div class="itemName">' + esc(T('x_ashiyu_soak')) + '</div>' +
+    '<div class="itemNote">' + esc(T('x_ashiyu_soak_note')) + '</div>' +
+    '<div class="itemTags">' + (done ? '<span class="badge ok">✓ ' + esc(T('heal_done_today')) + '</span>' : '<span class="badge ok">🌤 +' + rw.c + '</span><span class="badge">⚡ +' + rw.e + '</span>') + '</div></div>' +
+    '<button class="btn sm" data-act="ashiyuSoak">♨️ ' + esc(T('x_ashiyu_soak_btn')) + '</button></div></div>' +
+    '<div class="itemNote" style="margin-top:8px;text-align:center">' + esc(LO({ ko: '잠시 모든 버튼이 사라지고, 따뜻한 족욕과 함께 오늘의 한 줄이 나타나요', en: 'Every button fades away — the footbath warms up and today’s one-line reflection appears' })) + '</div>';
+  return { title: '♨️ ' + T('x_ashiyu_title'), sub: LO(info), html: html };
+}
+I18N.ko['x_ashiyu_soak_btn'] = '족욕 시작'; I18N.en['x_ashiyu_soak_btn'] = 'Start soaking';
+
+/* =====================================================================
+   HOTEL BALCONY SUNSET VIEW (fixes the hidden skyline behind the wall)
+   ===================================================================== */
+function addHotelBalconyView(env, city) {
+  const G = env.group;
+  const vt = cityViewTex(city.id);
+  const plane = new THREE.Mesh(new THREE.PlaneGeometry(4.5, 2.52), new THREE.MeshBasicMaterial({ map: vt, toneMapped: false }));
+  plane.position.set(0, 2.03, -4.965); G.add(plane);
+  const gl = makeGlow(0xffc890, 8.5, 0.26); gl.position.set(0, 1.9, -4.4); G.add(gl);
+  const trim = MAT(0xb88a5a, { rough: 0.55, metal: 0.3 }), gold = MAT(0xd9b25c, { rough: 0.3, metal: 0.7 });
+  for (const mx of [-1.5, 0, 1.5]) ADD(G, boxGeo(0.07, 2.56, 0.06), gold, mx, 2.03, -4.94);
+  ADD(G, boxGeo(4.62, 0.1, 0.08), gold, 0, 3.34, -4.94); ADD(G, boxGeo(4.62, 0.13, 0.1), trim, 0, 0.74, -4.94);
+  for (const sx of [-2.3, 2.3]) { const c = SH(ADD(G, cylGeo(0.16, 0.2, 2.64, 10), MAT(0xf6e6d0, { rough: 0.9 }), sx, 2.03, -4.88)); c.scale.set(1, 1, 0.42); }
+  env.hotelViewPlane = plane;
+}
+
+/* =====================================================================
+   HOOKS / WRAPPERS
+   ===================================================================== */
+(function installHealing() {
+  /* ---- hotel env: reveal the balcony skyline window ---- */
+  const _prevBuildHotelEnv = buildHotelEnv;
+  buildHotelEnv = function (city, world) {
+    const env = _prevBuildHotelEnv(city, world);
+    try { addHotelBalconyView(env, city); } catch (e) { console.warn(e); }
+    return env;
+  };
+
+  /* ---- body mode class ---- */
+  const _prevSetBodyMode = setBodyMode;
+  setBodyMode = function () {
+    _prevSetBodyMode();
+    try { document.body.classList.toggle('mode-breathe', GD.mode === 'breathe'); } catch (e) { }
+  };
+
+  /* ---- camera ---- */
+  const _prevUpdateCamera = updateCamera;
+  updateCamera = function (dt) {
+    if (GD.mode === 'breathe' && GD.breathe) { updateBreatheCamera(dt); return; }
+    return _prevUpdateCamera(dt);
+  };
+
+  /* ---- sheets: ashiyu + balcony warm tea / breathe additions ---- */
+  const _prevExtraSheet = extraSheet;
+  extraSheet = function (name) {
+    if (name === 'ashiyu') return sheetAshiyu();
+    const o = _prevExtraSheet(name);
+    if (o && name === 'balcony') {
+      try {
+        const done = !!(S.healDay && S.healDay['balcony|' + GD.city.id + '|' + today()] === today());
+        let html = o.html || '';
+        html += '<div class="card hi" style="margin-top:8px"><div class="itemRow"><div class="icoTile">🍵</div><div class="itemMain">' +
+          '<div class="itemName">' + esc(T('heal_balcony_tea')) + '</div>' +
+          '<div class="itemNote">' + esc(T('heal_balcony_tea_note')) + '</div>' +
+          '<div class="itemTags">' + (done ? '<span class="badge ok">✓ ' + esc(T('heal_done_today')) + '</span>' : '<span class="badge ok">🌤 +10</span><span class="badge">⚡ +4</span>') + '</div></div>' +
+          '<button class="btn sm" data-act="balconyTea">' + esc(T('heal_balcony_tea_btn')) + '</button></div></div>';
+        html += '<div class="btnRow" style="margin-top:8px"><button class="btn teal wide" data-act="balconyBreathe">🧘 ' + esc(T('heal_breathe')) + '</button></div>' +
+          '<div class="itemNote" style="margin-top:6px;text-align:center">' + esc(T('heal_breathe_hint')) + '</div>';
+        o.html = html;
+      } catch (e) { }
+    }
+    return o;
+  };
+
+  /* ---- destination sheet: 🧘 Sit & Breathe button for benches & scenic decks ---- */
+  const _prevSheetDest = sheetDest;
+  sheetDest = function (key) {
+    const o = _prevSheetDest(key);
+    try {
+      const destId = GD.dest && GD.dest.id;
+      if (o && destId && isBreatheSpot(destId, key)) {
+        o.html += '<div class="btnRow" style="margin-top:8px"><button class="btn teal wide" data-act="breatheStart" data-kind="dest" data-dest="' + esc(destId) + '" data-key="' + esc(key) + '">🧘 ' + esc(T('heal_breathe')) + '</button></div>' +
+          '<div class="itemNote" style="margin-top:6px;text-align:center">' + esc(T('heal_breathe_hint')) + '</div>';
+      }
+    } catch (e) { }
+    return o;
+  };
+
+  /* ---- scenic view: show/hide the 🧘 Sit & Breathe button in viewHud ---- */
+  function refreshViewBreatheBtn() {
+    try {
+      const btn = dom.btnViewBreathe; if (!btn) return;
+      const sc = GD.scenic; let ok = false;
+      if (GD.mode === 'view' && sc) ok = sc.park ? isBreatheParkKey(sc.key) : isBreatheSpot(sc.destId, sc.key);
+      btn.hidden = !ok;
+      if (dom.viewBreatheLabel) dom.viewBreatheLabel.textContent = T('heal_breathe_short');
+    } catch (e) { }
+  }
+  const _prevScenicStart = scenicStart;
+  scenicStart = function (o) { _prevScenicStart(o); refreshViewBreatheBtn(); };
+
+  /* ---- sheet actions ---- */
+  Object.assign(EXTRA_ACTS, {
+    breatheStart: function (el) {
+      const kind = el.dataset.kind || 'dest';
+      breatheEnter({ kind: kind, key: el.dataset.key || null, destId: el.dataset.dest || null, tea: el.dataset.tea === '1', reflect: el.dataset.reflect === '1' });
+    },
+    ashiyuSoak: function () { breatheEnter({ kind: 'ashiyu', tea: true, reflect: true }); },
+    balconyTea: function () { breatheEnter({ kind: 'balcony', tea: true, reflect: true }); },
+    balconyBreathe: function () { breatheEnter({ kind: 'balcony', tea: false, reflect: true }); }
+  });
+
+  /* ---- doInteract: city ashiyu spot opens its sheet ---- */
+  const _prevDoInteract = doInteract;
+  doInteract = function (near) {
+    try {
+      if (GD.mode === 'explore' && !GD.sheet && near && near.key === 'ashiyu' && GD.place === 'city') { openSheet('ashiyu'); return; }
+    } catch (e) { }
+    return _prevDoInteract(near);
+  };
+
+  /* ---- leaveInterior: never leave the breathe mode dangling ---- */
+  const _prevLeaveInterior = leaveInterior;
+  leaveInterior = function (silent) {
+    try { if (GD.mode === 'breathe') breatheEnd(true); } catch (e) { }
+    return _prevLeaveInterior(silent);
+  };
+
+  /* ---- per-frame step: travel log + ambient scene + breathe tick ---- */
+  const _prevExtraStep = extraStep;
+  extraStep = function (dt) {
+    _prevExtraStep(dt);
+    if (!GD.ready) return;
+    try {
+      GD._healLogT = (GD._healLogT || 0) - dt;
+      if (GD._healLogT <= 0) { GD._healLogT = 0.6; healLogTouch(); }
+      GD._healAmbT = (GD._healAmbT || 0) - dt;
+      if (GD._healAmbT <= 0) { GD._healAmbT = 0.25; AU.setAmbient(healAmbientScene(), !!GD.rainOn); }
+      if (GD.mode === 'breathe') breatheTick(dt);
+    } catch (e) { console.warn(e); }
+  };
+
+  /* ---- boot wiring + debug API ---- */
+  const _prevExtraBoot = extraBoot;
+  extraBoot = function () {
+    _prevExtraBoot();
+    try {
+      ['breatheHud', 'breatheLine', 'btnBreatheWake', 'breatheWakeIcon', 'breatheWakeLbl', 'btnViewBreathe', 'viewBreatheLabel'].forEach(function (id) { dom[id] = $(id); });
+      if (dom.btnBreatheWake) dom.btnBreatheWake.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); AU.init(); breatheEnd(); });
+      if (dom.btnViewBreathe) dom.btnViewBreathe.addEventListener('click', function (e) { e.preventDefault(); AU.init(); breatheEnter({ from: 'view' }); });
+      window.addEventListener('keydown', function (e) { if (e.code === 'Escape' && GD.mode === 'breathe') breatheEnd(); });
+      // drag to look around while breathing
+      window.addEventListener('pointerdown', function (e) {
+        const b = GD.breathe; if (GD.mode !== 'breathe' || !b) return;
+        const tg = e.target; if (tg && tg.closest && tg.closest('#btnBreatheWake')) return;
+        b.drag = { id: e.pointerId, x: e.clientX, y: e.clientY, yaw: b.yawOff || 0, pit: b.pitchOff || 0 };
+      }, true);
+      window.addEventListener('pointermove', function (e) {
+        const b = GD.breathe; if (!b || !b.drag || e.pointerId !== b.drag.id) return;
+        const dx = e.clientX - b.drag.x, dy = e.clientY - b.drag.y;
+        b.yawOff = clamp(b.drag.yaw - dx * 0.0042, -1.05, 1.05);
+        b.pitchOff = clamp(b.drag.pit + dy * 0.003, -0.3, 0.55);
+      }, true);
+      const endDrag = function (e) { const b = GD.breathe; if (b && b.drag && (!e || e.pointerId === b.drag.id)) b.drag = null; };
+      window.addEventListener('pointerup', endDrag, true); window.addEventListener('pointercancel', endDrag, true);
+
+      if (window.__SUNSET) {
+        const s0 = window.__SUNSET.state;
+        window.__SUNSET.state = function () {
+          const o = s0();
+          try {
+            const b = GD.breathe;
+            Object.assign(o, {
+              healMode: GD.mode === 'breathe',
+              heal: b ? {
+                kind: b.kind, key: b.key, destId: b.destId, tea: !!b.tea, t: +b.t.toFixed(2), shot: b.shot,
+                yawOff: +(b.yawOff || 0).toFixed(2), pitchOff: +(b.pitchOff || 0).toFixed(2),
+                reflect: b.reflect || '', reflectShown: !!b.reflectShown, reflectFaded: !!b.reflectFaded,
+                line: dom.breatheLine ? dom.breatheLine.textContent : '',
+                hudOpen: dom.breatheHud ? !dom.breatheHud.hidden : false,
+                wakeVis: !!(dom.btnBreatheWake && dom.btnBreatheWake.offsetParent !== null),
+                wakeLbl: dom.breatheWakeLbl ? dom.breatheWakeLbl.textContent : '',
+                firstToday: !!b.firstToday, pose: (GD.player && GD.player.rig) ? GD.player.rig.pose : null,
+                breatheFlag: !!(GD.player && GD.player.rig && GD.player.rig.breathe)
+              } : null,
+              ambient: AU.ambient,
+              ambientNow: healAmbientScene(),
+              travelLog: S.travelLog || null,
+              reflection: healReflectionLine(),
+              viewBreathe: dom.btnViewBreathe ? !dom.btnViewBreathe.hidden : false,
+              ashiyuSpot: (GD.env && GD.env.spots && GD.env.spots.ashiyu) ? { x: +GD.env.spots.ashiyu.x.toFixed(2), z: +GD.env.spots.ashiyu.z.toFixed(2) } : null,
+              healDay: S.healDay || {},
+              healTea: !!GD.healTeaCup
+            });
+          } catch (e) { }
+          return o;
+        };
+        Object.assign(window.__SUNSET, {
+          breatheEnter: breatheEnter, breatheEnd: breatheEnd,
+          healReflection: healReflectionLine, healAmbient: healAmbientScene,
+          healSpots: function () { return { dest: HEAL_BREATHE_DEST_SPOTS, park: HEAL_BREATHE_PARK, water: Object.keys(HEAL_WATER_DESTS), parkDest: Object.keys(HEAL_PARK_DESTS) }; },
+          healAshiyu: function () { return breatheEnter({ kind: 'ashiyu', tea: true, reflect: true }); },
+          healBalconyTea: function () { return breatheEnter({ kind: 'balcony', tea: true, reflect: true }); }
+        });
+      }
+    } catch (e) { console.warn(e); }
   };
 })();
 

@@ -21,6 +21,7 @@ A cozy 3D golden-hour travel & exploration game across **7 cities** — New York
 - **Famous city libraries** (NYPL Schwarzman, LA Central, Harold Washington, Hibiya, Nakanoshima, Jeongdok, Busan Central): browse and read **21 curated real-world articles** (architecture, design, IP/culture, travel, food, economics) offline, then **Scrap + add a personal note** into your Travel Journal.
 - **Art museums / galleries** (MoMA, LACMA, Art Institute of Chicago, Mori, Nakanoshima Museum, MMCA Seoul, Busan Museum of Art): curated mini-exhibitions with painted artwork, art lore and cultural inspiration points saved to the journal.
 - **Iconic parks** in every city: picnic, bench rest and one-loop stroll to recharge Chill.
+- **Healing 3-piece suite**: location-based WebAudio ambient soundscapes (ocean waves & distant gulls at beaches/lakes/cruises, breeze & birdsong in parks, warm café murmur & porcelain clinks, steady golden-rain patter), a UI-free **🧘 Sit & Breathe** sunset mode (every HUD pill, label & menu fades out — only a tiny translucent wake pill stays), and a cozy wind-down: an outdoor **Ashiyu Footbath & warm matcha** spot in Tokyo & Osaka plus **Warm Balcony Tea** in the Hotel Suite, each ending with a one-line Travel Reflection of where you wandered today.
 - KO / EN toggle, localStorage save, and store-safe Terms / Privacy / Virtual-Items notice (no accounts, no tracking, no real payments, virtual coins only).
 
 ## Tech
