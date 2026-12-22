@@ -658,7 +658,7 @@ button:focus-visible, a:focus-visible, input:focus-visible{outline:3px solid var
         <span class="stick st1" aria-hidden="true">✦</span>
         <span class="stick st3" aria-hidden="true">🐾</span>
         <span class="stick st4" aria-hidden="true">✦</span>
-        <canvas id="stageCanvas" aria-label="3D 고양이 방"></canvas>
+        <canvas id="stageCanvas" aria-label="3D 고양이 방" data-i18n-aria="stageCanvasAria"></canvas>
         <div class="stage-inner">
           <div class="bubble-zone">
             <div class="bubble" id="bubble" role="status" aria-live="polite">안녕 집사! 오늘도 츄르 각? 🐾</div>
@@ -666,7 +666,7 @@ button:focus-visible, a:focus-visible, input:focus-visible{outline:3px solid var
           <div class="cat-zone">
             <span id="catFallback" class="cat-fallback" hidden></span>
             <div id="litterOverlay" hidden style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:12;background:rgba(255,248,236,.95);border:2.5px solid #1C1726;border-radius:18px;padding:12px 18px;text-align:center;box-shadow:0 6px 0 #1C1726;pointer-events:none;min-width:136px;">
-              <div style="font:800 12px/1.2 Pretendard,sans-serif;color:#1C1726;margin-bottom:4px;">🧹 화장실 청소 중...</div>
+              <div id="litterOverlayTitle" data-i18n="litterCleaning" style="font:800 12px/1.2 Pretendard,sans-serif;color:#1C1726;margin-bottom:4px;">🧹 화장실 청소 중...</div>
               <div id="litterCountNum" style="font:900 28px/1.1 Jua,Pretendard,sans-serif;color:#FF5A8A;">5</div>
               <div style="height:6px;background:#EFE4D2;border-radius:999px;overflow:hidden;margin-top:6px;border:1px solid #1C1726;">
                 <div id="litterOverlayBar" style="height:100%;width:0%;background:#7DE0D2;transition:width .08s linear;"></div>
@@ -858,7 +858,7 @@ button:focus-visible, a:focus-visible, input:focus-visible{outline:3px solid var
           <span class="plat tt">TikTok</span><span class="plat sc">Snapchat</span><span class="plat ig">IG Story</span>
         </div>
         <div class="photo-stage" id="photoStage">
-          <canvas id="photoCanvas" width="1080" height="1920" role="img" aria-label="냥생네컷 card"></canvas>
+          <canvas id="photoCanvas" width="1080" height="1920" role="img" aria-label="냥생네컷 card" data-i18n-aria="photoCanvasAria"></canvas>
           <div class="photo-loading" id="photoLoading" hidden data-i18n="photoLoading">현상 중…</div>
         </div>
         <a id="shareLink" class="share-btn" href="#" download="nyangsaeng-card.png" data-i18n="photoShareBtn">📤 공유 / 저장</a>
@@ -4518,6 +4518,17 @@ var STR = {
     noGems:'보석이 부족해요! 매일 첫 냥팩폭(💎+1)이나 레벨업으로 모아보세요 💎',
     gemGainFortune:'오늘 첫 팩폭 보상! 🪙 +5 · 🐟 +1 · 💎 +1 · +5 EXP',
     gemGainLevel:'레벨업 보너스 💎 +1',
+    litterCleaning:'🧹 화장실 청소 중...',
+    litterAuto:'🤖 자동', litterScoop:'💩 5초 청소', litterClean:'🧹 깨끗',
+    litterCleanLbl:'✨ 이미 깨끗!',
+    litterAutoCleanedToast:'🤖 스마트 리터박스가 자동으로 청소했어요!',
+    litterUsedToast:'💩 화장실 사용 완료! 🧹 5초 청소를 누르거나 🪙15로 바로 갈아주세요.',
+    litterPaidToast:'✨ 코인으로 즉시 청소 완료! +12 EXP',
+    litterFreeToast:'🧹 5초 청소 완료! +10 EXP · +4 코인',
+    litterAutoToast:'🤖 스마트 리터박스가 자동으로 청소해 줘요!',
+    litterAlreadyCleanToast:'🧹 지금은 화장실이 깨끗해요! 고양이가 다녀오면 5초 청소할 수 있어요.',
+    litterNoCoinsToast:'코인이 부족해요 (15코인 필요)',
+    stageCanvasAria:'3D 고양이 방', photoCanvasAria:'냥생네컷 카드',
     legalLink:'이용약관 · 개인정보 · 가상 아이템 고지',
     rowLegal:'약관 · 개인정보 · 가상 아이템', setTermsBtn:'고지 보기',
     legalTitle:'이용약관 · 개인정보 · 가상 아이템 고지',
@@ -4607,6 +4618,17 @@ var STR = {
     noGems:'not enough gems! earn them from the daily fact-bomb (💎+1) or level-ups 💎',
     gemGainFortune:'first read of the day! 🪙 +5 · 🐟 +1 · 💎 +1 · +5 EXP',
     gemGainLevel:'level-up bonus 💎 +1',
+    litterCleaning:'🧹 Scooping litter...',
+    litterAuto:'🤖 Auto', litterScoop:'💩 Scoop (5s)', litterClean:'🧹 Clean',
+    litterCleanLbl:'✨ Clean!',
+    litterAutoCleanedToast:'🤖 Smart Litter Robot auto-cleaned!',
+    litterUsedToast:'💩 Litter box used! Tap 🧹 Scoop (5s) or pay 🪙15 to clean now.',
+    litterPaidToast:'✨ Instant litter clean! +12 EXP',
+    litterFreeToast:'🧹 Scooped clean! +10 EXP · +4 coins',
+    litterAutoToast:'🤖 Smart Litter Robot auto-cleans for you!',
+    litterAlreadyCleanToast:'🧹 Litter box is clean right now! Come back after your cat visits to scoop in 5s.',
+    litterNoCoinsToast:'Need 15 coins!',
+    stageCanvasAria:'3D cat room', photoCanvasAria:'Meowbooth photo card',
     legalLink:'Terms · Privacy · Virtual Items Notice',
     rowLegal:'Terms · Privacy · Virtual items', setTermsBtn:'read notice',
     legalTitle:'Terms, Privacy & Virtual Items Notice',
@@ -6434,33 +6456,36 @@ function syncRoomDecor(){
 function syncLitterUI(){
   var lbl = $('#litterLbl'), cbtn = $('#litterCoinBtn'), hbtn = $('#litterHoldBtn'), prog = $('#litterProg');
   if(!lbl) return;
+  var t = STR[S.lang];
   if(hasSmartLitter()){
     litterDirty = false;
-    lbl.textContent = S.lang === 'en' ? '🤖 Auto' : '🤖 자동';
+    lbl.textContent = t.litterAuto;
     if(cbtn) cbtn.hidden = true;
     if(prog) prog.style.width = '0%';
     return;
   }
   if(litterDirty){
-    lbl.textContent = S.lang === 'en' ? '💩 Scoop (5s)' : '💩 5초 청소';
+    lbl.textContent = t.litterScoop;
     if(cbtn) cbtn.hidden = false;
   } else {
-    lbl.textContent = S.lang === 'en' ? '🧹 Clean' : '🧹 깨끗';
+    lbl.textContent = t.litterClean;
     if(cbtn) cbtn.hidden = true;
     if(prog) prog.style.width = '0%';
   }
 }
 function onLitterUsed(){
+  var t = STR[S.lang];
   if(hasSmartLitter()){
-    toast(S.lang === 'en' ? '🤖 Smart Litter Robot auto-cleaned!' : '🤖 스마트 리터박스가 자동으로 청소했어요!');
+    toast(t.litterAutoCleanedToast);
     syncRoomDecor();
     return;
   }
   litterDirty = true;
   syncRoomDecor();
-  toast(S.lang === 'en' ? '💩 Litter box needs scooping! Hold 5s or pay 15 coins.' : '💩 화장실 사용 완료! 5초 꾹 누르거나 🪙15로 바로 갈아주세요.');
+  toast(t.litterUsedToast);
 }
 function finishLitterClean(paid){
+  var t = STR[S.lang];
   litterDirty = false;
   if(litterHoldTimer){ clearInterval(litterHoldTimer); litterHoldTimer = null; }
   var prog = $('#litterProg'), ov = $('#litterOverlay'), obar = $('#litterOverlayBar');
@@ -6472,7 +6497,7 @@ function finishLitterClean(paid){
   SFX.pop();
   syncRoomDecor();
   renderAll();
-  toast(paid ? (S.lang === 'en' ? '✨ Instant litter clean! +12 EXP' : '✨ 코인으로 즉시 청소 완료! +12 EXP') : (S.lang === 'en' ? '🧹 Scooped clean! +10 EXP · +4 coins' : '🧹 5초 청소 완료! +10 EXP · +4 코인'));
+  toast(paid ? t.litterPaidToast : t.litterFreeToast);
 }
 (function bindLitter(){
   var hb = $('#litterHoldBtn'), cb = $('#litterCoinBtn'), prog = $('#litterProg'), lbl = $('#litterLbl');
@@ -6480,13 +6505,14 @@ function finishLitterClean(paid){
   if(hb){
     hb.addEventListener('click', function(){
       if(litterHoldTimer) return;
+      var t = STR[S.lang];
       if(hasSmartLitter()){
-        toast(S.lang === 'en' ? '🤖 Smart Litter Robot auto-cleans for you!' : '🤖 스마트 리터박스가 자동으로 청소해 줘요!');
+        toast(t.litterAutoToast);
         return;
       }
       if(!litterDirty){
-        if(lbl) lbl.textContent = S.lang === 'en' ? '✨ Clean!' : '✨ 이미 깨끗!';
-        toast(S.lang === 'en' ? '🧹 Litter box is clean right now!' : '🧹 지금은 화장실이 깨끗해요! 고양이가 다녀오면 5초 청소할 수 있어요.');
+        if(lbl) lbl.textContent = t.litterCleanLbl;
+        toast(t.litterAlreadyCleanToast);
         setTimeout(function(){ if(!litterHoldTimer) syncLitterUI(); }, 1100);
         return;
       }
@@ -6501,7 +6527,7 @@ function finishLitterClean(paid){
         if(prog) prog.style.width = pct.toFixed(1) + '%';
         if(obar) obar.style.width = pct.toFixed(1) + '%';
         if(cnum) cnum.textContent = String(sec);
-        if(lbl) lbl.textContent = S.lang === 'en' ? ('🧹 ' + sec + 's') : ('🧹 ' + sec + '초');
+        if(lbl) lbl.textContent = (S.lang === 'en') ? ('🧹 ' + sec + 's') : ('🧹 ' + sec + '초');
         if(pct >= 100) finishLitterClean(false);
       }, 60);
     });
@@ -6509,7 +6535,8 @@ function finishLitterClean(paid){
   if(cb){
     cb.addEventListener('click', function(){
       if(!litterDirty) return;
-      if(S.coins < 15){ SFX.miss(); toast(S.lang === 'en' ? 'Need 15 coins!' : '코인이 부족해요 (15코인 필요)'); return; }
+      var t = STR[S.lang];
+      if(S.coins < 15){ SFX.miss(); toast(t.litterNoCoinsToast); return; }
       S.coins -= 15; storeSet('coins', S.coins);
       finishLitterClean(true);
     });
@@ -6678,6 +6705,7 @@ function setLang(lang){
   storeSet('lang', S.lang);
   applyStaticI18n();
   renderAll();
+  syncLitterUI();
   if(S.onboarded){
     say(STR[S.lang].bubbleDefault, 'sys');
   }
@@ -6829,6 +6857,7 @@ function init(){
   loadState();
   bindEvents();
   applyStaticI18n();
+  syncLitterUI();
   FXok = initFX();
   if(!FXok) document.body.classList.add('no-3d');
   if(!S.onboarded){
