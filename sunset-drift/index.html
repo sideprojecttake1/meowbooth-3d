@@ -1382,6 +1382,7 @@ const I18N = {
     kiosk_title: '메뉴 키오스크', kiosk_sub: '화면을 눌러 음료를 고르고, 온도와 우유를 골라 주문하세요', kiosk_pick: '메뉴 선택', kiosk_temp: '온도', kiosk_hot: '🔥 HOT', kiosk_iced: '🧊 ICED', kiosk_milk: '우유', kiosk_milk_oat: '오트밀크', kiosk_milk_2: '2% 우유', kiosk_milk_soy: '두유', kiosk_pay: '결제하고 주문', kiosk_ordered: '{name} 주문 완료! 카운터에서 픽업하세요', kiosk_pickFirst: '메뉴를 먼저 선택해 주세요', kiosk_bakery: '베이커리 메뉴는 온도·우유 선택 없이 바로 주문해요', kiosk_atKiosk: '키오스크에서 주문하기',
     sun_savedShort: '✓ 저장됨 · +12',
     dine_snap: '음식 사진 찍기',
+    wc_arcade: '푸드 아케이드',
     cafe_opt_hot: 'HOT', cafe_opt_iced: 'ICED', cafe_opt_oat: '오트밀크', cafe_opt_2: '2% 우유', cafe_opt_soy: '두유', cafe_pickupSpot: '카운터 픽업대', cafe_counterPickupLabel: '픽업 카운터에서 받기'
   },
   en: {
@@ -1484,6 +1485,7 @@ const I18N = {
     kiosk_title: 'Menu Kiosk', kiosk_sub: 'Tap the screen to pick a drink, choose Hot / Iced and milk, then pay', kiosk_pick: 'Pick a menu item', kiosk_temp: 'Temperature', kiosk_hot: '🔥 HOT', kiosk_iced: '🧊 ICED', kiosk_milk: 'Milk', kiosk_milk_oat: 'Oat milk', kiosk_milk_2: '2% milk', kiosk_milk_soy: 'Soy milk', kiosk_pay: 'Pay & order', kiosk_ordered: '{name} ordered! Pick it up at the counter', kiosk_pickFirst: 'Pick a menu item first', kiosk_bakery: 'Bakery items have no temperature or milk options', kiosk_atKiosk: 'Order at the kiosk',
     sun_savedShort: '✓ Saved · +12',
     dine_snap: 'Snap food photo',
+    wc_arcade: 'Food Arcade',
     cafe_opt_hot: 'HOT', cafe_opt_iced: 'ICED', cafe_opt_oat: 'Oat milk', cafe_opt_2: '2% milk', cafe_opt_soy: 'Soy milk', cafe_pickupSpot: 'Counter pickup tray', cafe_counterPickupLabel: 'Pick up at the pickup counter'
   }
 };
@@ -7166,8 +7168,21 @@ function buildRestroomEnv(city, world) {
   // spots
   addDestSpot(env, G, { key: 'mirror', x: 0, z: -0.9, icon: '🪞', ko: T('wc_mirror'), en: T('wc_mirror'), kind: 'mirror', hex: 0xf6a6c8 });
   addDestSpot(env, G, { key: 'sink', x: -1.5, z: -0.6, icon: '💧', ko: T('wc_sink'), en: T('wc_sink'), kind: 'sink', hex: 0x8fd8ff });
+  // #36 retro food-arcade cabinet
+  const arc = new THREE.Group(); arc.position.set(2.05, 0, -1.05); arc.rotation.y = -Math.PI * 0.62; G.add(arc);
+  SH(ADD(arc, boxGeo(0.72, 1.5, 0.6), MAT(0x2f2f5a, { rough: 0.6 }), 0, 0.75, 0));
+  ADD(arc, boxGeo(0.6, 0.44, 0.04), MAT(0x1a1a2a, { rough: 0.4 }), 0, 1.12, 0.31);
+  const scr = ADD(arc, boxGeo(0.5, 0.34, 0.02), MAT(0xff8a4a, { rough: 0.3, emissive: 0xff7a3a, emissiveIntensity: 0.8 }), 0, 1.12, 0.335);
+  ADD(arc, boxGeo(0.62, 0.08, 0.34), MAT(0xd94f5a, { rough: 0.6 }), 0, 0.86, 0.36);
+  SH(ADD(arc, cylGeo(0.025, 0.025, 0.16, 6), MAT(0x1a1a1a, { rough: 0.5 }), -0.14, 0.96, 0.38));
+  ADD(arc, sphGeo(0.05, 8, 6), MAT(0xf2c04a, { rough: 0.4 }), -0.14, 1.05, 0.38);
+  for (let k = 0; k < 2; k++) ADD(arc, cylGeo(0.045, 0.045, 0.02, 10), MAT([0x5fe0d0, 0xffd04a][k], { rough: 0.4, emissive: 0xffffff, emissiveIntensity: 0.3 }), 0.06 + k * 0.12, 0.91, 0.38);
+  ADD(arc, boxGeo(0.7, 0.3, 0.04), MAT(0xf2c04a, { rough: 0.5 }), 0, 1.42, 0.31);
+  const agl = makeGlow(0xff9a5a, 2.2, 0.3); agl.position.set(0, 1.1, 0.5); arc.add(agl);
+  env.colliders.push({ x: 2.05, z: -1.05, r: 0.62 });
+  addDestSpot(env, G, { key: 'arcade', x: 1.25, z: -0.62, icon: '🕹️', ko: T('wc_arcade'), en: T('wc_arcade'), kind: 'arcade', hex: 0xffc46a });
   addDestSpot(env, G, { key: 'exit', x: 0, z: 2.2, icon: '🚪', ko: T('wc_exit'), en: T('wc_exit'), kind: 'exit', hex: 0xf6a6c8 });
-  scaleInteriorEnv(env, 1.75);
+  scaleInteriorEnv(env, 2.05);
   return env;
 }
 
@@ -8506,20 +8521,20 @@ function bindInput() {
   // #33 drag free-look at the cafe window seat (ignores drags that start on buttons/sliders)
   (function () {
     const cv = renderer.domElement;
-    cv.addEventListener('pointerdown', function (e) {
+    window.addEventListener('pointerdown', function (e) {
       if (GD.mode !== 'sunset' || GD.sunset == null) return;
-      if (e.target !== cv && e.target !== document.body) return;
+      const tg = e.target;
+      if (tg && tg.closest && tg.closest('button, input, textarea, select, a, .sheetWrap, .sheet, #sunPanel, .sunTop, #topHud, .topHud, #btnInteract, .actionDock, #sunsetHud .btn')) return;
       GD.sunDrag = { id: e.pointerId, x: e.clientX, y: e.clientY, yaw: GD.sunYaw || 0, pit: GD.sunPitch || 0 };
       try { cv.setPointerCapture(e.pointerId); } catch (er) { }
-    });
-    cv.addEventListener('pointermove', function (e) {
+    }, true);
+    window.addEventListener('pointermove', function (e) {
       const dr = GD.sunDrag; if (!dr || e.pointerId !== dr.id || GD.mode !== 'sunset') return;
       const dxp = e.clientX - dr.x, dyp = e.clientY - dr.y;
       GD.sunYaw = clamp(dr.yaw - dxp * 0.0052, -1.25, 1.25);
       GD.sunPitch = clamp(dr.pit + dyp * 0.0038, -0.42, 0.5);
     });
     const end = function (e) { if (GD.sunDrag && (!e || e.pointerId === GD.sunDrag.id)) GD.sunDrag = null; };
-    cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
     window.addEventListener('pointerup', end); window.addEventListener('pointercancel', end);
   })();
 
@@ -8665,6 +8680,7 @@ function doInteract(near) {
     return;
   }
   if (GD.place === 'wc') {
+    if (k === 'arcade') { startArcade(); return; }
     if (k === 'mirror') { openSheet('wcMirror'); return; }
     if (k === 'sink') { wcSink(); return; }
     if (k === 'exit') { leaveRestroom(); return; }
@@ -8806,6 +8822,7 @@ function buildSheet() {
   else if (n === 'cafe') out = sheetCafe();
   else if (n === 'cafeKiosk') { if (!GD.kiosk) GD.kiosk = { id: null, temp: 'hot', milk: 'oat' }; out = sheetCafeKiosk(); }
   else if (n === 'sandCastle') out = sheetSandCastle();
+  else if (n === 'arcade') out = sheetArcade();
   else if (n === 'dine') out = sheetDine();
   else if (n === 'ride') out = sheetRide();
   else if (n === 'library') out = GD.articleOpen ? sheetArticle() : sheetLibrary();
@@ -8867,6 +8884,7 @@ function onSheetClick(e) {
     case 'rideGo': startRide(parseInt(el.dataset.idx, 10)); break;
     case 'destAct': destAct(el.dataset.key || GD.sheetOpts.key); break;
     case 'sandPreset': sandPreset(el.dataset.v); break;
+    case 'arcadePick': arcadePick(+el.dataset.v); break;
     case 'destSelfie': startSelfie({ where: 'dest', key: el.dataset.key || GD.sheetOpts.key, destId: GD.dest && GD.dest.id }); break;
     case 'destGo': if (id) goDestination(id); break;
     case 'destPlaza': leaveDestToPlaza(); break;
@@ -10048,7 +10066,7 @@ function makeDebugApi() {
       cafeStreetAnims: (GD.env && GD.env.interior === 'cafe') ? GD.env.anims.length : 0, dineNpcs: (GD.env && GD.env.interior === 'dine') ? GD.env.npcs.map(function (n) { return n.def.id; }) : [], dineAnims: (GD.env && GD.env.interior === 'dine') ? GD.env.anims.length : 0,
       cafeOrder: S.cafeOrder[S.city] ? { id: S.cafeOrder[S.city].id, paid: !!S.cafeOrder[S.city].paid, picked: !!S.cafeOrder[S.city].picked, temp: S.cafeOrder[S.city].temp || null, milk: S.cafeOrder[S.city].milk || null } : null,
       cafeSeated: (GD.env && GD.env.cafeSeated) || 0,
-      swimsuit: !!(GD.player && GD.player.rig && GD.player.rig.swimOn), sunYaw: +(GD.sunYaw || 0).toFixed(3), sunPitch: +(GD.sunPitch || 0).toFixed(3), foodSnapBtn: !!(dom.btnDineSnap && !dom.btnDineSnap.hidden), foodSnapped: !!(GD.dine && GD.dine.foodSnapped), sandBuild: GD.sandBuild ? { mode: GD.sandBuild.mode || 'preset', preset: GD.sandBuild.preset || null, blocks: (GD.sandBuild.blocks || []).length } : null, destId: GD.dest ? GD.dest.id : null, lagoonDip: !!GD.lagDip,
+      swimsuit: !!(GD.player && GD.player.rig && GD.player.rig.swimOn), arcade: GD.arcade ? { round: GD.arcade.round, score: GD.arcade.score, done: GD.arcade.done, answer: GD.arcade.opts ? GD.arcade.opts[GD.arcade.answer].icon : null } : null, sunYaw: +(GD.sunYaw || 0).toFixed(3), sunPitch: +(GD.sunPitch || 0).toFixed(3), foodSnapBtn: !!(dom.btnDineSnap && !dom.btnDineSnap.hidden), foodSnapped: !!(GD.dine && GD.dine.foodSnapped), sandBuild: GD.sandBuild ? { mode: GD.sandBuild.mode || 'preset', preset: GD.sandBuild.preset || null, blocks: (GD.sandBuild.blocks || []).length } : null, destId: GD.dest ? GD.dest.id : null, lagoonDip: !!GD.lagDip,
       kiosk: GD.kiosk ? { id: GD.kiosk.id, temp: GD.kiosk.temp, milk: GD.kiosk.milk } : null, parkLandmarks: ((PARK_LANDMARKS[GD.city.id]) || []).map(function (x) { const sp = GD.env && GD.env.spots[x.key]; return { key: x.key, ko: x.ko, x: sp ? +sp.x.toFixed(2) : null, z: sp ? +sp.z.toFixed(2) : null, done: S.pkLand[x.key] === today() }; }), parkSpots: (GD.env && GD.env.spots) ? Object.keys(GD.env.spots) : [], parkZone: GD.place, parkRoute: (GD.parkWalk && GD.parkWalk.pts) ? GD.parkWalk.pts.length : 0, parkSeg: (GD.parkWalk && GD.parkWalk.seg) || 0, cafeSpots: (GD.env && GD.env.spots) ? Object.keys(GD.env.spots) : [], cafeNpcs: (GD.env && GD.env.npcs) ? GD.env.npcs.map(function (n) { return n.def.id; }) : [],
       skit: (function () { const ls = (GD.cityEnv && GD.cityEnv.skits) || []; const a = ls.find(function (s) { return s.t >= 0; }); return { count: ls.length, active: a ? a.id : null, t: a ? +a.t.toFixed(2) : 0, done: ls.filter(function (s) { return S.skitDay[s.id] === today(); }).map(function (s) { return s.id; }) }; })(),
       bubble: (!dom.bubble.hidden && GD.bubble.npc) ? { name: dom.bubbleName.textContent, line: dom.bubbleLine.textContent } : null,
@@ -10126,7 +10144,7 @@ function makeDebugApi() {
     clearCafeOrder: function () { delete S.cafeOrder[S.city]; if (GD.cafe) GD.cafe.phase = 'enter'; save(); },
     dippFeet: function () { if (GD.place === 'dest' && GD.dest && GD.dest.id === 'laguna') { lagDipSplash(GD.player.x, GD.player.z); } }, sandCastle: function (v) { sandPreset(v); }, sandBuildAt: function (x, z) { sandPlaceAt(x, z); },
     sunLook: function (y, p) { GD.sunYaw = clamp(y || 0, -1.25, 1.25); GD.sunPitch = clamp(p || 0, -0.42, 0.5); },
-    enterPark: enterParkMap,
+    enterPark: enterParkMap, arcadeStart: function () { startArcade(); }, arcadePick: function (i) { arcadePick(i); },
     parkLandmark: parkLandmarkInteract, parkRouteFor: function () { return (GD.cityEnv ? parkRouteFor(GD.cityEnv) : []); },
     kioskOpen: function () { openSheet('cafeKiosk'); }, kioskSet: function (id, temp, milk) { GD.kiosk = { id: id, temp: temp || 'hot', milk: milk || 'oat' }; refreshSheet(); }, kioskPay: kioskPay, cafeOrderLabel: cafeOrderLabel,
     skitList: function () { return ((GD.cityEnv && GD.cityEnv.skits) || []).map(function (s) { return { id: s.id, x: +s.x.toFixed(2), z: +s.z.toFixed(2), title: s.title.ko, dur: s.dur, done: S.skitDay[s.id] === today() }; }); },
@@ -11544,6 +11562,57 @@ function relocalizeCity() {
   if (GD.place === 'city') { GD.place = 'city'; }
   GD.dest = null; GD.place = 'city';
   if (typeof refreshRingsState === 'function') refreshRingsState();
+}
+
+/* ITEMS #35/#36 — food-themed mini-arcade in the restaurant restroom (earn coins) */
+function arcadeDishPool(restaurant) {
+  const E = ['🍜', '🍣', '🍔', '🍕', '🥩', '🍝', '🥘', '🍛', '🍤', '🍱', '🥟', '🌮'];
+  const seed = (restaurant && (restaurant.ko || '')).length + (restaurant && (restaurant.emoji || '')).charCodeAt(0 || 0);
+  const out = [];
+  if (restaurant) out.push({ icon: restaurant.emoji || '🍽️', ko: restaurant.ko });
+  for (let i = 0; i < E.length && out.length < 6; i++) { const j = (seed + i * 3) % E.length; if (!out.some(function (x) { return x.icon === E[j]; })) out.push({ icon: E[j] }); }
+  return out;
+}
+function arcadeNextRound() {
+  const a = GD.arcade; const pool = arcadeDishPool(GD.city.dine);
+  const ans = pool[Math.floor(Math.random() * pool.length)];
+  const opts = [ans]; while (opts.length < 4) { const o = pool[Math.floor(Math.random() * pool.length)]; if (!opts.some(function (x) { return x.icon === o.icon; })) opts.push(o); }
+  for (let i = opts.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = opts[i]; opts[i] = opts[j]; opts[j] = t; }
+  a.opts = opts; a.answer = opts.indexOf(ans); a.lastPick = -1;
+}
+function startArcade() {
+  GD.arcade = { round: 0, score: 0, rounds: 3, done: false, opts: null, answer: 0, lastPick: -1 };
+  arcadeNextRound();
+  openSheet('arcade');
+  AU.sfx('ui');
+}
+function arcadePick(i) {
+  const a = GD.arcade; if (!a || a.done || a.lastPick >= 0) return;
+  a.lastPick = i;
+  if (i === a.answer) { a.score += 2; AU.sfx('coin'); } else AU.sfx('ui');
+  if (a.round + 1 >= a.rounds) {
+    a.done = true; const win = a.score;
+    if (win > 0) { S.coins += win; }
+    const ft = S.arcadeDay !== today(); if (ft) { S.arcadeDay = today(); addChill(4); }
+    toast('🕹️ ' + (S.lang === 'ko' ? '아케이드 완료! ' : 'Arcade complete! ') + '🪙 +' + win + (ft ? ' · 🌤 +4' : ''), 2600);
+    save(); updateHUD();
+  } else { a.round += 1; arcadeNextRound(); }
+  refreshSheet();
+}
+function sheetArcade() {
+  const a = GD.arcade; if (!a) { startArcade(); return null; }
+  const K = S.lang === 'ko';
+  let html = '<div class="sheetSec">' + esc(K ? '이 식당 메뉴를 기억해서 맞혀 보세요! 3라운드 · 정답마다 🪙 +2' : 'Remember this restaurant’s dishes! 3 rounds · 🪙 +2 per correct pick') + '</div>';
+  html += '<div class="card"><div class="itemRow"><div class="icoTile">🕹️</div><div class="itemMain"><div class="itemName">' + esc(K ? '라운드 ' + (a.round + 1) + ' / ' + a.rounds : 'Round ' + (a.round + 1) + ' / ' + a.rounds) + '</div><div class="itemNote">' + esc(K ? '점수 🪙 ' + a.score : 'Score 🪙 ' + a.score) + '</div></div></div></div>';
+  html += '<div class="itemRow" style="justify-content:center;gap:10px;flex-wrap:wrap">';
+  for (let i = 0; i < a.opts.length; i++) {
+    const o = a.opts[i]; let mark = '';
+    if (a.lastPick >= 0) { if (i === a.answer) mark = ' ✅'; else if (i === a.lastPick) mark = ' ❌'; }
+    html += '<button class="btn" data-act="arcadePick" data-v="' + i + '" style="font-size:30px;min-width:64px;min-height:64px">' + o.icon + mark + '</button>';
+  }
+  html += '</div>';
+  if (a.done) html += '<div class="card"><div class="itemRow"><div class="icoTile">🏆</div><div class="itemMain"><div class="itemName">' + esc(K ? '완료! 획득 🪙 +' + a.score : 'Done! Earned 🪙 +' + a.score) + '</div></div></div></div>';
+  return { title: '🕹️ ' + T('wc_arcade'), sub: K ? '복고풍 푸드 아케이드' : 'Retro food arcade', html: html };
 }
 
 })();
