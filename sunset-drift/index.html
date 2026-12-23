@@ -600,6 +600,32 @@ body.mode-breathe #camZone { pointer-events: auto; }
 #viewHud .viewBar { gap: 8px; }
 #viewHud .viewBtn { padding: 0 12px; font-size: 13.5px; }
 
+/* ---------- Audio / Volume popover (top HUD sound button → Master · BGM/LP · Ambient/SFX) ---------- */
+#volPop { position: absolute; z-index: 130; width: 296px; max-width: calc(100vw - 20px); padding: 12px 14px 10px; border-radius: 20px; background: linear-gradient(180deg, rgba(46, 28, 40, 0.88), rgba(28, 16, 26, 0.90)); border: 1px solid rgba(255, 220, 160, 0.42); color: #ffefd6; backdrop-filter: blur(16px) saturate(1.25); -webkit-backdrop-filter: blur(16px) saturate(1.25); box-shadow: 0 16px 40px rgba(10, 4, 14, 0.52), inset 0 1px 0 rgba(255, 235, 200, 0.14); pointer-events: auto; box-sizing: border-box; animation: volPopIn 0.18s ease-out; touch-action: manipulation; }
+#volPop[hidden] { display: none !important; }
+@keyframes volPopIn { from { opacity: 0; transform: translateY(-6px) scale(0.985); } to { opacity: 1; transform: none; } }
+.volHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 7px; }
+.volTitle { font-family: 'Hahmlet', 'Jua', 'Noto Serif CJK KR', Georgia, serif; font-size: 14.5px; font-weight: 800; letter-spacing: 0.01em; color: #ffe3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.volClose { flex: 0 0 28px; width: 28px; height: 28px; min-height: 0; padding: 0; border-radius: 50%; border: 1px solid rgba(255, 220, 160, 0.28); background: rgba(255, 230, 190, 0.09); color: #ffe3b8; font-size: 12px; line-height: 1; display: flex; align-items: center; justify-content: center; box-shadow: none; }
+.volClose:active { transform: scale(0.92); }
+.volRow { margin: 6px 0 8px; }
+.volLbl { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 700; color: #ffe9cb; margin-bottom: 3px; letter-spacing: 0.01em; }
+.volLbl b { font-weight: 800; color: #f3c77e; font-variant-numeric: tabular-nums; font-size: 12px; flex: 0 0 auto; }
+.volSlider { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 26px; margin: 0; padding: 0; background: transparent; cursor: pointer; touch-action: pan-y; }
+.volSlider:focus { outline: none; }
+.volSlider::-webkit-slider-runnable-track { height: 6px; border-radius: 999px; background: linear-gradient(90deg, #f6c781 0%, #ff9f6e var(--p, 100%), rgba(255, 235, 200, 0.22) var(--p, 100%)); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35); }
+.volSlider::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 20px; height: 20px; margin-top: -7px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff3dc, #f2b76c 70%, #d68a44); border: 1.5px solid #fff0d0; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4), 0 0 0 4px rgba(255, 190, 110, 0.14); cursor: pointer; }
+.volSlider::-moz-range-track { height: 6px; border-radius: 999px; background: rgba(255, 235, 200, 0.22); }
+.volSlider::-moz-range-progress { height: 6px; border-radius: 999px; background: linear-gradient(90deg, #f6c781, #ff9f6e); }
+.volSlider::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff3dc, #f2b76c 70%, #d68a44); border: 1.5px solid #fff0d0; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4); cursor: pointer; }
+.volMute { width: 100%; min-height: 36px; height: 36px; margin-top: 3px; border-radius: 12px; border: 1px solid rgba(255, 220, 160, 0.34); background: rgba(255, 225, 180, 0.12); color: #ffe9cb; font-weight: 800; font-size: 12.5px; display: flex; align-items: center; justify-content: center; gap: 6px; box-shadow: none; }
+.volMute:active { transform: scale(0.985); }
+.volMute[data-muted="1"] { background: rgba(224, 111, 128, 0.30); border-color: rgba(255, 160, 170, 0.55); color: #ffd7dc; }
+.volHint { margin-top: 6px; text-align: center; font-size: 10px; line-height: 1.35; color: rgba(255, 233, 203, 0.62); letter-spacing: 0.01em; }
+body.vol-open #driftHud { opacity: 0; visibility: hidden; pointer-events: none; }
+.hudBtns button.volActive { border-color: rgba(255, 214, 140, 0.85); background: rgba(70, 44, 56, 0.86); box-shadow: 0 0 0 2px rgba(243, 199, 126, 0.32), 0 4px 14px rgba(20, 10, 20, 0.3); }
+body.mode-breathe #volPop, body.mode-selfie #volPop, body.mode-fourcut #volPop, body.mode-sunset #volPop, body.mode-surf #volPop, body.mode-ferry #volPop, body.mode-ride #volPop, body.mode-fire #volPop, body.mode-dine #volPop, body.mode-park #volPop { display: none !important; }
+
 </style>
 </head>
 <body>
@@ -639,6 +665,27 @@ body.mode-breathe #camZone { pointer-events: auto; }
     <button id="btnHanSnap" type="button" hidden>📸 라면 사진</button>
     <button id="btnInteract" type="button" hidden><span id="interactIcon">👜</span><span id="interactLabel"></span></button>
     <button id="btnJump" type="button" hidden>점프!</button>
+  </div>
+
+  <div id="volPop" class="volPop" hidden role="dialog" aria-modal="false" aria-labelledby="volTitle">
+    <div class="volHead">
+      <span class="volTitle" id="volTitle">🎚️ Audio · Volume</span>
+      <button id="volClose" class="volClose" type="button" aria-label="Close">✕</button>
+    </div>
+    <div class="volRow">
+      <label class="volLbl" for="volMaster"><span id="volMasterLbl">Master Volume</span><b id="volMasterVal">100%</b></label>
+      <input id="volMaster" class="volSlider" type="range" min="0" max="100" step="1" value="100" data-vol="master" aria-label="Master Volume">
+    </div>
+    <div class="volRow">
+      <label class="volLbl" for="volBgm"><span id="volBgmLbl">BGM · LP Music</span><b id="volBgmVal">100%</b></label>
+      <input id="volBgm" class="volSlider" type="range" min="0" max="100" step="1" value="100" data-vol="bgm" aria-label="BGM · LP Music">
+    </div>
+    <div class="volRow">
+      <label class="volLbl" for="volAmb"><span id="volAmbLbl">Ambient &amp; SFX</span><b id="volAmbVal">100%</b></label>
+      <input id="volAmb" class="volSlider" type="range" min="0" max="100" step="1" value="100" data-vol="amb" aria-label="Ambient &amp; SFX">
+    </div>
+    <button id="volMute" class="volMute" type="button" data-volmute="1">🔇 Mute</button>
+    <div class="volHint" id="volHint">Saved on this device</div>
   </div>
 
   <div id="toast"></div>
@@ -2472,12 +2519,64 @@ function exhibitArtDataUrl(kind, w, h) {
 }
 
 /* =====================================================================
-   audio.js — Web Audio lofi-piano ambient + cozy SFX (mute toggle)
+   audio.js — Web Audio lofi-piano ambient + cozy SFX
+   Master / BGM·LP / Ambient·SFX volume buses (persisted in localStorage)
    ===================================================================== */
 const AU = (function () {
   let ctx = null, master = null, musicBus = null, sfxBus = null, delay = null;
   let started = false, muted = false, schedTimer = null, nextChordTime = 0, chordIdx = 0, nextBeat = 0, beatIdx = 0, nextBar = 0;
   let noiseBuf = null;
+
+  /* ---------- volume state (0–100, persisted as sd_vol_master / sd_vol_bgm / sd_vol_amb) ---------- */
+  const VOL_KEYS = { master: 'sd_vol_master', bgm: 'sd_vol_bgm', amb: 'sd_vol_amb' };
+  const VOL_BASE = { master: 0.85, bgm: 0.6, sfx: 0.8, amb: 0.55 };
+  const vol = { master: 100, bgm: 100, amb: 100 };
+  (function loadVolumePrefs() {
+    try {
+      ['master', 'bgm', 'amb'].forEach(function (k) {
+        const raw = localStorage.getItem(VOL_KEYS[k]);
+        if (raw == null || raw === '') return;
+        const v = Number(raw);
+        if (isFinite(v)) vol[k] = Math.max(0, Math.min(100, Math.round(v)));
+      });
+    } catch (e) { }
+  })();
+  function applyGains(immediate) {
+    if (!ctx) return;
+    const now = ctx.currentTime; const tc = immediate ? 0.001 : 0.028;
+    try {
+      if (master) master.gain.setTargetAtTime(muted ? 0 : VOL_BASE.master * (vol.master / 100), now, muted ? 0.03 : tc);
+      if (musicBus) musicBus.gain.setTargetAtTime(VOL_BASE.bgm * (vol.bgm / 100), now, tc);
+      if (sfxBus) sfxBus.gain.setTargetAtTime(VOL_BASE.sfx * (vol.amb / 100), now, tc);
+      if (ambBus) ambBus.gain.setTargetAtTime(VOL_BASE.amb * (vol.amb / 100), now, tc);
+    } catch (e) { }
+  }
+  function setVolume(kind, value) {
+    if (!(kind in vol)) return { master: vol.master, bgm: vol.bgm, amb: vol.amb };
+    const v = Math.max(0, Math.min(100, Math.round(Number(value))));
+    if (!isFinite(v)) return { master: vol.master, bgm: vol.bgm, amb: vol.amb };
+    vol[kind] = v;
+    try { localStorage.setItem(VOL_KEYS[kind], String(v)); } catch (e) { }
+    applyGains(false);
+    return { master: vol.master, bgm: vol.bgm, amb: vol.amb };
+  }
+  function getVolumes() {
+    return {
+      master: vol.master, bgm: vol.bgm, amb: vol.amb, muted: muted, started: started,
+      gains: {
+        master: master ? +master.gain.value.toFixed(4) : null,
+        bgm: musicBus ? +musicBus.gain.value.toFixed(4) : null,
+        sfx: sfxBus ? +sfxBus.gain.value.toFixed(4) : null,
+        amb: ambBus ? +ambBus.gain.value.toFixed(4) : null
+      },
+      targets: {
+        master: muted ? 0 : +(VOL_BASE.master * vol.master / 100).toFixed(4),
+        bgm: +(VOL_BASE.bgm * vol.bgm / 100).toFixed(4),
+        sfx: +(VOL_BASE.sfx * vol.amb / 100).toFixed(4),
+        amb: +(VOL_BASE.amb * vol.amb / 100).toFixed(4)
+      }
+    };
+  }
 
   const CHORDS = [
     [50, 54, 57, 61, 64, 69],   // Dmaj9
@@ -2507,9 +2606,9 @@ const AU = (function () {
     if (!AC) return;
     try {
       ctx = new AC();
-      master = ctx.createGain(); master.gain.value = muted ? 0 : 0.85; master.connect(ctx.destination);
-      musicBus = ctx.createGain(); musicBus.gain.value = 0.6; musicBus.connect(master);
-      sfxBus = ctx.createGain(); sfxBus.gain.value = 0.8; sfxBus.connect(master);
+      master = ctx.createGain(); master.gain.value = muted ? 0 : VOL_BASE.master * (vol.master / 100); master.connect(ctx.destination);
+      musicBus = ctx.createGain(); musicBus.gain.value = VOL_BASE.bgm * (vol.bgm / 100); musicBus.connect(master);
+      sfxBus = ctx.createGain(); sfxBus.gain.value = VOL_BASE.sfx * (vol.amb / 100); sfxBus.connect(master);
       delay = ctx.createDelay(1.2); delay.delayTime.value = 0.44;
       const fb = ctx.createGain(); fb.gain.value = 0.32;
       const wet = ctx.createGain(); wet.gain.value = 0.34;
@@ -2734,7 +2833,7 @@ const AU = (function () {
   }
   function setMuted(m) {
     muted = !!m;
-    if (master && ctx) master.gain.setTargetAtTime(muted ? 0 : 0.85, ctx.currentTime, 0.05);
+    applyGains(false);
   }
   function isMuted() { return muted; }
 
@@ -2773,7 +2872,7 @@ const AU = (function () {
   function ensureAmbient() {
     if (!ctx || ambNodes) return;
     try {
-      ambBus = ctx.createGain(); ambBus.gain.value = 0.55; ambBus.connect(master);
+      ambBus = ctx.createGain(); ambBus.gain.value = VOL_BASE.amb * (vol.amb / 100); ambBus.connect(master);
       const mk = function () { const g = ctx.createGain(); g.gain.value = 0; g.connect(ambBus); return g; };
       const ocean = mk(), park = mk(), cafe = mk(), rain = mk();
       /* ---- ocean: rolling surf rumble + foamy shore wash + faint spray ---- */
@@ -2879,7 +2978,7 @@ const AU = (function () {
 
   return {
     init: init, resume: resume, sfx: sfx, setMuted: setMuted, isMuted: isMuted, setVibe: setVibe,
-    setAmbient: setAmbient,
+    setAmbient: setAmbient, setVolume: setVolume, getVolumes: getVolumes, volumeKeys: VOL_KEYS,
     get ambient() { return { scene: ambWant.scene, rain: ambWant.rain, started: !!ambNodes, rev: ambRev, counts: { gull: ambCounts.gull, bird: ambCounts.bird, clink: ambCounts.clink, drop: ambCounts.drop } }; },
     get vibe() { return curVibe ? curVibe.name : 'default'; },
     get trackRev() { return trackRev; },
@@ -8809,6 +8908,7 @@ function updateHUD(force) {
   dom.cityName.textContent = ti.name;
   dom.citySub.textContent = ti.sub;
   dom.btnMute.textContent = S.sound ? '🔊' : '🔇';
+  if (typeof syncVolumeUI === 'function') { try { syncVolumeUI(); } catch (e) { } }
   dom.btnJump.textContent = GD.mode === 'ferry' ? T('ferry_shoot') : (GD.mode === 'selfie' ? T('selfie_shutter') : T('surf_jump'));
   if (GD.skyT != null && dom.sunSlider && GD.sunset.active) dom.sunSlider.value = Math.round(GD.skyT * 100);
 }
@@ -9306,7 +9406,7 @@ function bindInput() {
 
   // buttons
   dom.btnPov.addEventListener('click', function () { AU.init(); cycleView(); });
-  dom.btnMute.addEventListener('click', function () { AU.init(); S.sound = !S.sound; AU.setMuted(!S.sound); save(); updateHUD(); AU.sfx('ui'); });
+  dom.btnMute.addEventListener('click', function () { AU.init(); toggleVolumePop(); });
   dom.btnMenu.addEventListener('click', function () { AU.init(); openSheet('menu'); });
   dom.btnCity.addEventListener('click', function () { AU.init(); openSheet('passport'); });
   dom.btnInteract.addEventListener('click', function () { AU.init(); if (GD.near) doInteract(GD.near); });
@@ -9717,6 +9817,7 @@ function onSheetClick(e) {
     case 'hairColor': setHairColor(parseInt(v, 10) || 0); break;
     case 'lang': S.lang = v || 'ko'; save(); fillIntro(); updateHUD(); refreshSheet(); relocalizeCity(); break;
     case 'sound': S.sound = !S.sound; AU.setMuted(!S.sound); save(); updateHUD(); refreshSheet(); break;
+    case 'volume': AU.sfx('ui'); closeSheet(true); openVolumePop(); break;
     case 'pov': cycleView(); refreshSheet(); break;
     case 'legal': AU.sfx('ui'); GD.resetArm = false; openSheet('legal', { kind: v }); break;
     case 'resetArm': GD.resetArm = true; refreshSheet(); break;
@@ -10802,7 +10903,7 @@ function sheetMenu() {
   const html =
     '<div class="sheetSec">' + esc(T('menu_settings')) + '</div>' +
     '<div class="card"><div class="itemRow"><div class="itemMain"><div class="itemName">' + esc(T('menu_lang')) + '</div></div><div class="btnRow" style="flex:0 0 auto"><button class="btn xs ' + (S.lang === 'ko' ? '' : 'ghost') + '" data-act="lang" data-v="ko">한국어</button><button class="btn xs ' + (S.lang === 'en' ? '' : 'ghost') + '" data-act="lang" data-v="en">English</button></div></div></div>' +
-    '<div class="card"><div class="itemRow"><div class="itemMain"><div class="itemName">' + esc(T('menu_sound')) + '</div></div><button class="btn xs ghost" data-act="sound">' + esc(S.sound ? T('menu_on') : T('menu_off')) + '</button></div></div>' +
+    '<div class="card"><div class="itemRow"><div class="itemMain"><div class="itemName">🎚️ ' + esc(T('menu_sound')) + '</div><div class="itemNote">' + esc(T('vol_menuNote')) + '</div></div><div class="btnRow" style="flex:0 0 auto;flex-wrap:nowrap;gap:6px"><button class="btn xs ghost" style="white-space:nowrap;flex:0 0 auto" data-act="sound">' + esc(S.sound ? T('menu_on') : T('menu_off')) + '</button><button class="btn xs" style="white-space:nowrap;flex:0 0 auto" data-act="volume">' + esc(T('menu_volume')) + '</button></div></div></div>' +
     '<div class="card"><div class="itemRow"><div class="itemMain"><div class="itemName">' + esc(T('menu_cam')) + '</div><div class="itemNote">' + esc(T('view' + v)) + '</div></div><button class="btn xs ghost" data-act="pov">' + esc(T('menu_camNext')) + '</button></div></div>' +
     '<div class="sheetSec">' + esc(T('menu_how')) + '</div>' +
     '<div class="card"><div class="itemNote" style="font-size:12.5px;line-height:1.7">🕹️ ' + esc(T('how_joy')) + '<br>👆 ' + esc(T('how_drag')) + '<br>💫 ' + esc(T('how_ring')) + '<br>💬 ' + esc(T('how_npc')) + '<br>🎥 ' + esc(T('how_cam')) + '</div></div>' +
@@ -23805,6 +23906,187 @@ function toonDecoratePark(cityId, env, G) {
     };
   }
 })();
+
+/* =====================================================================
+   extra_volume.js — Audio / Volume popover
+   Top HUD sound button (🔊) opens a sleek translucent popover with
+   Master / BGM · LP Music / Ambient & SFX sliders + quick Mute/Unmute.
+   All levels are persisted by AU (localStorage sd_vol_master / sd_vol_bgm /
+   sd_vol_amb) and scale the live WebAudio gain buses in real time.
+   ===================================================================== */
+
+/* ---------- i18n ---------- */
+I18N.ko['vol_title'] = '오디오 · 볼륨'; I18N.en['vol_title'] = 'Audio · Volume';
+I18N.ko['vol_master'] = '마스터 볼륨'; I18N.en['vol_master'] = 'Master Volume';
+I18N.ko['vol_bgm'] = 'BGM · LP 음악'; I18N.en['vol_bgm'] = 'BGM · LP Music';
+I18N.ko['vol_amb'] = '환경음 · 효과음'; I18N.en['vol_amb'] = 'Ambient & SFX';
+I18N.ko['vol_mute'] = '🔇 음소거'; I18N.en['vol_mute'] = '🔇 Mute';
+I18N.ko['vol_unmute'] = '🔊 음소거 해제'; I18N.en['vol_unmute'] = '🔊 Unmute';
+I18N.ko['vol_btn'] = '소리 · 볼륨'; I18N.en['vol_btn'] = 'Sound & Volume';
+I18N.ko['vol_close'] = '볼륨 창 닫기'; I18N.en['vol_close'] = 'Close volume';
+I18N.ko['vol_saved'] = '조절한 볼륨은 이 기기에 자동 저장돼요'; I18N.en['vol_saved'] = 'Your levels are saved on this device';
+I18N.ko['vol_menuNote'] = '마스터 · BGM/LP · 환경음/효과음 조절'; I18N.en['vol_menuNote'] = 'Master · BGM/LP · Ambient/SFX levels';
+I18N.ko['menu_volume'] = '🎚️ 볼륨'; I18N.en['menu_volume'] = '🎚️ Volume';
+
+const VOL_ROWS = [
+  { kind: 'master', inp: 'volMaster', lbl: 'volMasterLbl', out: 'volMasterVal', key: 'vol_master' },
+  { kind: 'bgm', inp: 'volBgm', lbl: 'volBgmLbl', out: 'volBgmVal', key: 'vol_bgm' },
+  { kind: 'amb', inp: 'volAmb', lbl: 'volAmbLbl', out: 'volAmbVal', key: 'vol_amb' }
+];
+
+function _volSetTxt(id, s) { const el = document.getElementById(id); if (el && el.textContent !== s) el.textContent = s; }
+
+/* Reflect AU's volume state + current language onto the popover */
+function syncVolumeUI() {
+  if (typeof AU === 'undefined' || !AU.getVolumes) return;
+  const v = AU.getVolumes();
+  _volSetTxt('volTitle', '🎚️ ' + T('vol_title'));
+  VOL_ROWS.forEach(function (r) {
+    _volSetTxt(r.lbl, T(r.key));
+    const inp = document.getElementById(r.inp), out = document.getElementById(r.out);
+    const val = v[r.kind];
+    if (inp) {
+      if (String(inp.value) !== String(val)) inp.value = val;
+      inp.style.setProperty('--p', val + '%');
+      if (inp.getAttribute('aria-label') !== T(r.key)) inp.setAttribute('aria-label', T(r.key));
+    }
+    if (out) out.textContent = val + '%';
+  });
+  const mb = document.getElementById('volMute');
+  if (mb) {
+    const lbl = T(v.muted ? 'vol_unmute' : 'vol_mute');
+    if (mb.textContent !== lbl) mb.textContent = lbl;
+    mb.setAttribute('data-muted', v.muted ? '1' : '0');
+    mb.setAttribute('aria-pressed', v.muted ? 'true' : 'false');
+  }
+  _volSetTxt('volHint', T('vol_saved'));
+  const cb = document.getElementById('volClose'); if (cb) cb.setAttribute('aria-label', T('vol_close'));
+  const bb = document.getElementById('btnMute');
+  if (bb) {
+    bb.setAttribute('aria-label', T('vol_btn'));
+    bb.setAttribute('aria-expanded', GD.volOpen ? 'true' : 'false');
+    bb.classList.toggle('volActive', !!GD.volOpen);
+  }
+}
+
+/* Anchor the popover just below the HUD rows, right-aligned to the sound button (clamped on-screen) */
+function placeVolumePop() {
+  const pop = document.getElementById('volPop'); const btn = document.getElementById('btnMute');
+  if (!pop || !btn) return;
+  const r = btn.getBoundingClientRect();
+  const stats = document.querySelector('.statsStrip');
+  const sr = (stats && stats.offsetParent !== null) ? stats.getBoundingClientRect() : null;
+  const topRow = document.querySelector('.hudTop');
+  const tr = (topRow && topRow.offsetParent !== null) ? topRow.getBoundingClientRect() : null;
+  const vw = window.innerWidth, vh = window.innerHeight;
+  const w = pop.offsetWidth || 296, h = pop.offsetHeight || 250;
+  let top = Math.max(r.bottom, sr ? sr.bottom : 0, tr ? tr.bottom : 0) + 8;
+  if (top + h > vh - 8) top = Math.max(8, vh - 8 - h);
+  let left = r.right - w;
+  if (left < 10) left = 10;
+  if (left + w > vw - 10) left = Math.max(10, vw - 10 - w);
+  pop.style.left = Math.round(left) + 'px';
+  pop.style.right = 'auto';
+  pop.style.top = Math.round(top) + 'px';
+}
+
+function openVolumePop() {
+  const pop = document.getElementById('volPop'); if (!pop) return;
+  try { AU.init(); AU.resume(); } catch (e) { }
+  GD.volOpen = true;
+  pop.hidden = false;
+  document.body.classList.add('vol-open');
+  syncVolumeUI();
+  placeVolumePop();
+  try { AU.sfx('open'); } catch (e) { }
+}
+
+function closeVolumePop(silent) {
+  const pop = document.getElementById('volPop'); if (!pop) return;
+  if (pop.hidden && !GD.volOpen) return;
+  GD.volOpen = false;
+  pop.hidden = true;
+  document.body.classList.remove('vol-open');
+  syncVolumeUI();
+  if (!silent) { try { AU.sfx('close'); } catch (e) { } }
+}
+
+function toggleVolumePop() { if (GD.volOpen) closeVolumePop(); else openVolumePop(); }
+
+/* Quick Mute / Unmute toggle (same state as the Menu sound On/Off + keyboard M) */
+function volumeToggleMute() {
+  try { AU.init(); } catch (e) { }
+  S.sound = !S.sound;
+  AU.setMuted(!S.sound);
+  try { save(); } catch (e) { }
+  try { updateHUD(); } catch (e) { }
+  if (S.sound) { try { AU.sfx('ui'); } catch (e) { } }
+  syncVolumeUI();
+}
+
+/* ---------- wiring ---------- */
+let _volBooted = false;
+function volumeBoot() {
+  if (_volBooted) return; _volBooted = true;
+  if (typeof GD.volOpen === 'undefined') GD.volOpen = false;
+  const pop = document.getElementById('volPop'); if (!pop) return;
+  const closeBtn = document.getElementById('volClose');
+  if (closeBtn) closeBtn.addEventListener('click', function (e) { e.preventDefault(); closeVolumePop(); });
+  const muteBtn = document.getElementById('volMute');
+  if (muteBtn) muteBtn.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); volumeToggleMute(); });
+  /* sliders: delegated input + change so keys, taps and drags all scale the live buses */
+  function onVolInput(e) {
+    const t = e.target;
+    if (!t || !t.dataset || !t.dataset.vol) return;
+    AU.setVolume(t.dataset.vol, +t.value);
+    syncVolumeUI();
+  }
+  document.addEventListener('input', onVolInput);
+  document.addEventListener('change', onVolInput);
+  /* tap/click outside the popover closes it */
+  document.addEventListener('pointerdown', function (e) {
+    if (!GD.volOpen) return;
+    const tg = e.target;
+    if (tg && tg.closest && (tg.closest('#volPop') || tg.closest('#btnMute'))) return;
+    closeVolumePop();
+  }, true);
+  /* Escape closes the popover first */
+  window.addEventListener('keydown', function (e) {
+    if (e.code === 'Escape' && GD.volOpen) { closeVolumePop(); e.preventDefault(); e.stopPropagation(); }
+  }, true);
+  window.addEventListener('resize', function () { if (GD.volOpen) placeVolumePop(); });
+  window.addEventListener('orientationchange', function () { setTimeout(function () { if (GD.volOpen) placeVolumePop(); }, 220); });
+  /* auto-close if the game leaves explore mode or a sheet opens */
+  const _prevExtraStep = extraStep;
+  extraStep = function (dt) {
+    _prevExtraStep(dt);
+    if (GD.volOpen && (GD.mode !== 'explore' || GD.sheet)) closeVolumePop(true);
+  };
+  syncVolumeUI();
+  /* debug API for verification */
+  if (window.__SUNSET) {
+    const s0 = window.__SUNSET.state;
+    window.__SUNSET.state = function () {
+      const o = s0();
+      try {
+        Object.assign(o, {
+          volPopOpen: !!GD.volOpen,
+          volume: AU.getVolumes(),
+          volSaved: (function () { try { return { master: localStorage.getItem('sd_vol_master'), bgm: localStorage.getItem('sd_vol_bgm'), amb: localStorage.getItem('sd_vol_amb') }; } catch (e) { return null; } })()
+        });
+      } catch (e) { }
+      return o;
+    };
+    Object.assign(window.__SUNSET, {
+      volumeSet: function (k, v) { const r = AU.setVolume(k, v); syncVolumeUI(); return r; },
+      volumeGet: function () { return AU.getVolumes(); },
+      volumeOpen: openVolumePop, volumeClose: closeVolumePop, volumeToggle: toggleVolumePop,
+      volumeMute: volumeToggleMute
+    });
+  }
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { try { volumeBoot(); } catch (e) { console.error(e); } });
+else setTimeout(function () { try { volumeBoot(); } catch (e) { console.error(e); } }, 0);
 
 })();
 </script>
