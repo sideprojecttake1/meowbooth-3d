@@ -2900,6 +2900,24 @@ let motePoints = null, moteData = null, fireflyPoints = null;
 let viewW = 390, viewH = 844;
 const _matCache = {}, _texCache = {};
 
+/* ---------- toon (cel) shading ramp + ink outline toolkit ---------- */
+let _toonGradient = null;
+function getToonGradient() {
+  if (_toonGradient) return _toonGradient;
+  // 4-step cel ramp sampled in half-Lambert space: deep shade → shade → lit → sun highlight
+  const steps = [112, 168, 224, 255];
+  const data = new Uint8Array(steps.length * 4);
+  for (let i = 0; i < steps.length; i++) { data[i * 4] = steps[i]; data[i * 4 + 1] = steps[i]; data[i * 4 + 2] = steps[i]; data[i * 4 + 3] = 255; }
+  const t = new THREE.DataTexture(data, steps.length, 1, THREE.RGBAFormat);
+  t.minFilter = THREE.NearestFilter; t.magFilter = THREE.NearestFilter;
+  t.generateMipmaps = false; t.needsUpdate = true;
+  _toonGradient = t; return t;
+}
+function TOONMAT(opts) {
+  const o = Object.assign({ gradientMap: getToonGradient() }, opts || {});
+  return new THREE.MeshToonMaterial(o);
+}
+
 const TAU = Math.PI * 2;
 function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
 function lerp(a, b, t) { return a + (b - a) * t; }
@@ -2907,15 +2925,15 @@ function smooth(t) { return t * t * (3 - 2 * t); }
 function rand(a, b) { return a + Math.random() * (b - a); }
 function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
 
-/* ---------- shared materials ---------- */
+/* ---------- shared materials (cel-shaded toon ramp) ---------- */
 function MAT(color, opts) {
   opts = opts || {};
-  const key = color + '|' + (opts.rough != null ? opts.rough : 0.85) + '|' + (opts.metal || 0) + '|' + (opts.emissive || 0) + '|' + (opts.emissiveIntensity != null ? opts.emissiveIntensity : 1) + '|' + (opts.side || 0) + '|' + (opts.flat ? 1 : 0) + '|' + (opts.opacity != null ? opts.opacity : 1) + '|' + (opts.depthWrite === false ? 0 : 1);
+  const key = 'toon' + color + '|' + (opts.emissive || 0) + '|' + (opts.emissiveIntensity != null ? opts.emissiveIntensity : 1) + '|' + (opts.side || 0) + '|' + (opts.opacity != null ? opts.opacity : 1) + '|' + (opts.depthWrite === false ? 0 : 1);
   if (_matCache[key]) return _matCache[key];
-  const m = new THREE.MeshStandardMaterial({
-    color: color, roughness: opts.rough != null ? opts.rough : 0.85, metalness: opts.metal || 0,
+  const m = new THREE.MeshToonMaterial({
+    color: color, gradientMap: getToonGradient(),
     emissive: opts.emissive || 0, emissiveIntensity: opts.emissiveIntensity != null ? opts.emissiveIntensity : 1,
-    side: opts.side || THREE.FrontSide, flatShading: !!opts.flat,
+    side: opts.side || THREE.FrontSide,
     transparent: opts.opacity != null && opts.opacity < 1, opacity: opts.opacity != null ? opts.opacity : 1,
     depthWrite: opts.depthWrite !== false
   });
@@ -3117,6 +3135,60 @@ function sphGeo(r, s1, s2) { return _cacheGeo('s' + r + ',' + (s1 || 14) + ',' +
 function ADD(parent, geo, mat, x, y, z) { const m = new THREE.Mesh(geo, mat); m.position.set(x || 0, y || 0, z || 0); parent.add(m); return m; }
 function SH(m, cast, recv) { m.castShadow = cast !== false; m.receiveShadow = !!recv; return m; }
 
+/* ---------- ink outlines: crisp edge lines, expanded box hulls, normal-push hulls ---------- */
+const INK_HEX = 0x342d54;
+let _inkLineMat = null;
+function inkLineMat() {
+  if (!_inkLineMat) { _inkLineMat = new THREE.LineBasicMaterial({ color: INK_HEX, transparent: true, opacity: 0.78, toneMapped: false, fog: true }); _inkLineMat._shared = true; }
+  return _inkLineMat;
+}
+const _edgeGeoCache = new WeakMap();
+function edgeGeoOf(geo) {
+  let e = _edgeGeoCache.get(geo);
+  if (!e) { e = new THREE.EdgesGeometry(geo, 38); e._shared = true; _edgeGeoCache.set(geo, e); }
+  return e;
+}
+function inkEdges(mesh) {
+  if (!mesh || !mesh.geometry) return null;
+  const ls = new THREE.LineSegments(edgeGeoOf(mesh.geometry), inkLineMat());
+  ls.userData.isInk = true; ls.raycast = function () { }; ls.castShadow = false; ls.receiveShadow = false;
+  mesh.add(ls); return ls;
+}
+const _hullMats = {};
+function hullMat(thickness, color) {
+  const hex = color == null ? INK_HEX : color;
+  const key = hex + '|' + thickness;
+  if (_hullMats[key]) return _hullMats[key];
+  const m = new THREE.MeshBasicMaterial({ color: hex, side: THREE.BackSide, toneMapped: false, fog: true });
+  m.onBeforeCompile = function (shader) {
+    shader.uniforms.uHull = { value: thickness };
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nuniform float uHull;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\n\ttransformed += normalize( normal ) * uHull;');
+  };
+  m.customProgramCacheKey = function () { return 'hull' + thickness + '_' + hex; };
+  m._shared = true;
+  _hullMats[key] = m; return m;
+}
+/* inverted hull pushed along smooth normals — ideal for round/soft shapes (canopies, pots) */
+function inkHull(mesh, thickness, color) {
+  if (!mesh || !mesh.geometry) return null;
+  const o = new THREE.Mesh(mesh.geometry, hullMat(thickness == null ? 0.04 : thickness, color));
+  o.userData.isInk = true; o.raycast = function () { }; o.castShadow = false; o.receiveShadow = false; o.matrixAutoUpdate = false;
+  mesh.add(o); return o;
+}
+/* expanded-box hull: keeps connected corners crisp on hard-edged architecture */
+function inkBox(mesh, thickness, color) {
+  if (!mesh || !mesh.geometry || mesh.geometry.type !== 'BoxGeometry') return inkHull(mesh, thickness, color);
+  const p = mesh.geometry.parameters || {};
+  const w = p.width || 1, h = p.height || 1, d = p.depth || 1, t2 = (thickness == null ? 0.03 : thickness) * 2;
+  const o = new THREE.Mesh(mesh.geometry, hullMat(thickness == null ? 0.03 : thickness, color));
+  o.scale.set(1 + t2 / w, 1 + t2 / h, 1 + t2 / d);
+  o.userData.isInk = true; o.raycast = function () { }; o.castShadow = false; o.receiveShadow = false; o.matrixAutoUpdate = false;
+  o.updateMatrix();
+  mesh.add(o); return o;
+}
+
 /* ---------- sky, sun, clouds ---------- */
 const SKY_VS = 'varying vec3 vDir; void main(){ vDir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }';
 const SKY_FS = [
@@ -3128,10 +3200,10 @@ const SKY_FS = [
   '  vec3 col = mix(uBot, uMid, smoothstep(-0.03, 0.17, h));',
   '  col = mix(col, uTop, smoothstep(0.15, 0.62, h));',
   '  vec3 sd3 = normalize(uSunDir); float sd = max(dot(d, sd3), 0.0);',
-  '  col += uSunCol * pow(sd, 6.0) * 0.30 * (1.0 - smoothstep(0.25, 0.85, h));',
-  '  col += uSunCol * pow(sd, 90.0) * 0.85;',
+  '  col += uSunCol * pow(sd, 6.0) * 0.17 * (1.0 - smoothstep(0.25, 0.85, h));',
+  '  col += uSunCol * pow(sd, 90.0) * 0.6;',
   '  float band = exp(-abs(h + 0.01) * 16.0);',
-  '  col += uSunCol * band * 0.20 * (0.35 + 0.65 * pow(sd, 2.0));',
+  '  col += uSunCol * band * 0.15 * (0.35 + 0.65 * pow(sd, 2.0));',
   '  if (uStars > 0.001 && h > 0.04) {',
   '    vec2 sp = d.xz / (h + 0.42) * 52.0; vec2 id = floor(sp); vec2 f = fract(sp) - 0.5; float r = hash(id);',
   '    float tw = 0.55 + 0.45 * sin(uTime * (1.0 + r * 2.5) + r * 40.0);',
@@ -3172,8 +3244,8 @@ function buildClouds(tint) {
   if (cloudGroup.userData.geo) cloudGroup.userData.geo.dispose();
   while (cloudGroup.children.length) cloudGroup.remove(cloudGroup.children[0]);
   const geo = new THREE.IcosahedronGeometry(1, 1); cloudGroup.userData.geo = geo;
-  const mat = new THREE.MeshBasicMaterial({ color: tint || 0xffe4c4, transparent: true, opacity: 0.58, fog: false, depthWrite: false });
-  const mat2 = new THREE.MeshBasicMaterial({ color: 0xffb48a, transparent: true, opacity: 0.3, fog: false, depthWrite: false });
+  const mat = new THREE.MeshBasicMaterial({ color: tint || 0xffe4c4, transparent: true, opacity: 0.9, fog: false, depthWrite: false });
+  const mat2 = new THREE.MeshBasicMaterial({ color: 0xffb48a, transparent: true, opacity: 0.52, fog: false, depthWrite: false });
   for (let i = 0; i < 11; i++) {
     const g = new THREE.Group();
     const a = rand(-Math.PI, 0.25 * Math.PI) * 0.55 - Math.PI * 0.25 + (i % 2 ? rand(-0.9, 0.9) : 0);
@@ -3207,6 +3279,8 @@ function mixCol3(pal, t) {
   return out; // top, mid, bot, sun, fog
 }
 const _skyState = { sunDir: new THREE.Vector3(0, 0.2, -1), star: 0 };
+const _C_LAV = new THREE.Color(0x93a4ff);
+const _C_LAVG = new THREE.Color(0x6f68b4);
 function applySky(city, t, time) {
   t = clamp(t, 0, 1);
   const c = mixCol3(city.sky, t);
@@ -3222,14 +3296,17 @@ function applySky(city, t, time) {
   if (scene.fog) { scene.fog.color.copy(c[4]); } else { scene.fog = new THREE.Fog(c[4].getHex(), 36, 170); }
   scene.fog.near = 36; scene.fog.far = 170;
   if (hemi) {
-    hemi.color.copy(c[0]).lerp(c[1], 0.55); hemi.groundColor.copy(c[4]).multiplyScalar(0.42);
-    hemi.intensity = lerp(1.28, 0.72, t);
+    // cel look: warm sunlit tops, cool lavender-tinted ambient shade
+    hemi.color.copy(c[0]).lerp(_C_LAV, 0.56).lerp(c[1], 0.18);
+    hemi.groundColor.copy(_C_LAVG).lerp(c[4], 0.16);
+    hemi.intensity = lerp(1.34, 0.74, t);
   }
   if (sunLight) {
-    sunLight.color.copy(c[3]); sunLight.intensity = lerp(2.5, 0.7, smooth(t));
+    sunLight.color.copy(c[3]); sunLight.intensity = lerp(2.55, 0.78, smooth(t));
     sunLight.position.set(dir.x * 60, Math.max(dir.y, 0.06) * 60, dir.z * 60);
   }
   if (rimLight) { rimLight.color.copy(c[3]); rimLight.intensity = lerp(0.7, 1.1, t); }
+  if (typeof updateHillTint === 'function') { try { updateHillTint(c); } catch (e) { } }
   if (sunDisc) {
     const vis = clamp(1 - (t - 0.86) / 0.14, 0, 1);
     sunDisc.material.color.copy(c[3]).lerp(new THREE.Color(0xfff6d8), 0.55); sunDisc.material.opacity = vis;
@@ -3246,9 +3323,9 @@ function updateSunRig(time) {
 }
 function refreshCloudTint(city, t) {
   const c = mixCol3(city.sky, t);
-  const tint = c[1].clone().lerp(new THREE.Color(0xfff2e0), 0.55);
+  const tint = c[1].clone().lerp(new THREE.Color(0xfff6ea), 0.78);
   const hex = tint.getHex();
-  const under = c[1].clone().lerp(new THREE.Color(0xf2a0a0), 0.3).getHex();
+  const under = c[1].clone().lerp(new THREE.Color(0xc9a8d8), 0.34).getHex();
   cloudGroup.children.forEach(function (g) {
     g.children.forEach(function (m, k) {
       m.material.color.setHex(k < g.children.length - 2 ? hex : under);
@@ -4169,7 +4246,7 @@ function facadeBuilding(o) {
     const t = brickTex(wallC, shade(wallC, 0.62), Math.max(2, w / 3.4), Math.max(1, h / 2.4));
     wallM.userData = { tex: t };
   }
-  const bodyMat = o.wallTex ? new THREE.MeshStandardMaterial({ map: o.wallTex, roughness: 0.9, metalness: 0 }) : wallM;
+  const bodyMat = o.wallTex ? TOONMAT({ map: o.wallTex }) : wallM;
   SH(ADD(g, boxGeo(w, h, hd), bodyMat, 0, h / 2, 0), true, true);
   const fz = hd / 2 + 0.035;
   // plinth
@@ -4185,7 +4262,7 @@ function facadeBuilding(o) {
     const ped = SH(ADD(g, boxGeo(w + 0.85, 0.9, 0.3), MAT(trimC, { rough: 0.9 }), 0, h + 0.35, hd / 2 + 0.1));
   } else if (o.roofStyle === 'tile' || o.roofStyle === 'hanok') {
     const rt = tileRoofTex(roofC, Math.max(2, w / 2.6), 2);
-    const rm = new THREE.MeshStandardMaterial({ map: rt, roughness: 0.85, side: THREE.DoubleSide });
+    const rm = TOONMAT({ map: rt, side: THREE.DoubleSide });
     const eave = SH(ADD(g, boxGeo(w + 1.5, 0.2, hd + 1.5), rm, 0, h + 0.1, 0));
     SH(ADD(g, boxGeo(w + 0.9, 0.34, hd + 0.9), MAT(roofC, { rough: 0.85 }), 0, h + 0.36, 0));
     SH(ADD(g, boxGeo(w + 0.25, 0.26, hd + 0.25), MAT(shade(roofC, 0.8), { rough: 0.85 }), 0, h + 0.62, 0));
@@ -4278,6 +4355,8 @@ function facadeBuilding(o) {
       p.rotation.z = -s * 0.42;
     }
   }
+  // cel-shaded detailing: timber framing, mullions, flower boxes, ridge caps, ink outlines
+  try { decorateFacade(g, o, w, h, hd, fz, trimC, roofC); } catch (e) { console.warn('decorateFacade', e); }
   return g;
 }
 
@@ -4311,17 +4390,32 @@ function makeTree(kind, s) {
     g.scale.setScalar(s); return g;
   }
   SH(ADD(g, cylGeo(0.17, 0.28, 2.5, 9), trunkM, 0, 1.25, 0));
+  // two little limbs reaching up into the crown
+  for (const s of [-1, 1]) { const limb = SH(ADD(g, cylGeo(0.06, 0.1, 1.5, 6), trunkM, s * 0.42, 2.75, s * 0.1)); limb.rotation.z = -s * 0.62; limb.rotation.x = 0.25 * s; }
   let cols;
-  if (kind === 'sakura') cols = [0xf2b6c2, 0xf6c9d2, 0xe89aaa];
-  else if (kind === 'ginkgo') cols = [0xe8c24a, 0xf2d468, 0xd8a83a];
-  else if (kind === 'maple') cols = [0xd96a3a, 0xe88a4a, 0xc94a32, 0xf0a04a];
-  else if (kind === 'zelkova') cols = [0x4f8a4a, 0x62a05a, 0x3f7a44];
-  else cols = [0x558a4a, 0x6aa55a, 0x47803f];
-  const r = kind === 'zelkova' ? 3.3 : 2.5;
-  const blobs = [[0, 3.5, 0, r], [-1.3, 2.9, 0.5, r * 0.62], [1.3, 3.0, -0.4, r * 0.6], [0.3, 4.3, 0.5, r * 0.55], [-0.5, 3.0, -1.2, r * 0.55]];
-  blobs.forEach(function (b, i) {
-    const m = SH(ADD(g, new THREE.IcosahedronGeometry(b[3], 1), MAT(cols[i % cols.length], { rough: 0.9, flat: false }), b[0], b[1], b[2]));
-    m.scale.set(1.1, 0.82, 1.1);
+  if (kind === 'sakura') cols = [0xe89aaa, 0xf2b6c2, 0xf6c9d2];
+  else if (kind === 'ginkgo') cols = [0xd8a83a, 0xe8c24a, 0xf2d468];
+  else if (kind === 'maple') cols = [0xc94a32, 0xd96a3a, 0xe88a4a];
+  else if (kind === 'zelkova') cols = [0x3f7a44, 0x4f8a4a, 0x62a05a];
+  else cols = [0x47803f, 0x558a4a, 0x6aa55a];
+  const r = kind === 'zelkova' ? 3.25 : 2.55;
+  const hi = shade(cols[2], 1.18);
+  // layered cloud-like leaf clusters: dark under-clumps, mid body, sunlit top puffs
+  const canopy = [
+    [0, 3.52, 0, r * 0.98, cols[1]],
+    [-r * 0.62, 3.14, r * 0.26, r * 0.7, cols[0]],
+    [r * 0.6, 3.18, -r * 0.2, r * 0.68, cols[1]],
+    [-r * 0.24, 3.0, -r * 0.6, r * 0.62, cols[0]],
+    [r * 0.3, 3.04, r * 0.56, r * 0.6, cols[2]],
+    [-r * 0.16, 4.2, r * 0.16, r * 0.58, hi],
+    [r * 0.32, 4.04, -r * 0.26, r * 0.5, cols[2]],
+    [-r * 0.48, 3.98, -r * 0.3, r * 0.46, hi],
+    [r * 0.04, 3.64, -r * 0.04, r * 0.84, cols[1]]
+  ];
+  canopy.forEach(function (b, i) {
+    const m = SH(ADD(g, new THREE.IcosahedronGeometry(b[3], 1), MAT(b[4], { rough: 0.9 }), b[0], b[1], b[2]));
+    m.scale.set(1.08, 0.82, 1.08);
+    if (i === 0 || i === 5 || i === 6 || i === 7) inkHull(m, 0.065, 0x243c31);
   });
   g.scale.setScalar(s);
   return g;
@@ -4337,12 +4431,18 @@ function makeLamp(lightColor) {
   return g;
 }
 
-function makeBench(c1) {
+function makeBench(c1, cushion) {
   const g = new THREE.Group();
   const wood = MAT(c1 || 0x8a5a38, { rough: 0.85 }), iron = MAT(0x2f2c2a, { rough: 0.6, metal: 0.4 });
   for (let i = 0; i < 3; i++) SH(ADD(g, boxGeo(1.7, 0.06, 0.16), wood, 0, 0.46, -0.16 + i * 0.18));
   for (let i = 0; i < 2; i++) SH(ADD(g, boxGeo(1.7, 0.16, 0.05), wood, 0, 0.72 + i * 0.2, -0.3));
   [-0.7, 0.7].forEach(function (x) { SH(ADD(g, boxGeo(0.08, 0.46, 0.5), iron, x, 0.23, 0)); SH(ADD(g, boxGeo(0.08, 0.55, 0.06), iron, x, 0.72, -0.3)); });
+  // colorful seat cushions + a back cushion
+  const cc = cushion != null ? cushion : [0xd9605a, 0x3f7f9a, 0xe8b84a, 0x7aa05a, 0xb07ab8, 0xe89a5a][Math.abs((c1 || 0) >> 4) % 6];
+  const cushM = MAT(cc, { rough: 0.88 });
+  SH(ADD(g, boxGeo(0.72, 0.09, 0.42), cushM, -0.42, 0.54, 0.0));
+  SH(ADD(g, boxGeo(0.72, 0.09, 0.42), cushM, 0.42, 0.54, 0.0));
+  SH(ADD(g, boxGeo(0.6, 0.32, 0.07), MAT(shade(cc, 0.9), { rough: 0.88 }), 0, 0.86, -0.25));
   return g;
 }
 
@@ -4677,22 +4777,39 @@ function buildCityEnv(city, world) {
   world.scene.add(G);
   const t0 = world.time || 0;
 
-  /* ---------- ground ---------- */
-  const gTex = pavingTex(L.ground, shade(L.ground, 0.7), L.gStyle === 'asphalt' ? 'slabs' : L.gStyle, 7, 7);
-  const gm = new THREE.MeshStandardMaterial({ map: gTex, roughness: 0.95, color: 0xffffff });
+  /* ---------- ground: sunlit flagstone plaza, mossy cobble walkway, concrete curb & lawn ---------- */
+  const TG = TOON_GROUND[city.id] || TOON_GROUND.ny;
+  const gTex = lawnTex(city.id, TG.grass, 12, 12);
+  const gm = TOONMAT({ map: gTex, color: 0xffffff });
   if (city.water) {
     // plaza disc + apron ring with an open wedge toward -Z so the sea/canal/river vista shows
     const gd = ADD(G, new THREE.CircleGeometry(21.6, 48), gm, 0, 0, 0); gd.rotation.x = -Math.PI / 2; gd.receiveShadow = true;
-    const gTex2 = pavingTex(L.ground, shade(L.ground, 0.7), L.gStyle === 'asphalt' ? 'slabs' : L.gStyle, 10, 4);
-    const gm2 = new THREE.MeshStandardMaterial({ map: gTex2, roughness: 0.95 });
+    const gTex2 = lawnTex(city.id, TG.grass, 20, 8);
+    const gm2 = TOONMAT({ map: gTex2 });
     const apron = ADD(G, new THREE.RingGeometry(21.6, 48, 44, 1, 116 * Math.PI / 180, 308 * Math.PI / 180), gm2, 0, -0.005, 0); apron.rotation.x = -Math.PI / 2; apron.receiveShadow = true;
   } else {
     const ground = ADD(G, new THREE.CircleGeometry(46, 48), gm, 0, 0, 0); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true;
   }
-  const pTex = pavingTex(L.plaza, shade(L.plaza, 0.72), L.pStyle, 5, 5);
-  const pm = new THREE.MeshStandardMaterial({ map: pTex, roughness: 0.92 });
-  const plaza = ADD(G, new THREE.CircleGeometry(12.2, 44), pm, 0, 0.022, 0); plaza.rotation.x = -Math.PI / 2; plaza.receiveShadow = true;
-  const med = ADD(G, new THREE.RingGeometry(4.4, 4.9, 40), MAT(shade(L.plaza, 0.8), { rough: 0.9 }), 0, 0.03, 0); med.rotation.x = -Math.PI / 2;
+  // mossy polygon flagstone walkway ring between the plaza and the green
+  const wTex = flagstoneTex(city.id + 'ring', shade(TG.stone, 0.95), TG.moss, 8, 256, 10, 10);
+  const wm = TOONMAT({ map: wTex });
+  const walk = ADD(G, new THREE.RingGeometry(12.38, 15.76, 72), wm, 0, 0.012, 0); walk.rotation.x = -Math.PI / 2; walk.receiveShadow = true;
+  // warm sunlit flagstone plaza
+  const pTex = flagstoneTex(city.id + 'plaza', TG.stone, TG.moss, 5, 512, 5, 5);
+  const pm = TOONMAT({ map: pTex });
+  const plaza = ADD(G, new THREE.CircleGeometry(12.4, 56), pm, 0, 0.022, 0); plaza.rotation.x = -Math.PI / 2; plaza.receiveShadow = true;
+  // inner stone border + medallion ring
+  const curbIn = ADD(G, new THREE.RingGeometry(12.24, 12.48, 72), TOONMAT({ color: shade(TG.curb, 0.95) }), 0, 0.027, 0); curbIn.rotation.x = -Math.PI / 2; curbIn.receiveShadow = true; inkEdges(curbIn);
+  const med = ADD(G, new THREE.RingGeometry(4.4, 4.94, 48), TOONMAT({ color: TG.curb }), 0, 0.032, 0); med.rotation.x = -Math.PI / 2;
+  const medIn = ADD(G, new THREE.RingGeometry(4.18, 4.32, 48), TOONMAT({ color: shade(TG.stone, 0.8) }), 0, 0.031, 0); medIn.rotation.x = -Math.PI / 2;
+  inkEdges(med); inkEdges(medIn);
+  // concrete drain curb ring with dark drain slots
+  const curb = ADD(G, new THREE.RingGeometry(15.76, 16.14, 72), TOONMAT({ color: TG.curb }), 0, 0.03, 0); curb.rotation.x = -Math.PI / 2; curb.receiveShadow = true; inkEdges(curb);
+  const drainM = TOONMAT({ color: 0x4b4763 });
+  for (let i = 0; i < 16; i++) {
+    const da = i / 16 * TAU + 0.1, dx = Math.cos(da) * 15.95, dz = Math.sin(da) * 15.95;
+    const dr = ADD(G, boxGeo(0.16, 0.016, 0.42), drainM, dx, 0.044, dz); dr.rotation.y = -da; dr.receiveShadow = true;
+  }
 
   /* ---------- water vista / skyline / clouds ---------- */
   if (city.water) G.add(makeWaterVista(city.water, t0));
@@ -4731,7 +4848,7 @@ function buildCityEnv(city, world) {
     const tr = makeTree(i === 1 && city.id === 'sel' ? 'zelkova' : L.tree, 0.82); tr.position.set(p.x, 0, p.z); tr.rotation.y = rand(0, 6); G.add(tr);
     env.colliders.push({ x: p.x, z: p.z, r: 0.7 });
     // small flowerbed
-    const bed = ADD(G, new THREE.CircleGeometry(1.25, 16), MAT(0x5f8a4a, { rough: 0.95 }), p.x, 0.035, p.z); bed.rotation.x = -Math.PI / 2; bed.receiveShadow = true;
+    const bed = ADD(G, new THREE.CircleGeometry(1.25, 16), MAT(0x6aa64c, { rough: 0.95 }), p.x, 0.035, p.z); bed.rotation.x = -Math.PI / 2; bed.receiveShadow = true;
     for (let k = 0; k < 7; k++) { const fa = k / 7 * TAU + i; ADD(G, sphGeo(0.07, 6, 4), MAT([0xf6c94a, 0xf28a9a, 0xfff3e0, 0xf0a04a][k % 4], { rough: 0.6 }), p.x + Math.cos(fa) * 0.95, 0.14, p.z + Math.sin(fa) * 0.95); }
   });
   const lampAngles = [73, 106, 172, 237, 303, 8];
@@ -4751,6 +4868,8 @@ function buildCityEnv(city, world) {
 
   /* ---------- city-specific free-corner landmarks (angles without LA-only spots) ---------- */
   cityDecor(city, L, env, G, t0);
+  /* ---------- Ghibli cel toon pass: mountain ridges, courtyard walls, planters, poles & wires ---------- */
+  try { toonDecorateCity(city, L, env, G, t0); } catch (e) { console.warn('toonDecorateCity', e); }
 
   /* ---------- NPCs ---------- */
   (city.npcs || []).forEach(function (def) { spawnNPC(def, env, G, city); });
@@ -4825,7 +4944,7 @@ function buildShop(city, L, sp, env, G) {
   const brickT = L.brick ? brickTex(L.shopWall, shade(L.shopWall, 0.55), 3, 2.2) : null;
   const facade = facadeBuilding({
     w: b.w, h: isHanok ? 4.6 : 7.0, hd: b.hd, wall: L.shopWall, wallTex: brickT, trim: L.trim, roof: L.roof, roofStyle: isHanok ? 'hanok' : L.roofStyle,
-    awning: isHanok ? null : L.awn, sign: signOf(city.shop), signBg: L.signBg, signFg: '#ffe9c2', winRows: isHanok ? 0 : 1, winLit: true, doorX: b.w * 0.3, glassX: -b.w * 0.16, frame: L.trim
+    awning: isHanok ? null : L.awn, sign: signOf(city.shop), signBg: L.signBg, signFg: '#ffe9c2', winRows: isHanok ? 0 : 1, winLit: true, doorX: b.w * 0.3, glassX: -b.w * 0.16, frame: L.trim, timber: true
   });
   g.add(facade);
   if (isHanok) {
@@ -4851,7 +4970,7 @@ function buildKonbini(city, L, sp, env, G) {
   const awn = city.id === 'ny' ? [0xf2c02a, 0xc93a2a] : city.id === 'tyo' ? [0x3f8fc0, 0xf6f2e8] : city.id === 'sel' ? [0x3f8a6a, 0xf6f2e8] : city.id === 'osa' ? [0x3f8fc0, 0xf2c04a] : city.id === 'pus' ? [0x2f7f9a, 0xf6f2e8] : [L.awn[0], 0xf6f2e8];
   const facade = facadeBuilding({
     w: b.w, h: 5.4, hd: b.hd, wall: L.konWall, wallTex: brickT, trim: L.trim, roof: L.roof, roofStyle: city.id === 'sel' ? 'hanok' : 'flat',
-    awning: awn, sign: signOf(city.konbini), signBg: 'rgba(250,244,230,0.96)', signFg: '#2a5a8a', signBorder: '#2a5a8a', signY: 3.42, glassW: 0.6, glassX: -b.w * 0.14, doorX: b.w * 0.32, winRows: 0, frame: 0x3a4a5a, glow: 0.85
+    awning: awn, sign: signOf(city.konbini), signBg: 'rgba(250,244,230,0.96)', signFg: '#2a5a8a', signBorder: '#2a5a8a', signY: 3.42, glassW: 0.6, glassX: -b.w * 0.14, doorX: b.w * 0.32, winRows: 0, frame: 0x3a4a5a, glow: 0.85, timber: true
   });
   g.add(facade);
   // city-specific promo boards by the door (no generic "1+1" signs)
@@ -4883,7 +5002,7 @@ function buildCafe(city, L, sp, env, G) {
   const facade = facadeBuilding({
     w: b.w, h: isHanok ? 4.6 : 6.4, hd: b.hd, wall: L.cafeWall, wallTex: brickT, trim: L.trim, roof: city.id === 'la' ? 0xc96a4a : city.id === 'pus' ? 0x3f6f8a : L.roof, roofStyle: roofStyle,
     awning: isHanok ? null : (city.id === 'tyo' ? [0x8a3a2e, 0xf2e4cc] : city.id === 'la' ? [0xe8967a, 0xf6ecd8] : L.awn), sign: signOf(city.cafe), signBg: city.id === 'tyo' ? 'rgba(70,26,22,0.94)' : L.signBg, signFg: '#ffeccb',
-    winRows: 1, winLit: true, doorX: b.w * 0.3, glassX: -b.w * 0.16, frame: L.trim, glow: 0.72
+    winRows: 1, winLit: true, doorX: b.w * 0.3, glassX: -b.w * 0.16, frame: L.trim, glow: 0.72, timber: true
   });
   g.add(facade);
   if (isHanok) {
@@ -4935,7 +5054,7 @@ function buildDine(city, L, sp, env, G) {
       w: b.w, h: isHanok ? 4.6 : (isBurger ? 4.6 : 6.6), hd: b.hd, wall: wall, wallTex: brickT, trim: isBurger ? 0xd94f4a : L.trim,
       roof: isBurger ? 0xd94f4a : (isKissaten ? 0x3a3a44 : L.roof), roofStyle: isHanok ? 'hanok' : (isKissaten ? 'tile' : (isBurger ? 'flat' : 'flat')),
       awning: isHanok ? null : (L.dineAwn || L.awn), sign: signOf(city.dine), signBg: isBurger ? 'rgba(200,54,46,0.95)' : isKissaten ? 'rgba(64,24,20,0.94)' : L.signBg, signFg: '#fff0d2',
-      winRows: isHanok || isBurger ? 0 : 1, winLit: true, doorX: b.w * 0.3, glassX: -b.w * 0.16, frame: L.trim, glow: 0.72
+      winRows: isHanok || isBurger ? 0 : 1, winLit: true, doorX: b.w * 0.3, glassX: -b.w * 0.16, frame: L.trim, glow: 0.72, timber: true
     });
     g.add(facade);
     if (isHanok) { for (let i = 0; i < 5; i++) { const cx = -b.w / 2 + 0.4 + i * (b.w - 0.8) / 4; SH(ADD(g, cylGeo(0.14, 0.16, 3.0, 8), MAT(0x5a3f2e, { rough: 0.85 }), cx, 1.5, b.hd / 2 + 0.2)); } ADD(g, boxGeo(b.w + 0.2, 0.22, 0.22), MAT(0x5a3f2e, { rough: 0.85 }), 0, 3.05, b.hd / 2 + 0.2); }
@@ -7512,15 +7631,18 @@ function buildParkMapEnv(cityId, world) {
   const env = { cityId: cityId, interior: 'parkmap', parkMap: true, group: new THREE.Group(), spots: {}, colliders: [], obbs: [], npcs: [], cats: [], motes: [], anims: [], terrace: null, parkCam: null, campfire: null, jazz: null,
     bounds: { minX: -24, maxX: 24, minZ: -24, maxZ: 24.6 } };
   const G = env.group; world.scene.add(G);
-  // grass field
-  const gt = pavingTex(0x6f9a52, 0x5f8a46, 'sand', 6, 6);
-  const gnd = ADD(G, new THREE.CircleGeometry(40, 48), new THREE.MeshStandardMaterial({ map: gt, roughness: 0.95 }), 0, 0, 0); gnd.rotation.x = -Math.PI / 2; gnd.receiveShadow = true;
+  // grass field (cel toon lawn + mossy flagstone ring path)
+  const TGp = TOON_GROUND[cityId] || TOON_GROUND.ny;
+  const gt = lawnTex(cityId + 'park', TGp.grass, 16, 16);
+  const gnd = ADD(G, new THREE.CircleGeometry(40, 48), TOONMAT({ map: gt }), 0, 0, 0); gnd.rotation.x = -Math.PI / 2; gnd.receiveShadow = true;
   // central picnic lawn
-  const lawn = ADD(G, new THREE.CircleGeometry(4.6, 36), MAT(0x86b262, { rough: 0.92 }), 0, 0.02, 0); lawn.rotation.x = -Math.PI / 2;
+  const lawn = ADD(G, new THREE.CircleGeometry(4.6, 36), MAT(mixHex(TGp.grass, 0xfff2a8, 0.2), { rough: 0.92 }), 0, 0.02, 0); lawn.rotation.x = -Math.PI / 2;
   env.parkArea = { x: 0, z: 0, r: 4.2 };
   // scenic ring path + cross paths
-  const pathM = MAT(0xd9c9a4, { rough: 0.92 });
-  const ring = ADD(G, new THREE.RingGeometry(8.6, 9.9, 48), pathM, 0, 0.03, 0); ring.rotation.x = -Math.PI / 2;
+  const pathM = MAT(TGp.curb, { rough: 0.92 });
+  const ringTex = flagstoneTex(cityId + 'parkring', TGp.stone, TGp.moss, 6, 256, 9, 9);
+  const ringM = TOONMAT({ map: ringTex, side: THREE.DoubleSide });
+  const ring = ADD(G, new THREE.RingGeometry(8.6, 9.9, 48), ringM, 0, 0.03, 0); ring.rotation.x = -Math.PI / 2; ring.receiveShadow = true;
   [[0, 15, 30, 3.0], [0, -15, 30, 3.0], [-15, 0, 3.0, 30], [15, 0, 3.0, 30]].forEach(function (p) { ADD(G, boxGeo(p[2], 0.04, p[3]), pathM, p[0], 0.028, p[1]); });
   // perimeter trees, lamps & benches (widely spaced)
   for (let i = 0; i < 18; i++) { const a = i / 18 * TAU + 0.17; const r = 26 + (i % 3) * 2.2; const tr = makeTree((PARKS[cityId] || {}).tree || 'maple', 1.1 + (i % 3) * 0.15); tr.position.set(Math.cos(a) * r, 0, Math.sin(a) * r); tr.rotation.y = i; G.add(tr); env.colliders.push({ x: tr.position.x, z: tr.position.z, r: 0.6, tree: 1 }); }
@@ -7588,6 +7710,7 @@ function buildParkMapEnv(cityId, world) {
     const def = { id: 'pm_' + cityId + '_' + i, ko: ['산책객 루시', '화가 마르코', '조깅객 마이크', '사진가 안나'][i], en: ['Lucy the Stroller', 'Marco the Painter', 'Mike the Jogger', 'Anna the Photographer'][i], role: 'local', look: { hair: [0xd9b25c, 0x2a1c18, 0x4a2f24, 0x6a4a2a][i], top: [0xf2a6b8, 0x3f6f9a, 0x4f8a6a, 0xf2c04a][i], bottom: 0x3a3a44, hat: i % 2 ? 0xf6ecd8 : null }, stand: [p[0], p[1], p[2]], lines: [{ ko: '공원 한 바퀴 산책하기 딱 좋아요!', en: 'A perfect loop for a park stroll!' }, { ko: '저기 분수대도 꼭 가 보세요!', en: 'Be sure to visit the fountain over there!' }] };
     spawnNPC(def, env, G, city);
   });
+  try { if (typeof toonDecoratePark === 'function') toonDecoratePark(cityId, env, G); } catch (e) { console.warn('toonDecoratePark', e); }
   return env;
 }
 
@@ -23088,6 +23211,519 @@ function BOOTH_LOOK_STRIP_INFO() {
 }
 
 /* =====================================================================
+   extra_toon.js — Ghibli / anime cel-shaded art pass:
+   · sunlit flagstone plazas with mossy joints, cobble walkways, concrete
+     curbs with drain slots, soft grassy lawns
+   · hand-timbered plaster façades, shoji-style window mullions, flower
+     boxes, kawara tile ridges, ink outlines on architecture
+   · layered misty mountain ridges on the horizon
+   · cozy neighbourhood props: tiled courtyard walls (담장), hydrangea
+     planters, utility poles + sagging wires, wooden pergolas, swings,
+     seesaws, layered cloud-like tree canopies (see props.js)
+   ===================================================================== */
+
+/* ---------- tiny seeded RNG (deterministic procedural textures) ---------- */
+function _srand(seed) {
+  let a = seed >>> 0;
+  return function () {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+function _strSeed(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+function mixHex(h1, h2, t) {
+  const r1 = (h1 >> 16) & 255, g1 = (h1 >> 8) & 255, b1 = h1 & 255, r2 = (h2 >> 16) & 255, g2 = (h2 >> 8) & 255, b2 = h2 & 255;
+  return (Math.round(r1 + (r2 - r1) * t) << 16) | (Math.round(g1 + (g2 - g1) * t) << 8) | Math.round(b1 + (b2 - b1) * t);
+}
+
+/* ---------- per-city cel palette ---------- */
+const TOON_GROUND = {
+  ny: { stone: 0xf0e7d2, moss: 0x7fae52, grass: 0x7fbd58, curb: 0xd9d2c4, tile: 0x4a5a7c },
+  la: { stone: 0xf3e4c2, moss: 0x8fb85a, grass: 0x8cc45e, curb: 0xe2d8c4, tile: 0xb9654a },
+  chi: { stone: 0xece2cc, moss: 0x78a84e, grass: 0x74b655, curb: 0xd4ccbe, tile: 0x4a556c },
+  tyo: { stone: 0xefe9da, moss: 0x7aa856, grass: 0x7dbb58, curb: 0xd8d2c8, tile: 0x465a80 },
+  osa: { stone: 0xf1e6cc, moss: 0x84ae52, grass: 0x82bd58, curb: 0xdcd4c2, tile: 0x4a516e },
+  sel: { stone: 0xeee4cf, moss: 0x78a650, grass: 0x7cb955, curb: 0xd6cebe, tile: 0x45506e },
+  pus: { stone: 0xf4e6c6, moss: 0x8cb858, grass: 0x86c05a, curb: 0xe4dbc6, tile: 0x44608a }
+};
+
+/* ---------- procedural ground textures ---------- */
+function _clipPoly(poly, a, b, c) {
+  const out = [];
+  for (let i = 0; i < poly.length; i++) {
+    const A = poly[i], B = poly[(i + 1) % poly.length];
+    const da = a * A[0] + b * A[1] - c, db = a * B[0] + b * B[1] - c;
+    if (da <= 0) out.push(A);
+    if ((da < 0 && db > 0) || (da > 0 && db < 0)) {
+      const t = da / (da - db);
+      out.push([A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t]);
+    }
+  }
+  return out;
+}
+function flagstoneTex(key, stoneHex, mossHex, cells, size, repX, repY) {
+  const S = size || 512;
+  return canvasTex('flag' + key, S, S, function (x, w, h) {
+    const rnd = _srand(_strSeed('flag:' + key));
+    const sc = S / 512;
+    // mossy green bed between the stones
+    x.fillStyle = hexCss(shade(mossHex, 0.8)); x.fillRect(0, 0, w, h);
+    for (let i = 0; i < 80; i++) {
+      x.fillStyle = hexCss(shade(mossHex, 0.68 + rnd() * 0.42));
+      x.beginPath(); x.ellipse(rnd() * w, rnd() * h, (6 + rnd() * 26) * sc, (4 + rnd() * 15) * sc, rnd() * 3, 0, TAU); x.fill();
+    }
+    // jittered periodic lattice → true polygonal flagstones (Voronoi cells)
+    const cw = w / cells, ch = h / cells, J = 0.37;
+    const sites = [];
+    for (let r = 0; r < cells; r++) { const row = []; for (let c = 0; c < cells; c++) row.push([(c + 0.5 + (rnd() - 0.5) * 2 * J) * cw, (r + 0.5 + (rnd() - 0.5) * 2 * J) * ch, rnd()]); sites.push(row); }
+    function trace(poly) {
+      x.beginPath();
+      const n = poly.length, RAD = 6.5 * sc;
+      for (let i = 0; i < n; i++) {
+        const v = poly[i], pv = poly[(i + n - 1) % n], nv = poly[(i + 1) % n];
+        const d1 = Math.hypot(pv[0] - v[0], pv[1] - v[1]) || 1, d2 = Math.hypot(nv[0] - v[0], nv[1] - v[1]) || 1;
+        const r = Math.min(RAD, d1 * 0.32, d2 * 0.32);
+        const ax = v[0] + (pv[0] - v[0]) * r / d1, ay = v[1] + (pv[1] - v[1]) * r / d1;
+        const bx = v[0] + (nv[0] - v[0]) * r / d2, by = v[1] + (nv[1] - v[1]) * r / d2;
+        if (i === 0) x.moveTo(ax, ay); else x.lineTo(ax, ay);
+        x.quadraticCurveTo(v[0], v[1], bx, by);
+      }
+      x.closePath();
+    }
+    function drawStone(bx, by, poly, tone) {
+      const sc2 = sc;
+      x.save(); x.translate(bx, by);
+      // soft cool shadow cast on the moss
+      x.save(); x.translate(2.4 * sc2, 3.4 * sc2); trace(poly); x.fillStyle = 'rgba(40,34,64,0.34)'; x.fill(); x.restore();
+      // 3-tone cel bevel: lavender shade rim (bottom-right), mid body, sunlit highlight rim (top-left)
+      const baseC = shade(stoneHex, 0.92 + tone * 0.1);
+      const lightC = mixHex(baseC, 0xfffdf0, 0.55);
+      const shadeC = mixHex(shade(baseC, 0.84), 0x8a8ac6, 0.34);
+      x.save(); trace(poly); x.clip();
+      x.fillStyle = hexCss(shadeC); x.fillRect(-cw, -ch, cw * 3, ch * 3);
+      x.save(); x.translate(-3.6 * sc2, -4.6 * sc2); trace(poly); x.fillStyle = hexCss(lightC); x.fill(); x.restore();
+      x.save(); x.translate(3.4 * sc2, 4.4 * sc2); trace(poly); x.fillStyle = hexCss(baseC); x.fill(); x.restore();
+      x.restore();
+      // warm ink-brown outline
+      trace(poly); x.lineWidth = 2.5 * sc2; x.strokeStyle = 'rgba(92,74,68,0.68)'; x.lineJoin = 'round'; x.stroke();
+      // occasional crack
+      if (tone > 0.62) {
+        x.strokeStyle = 'rgba(118,96,90,0.38)'; x.lineWidth = 1.3 * sc2;
+        x.beginPath(); x.moveTo(-cw * 0.28, ch * 0.05); x.lineTo(-cw * 0.04, ch * 0.14); x.stroke();
+      }
+      x.restore();
+    }
+    for (let r = 0; r < cells; r++) for (let c = 0; c < cells; c++) {
+      const s0 = sites[r][c], px = s0[0], py = s0[1];
+      let poly = [[px - cw * 1.25, py - ch * 1.25], [px + cw * 1.25, py - ch * 1.25], [px + cw * 1.25, py + ch * 1.25], [px - cw * 1.25, py + ch * 1.25]];
+      for (let dr = -1; dr <= 1 && poly.length >= 3; dr++) for (let dc = -1; dc <= 1; dc++) {
+        if (!dr && !dc) continue;
+        const rr = (r + dr + cells) % cells, cc = (c + dc + cells) % cells;
+        let qx = sites[rr][cc][0], qy = sites[rr][cc][1];
+        while (qx - px > w / 2) qx -= w;
+        while (qx - px < -w / 2) qx += w;
+        while (qy - py > h / 2) qy -= h;
+        while (qy - py < -h / 2) qy += h;
+        poly = _clipPoly(poly, 2 * (qx - px), 2 * (qy - py), qx * qx + qy * qy - px * px - py * py);
+        if (poly.length < 3) break;
+      }
+      if (poly.length < 3) continue;
+      // inset polygon toward its centroid → thin moss joints, wider pockets at corners
+      let mx = 0, my = 0; for (let i = 0; i < poly.length; i++) { mx += poly[i][0]; my += poly[i][1]; }
+      mx /= poly.length; my /= poly.length;
+      let avgR = 0; for (let i = 0; i < poly.length; i++) avgR += Math.hypot(poly[i][0] - mx, poly[i][1] - my); avgR /= poly.length;
+      const kIn = 1 - (3.4 * sc) / Math.max(8, avgR);
+      const local = poly.map(function (p) { return [(p[0] - mx) * kIn, (p[1] - my) * kIn]; });
+      for (const ox of [-w, 0, w]) for (const oy of [-h, 0, h]) {
+        const bx = mx + ox, by = my + oy;
+        if (bx < -cw * 0.9 || bx > w + cw * 0.9 || by < -ch * 0.9 || by > h + ch * 0.9) continue;
+        drawStone(bx, by, local, s0[2]);
+      }
+    }
+    // grass tufts poking out of the joints
+    x.lineCap = 'round';
+    for (let i = 0; i < 110; i++) {
+      const gx = rnd() * w, gy = rnd() * h;
+      x.strokeStyle = hexCss(shade(mossHex, rnd() > 0.45 ? 0.76 + rnd() * 0.3 : 1.2 + rnd() * 0.22));
+      x.lineWidth = (1.4 + rnd() * 1.3) * sc;
+      for (let k = 0; k < 3; k++) { x.beginPath(); x.moveTo(gx + k * 2 * sc, gy); x.lineTo(gx + k * 2 * sc + (rnd() - 0.5) * 6 * sc, gy - (4 + rnd() * 6) * sc); x.stroke(); }
+    }
+    // tiny wildflowers in the moss
+    for (let i = 0; i < 26; i++) {
+      x.globalAlpha = 0.88; x.fillStyle = ['#fff6d8', '#ffe08a', '#f6b8cc'][i % 3];
+      x.beginPath(); x.arc(rnd() * w, rnd() * h, (1.5 + rnd() * 1.4) * sc, 0, TAU); x.fill();
+    }
+    x.globalAlpha = 1;
+  }, repX, repY);
+}
+
+function lawnTex(key, base, repX, repY) {
+  return canvasTex('lawn' + key, 256, 256, function (x, w, h) {
+    const rnd = _srand(_strSeed('lawn:' + key));
+    x.fillStyle = hexCss(base); x.fillRect(0, 0, w, h);
+    for (let i = 0; i < 90; i++) {
+      x.fillStyle = hexCss(shade(base, 0.9 + rnd() * 0.2));
+      x.beginPath(); x.ellipse(rnd() * w, rnd() * h, 6 + rnd() * 16, 4 + rnd() * 10, rnd() * 3, 0, TAU); x.fill();
+    }
+    for (let i = 0; i < 520; i++) {
+      const gx = rnd() * w, gy = rnd() * h;
+      x.strokeStyle = hexCss(shade(base, 0.76 + rnd() * 0.55)); x.lineWidth = 1.1 + rnd();
+      x.beginPath(); x.moveTo(gx, gy); x.lineTo(gx + (rnd() - 0.5) * 4, gy - 3 - rnd() * 5); x.stroke();
+    }
+    for (let i = 0; i < 22; i++) {
+      x.fillStyle = ['#fff6dc', '#ffe27a', '#ffd2e0', '#ffffff'][i % 4];
+      x.beginPath(); x.arc(rnd() * w, rnd() * h, 1.3 + rnd() * 1.3, 0, TAU); x.fill();
+    }
+  }, repX, repY);
+}
+
+/* ---------- layered misty mountain ridges on the horizon ---------- */
+const HILL_MATS = [];
+function updateHillTint(cc) {
+  const fog = cc[4];
+  for (let i = 0; i < HILL_MATS.length; i++) {
+    const h = HILL_MATS[i];
+    h.mat.color.copy(h.base).lerp(fog, h.mist);
+  }
+}
+function hillRidgeGeo(radius, height, seed, a0, a1, seg) {
+  const pos = [], idx = [];
+  for (let i = 0; i <= seg; i++) {
+    const t = i / seg, a = a0 + (a1 - a0) * t;
+    const wob = 0.56 + 0.24 * Math.sin(t * 8.4 + seed) + 0.16 * Math.sin(t * 21.5 + seed * 2.3) + 0.09 * Math.sin(t * 44 + seed * 4.1);
+    const h = height * Math.max(0.1, wob) * Math.pow(Math.sin(Math.min(1, Math.max(0, t)) * Math.PI), 0.35);
+    const x = Math.cos(a) * radius, z = -Math.sin(a) * radius;
+    pos.push(x, -1.5, z, x, h, z);
+    idx.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setIndex(idx);
+  return geo;
+}
+function makeHills(cityId) {
+  const g = new THREE.Group();
+  HILL_MATS.length = 0;
+  const mid = Math.PI / 2; // -Z horizon (the direction the plaza faces)
+  const layers = [
+    { r: 146, h: 34, base: 0x7786ba, mist: 0.62, seed: 1.3, col: 0x6f9a86 },
+    { r: 120, h: 23, base: 0x5f9c80, mist: 0.4, seed: 3.7, col: 0x5f9c80 },
+    { r: 99, h: 14, base: 0x6cab58, mist: 0.2, seed: 5.1, col: 0x6cab58 }
+  ];
+  layers.forEach(function (L, i) {
+    const mat = new THREE.MeshBasicMaterial({ color: L.base, side: THREE.DoubleSide, fog: false, toneMapped: false, depthWrite: true });
+    const geo = hillRidgeGeo(L.r, L.h, L.seed + _strSeed(cityId) % 7 * 0.13, mid - 1.42, mid + 1.42, 76);
+    const m = new THREE.Mesh(geo, mat);
+    m.frustumCulled = false; m.renderOrder = -5 + i;
+    m.userData.isHill = true; m.raycast = function () { };
+    g.add(m);
+    HILL_MATS.push({ mat: mat, base: new THREE.Color(L.base), mist: L.mist });
+  });
+  return g;
+}
+
+/* ---------- facade detailing (timber frame, mullions, flower boxes) ---------- */
+function decorateFacade(g, o, w, h, hd, fz, trimC, roofC) {
+  const brick = !!o.brick;
+  const hanok = o.roofStyle === 'hanok';
+  const classical = !!o.cols;
+  const beamC = o.beam != null ? o.beam : (hanok ? 0x5a3a24 : shade(trimC, 0.6));
+  const beamM = MAT(beamC, { rough: 0.86 });
+  const frameM = MAT(o.frame != null ? o.frame : trimC, { rough: 0.8 });
+  const glassOn = o.glass !== false;
+  const gh = o.glassH || 1.95;
+  const gx = o.glassX != null ? o.glassX : (-w * 0.16);
+  const gw = w * (o.glassW || 0.54);
+  const dx = o.doorX != null ? o.doorX : w * 0.3;
+
+  /* ---- half-timbered framing on street buildings ---- */
+  if (!brick && !classical && o.timber !== false && (o.timber || hanok || o.roofStyle === 'tile' || o.roofStyle === 'gable') && h >= 3.4 && h <= 7.4) {
+    const topY = h - 0.34, midY = Math.min(3.02, h - 0.72);
+    for (const s of [-1, 1]) ADD(g, boxGeo(0.26, h - 0.5, 0.16), beamM, s * (w / 2 - 0.16), (h - 0.5) / 2 + 0.28, fz + 0.02).userData.noInk = true;
+    ADD(g, boxGeo(w + 0.06, 0.2, 0.17), beamM, 0, midY, fz + 0.025).userData.noInk = true;
+    ADD(g, boxGeo(w + 0.06, 0.22, 0.17), beamM, 0, topY, fz + 0.025).userData.noInk = true;
+    for (const s of [-1, 1]) { const br = ADD(g, boxGeo(0.15, 0.86, 0.14), beamM, s * (w / 2 - 0.6), topY - 0.36, fz + 0.03); br.rotation.z = s * 0.72; br.userData.noInk = true; }
+    if (o.winRows) {
+      const cols = o.winCols || 3;
+      if (cols >= 2) {
+        for (let c = 0; c < cols - 1; c++) {
+          const wx = lerp(-w * 0.32, w * 0.32, cols === 1 ? 0.5 : c / (cols - 1));
+          const wx2 = lerp(-w * 0.32, w * 0.32, (c + 1) / (cols - 1));
+          const mx = (wx + wx2) / 2;
+          if (Math.abs(mx) < 0.55 || Math.abs(mx) > w / 2 - 0.5) continue;
+          const sh2 = topY - midY - 0.3;
+          if (sh2 > 0.4) ADD(g, boxGeo(0.2, sh2, 0.15), beamM, mx, (topY + midY) / 2, fz + 0.025).userData.noInk = true;
+        }
+      }
+    }
+  }
+
+  /* ---- shoji / shopfront window mullions ---- */
+  if (glassOn) {
+    const mullW = 0.055, mullD = 0.06, mz = fz + 0.055, top = 1.7 + gh / 2, bot = 1.7 - gh / 2;
+    const nV = Math.max(1, Math.round(gw / 0.95));
+    for (let i = 1; i < nV; i++) ADD(g, boxGeo(mullW, gh, mullD), frameM, gx - gw / 2 + i * (gw / nV), 1.7, mz).userData.noInk = true;
+    ADD(g, boxGeo(gw, mullW, mullD), frameM, gx, 1.7 + gh * 0.14, mz).userData.noInk = true;
+    // little transom above the shop window
+    ADD(g, boxGeo(gw + 0.2, 0.085, 0.14), frameM, gx, top + 0.11, fz + 0.03).userData.noInk = true;
+  }
+
+  /* ---- upper window mullions + flower boxes ---- */
+  if (o.winRows) {
+    const cols = o.winCols || 3;
+    const fbox = o.flowerBoxes !== false && !classical;
+    const flowerPalette = [0xf26a8a, 0xffd24a, 0xffffff, 0xf09a4a, 0xc98ae8, 0xf29ab8];
+    const seed = _strSeed('fb' + (o.sign || o.wall || 0) + w);
+    let fi = seed % flowerPalette.length;
+    for (let r = 0; r < o.winRows; r++) for (let c = 0; c < cols; c++) {
+      const wx = lerp(-w * 0.32, w * 0.32, cols === 1 ? 0.5 : c / (cols - 1));
+      const wy = 3.3 + r * 1.35;
+      if (wy > h - 0.4) continue;
+      // cross mullions (dark wood lattice)
+      ADD(g, boxGeo(0.06, 1.0, 0.05), frameM, wx, wy, fz + 0.025).userData.noInk = true;
+      ADD(g, boxGeo(0.86, 0.06, 0.05), frameM, wx, wy, fz + 0.025).userData.noInk = true;
+      // shop sign glow behind the lattice frames
+      if (fbox && r === 0) {
+        ADD(g, boxGeo(0.98, 0.2, 0.24), MAT(0x8a5a3a, { rough: 0.85 }), wx, wy - 0.74, fz + 0.15).userData.noInk = true;
+        ADD(g, boxGeo(0.9, 0.08, 0.18), MAT(0x5a7a3e, { rough: 0.9 }), wx, wy - 0.62, fz + 0.16).userData.noInk = true;
+        for (let k = 0; k < 3; k++) {
+          ADD(g, sphGeo(0.1 + ((k + c) % 2) * 0.03, 6, 5), MAT(flowerPalette[(fi + k + c) % flowerPalette.length], { rough: 0.6 }), wx - 0.24 + k * 0.24, wy - 0.52 + (k % 2) * 0.05, fz + 0.2 + (k % 2) * 0.03).userData.noInk = true;
+        }
+      }
+    }
+  }
+
+  /* ---- ridge cap on pitched tiled / gable roofs (kawara) ---- */
+  if (o.roofStyle === 'tile' || o.roofStyle === 'hanok') {
+    const tileC = o.tile != null ? o.tile : 0x4a5880;
+    ADD(g, boxGeo(w + 0.55, 0.18, 0.5), MAT(shade(tileC, 0.82), { rough: 0.78 }), 0, h + 0.78, 0).userData.noInk = true;
+    for (const s of [-1, 1]) { const e = ADD(g, boxGeo(0.34, 0.3, 0.62), MAT(tileC, { rough: 0.78 }), s * (w / 2 + 0.22), h + 0.84, 0); e.rotation.z = s * 0.28; e.userData.noInk = true; }
+  } else if (o.roofStyle === 'gable') {
+    // cream fascia board under the gable slopes + ridge cap
+    ADD(g, boxGeo(w + 0.86, 0.16, 0.34), MAT(shade(trimC, 1.12), { rough: 0.85 }), 0, h + 1.7, 0).userData.noInk = true;
+  }
+
+  /* ---- warm doorway lantern next to the door ---- */
+  if (o.door !== false && !classical) {
+    const lx = dx + 0.82;
+    if (Math.abs(lx) < w / 2 - 0.2) {
+      ADD(g, boxGeo(0.09, 0.34, 0.09), frameM, lx, 2.12, fz + 0.06).userData.noInk = true;
+      ADD(g, sphGeo(0.13, 8, 6), MAT(0xffe4a8, { rough: 0.4, emissive: 0xffb45c, emissiveIntensity: 0.95 }), lx, 1.9, fz + 0.12).userData.noInk = true;
+      ADD(g, boxGeo(0.2, 0.05, 0.2), MAT(0x3a2e28, { rough: 0.8 }), lx, 2.31, fz + 0.08).userData.noInk = true;
+    }
+  }
+
+  /* ---- ink outline pass over structural boxes (body, roof, plinth, door, columns) ---- */
+  const inkT = o.ink != null ? o.ink : 0.048;
+  const kids = g.children.slice();
+  for (let i = 0; i < kids.length; i++) {
+    const m = kids[i];
+    if (!m.isMesh || m.userData.isInk || m.userData.noInk) continue;
+    const geo = m.geometry;
+    if (!geo || geo.type !== 'BoxGeometry') continue;
+    const mat = m.material;
+    if (!mat || !mat.isMeshToonMaterial) continue;
+    if (mat.transparent || (mat.emissive && mat.emissive.getHex() !== 0)) continue;
+    const p = geo.parameters || {};
+    const minDim = Math.min(p.width || 99, p.height || 99, p.depth || 99);
+    if (minDim < 0.17) continue; // skip thin trims, mullions & beams
+    inkBox(m, inkT);
+  }
+}
+
+/* ---------- cozy neighbourhood props ---------- */
+function makeCourtyardWall(len, opt) {
+  opt = opt || {};
+  const g = new THREE.Group();
+  const TG = TOON_GROUND[opt.cityId] || TOON_GROUND.ny;
+  const wallC = opt.wall != null ? opt.wall : 0xf2e8d4;
+  const stoneC = opt.stone != null ? opt.stone : 0xc2bab0;
+  const tileC = opt.tile != null ? opt.tile : TG.tile;
+  // stone block base
+  const base = SH(ADD(g, boxGeo(len, 0.44, 0.44), MAT(stoneC, { rough: 0.92 }), 0, 0.22, 0)); inkBox(base, 0.03);
+  for (let i = 0; i < Math.floor(len / 0.74); i++) ADD(g, boxGeo(0.035, 0.42, 0.46), MAT(shade(stoneC, 0.74), { rough: 0.9 }), -len / 2 + 0.37 + i * 0.74, 0.22, 0).userData.noInk = true;
+  ADD(g, boxGeo(len + 0.06, 0.09, 0.5), MAT(shade(stoneC, 1.08), { rough: 0.88 }), 0, 0.47, 0).userData.noInk = true;
+  // plaster body
+  const body = SH(ADD(g, boxGeo(len, 0.76, 0.3), MAT(wallC, { rough: 0.9 }), 0, 0.88, 0)); inkBox(body, 0.03);
+  // timber rail
+  ADD(g, boxGeo(len + 0.04, 0.1, 0.34), MAT(0x6b4630, { rough: 0.85 }), 0, 1.3, 0).userData.noInk = true;
+  // tiled cap (double-pitched) + ridge
+  for (const s of [-1, 1]) { const sl = SH(ADD(g, boxGeo(len + 0.4, 0.11, 0.4), MAT(tileC, { rough: 0.8 }), 0, 1.45, s * 0.17)); sl.rotation.x = s * 0.32; }
+  ADD(g, boxGeo(len + 0.46, 0.14, 0.18), MAT(shade(tileC, 0.8), { rough: 0.8 }), 0, 1.55, 0).userData.noInk = true;
+  // end posts with tile caps
+  for (const s of [-1, 1]) {
+    const p = SH(ADD(g, boxGeo(0.36, 1.56, 0.46), MAT(wallC, { rough: 0.9 }), s * (len / 2 + 0.06), 0.78, 0)); inkBox(p, 0.032);
+    const c = SH(ADD(g, boxGeo(0.5, 0.15, 0.6), MAT(tileC, { rough: 0.8 }), s * (len / 2 + 0.06), 1.62, 0)); inkBox(c, 0.028);
+  }
+  // ivy & flowers peeking over the top
+  const ivy = MAT(0x4f8f48, { rough: 0.9 });
+  for (let i = 0; i < 5; i++) {
+    const ix = -len / 2 + 0.5 + (i / 4) * (len - 1.0);
+    const b = ADD(g, sphGeo(0.16 + (i % 2) * 0.05, 7, 5), ivy, ix, 1.42 + (i % 2) * 0.08, 0.24); b.scale.set(1.2, 0.7, 0.7);
+  }
+  return g;
+}
+
+function makePlanter(kind) {
+  const g = new THREE.Group();
+  const potC = kind === 2 ? 0xb86a4a : 0x4a7fbe;
+  const pot = SH(ADD(g, cylGeo(0.25, 0.18, 0.34, 12), MAT(potC, { rough: 0.55 }), 0, 0.17, 0)); inkHull(pot, 0.02, 0x2a2544);
+  ADD(g, cylGeo(0.28, 0.28, 0.06, 12), MAT(shade(potC, 1.22), { rough: 0.5 }), 0, 0.36, 0);
+  ADD(g, cylGeo(0.21, 0.21, 0.04, 10), MAT(0x5a4030, { rough: 0.95 }), 0, 0.365, 0);
+  const leafM = MAT(0x4f8f4a, { rough: 0.9 });
+  for (let i = 0; i < 3; i++) {
+    const a = i / 3 * TAU + 0.4;
+    const l = ADD(g, sphGeo(0.18, 8, 6), leafM, Math.cos(a) * 0.2, 0.5, Math.sin(a) * 0.2);
+    l.scale.set(1.3, 0.42, 0.8); l.rotation.y = -a;
+  }
+  const cols = kind === 2 ? [0xf2a2b8, 0xf6c6d4, 0xe87a9a] : [0x6f9ae0, 0x93b8f2, 0x5a80d4];
+  for (let c = 0; c < 3; c++) {
+    const a = c / 3 * TAU + 0.4, bx = Math.cos(a) * 0.15, bz = Math.sin(a) * 0.15, by = 0.68 + (c % 2) * 0.09;
+    for (let i = 0; i < 4; i++) {
+      const t = i * 2.4;
+      ADD(g, sphGeo(0.075, 6, 5), MAT(cols[i % 3], { rough: 0.62 }), bx + Math.cos(t) * 0.13 * (0.45 + (i % 3) * 0.28), by + Math.sin(i * 1.7) * 0.06, bz + Math.sin(t) * 0.13 * (0.45 + (i % 3) * 0.28));
+    }
+  }
+  return g;
+}
+
+function makeUtilityPole(h) {
+  h = h || 7.4;
+  const g = new THREE.Group();
+  const pole = SH(ADD(g, cylGeo(0.1, 0.16, h, 8), MAT(0x9a9086, { rough: 0.9 }), 0, h / 2, 0)); inkHull(pole, 0.028, 0x2e2a44);
+  for (const y of [h - 0.55, h - 1.3]) {
+    const arm = SH(ADD(g, boxGeo(1.8, 0.13, 0.13), MAT(0x5a4a3c, { rough: 0.85 }), 0, y, 0)); inkBox(arm, 0.024);
+    for (const sx of [-0.72, 0, 0.72]) ADD(g, cylGeo(0.06, 0.075, 0.16, 6), MAT(0xe8e2d2, { rough: 0.5 }), sx, y + 0.14, 0);
+  }
+  SH(ADD(g, cylGeo(0.19, 0.21, 0.62, 8), MAT(0x6a6a72, { rough: 0.6 }), 0.34, h - 2.5, 0));
+  return g;
+}
+function makeWire(ax, ay, az, bx, by, bz, sag) {
+  const pts = [];
+  for (let i = 0; i <= 14; i++) {
+    const t = i / 14;
+    pts.push(new THREE.Vector3(ax + (bx - ax) * t, ay + (by - ay) * t - Math.sin(t * Math.PI) * sag, az + (bz - az) * t));
+  }
+  const geo = new THREE.BufferGeometry().setFromPoints(pts);
+  const line = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: 0x3a3350, transparent: true, opacity: 0.78, toneMapped: false }));
+  line.raycast = function () { };
+  return line;
+}
+
+function makePergola() {
+  const g = new THREE.Group();
+  const wood = MAT(0x9a6a44, { rough: 0.88 }), woodD = MAT(0x74492e, { rough: 0.9 });
+  const W = 3.4, D = 2.5, H = 2.45;
+  for (const sx of [-W / 2, W / 2]) for (const sz of [-D / 2, D / 2]) {
+    const p = SH(ADD(g, boxGeo(0.17, H, 0.17), woodD, sx, H / 2, sz)); inkBox(p, 0.024);
+    ADD(g, boxGeo(0.32, 0.12, 0.32), MAT(0xb8b0a2, { rough: 0.9 }), sx, 0.06, sz);
+  }
+  for (const sx of [-W / 2, W / 2]) { const b = SH(ADD(g, boxGeo(0.15, 0.22, D + 0.8), wood, sx, H + 0.12, 0)); inkBox(b, 0.03); }
+  for (let i = 0; i < 6; i++) ADD(g, boxGeo(W + 0.8, 0.1, 0.13), wood, 0, H + 0.3, -D / 2 - 0.2 + i * ((D + 0.4) / 5));
+  // climbing vine with flowers along the back beam
+  const leaf = MAT(0x55934c, { rough: 0.9 });
+  for (let i = 0; i < 8; i++) {
+    const vx = -W / 2 + 0.2 + (i / 7) * (W - 0.4);
+    const b = ADD(g, sphGeo(0.17 + (i % 2) * 0.05, 7, 5), leaf, vx, H + 0.08 + Math.sin(i * 1.4) * 0.1, D / 2 + 0.16); b.scale.set(1.1, 0.8, 0.7);
+    if (i % 2 === 0) ADD(g, sphGeo(0.06, 6, 5), MAT(i % 4 ? 0xf29ab8 : 0xffe08a, { rough: 0.6 }), vx + 0.08, H + 0.15, D / 2 + 0.25);
+  }
+  // hanging paper lantern
+  ADD(g, cylGeo(0.015, 0.015, 0.34, 4), woodD, 0, H - 0.05, 0).userData.noInk = true;
+  const lan = ADD(g, sphGeo(0.17, 10, 8), MAT(0xffe4b0, { rough: 0.5, emissive: 0xffc070, emissiveIntensity: 0.85 }), 0, H - 0.4, 0); lan.scale.set(1, 1.15, 1);
+  ADD(g, boxGeo(0.3, 0.06, 0.3), woodD, 0, H + 0.2, 0);
+  return g;
+}
+function makeSwingSet() {
+  const g = new THREE.Group();
+  const wood = MAT(0x9a6a44, { rough: 0.88 }), woodD = MAT(0x74492e, { rough: 0.9 }), rope = MAT(0xe8dcc0, { rough: 0.85 });
+  // A-frame posts
+  for (const sx of [-1.1, 1.1]) {
+    for (const sz of [-1, 1]) { const p = SH(ADD(g, boxGeo(0.12, 2.5, 0.12), woodD, sx, 1.18, sz * 0.46)); p.rotation.x = Math.atan2(sz * 0.46, 2.3); inkBox(p, 0.022); }
+    ADD(g, boxGeo(0.16, 0.12, 0.2), MAT(0xb8b0a2, { rough: 0.9 }), sx, 0.05, 0);
+  }
+  const top = SH(ADD(g, boxGeo(2.6, 0.14, 0.14), wood, 0, 2.5, 0)); inkBox(top, 0.026);
+  // two swings
+  for (const cx of [-0.55, 0.55]) {
+    for (const s of [-0.2, 0.2]) ADD(g, cylGeo(0.018, 0.018, 1.68, 4), rope, cx + s, 1.62, 0).userData.noInk = true;
+    const seat = SH(ADD(g, boxGeo(0.46, 0.07, 0.24), MAT(cx < 0 ? 0xd9605a : 0x3f7f9a, { rough: 0.8 }), cx, 0.78, 0)); inkBox(seat, 0.022);
+  }
+  return g;
+}
+function makeSeesaw() {
+  const g = new THREE.Group();
+  const red = MAT(0xd9605a, { rough: 0.8 }), blue = MAT(0x3f7f9a, { rough: 0.8 }), wood = MAT(0x9a6a44, { rough: 0.88 });
+  const beam = SH(ADD(g, boxGeo(2.9, 0.12, 0.28), red, 0, 0.62, 0)); beam.rotation.z = 0.16; inkBox(beam, 0.024);
+  ADD(g, boxGeo(2.9, 0.02, 0.3), blue, 0, 0.62, 0).rotation.z = 0.16;
+  for (const s of [-1, 1]) {
+    const hx = s * 1.22, hy = 0.62 - s * 1.22 * 0.16;
+    ADD(g, boxGeo(0.1, 0.04, 0.2), wood, hx, hy + 0.32, 0);
+    ADD(g, boxGeo(0.05, 0.3, 0.05), wood, hx, hy + 0.17, 0);
+  }
+  const ful = SH(ADD(g, cylGeo(0.22, 0.3, 0.5, 10), MAT(0xb8b0a2, { rough: 0.9 }), 0, 0.25, 0)); inkHull(ful, 0.025);
+  return g;
+}
+
+/* ---------- city env toon pass: hills, courtyard walls, planters, poles & wires ---------- */
+function toonDecorateCity(city, L, env, G, t0) {
+  const id = city.id;
+  const TG = TOON_GROUND[id] || TOON_GROUND.ny;
+  // layered misty mountains behind the skyline
+  G.add(makeHills(id));
+
+  // tiled courtyard walls (담장) closing the gaps between the street buildings
+  const wallPos = [[131, 23.6, 5.0, 0], [303, 23.4, 4.2, 0], [38, 23.8, 3.4, 0]];
+  wallPos.forEach(function (wp, i) {
+    const p = pd(wp[0], wp[1]);
+    const wl = makeCourtyardWall(wp[2], { cityId: id, wall: (i === 1 && (id === 'sel' || id === 'tyo')) ? 0xf4ead6 : [0xf2e8d4, 0xf4e7cf, 0xefe7d8][i % 3] });
+    wl.position.set(p.x, 0, p.z);
+    wl.rotation.y = p.rot + Math.PI / 2;
+    G.add(wl);
+  });
+
+  // hydrangea planters beside the benches along the plaza edge
+  const planters = [[71.8, 13.1, 0], [232.2, 12.7, 2], [314.2, 13.9, 0], [35.2, 13.4, 2]];
+  planters.forEach(function (pl) {
+    const p = pd(pl[0], pl[1]);
+    const pot = makePlanter(pl[2]);
+    pot.position.set(p.x, 0, p.z); pot.rotation.y = p.rot;
+    G.add(pot);
+    env.colliders.push({ x: p.x, z: p.z, r: 0.34 });
+  });
+
+  // utility poles + sagging wires overhead
+  const pA = pd(73, 22.4), pB = pd(237, 22.2);
+  const pH = 7.4;
+  const poleA = makeUtilityPole(pH); poleA.position.set(pA.x, 0, pA.z); poleA.rotation.y = pA.rot + Math.PI / 2; G.add(poleA);
+  const poleB = makeUtilityPole(pH); poleB.position.set(pB.x, 0, pB.z); poleB.rotation.y = pB.rot + Math.PI / 2; G.add(poleB);
+  for (const off of [-0.72, 0, 0.72]) {
+    const ox = Math.cos(pA.rot + Math.PI / 2) * off, oz = -Math.sin(pA.rot + Math.PI / 2) * off;
+    G.add(makeWire(pA.x + ox, pH - 0.41, pA.z + oz, pB.x + ox, pH - 0.41, pB.z + oz, 1.0));
+  }
+  G.add(makeWire(pA.x, pH - 1.16, pA.z, pB.x, pH - 1.16, pB.z, 1.15));
+}
+
+/* ---------- park map toon pass: playground (swings + seesaw) + pergola + hills ---------- */
+function toonDecoratePark(cityId, env, G) {
+  try {
+    G.add(makeHills(cityId));
+    // playground on the grass ring beside the lawn
+    const sw = makeSwingSet(); sw.position.set(-5.9, 0, 3.4); sw.rotation.y = 0.9; G.add(sw);
+    env.colliders.push({ x: -5.9, z: 3.4, r: 1.5 });
+    const ss = makeSeesaw(); ss.position.set(5.9, 0, 3.6); ss.rotation.y = -0.85; G.add(ss);
+    env.colliders.push({ x: 5.9, z: 3.6, r: 1.1 });
+    // cozy wooden pergola with a lantern by the south path
+    const pg = makePergola(); pg.position.set(-6.6, 0, 12.2); pg.rotation.y = 0.5; G.add(pg);
+    env.colliders.push({ x: -6.6, z: 12.2, r: 1.6 });
+    // hydrangea pots at the path corners
+    [[-3.2, 13.4, 0], [3.2, 13.4, 2], [-3.2, -13.6, 2], [3.2, -13.6, 0]].forEach(function (q) {
+      const p = makePlanter(q[2]); p.position.set(q[0], 0, q[1]); G.add(p);
+    });
+  } catch (e) { console.warn(e); }
+}
+
+/* =====================================================================
    photo_clean.js — hide floating 3D spot labels / rings / text planes
    whenever the player is in a photo / snap mode (selfie, 4-cut, scenic
    view, food stall & pocha eating, ride/feed act, café window sunset
@@ -23160,6 +23796,14 @@ function BOOTH_LOOK_STRIP_INFO() {
   }
   // when leaving a mode before the next frame, restore immediately on next tick too
   window.__PHOTO_CLEAN = { active: photoModeActive, hidden: function () { return !!GD._photoHidden; }, sync: syncPhotoLabels };
+  // leaving Scenic View restores labels on the very same tick (no wait for the next frame)
+  if (typeof scenicEnd === 'function') {
+    const prevScenicEnd = scenicEnd;
+    scenicEnd = function (silent) {
+      prevScenicEnd(silent);
+      try { syncPhotoLabels(); } catch (e) { }
+    };
+  }
 })();
 
 })();

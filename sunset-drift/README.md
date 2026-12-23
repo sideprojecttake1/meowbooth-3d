@@ -6,6 +6,7 @@ A cozy 3D golden-hour travel & exploration game across **7 cities** — New York
 
 ## What's inside
 
+- **Ghibli / anime cel-shaded art pass**: every scene material now uses a crisp 4-step toon ramp with warm sunlit highlights and cool lavender-tinted ambient shade, plus dark ink outlines on buildings, roofs, tree canopies, courtyard walls and props. The plaza is a procedural polygonal flagstone court (mossy green joints, sunlit top-left rims, tiny wildflowers), ringed by a mossy cobble walkway, concrete drain curbs with drain slots and soft grassy lawns. Street façades got half-timber beams, shoji-style glowing window mullions, flower boxes, kawara tile ridges and doorway lanterns; trees are layered cloud-like canopies; the horizon has layered misty mountain ridges; cozy neighborhood props include tiled courtyard walls (담장), hydrangea planters, utility poles with sagging wires, and a park playground (swings, seesaw) plus a wooden pergola.
 - **7 playable 3D cities** (switch anytime via the Sunset Passport): SoHo brick & yellow cabs, Venice palms & surf, West Loop & Riverwalk, Shimokitazawa lanterns, Dotonbori canal & neon, Seochon hanok & cafés, Gwangalli beach & surf. Each has its own sunset sky mood (golden hour → rose → twilight), architecture, skyline and music.
 - **Cozy core loop**: virtual joystick + touch-drag camera + 3 camera POVs + glowing proximity rings (or tap the ring).
 - **Vintage & Luxury Shop** (per city): daily rack, haggling, and a once-a-day treasure box with a rare luxury steal (vintage Chanel flap, Hermès scarves, Cartier & Rolex watches…). **LA Rodeo Drive luxury boutique** and the **Camarillo Outdoor Outlet** (reached by convertible) add more.
@@ -27,7 +28,7 @@ A cozy 3D golden-hour travel & exploration game across **7 cities** — New York
 
 ## Tech
 
-- Single-file `index.html`: Three.js r159 inlined, procedural canvas textures, custom GLSL sunset sky + water shaders, Web Audio ambient lo-fi piano chords & SFX (mute toggle).
+- Single-file `index.html`: Three.js r159 inlined, procedural canvas textures, custom GLSL sunset sky + water shaders, Web Audio ambient lo-fi piano chords & SFX (mute toggle). Materials are cel-shaded `MeshToonMaterial` with a shared 4-step gradient map and inverted-hull / expanded-box ink outlines; all ground, moss and grass textures are shared procedural canvases.
 - 390×844 mobile-first UI with safe-area support; desktop keyboard controls too (WASD, E interact, C camera, M mute).
 - Source lives in `../ghibli-city-3d-src/` (`python3 build.py` → this folder's `index.html`).
 - Original game by Atelier Elaine. Not affiliated with any animation studio, brand, transit authority or tourism board.
