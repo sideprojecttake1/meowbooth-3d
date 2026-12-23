@@ -2,7 +2,7 @@
 
 A cozy 3D golden-hour travel & exploration game across **7 cities** — New York, Los Angeles, Chicago, Tokyo, Osaka, Seoul and Busan. Playable right in the browser on phone or desktop; one self-contained `index.html` (Three.js inlined, no external assets, works offline).
 
-**Play:** https://sideprojecttake1.github.io/meowbooth-3d/sunset-drift/
+**Play:** https://sideprojecttake1.github.io/ghibli-city-3d/
 
 ## What's inside
 
@@ -23,6 +23,7 @@ A cozy 3D golden-hour travel & exploration game across **7 cities** — New York
 - **Iconic parks** in every city: picnic, bench rest and one-loop stroll to recharge Chill.
 - **Healing 3-piece suite**: location-based WebAudio ambient soundscapes (ocean waves & distant gulls at beaches/lakes/cruises, breeze & birdsong in parks, warm café murmur & porcelain clinks, steady golden-rain patter), a UI-free **🧘 Sit & Breathe** sunset mode (every HUD pill, label & menu fades out — only a tiny translucent wake pill stays), and a cozy wind-down: an outdoor **Ashiyu Footbath & warm matcha** spot in Tokyo & Osaka plus **Warm Balcony Tea** in the Hotel Suite, each ending with a one-line Travel Reflection of where you wandered today.
 - KO / EN toggle (full English mode — every item name, note, toast, kiosk label, sign & HUD string localizes; zero Korean leak), café kiosk **No Milk / 우유 없음** option (default for coffee, tea, matcha, ade & juice), **📤 Share (IG / Snap / FB)** buttons on polaroids, the Sunset Album, 4-cut strips & the Travel Scrapbook poster (Web Share API with PNG files on mobile, PNG download + toast fallback on desktop), all floating 3D labels/rings/signs hidden while taking photos, city-specific plaza return text, localStorage save, and store-safe Terms / Privacy / Virtual-Items notice (no accounts, no tracking, no real payments, virtual coins only).
+- **City-styled 4-Cut Photo Booth**: stepping into the booth auto-dresses the character in a curated look for each of the 7 cities — NY SoHo Chic (camel trench, black beret, clubmaster shades), LA Golden-Hour Resort (pastel blouse, denim shorts, bucket hat, tinted shades), Chicago Twilight Wool (slate wool coat, camel cozy scarf, knit beanie), Tokyo Purikura (pastel cardigan, lavender pleated skirt, bow headband), Osaka Retro Pop (red bomber, yellow cap, amber shades), Seoul Seongsu K-Fashion (cream cropped jacket, gold hair clip), Busan Coastal Marine (striped marine knit, navy cap) — with a subtle HUD look badge, a quick **City Look / Keep Current Fit** toggle, and a clean restore of her own outfit on exit; each booth has its own 3D studio backdrop (SoHo brick & neon, Malibu golden-hour palms, Cloud Gate skyline twilight, neon sakura purikura, Dotonbori lanterns, Seongsu pastel film studio, Gwangan Bridge lights & waves) and a matching city-themed 4-cut strip PNG (header/footer/frame/stickers). **Daily Drift List** café quest now completes from Kissa Tasogare's café kiosk order, counter pickup, window seat, the new cozy ☕ Sip Drink / 한 모금 button, or a sunset mood pick — all 3 daily quests have working live triggers.
 
 ## Tech
 

@@ -343,12 +343,15 @@ body.mode-selfie #hud, body.mode-selfie #sunsetHud, body.mode-selfie #dineHud { 
   .selfieShoot small { font-size: 9px; }
 }
 #btnSunSnap { top: 166px; font-size: 17px; background: rgba(60,40,22,0.72); border-color: rgba(255,220,150,0.7); color: #ffe9b8; }
+#btnSunSip { top: 218px; width: auto; min-width: 44px; padding: 0 12px; gap: 5px; border-radius: 22px; font-family: 'Jua', 'Pretendard', sans-serif; font-size: 12px; font-weight: 800; white-space: nowrap; background: rgba(60,40,22,0.72); border-color: rgba(255,220,150,0.7); color: #ffe9b8; }
+#btnSunSip:active { transform: scale(0.94); filter: brightness(1.12); }
+#sunsetHud #btnSunSip { white-space: nowrap; }
 .sunFlash { position: absolute; inset: 0; background: #fff8e8; opacity: 0; pointer-events: none; transition: opacity 0.14s; z-index: 2; }
 .sunFlash.on { opacity: 0.82; }
 .selfieShoot { width: 84px; height: 84px; border-radius: 50%; border: 3px solid #fff6e0; background: radial-gradient(circle at 36% 28%, #ffe5ae, #ee9c52 70%, #d27a38); color: #3a2118; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 24px; line-height: 1; box-shadow: 0 8px 24px rgba(20, 8, 16, 0.45), 0 0 26px rgba(255, 186, 104, 0.5); }
 .selfieShoot small { font-family: 'Jua', 'Pretendard', sans-serif; font-size: 10.5px; font-weight: 800; margin-top: 2px; }
 .selfieRound { width: 54px; height: 54px; border-radius: 50%; background: var(--glass); border: 1px solid var(--glassLine); color: #ffeccd; font-size: 21px; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
-.selfiePreview { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(86vw, 330px); background: #fff9ee; border-radius: 22px; padding: 12px 12px 12px; box-shadow: 0 18px 54px rgba(6, 4, 12, 0.6); pointer-events: auto; text-align: center; animation: sheetUp 0.26s; }
+.selfiePreview { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(86vw, 330px); max-height: calc(100% - 20px); background: #fff9ee; border-radius: 22px; padding: 12px 12px 12px; box-shadow: 0 18px 54px rgba(6, 4, 12, 0.6); pointer-events: auto; text-align: center; }
 .selfiePreview[hidden] { display: none; }
 .selfiePreview img { width: 100%; border-radius: 14px; display: block; border: 3px solid #f3d9a8; background: #2a2030; }
 .selfiePreviewCap { font-size: 12.5px; font-weight: 700; color: #6b4632; margin: 8px 0 8px; line-height: 1.4; }
@@ -435,7 +438,12 @@ body.mode-sheet #driftHud, body.mode-intro #driftHud, body.mode-ride #driftHud, 
 .cutDots { display: flex; gap: 5px; }
 .cutDot { width: 10px; height: 10px; border-radius: 50%; background: rgba(255,240,210,0.28); border: 1px solid rgba(255,230,190,0.6); }
 .cutDot.on { background: #ffd27a; }
-.cutBar { position: absolute; left: 0; right: 0; bottom: 28px; display: flex; justify-content: center; align-items: center; gap: 26px; pointer-events: auto; }
+.cutBar { position: absolute; left: 0; right: 0; bottom: 28px; display: flex; justify-content: center; align-items: center; gap: 20px; pointer-events: auto; }
+.cutStyleBadge { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 2; pointer-events: none; background: rgba(36,22,32,0.72); border: 1px solid rgba(255,220,170,0.45); color: #fff1d6; font-family: 'Jua', 'Pretendard', sans-serif; font-size: 11.5px; padding: 6px 13px; border-radius: 999px; white-space: nowrap; max-width: 84%; overflow: hidden; text-overflow: ellipsis; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); box-shadow: 0 6px 16px rgba(10,4,12,0.35); }
+.cutStyleBadge[hidden] { display: none; }
+.cutLookToggle { pointer-events: auto; border: 1px solid rgba(255,225,180,0.55); background: rgba(36,22,32,0.66); color: #ffeccd; border-radius: 999px; padding: 0 14px; height: 44px; max-width: 170px; overflow: hidden; text-overflow: ellipsis; font-family: 'Jua', 'Pretendard', sans-serif; font-size: 12px; font-weight: 700; white-space: nowrap; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); box-shadow: 0 6px 18px rgba(10,4,12,0.35); }
+.cutLookToggle[hidden] { display: none; }
+.cutLookToggle:active { transform: scale(0.95); filter: brightness(1.12); }
 body.mode-fourcut #hud .hudTop, body.mode-fourcut #hud .statsStrip, body.mode-fourcut #btnInteract, body.mode-fourcut #joyZone, body.mode-fourcut #btnSelfie { display: none !important; }
 .cutPreview { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: rgba(22,12,22,0.84); pointer-events: auto; padding: 18px; z-index: 3; }
 .cutPreview[hidden] { display: none; }
@@ -638,6 +646,7 @@ body.mode-breathe #camZone { pointer-events: auto; }
   <div id="sunsetHud" hidden>
     <button id="btnSunFold" class="sunFold" type="button">🌇</button>
     <button id="btnSunSnap" class="sunFold snap" type="button" aria-label="Snap photo">📷</button>
+    <button id="btnSunSip" class="sunFold sip" type="button"></button>
     <button id="btnSunMiniLeave" class="sunFold leave" type="button">🚪</button>
     <div id="sunSnapFlash" class="sunFlash"></div>
     <button id="btnSunToggle" type="button" aria-label="Toggle sunset UI">▾</button>
@@ -742,11 +751,13 @@ body.mode-breathe #camZone { pointer-events: auto; }
   <div id="cutHud" hidden>
     <div class="cutFrame">
       <div class="cutTop"><div id="cutPoseName"></div><div id="cutDots" class="cutDots"></div></div>
+      <div id="cutStyleBadge" class="cutStyleBadge" hidden></div>
       <div class="cutFlash" id="cutFlash"></div>
     </div>
     <div class="cutBar">
       <button id="btnCutClose" class="selfieRound" type="button">✕</button>
       <button id="btnCutShoot" class="selfieShoot" type="button"><span>📸</span><small id="cutShootLabel"></small></button>
+      <button id="btnCutLook" class="cutLookToggle" type="button" hidden></button>
     </div>
     <div class="cutPreview" id="cutPreview" hidden>
       <img id="cutPreviewImg" alt="4-cut">
@@ -3561,7 +3572,59 @@ function createPlayerRig() {
       ringY(torso, 0.26, 0.03, -0.23, c1);
       if (k === 'tweed') { buttons(torso, 4, 0.14, -0.14, 0.235, c2); ADD(torso, boxGeo(0.12, 0.085, 0.03), c1l, -0.12, -0.08, 0.235); ADD(torso, boxGeo(0.12, 0.085, 0.03), c1l, 0.12, -0.08, 0.235); }
       else if (k === 'pleats') { ringY(torso, 0.234, 0.018, 0.14, c2); ringY(torso, 0.245, 0.018, 0.02, c2); ringY(torso, 0.256, 0.018, -0.1, c2); }
-      else { ADD(torso, boxGeo(0.055, 0.44, 0.025), MAT(shade(spec.c1, 0.78), { rough: 0.9 }), 0, 0.02, 0.246); }
+      else {
+        ADD(torso, boxGeo(0.055, 0.44, 0.025), MAT(shade(spec.c1, 0.78), { rough: 0.9 }), 0, 0.02, 0.246);
+        if (spec.pattern === 'stripe') { ringY(torso, 0.233, 0.026, 0.15, c2); ringY(torso, 0.246, 0.026, 0.01, c2); ringY(torso, 0.257, 0.026, -0.12, c2); }
+      }
+      sleeve = 'long';
+    } else if (k === 'trench') {
+      // tailored double-breasted trench coat — long belted silhouette with wide lapels
+      SH(ADD(torso, cylGeo(0.232, 0.29, 0.72, 16), c1, 0, -0.06, 0));
+      const tl1 = ADD(torso, boxGeo(0.14, 0.2, 0.03), c1l, -0.09, 0.2, 0.2); tl1.rotation.z = 0.5;
+      const tl2 = ADD(torso, boxGeo(0.14, 0.2, 0.03), c1l, 0.09, 0.2, 0.2); tl2.rotation.z = -0.5;
+      ringY(torso, 0.272, 0.032, -0.2, c2);
+      ADD(torso, boxGeo(0.075, 0.058, 0.035), c2, 0, -0.2, 0.235);
+      for (const bx of [-0.07, 0.07]) for (let bi = 0; bi < 3; bi++) ADD(torso, sphGeo(0.022, 8, 6), c2, bx, lerp(0.14, -0.08, bi / 2), 0.24);
+      ADD(torso, boxGeo(0.07, 0.4, 0.02), MAT(shade(spec.c1, 0.82), { rough: 0.86 }), 0, 0.04, 0.243);
+      sleeve = 'long';
+    } else if (k === 'woolcoat') {
+      // smart wool coat — long, big shawl collar, toggle buttons, thick cuffs
+      SH(ADD(torso, cylGeo(0.234, 0.292, 0.76, 16), c1, 0, -0.08, 0));
+      const wc = ADD(torso, boxGeo(0.28, 0.09, 0.16), c1l, 0, 0.25, 0.11); wc.rotation.x = 0.25;
+      const wl1 = ADD(torso, boxGeo(0.11, 0.26, 0.03), c1l, -0.08, 0.14, 0.222); wl1.rotation.z = 0.24;
+      const wl2 = ADD(torso, boxGeo(0.11, 0.26, 0.03), c1l, 0.08, 0.14, 0.222); wl2.rotation.z = -0.24;
+      ADD(torso, boxGeo(0.05, 0.66, 0.025), MAT(shade(spec.c1, 0.78), { rough: 0.9 }), 0, -0.04, 0.24);
+      buttons(torso, 3, 0.12, -0.14, 0.252, c2);
+      ringY(torso, 0.282, 0.034, -0.44, c2);
+      sleeve = 'long';
+    } else if (k === 'cardigan') {
+      // layered pastel cardigan — ribbed placket, buttons & soft collar
+      SH(ADD(torso, cylGeo(0.226, 0.26, 0.5, 14), c1, 0, 0.02, 0));
+      ringY(torso, 0.26, 0.032, -0.23, c1l);
+      ringY(torso, 0.112, 0.04, 0.25, c1l);
+      ADD(torso, boxGeo(0.06, 0.46, 0.02), c2, 0, 0.02, 0.25);
+      buttons(torso, 4, 0.15, -0.12, 0.235, c2);
+      const cf = ADD(torso, boxGeo(0.17, 0.075, 0.05), c2, 0, 0.215, 0.19); cf.rotation.x = 0.35;
+      // inner tee peeking at the collar
+      ADD(torso, boxGeo(0.11, 0.09, 0.03), MAT(0xfffaf4, { rough: 0.9 }), 0, 0.2, 0.225);
+      sleeve = 'long';
+    } else if (k === 'bomber') {
+      // vintage bomber — glossy body, ribbed collar/hem, zip & chest patch
+      SH(ADD(torso, cylGeo(0.24, 0.265, 0.5, 14), c1, 0, 0.03, 0));
+      ringY(torso, 0.262, 0.036, -0.21, c2);
+      ringY(torso, 0.132, 0.044, 0.25, c2);
+      ADD(torso, boxGeo(0.035, 0.46, 0.025), MAT(0xf3ead8, { rough: 0.45 }), 0, 0.02, 0.245);
+      ADD(torso, boxGeo(0.16, 0.085, 0.028), c2, -0.12, 0.11, 0.232);
+      ADD(torso, boxGeo(0.11, 0.05, 0.03), MAT(0xf3ead8, { rough: 0.6 }), 0.12, 0.06, 0.234);
+      sleeve = 'long';
+    } else if (k === 'cropped') {
+      // K-fashion minimal cropped jacket / knit — shorter hem with a bare midriff sliver
+      SH(ADD(torso, cylGeo(0.226, 0.248, 0.34, 14), c1, 0, 0.1, 0));
+      ringY(torso, 0.25, 0.032, -0.06, c2);
+      ringY(torso, 0.116, 0.038, 0.25, c2);
+      ADD(torso, boxGeo(0.05, 0.3, 0.025), c2, 0, 0.1, 0.24);
+      buttons(torso, 3, 0.19, 0.03, 0.236, c2);
+      SH(ADD(torso, cylGeo(0.2, 0.24, 0.17, 16), MAT(SKIN_COL, { rough: 0.74 }), 0, -0.13, 0));
       sleeve = 'long';
     } else if (k === 'hanbok') {
       SH(ADD(torso, cylGeo(0.2, 0.245, 0.34, 14), c1, 0, 0.09, 0));
@@ -3594,7 +3657,7 @@ function createPlayerRig() {
     if (spec.pattern === 'plaid' && sleeve === 'long') {
       [sleevesL, sleevesR].forEach(function (g) { const r = ADD(g, new THREE.TorusGeometry(0.075, 0.012, 6, 14), c2, 0, -0.22, 0); r.rotation.x = Math.PI / 2; });
     }
-    if (k === 'windbreaker' || k === 'sukajan' || k === 'satin') {
+    if (k === 'windbreaker' || k === 'sukajan' || k === 'satin' || k === 'bomber') {
       [sleevesL, sleevesR].forEach(function (g) { const ringAt = ADD(g, new THREE.TorusGeometry(0.07, 0.016, 6, 14), c2, 0, -0.3, 0); ringAt.rotation.x = Math.PI / 2; });
     }
     rig.refreshBottom();
@@ -3607,9 +3670,16 @@ function createPlayerRig() {
     if (rig.topKind === 'dress') return; // dress covers the bottom
     const c1 = MAT(spec.c1, { rough: 0.88 }), c2 = MAT(spec.c2, { rough: 0.82 });
     const k = spec.kind;
-    if (k === 'skirt') {
-      SH(ADD(lower, cylGeo(0.255, 0.4, 0.66, 16, 1, true), c1, 0, 0.52, 0));
-      ringY(lower, 0.4, 0.032, 0.2, c2); ringY(lower, 0.258, 0.03, 0.85, c2);
+    if (k === 'skirt' || k === 'pleat-skirt') {
+      if (k === 'pleat-skirt') {
+        // pleated skirt — faceted flat-shaded cone reads as crisp knife pleats
+        SH(ADD(lower, new THREE.CylinderGeometry(0.255, 0.405, 0.66, 22, 1, true), MAT(spec.c1, { rough: 0.88, flat: true }), 0, 0.52, 0));
+        ringY(lower, 0.405, 0.03, 0.2, c2); ringY(lower, 0.258, 0.03, 0.85, c2);
+        ringY(lower, 0.332, 0.014, 0.52, c2);
+      } else {
+        SH(ADD(lower, cylGeo(0.255, 0.4, 0.66, 16, 1, true), c1, 0, 0.52, 0));
+        ringY(lower, 0.4, 0.032, 0.2, c2); ringY(lower, 0.258, 0.03, 0.85, c2);
+      }
     } else {
       const short = k === 'shorts';
       const len = short ? 0.3 : 0.64, yc = short ? -0.15 : -0.32;
@@ -3665,6 +3735,43 @@ function createPlayerRig() {
       SH(ADD(accHead, cylGeo(0.42, 0.47, 0.035, 20), c1, 0, 0.14, 0));
       SH(ADD(accHead, cylGeo(0.15, 0.21, 0.2, 14), c1, 0, 0.255, 0));
       ADD(accHead, cylGeo(0.216, 0.218, 0.05, 14), c2, 0, 0.175, 0);
+    } else if (k === 'glasses-shades') {
+      // tinted shaded lenses — oversized sunglasses
+      [-0.076, 0.076].forEach(function (x) {
+        const lens = ADD(accHead, new THREE.CircleGeometry(0.062, 16), BASIC(spec.c2 != null ? spec.c2 : 0x5a3a2a, { opacity: 0.74 }), x, 0.012, 0.176);
+        const fr = ADD(accHead, new THREE.TorusGeometry(0.064, 0.012, 6, 16), c1, x, 0.012, 0.179);
+        const glint = ADD(accHead, boxGeo(0.04, 0.012, 0.006), MAT(0xfff6e0, { rough: 0.3 }), x + 0.016, 0.042, 0.18); glint.rotation.z = -0.5;
+      });
+      ADD(accHead, boxGeo(0.05, 0.018, 0.018), c1, 0, 0.028, 0.182);
+      ADD(accHead, boxGeo(0.014, 0.014, 0.17), c1, -0.146, 0.04, 0.1); ADD(accHead, boxGeo(0.014, 0.014, 0.17), c1, 0.146, 0.04, 0.1);
+    } else if (k === 'beret') {
+      // tilted French beret with band rim & nub
+      const dome = SH(ADD(accHead, sphGeo(0.2, 16, 10), c1, 0.02, 0.175, -0.025)); dome.scale.set(1.18, 0.4, 1.12); dome.rotation.z = -0.16;
+      const rim = ADD(accHead, new THREE.TorusGeometry(0.158, 0.022, 6, 20), c2, 0.02, 0.15, -0.025); rim.rotation.x = Math.PI / 2; rim.scale.set(1.12, 1.08, 1); rim.rotation.z = 0.0;
+      ADD(accHead, sphGeo(0.024, 8, 6), c1, 0.05, 0.275, -0.03);
+    } else if (k === 'bucket-hat') {
+      // soft bucket hat — dome + flared down brim + contrast band
+      const dome = SH(ADD(accHead, sphGeo(0.205, 16, 10), c1, 0, 0.085, 0)); dome.scale.set(1, 0.68, 1);
+      const brim = ADD(accHead, cylGeo(0.37, 0.27, 0.075, 20, 1, true), c1, 0, 0.03, 0);
+      ADD(accHead, new THREE.TorusGeometry(0.37, 0.016, 6, 22), c1, 0, -0.008, 0).rotation.x = Math.PI / 2;
+      ADD(accHead, cylGeo(0.213, 0.216, 0.05, 16), c2, 0, 0.082, 0);
+    } else if (k === 'beanie') {
+      // cozy knit beanie — dome, folded cuff & pom-pom
+      const dome = SH(ADD(accHead, sphGeo(0.2, 16, 10), c1, 0, 0.09, -0.01)); dome.scale.set(1.02, 0.86, 1.02);
+      const cuff = ADD(accHead, new THREE.TorusGeometry(0.168, 0.038, 8, 20), c2, 0, 0.048, -0.008); cuff.rotation.x = Math.PI / 2;
+      ADD(accHead, sphGeo(0.05, 10, 8), c2, 0, 0.282, -0.01);
+      const rib = ADD(accHead, new THREE.TorusGeometry(0.168, 0.016, 6, 20), c1, 0, 0.02, -0.008); rib.rotation.x = Math.PI / 2;
+    } else if (k === 'headband') {
+      // cute padded headband with a bow — arc over the top of the hair
+      const band = ADD(accHead, new THREE.TorusGeometry(0.198, 0.026, 8, 22, Math.PI), c1, 0, 0.01, 0);
+      ADD(accHead, sphGeo(0.05, 10, 8), c2, 0.115, 0.2, 0.05).scale.set(1.25, 0.8, 0.5);
+      ADD(accHead, sphGeo(0.05, 10, 8), c2, 0.045, 0.2, 0.05).scale.set(1.25, 0.8, 0.5);
+      ADD(accHead, sphGeo(0.026, 8, 6), c2, 0.08, 0.2, 0.065);
+    } else if (k === 'hairclip') {
+      // cute side hair clip with tiny beads
+      const cl = ADD(accHead, boxGeo(0.1, 0.036, 0.03), c1, 0.155, 0.105, 0.075); cl.rotation.z = -0.5; cl.rotation.y = -0.2;
+      ADD(accHead, sphGeo(0.024, 8, 6), c2, 0.19, 0.088, 0.09);
+      ADD(accHead, sphGeo(0.018, 8, 6), c1, 0.14, 0.128, 0.08);
     } else if (k === 'glasses-aviator' || k === 'glasses-clubmaster') {
       const frame = k === 'glasses-aviator' ? c1 : c1;
       [-0.074, 0.074].forEach(function (x) {
@@ -3758,6 +3865,7 @@ function createPlayerRig() {
     [armL, armR].forEach(function (ar) { ar.userData.sw = true; });
   };
   rig.applyWorn = function (worn) {
+    rig.wornNow = worn;
     const top = ITEM_INDEX[worn.top] || BASE_ITEMS.base_top;
     const bot = ITEM_INDEX[worn.bottom] || BASE_ITEMS.base_bottom;
     const sho = ITEM_INDEX[worn.shoes] || BASE_ITEMS.base_shoes;
@@ -16042,9 +16150,10 @@ function driftState() {
   if (!S.drift || S.drift.day !== today() || S.drift.city !== city) S.drift = { day: today(), city: city, done: {}, claimed: false };
   return S.drift;
 }
-function driftMark(kind) {
-  if (!(GD.place === 'city' || GD.place === 'parkmap' || GD.place === 'dest')) return;
-  const d = driftState(); if (d.done[kind]) return;
+function driftMark(kind, quiet) {
+  // allow every place a cozy café / shop / park action can happen from (café interior, shop, dining room, hotel, rooftop, salon)
+  if (!(GD.place === 'city' || GD.place === 'parkmap' || GD.place === 'dest' || GD.place === 'cafe' || GD.place === 'shop' || GD.place === 'dine' || GD.place === 'hotel' || GD.place === 'rooftop' || GD.place === 'salon')) return false;
+  const d = driftState(); if (d.done[kind]) return false;
   d.done[kind] = 1; save();
   const all = DRIFT_KEYS.every(function (k) { return d.done[k]; });
   if (all && !d.claimed) {
@@ -16052,8 +16161,33 @@ function driftMark(kind) {
     addCoins(60); addChill(10); AU.sfx('levelup');
     toast('🌤✨ ' + X('drift_done', { city: LO(GD.city) }) + ' · 🪙 +60 🌤 +10', 3200);
     save();
-  } else { toast('✅ ' + X('drift_check') + ' (' + DRIFT_KEYS.filter(function (k) { return d.done[k]; }).length + '/3)', 1500); }
+  } else if (!quiet) { toast('✅ ' + X('drift_check') + ' (' + DRIFT_KEYS.filter(function (k) { return d.done[k]; }).length + '/3)', 1500); }
   renderDriftHud();
+  return true;
+}
+/* ---------- cozy ☕ Sip Drink in the café window-seat / sunset view ---------- */
+I18N.ko['sun_sip'] = '한 모금'; I18N.en['sun_sip'] = 'Sip Drink';
+I18N.ko['sun_sip_msg'] = '{name} 한 모금 — 노을이 한결 달콤해요!'; I18N.en['sun_sip_msg'] = 'A sip of {name} — the sunset tastes sweeter!';
+I18N.ko['sun_sip_done'] = '오늘의 한 모금을 즐겼어요'; I18N.en['sun_sip_done'] = 'Enjoyed today’s cozy sip';
+function updateSunSipBtn() {
+  const b = dom.btnSunSip; if (!b) return;
+  if (!(GD.sunset && GD.sunset.active)) return;
+  const txt = '☕ ' + T('sun_sip');
+  if (b.textContent !== txt) b.textContent = txt;
+  if (b.getAttribute('aria-label') !== T('sun_sip')) { b.setAttribute('aria-label', T('sun_sip')); b.title = T('sun_sip'); }
+}
+function sipSunsetDrink() {
+  const su = GD.sunset; if (!su || !su.active) return;
+  const ord = S.cafeOrder[S.city] || {};
+  const id = su.drink || ord.id;
+  const nm = id ? cafeOrderLabel(id) : '';
+  su.sipped = true; su.sips = (su.sips || 0) + 1;
+  try { AU.sfx('chime'); } catch (e) { }
+  toast('☕ ' + T('sun_sip_msg', { name: nm }), 2400);
+  const sk = 'cafesip|' + S.city + '|' + today();
+  if (S.destDay[sk] !== today()) { S.destDay[sk] = today(); addChill(3); }
+  try { driftMark('cafe', true); } catch (e) { }
+  save(); updateHUD();
 }
 I18N.ko['x_drift_title'] = '오늘의 드리프트'; I18N.en['x_drift_title'] = 'Today’s Drift List';
 I18N.ko['x_drift_done'] = '{city} 오늘의 3가지 미션 완료! 보너스 코인 & 황금 여권 스탬프 획득'; I18N.en['x_drift_done'] = '{city} daily 3 missions complete! Bonus coins & golden passport stamp earned';
@@ -16246,21 +16380,29 @@ I18N.ko['x_new_dawn'] = '새로운 노을이 시작돼요'; I18N.en['x_new_dawn'
     try { addNightLampGlows(env, env.group); } catch (e) { console.error(e); }
     return env;
   };
-  // drift marks
+  // drift marks — café kiosk pay · counter order · pickup · window seat · sip · mood all complete “Drink at a sunset café”
   const _prevCafeOrder = cafeOrder;
-  cafeOrder = function (id) { const r = _prevCafeOrder(id); try { if (S.cafeOrder[S.city] && S.cafeOrder[S.city].day === today()) driftMark('cafe'); } catch (e) { } return r; };
+  cafeOrder = function (id) { const r = _prevCafeOrder(id); try { if (GD.cafe && GD.cafe.phase === 'brewing') driftMark('cafe', true); else if (S.cafeOrder[S.city] && S.cafeOrder[S.city].day === today()) driftMark('cafe', true); } catch (e) { } return r; };
+  const _prevKioskPay = kioskPay;
+  kioskPay = function () { const r = _prevKioskPay.apply(null, arguments); try { if (GD.cafe && GD.cafe.phase === 'brewing') driftMark('cafe', true); } catch (e) { } return r; };
+  const _prevCafePickup = cafePickup;
+  cafePickup = function () { const r = _prevCafePickup.apply(null, arguments); try { if (GD.cafe && GD.cafe.phase === 'picked') driftMark('cafe', true); } catch (e) { } return r; };
+  const _prevCafeWindowSeat = cafeWindowSeat;
+  cafeWindowSeat = function () { const r = _prevCafeWindowSeat.apply(null, arguments); try { if (GD.sunset && GD.sunset.active) { updateSunSipBtn(); driftMark('cafe'); } } catch (e) { } return r; };
+  const _prevStartSunset = startSunset;
+  startSunset = function () { const r = _prevStartSunset.apply(null, arguments); try { updateSunSipBtn(); } catch (e) { } return r; };
   const _prevParkLandmark = parkLandmarkInteract;
-  parkLandmarkInteract = function (key) { const r = _prevParkLandmark(key); try { if (key !== 'back') driftMark('spot'); } catch (e) { } return r; };
+  parkLandmarkInteract = function (key) { const r = _prevParkLandmark(key); try { if (key !== 'back') driftMark('spot', true); } catch (e) { } return r; };
   const _prevDestAct2 = destAct;
-  destAct = function (key) { const r = _prevDestAct2(key); try { if (key.indexOf('back') < 0) driftMark('spot'); } catch (e) { } return r; };
+  destAct = function (key) { const r = _prevDestAct2(key); try { if (key.indexOf('back') < 0) driftMark('spot', true); } catch (e) { } return r; };
   const _prevFleaHaggle = fleaHaggle;
   fleaHaggle = function (id) { const r = _prevFleaHaggle(id); try { if (GD.sheetMsg && GD.sheetMsg.ok) driftMark('haggle'); } catch (e) { } return r; };
   const _prevFleaBuy = fleaBuy;
-  fleaBuy = function (id) { const r = _prevFleaBuy(id); try { if (GD.sheetMsg && GD.sheetMsg.ok) driftMark('haggle'); } catch (e) { } return r; };
+  fleaBuy = function (id) { const r = _prevFleaBuy(id); try { if (GD.sheetMsg && GD.sheetMsg.ok) driftMark('haggle', true); } catch (e) { } return r; };
   const _prevShopHaggle = shopHaggle;
-  shopHaggle = function (id) { const r = _prevShopHaggle(id); try { if (GD.sheetMsg && GD.sheetMsg.ok) driftMark('haggle'); } catch (e) { } return r; };
+  shopHaggle = function (id) { const r = _prevShopHaggle(id); try { if (GD.sheetMsg && GD.sheetMsg.ok) driftMark('haggle', true); } catch (e) { } return r; };
   const _prevSunPick = sunPickMood;
-  sunPickMood = function (m) { const r = _prevSunPick(m); try { driftMark('cafe'); } catch (e) { } return r; };
+  sunPickMood = function (m) { const r = _prevSunPick(m); try { driftMark('cafe', true); } catch (e) { } return r; };
   // state additions
   const _prevState = window.__SUNSET && window.__SUNSET.state;
   // extraStep hook is chained below
@@ -16269,7 +16411,7 @@ I18N.ko['x_new_dawn'] = '새로운 노을이 시작돼요'; I18N.en['x_new_dawn'
     _prevExtraStep(dt);
     updateWayfinder(dt);
     updateDuskCycle(dt);
-    _driftHudT -= dt; if (_driftHudT <= 0) { _driftHudT = 0.4; try { renderDriftHud(); } catch (e) { } }
+    _driftHudT -= dt; if (_driftHudT <= 0) { _driftHudT = 0.4; try { renderDriftHud(); updateSunSipBtn(); } catch (e) { } }
   };
   // extraBoot hook
   const _prevExtraBoot = extraBoot;
@@ -16277,13 +16419,16 @@ I18N.ko['x_new_dawn'] = '새로운 노을이 시작돼요'; I18N.en['x_new_dawn'
     _prevExtraBoot();
     ['driftHud', 'driftToggle', 'driftSummary', 'driftArrow', 'driftList'].forEach(function (id) { dom[id] = $(id); });
     if (dom.driftToggle) dom.driftToggle.addEventListener('click', function () { AU.init(); toggleDriftHud(); });
+    dom.btnSunSip = $('btnSunSip');
+    if (dom.btnSunSip) dom.btnSunSip.addEventListener('click', function (e) { e.preventDefault(); try { AU.init(); } catch (er) { } sipSunsetDrink(); });
     try { renderDriftHud(); } catch (e) { }
     if (window.__SUNSET) {
       const s0 = window.__SUNSET.state;
-      window.__SUNSET.state = function () { const o = s0(); try { const d = driftState(); Object.assign(o, { salon: GD.sheet === 'salon' ? { style: GD.salonDraft && GD.salonDraft.style, color: GD.salonDraft && GD.salonDraft.color, zoom: GD.salonDraft && GD.salonDraft.zoom, yaw: GD.salonDraft && GD.salonDraft.yaw, confirmed: !!(GD.salonDraft && GD.salonDraft.confirmed) } : null, drift: { city: d.city, done: Object.keys(d.done), claimed: !!d.claimed }, driftStamps: Object.keys(S.driftStamps || {}), way: GD.way ? { tx: +GD.way.tx.toFixed(1), tz: +GD.way.tz.toFixed(1), t: +GD.way.t.toFixed(2), visible: !!(GD.wayG && GD.wayG.visible) } : null }); } catch (e) { } return o; };
+      window.__SUNSET.state = function () { const o = s0(); try { const d = driftState(); Object.assign(o, { salon: GD.sheet === 'salon' ? { style: GD.salonDraft && GD.salonDraft.style, color: GD.salonDraft && GD.salonDraft.color, zoom: GD.salonDraft && GD.salonDraft.zoom, yaw: GD.salonDraft && GD.salonDraft.yaw, confirmed: !!(GD.salonDraft && GD.salonDraft.confirmed) } : null, drift: { city: d.city, done: Object.keys(d.done), claimed: !!d.claimed }, driftStamps: Object.keys(S.driftStamps || {}), way: GD.way ? { tx: +GD.way.tx.toFixed(1), tz: +GD.way.tz.toFixed(1), t: +GD.way.t.toFixed(2), visible: !!(GD.wayG && GD.wayG.visible) } : null, sip: (GD.sunset && GD.sunset.active) ? { count: GD.sunset.sips || 0, sipped: !!GD.sunset.sipped, btn: dom.btnSunSip ? dom.btnSunSip.textContent : '', btnVisible: !!(dom.btnSunSip && dom.btnSunSip.offsetParent !== null) } : null }); } catch (e) { } return o; };
       Object.assign(window.__SUNSET, {
         enterSalon: enterSalon, openSalon: openSalonSheet, salonStyle: function (i) { salonPreview('style', i); }, salonColor: function (i) { salonPreview('color', i); },
         salonConfirm: salonConfirm, salonRotate: salonRotate, salonZoom: salonZoom, showWayfinder: showWayfinder, toggleDrift: toggleDriftHud, driftMark: driftMark,
+        sipDrink: sipSunsetDrink, resetDrift: function () { S.drift = null; try { renderDriftHud(); } catch (e) { } },
         setSkyT2: function (v) { GD.skyT = clamp(v, 0, 1); GD.appliedSky = -1; },
         destSpotsAll: function () { const out = {}; Object.keys(DEST_INFO).forEach(function (id) { out[id] = { city: DEST_INFO[id].city, spots: DEST_INFO[id].spots.map(function (s) { return { key: s.key, x: s.x, z: s.z, kind: s.kind }; }) }; }); return out; },
         cityRideDests: function (cid) { const c = CITY_BY_ID[cid]; return (c.rides || []).map(function (r) { return { id: r.id, dest: r.dest || null, ko: r.ko }; }); },
@@ -22296,6 +22441,651 @@ function addHotelBalconyView(env, city) {
     } catch (e) { console.warn(e); }
   };
 })();
+
+/* =====================================================================
+   extra_booth.js — City-styled 4-Cut Photo Booth:
+   · automatic city-matched outfit & hair accessory on entry + quick
+     toggle (City Look / Keep Current Fit) + clean restore on exit
+   · 7 unique 3D studio backdrops (walls, lighting, city motifs)
+   · city-themed 4-cut strip PNG (header / footer / frames / stickers)
+   ===================================================================== */
+
+/* ---------- i18n ---------- */
+I18N.ko['x_booth_keep'] = '지금 입은 옷'; I18N.en['x_booth_keep'] = 'Keep Current Fit';
+I18N.ko['x_booth_city'] = '시티 룩'; I18N.en['x_booth_city'] = 'City Look';
+I18N.ko['x_booth_fit_badge'] = '지금 입은 내 코디'; I18N.en['x_booth_fit_badge'] = 'Your current fit';
+I18N.ko['x_booth_styled'] = '{look}으로 변신!'; I18N.en['x_booth_styled'] = 'Styled in {look}';
+I18N.ko['x_booth_restored'] = '원래 코디로 돌아왔어요'; I18N.en['x_booth_restored'] = 'Back to your own outfit';
+
+/* =====================================================================
+   1) CITY LOOKS — curated outfit per city (registered into ITEM_INDEX)
+   ===================================================================== */
+const BOOTH_LOOK_WEAR = {
+  /* New York — SoHo chic: tailored camel trench, black trousers, beret, clubmaster shades, flap bag */
+  bl_ny_top: { slot: 'top', kind: 'trench', c1: 0xc9a176, c2: 0x3a2a22, ko: '소호 트렌치코트', en: 'SoHo Trench Coat', icon: '🧥' },
+  bl_ny_bottom: { slot: 'bottom', kind: 'trousers', c1: 0x24242c, c2: 0x16161a, ko: '블랙 테일러드 팬츠', en: 'Black Tailored Trousers', icon: '👖' },
+  bl_ny_shoes: { slot: 'shoes', kind: 'boots', c1: 0x2a201c, c2: 0xd9b25c, ko: '앵클 부츠', en: 'Ankle Boots', icon: '👢' },
+  bl_ny_hat: { slot: 'hat', kind: 'beret', c1: 0x1f1f26, c2: 0x3a3a46, ko: '블랙 베레모', en: 'Black Beret', icon: '🎩' },
+  bl_ny_glasses: { slot: 'glasses', kind: 'glasses-clubmaster', c1: 0x1b1b20, c2: 0xd9b25c, ko: '클래식 선글라스', en: 'Classic Shades', icon: '🕶️' },
+  bl_ny_bag: { slot: 'bag', kind: 'bag-flap', c1: 0x1c1c22, c2: 0xd9b25c, ko: '퀼팅 체인백', en: 'Chain Flap Bag', icon: '👜' },
+  /* Los Angeles — California golden hour: breezy pastel blouse, denim shorts, bucket hat, tinted shades */
+  bl_la_top: { slot: 'top', kind: 'blouse', c1: 0xffe0cf, c2: 0xf28a6a, ko: '피치 리조트 블라우스', en: 'Peach Resort Blouse', icon: '👚' },
+  bl_la_bottom: { slot: 'bottom', kind: 'shorts', c1: 0x6f96c4, c2: 0xf3e6cf, ko: '데님 숏팬츠', en: 'Denim Shorts', icon: '🩳' },
+  bl_la_shoes: { slot: 'shoes', kind: 'sneakers', c1: 0xf6efe2, c2: 0xe8a47a, ko: '크림 스니커즈', en: 'Cream Sneakers', icon: '👟' },
+  bl_la_hat: { slot: 'hat', kind: 'bucket-hat', c1: 0xf7e2c8, c2: 0xf28a6a, ko: '파스텔 버킷햇', en: 'Pastel Bucket Hat', icon: '👒' },
+  bl_la_glasses: { slot: 'glasses', kind: 'glasses-shades', c1: 0xf2c04a, c2: 0xb85a3a, ko: '틴티드 선글라스', en: 'Tinted Shades', icon: '🕶️' },
+  bl_la_bag: { slot: 'bag', kind: 'bag-tote', c1: 0xe2c28a, c2: 0xf28a6a, ko: '라탄 토트백', en: 'Straw Tote Bag', icon: '👝' },
+  /* Chicago — West Loop / Riverwalk twilight chic: smart slate wool coat, camel cozy scarf, knit beanie */
+  bl_chi_top: { slot: 'top', kind: 'woolcoat', c1: 0x46506a, c2: 0xd9b25c, ko: '트와일라잇 울코트', en: 'Twilight Wool Coat', icon: '🧥' },
+  bl_chi_bottom: { slot: 'bottom', kind: 'trousers', c1: 0x2c2c36, c2: 0x1c1c22, ko: '다크 슬랙스', en: 'Dark Trousers', icon: '👖' },
+  bl_chi_shoes: { slot: 'shoes', kind: 'boots', c1: 0x3a2a24, c2: 0xd8c8a8, ko: '첼시 부츠', en: 'Chelsea Boots', icon: '👢' },
+  bl_chi_hat: { slot: 'hat', kind: 'beanie', c1: 0x46506a, c2: 0xf3e3c2, ko: '코지 니트 비니', en: 'Cozy Knit Beanie', icon: '🧢' },
+  bl_chi_scarf: { slot: 'scarf', kind: 'scarf-wrap', c1: 0xd9a05a, c2: 0xf6efe0, ko: '캐멀 코지 스카프', en: 'Camel Cozy Scarf', icon: '🧣' },
+  /* Tokyo — Shibuya/Harajuku purikura street style: pastel cardigan, lavender pleated skirt, bow headband */
+  bl_tyo_top: { slot: 'top', kind: 'cardigan', c1: 0xf6b8d4, c2: 0xfff6fa, ko: '파스텔 가디건', en: 'Pastel Cardigan', icon: '🧶' },
+  bl_tyo_bottom: { slot: 'bottom', kind: 'pleat-skirt', c1: 0xa98ae0, c2: 0xfff0fa, ko: '라벤더 플리츠 스커트', en: 'Lavender Pleated Skirt', icon: '👗' },
+  bl_tyo_shoes: { slot: 'shoes', kind: 'loafers', c1: 0x2e2430, c2: 0xfff0f6, ko: '로퍼', en: 'Loafers', icon: '👞' },
+  bl_tyo_hat: { slot: 'hat', kind: 'headband', c1: 0xf25a9a, c2: 0xffe0ee, ko: '리본 헤어밴드', en: 'Bow Headband', icon: '🎀' },
+  bl_tyo_bag: { slot: 'bag', kind: 'bag-shoulder', c1: 0xf7c6da, c2: 0xf25a9a, ko: '파스텔 숄더백', en: 'Pastel Shoulder Bag', icon: '👛' },
+  bl_tyo_earrings: { slot: 'earrings', kind: 'earrings', c1: 0xffd76a, c2: 0xf25a9a, ko: '하트 이어링', en: 'Heart Earrings', icon: '💖' },
+  /* Osaka — Dotonbori retro pop: vintage red bomber, denim, yellow cap, tinted shades */
+  bl_osa_top: { slot: 'top', kind: 'bomber', c1: 0xd9452e, c2: 0xffd24a, ko: '레트로 봄버 재킷', en: 'Retro Bomber Jacket', icon: '🧥' },
+  bl_osa_bottom: { slot: 'bottom', kind: 'jeans', c1: 0x3f5f8a, c2: 0xd8c09a, ko: '빈티지 데님', en: 'Vintage Denim', icon: '👖' },
+  bl_osa_shoes: { slot: 'shoes', kind: 'sneakers', c1: 0xf6efe2, c2: 0xd9452e, ko: '레트로 스니커즈', en: 'Retro Sneakers', icon: '👟' },
+  bl_osa_hat: { slot: 'hat', kind: 'hat-cap', c1: 0xffd24a, c2: 0xd9452e, ko: '옐로 캡', en: 'Yellow Cap', icon: '🧢' },
+  bl_osa_glasses: { slot: 'glasses', kind: 'glasses-shades', c1: 0x2a2a30, c2: 0xffc24a, ko: '앰버 선글라스', en: 'Amber Shades', icon: '🕶️' },
+  bl_osa_earrings: { slot: 'earrings', kind: 'earrings', c1: 0xffd24a, c2: 0x4fd0e8, ko: '네온 이어링', en: 'Neon Earrings', icon: '✨' },
+  bl_osa_bag: { slot: 'bag', kind: 'bag-tote', c1: 0xf6efe2, c2: 0xd9452e, ko: '팝 토트백', en: 'Pop Tote Bag', icon: '👝' },
+  /* Seoul — Seongsu/Hongdae K-fashion minimal chic: cream cropped jacket, black trousers, gold hair clip */
+  bl_sel_top: { slot: 'top', kind: 'cropped', c1: 0xf3ead8, c2: 0x2a2a30, ko: '크림 크롭 재킷', en: 'Cream Cropped Jacket', icon: '🧥' },
+  bl_sel_bottom: { slot: 'bottom', kind: 'trousers', c1: 0x26262c, c2: 0x16161a, ko: '블랙 와이드 팬츠', en: 'Black Wide Trousers', icon: '👖' },
+  bl_sel_shoes: { slot: 'shoes', kind: 'loafers', c1: 0x1f1f24, c2: 0xd9b25c, ko: '미니멀 로퍼', en: 'Minimal Loafers', icon: '👞' },
+  bl_sel_hat: { slot: 'hat', kind: 'hairclip', c1: 0xd9b25c, c2: 0xf3ead8, ko: '골드 헤어 클립', en: 'Gold Hair Clip', icon: '📎' },
+  bl_sel_bag: { slot: 'bag', kind: 'bag-flap', c1: 0xf3ead8, c2: 0xd9b25c, ko: '크림 미니백', en: 'Cream Mini Bag', icon: '👜' },
+  bl_sel_necklace: { slot: 'necklace', kind: 'necklace', c1: 0xd9b25c, c2: 0xf6f2e8, ko: '골드 레이어드 목걸이', en: 'Gold Layered Necklace', icon: '📿' },
+  /* Busan — Haeundae/Gwangalli coastal breeze: crisp marine striped knit, light denim, navy cap */
+  bl_pus_top: { slot: 'top', kind: 'sweater', c1: 0xf6f2e8, c2: 0x2f7f9a, pattern: 'stripe', ko: '마린 스트라이프 니트', en: 'Marine Striped Knit', icon: '🧶' },
+  bl_pus_bottom: { slot: 'bottom', kind: 'jeans', c1: 0x8fb4d8, c2: 0xf3ead8, ko: '라이트 데님', en: 'Light Denim', icon: '👖' },
+  bl_pus_shoes: { slot: 'shoes', kind: 'sneakers', c1: 0xf6f2e8, c2: 0x2f7f9a, ko: '화이트 스니커즈', en: 'White Sneakers', icon: '👟' },
+  bl_pus_hat: { slot: 'hat', kind: 'hat-cap', c1: 0x2f7f9a, c2: 0xf6efe2, ko: '마린 네이비 캡', en: 'Marine Navy Cap', icon: '🧢' },
+  bl_pus_scarf: { slot: 'scarf', kind: 'scarf-twilly', c1: 0xf6efe2, c2: 0x2f8fb0, ko: '세일러 트윌리', en: 'Sailor Twilly', icon: '🧣' },
+  bl_pus_bag: { slot: 'bag', kind: 'bag-tote', c1: 0xf6efe2, c2: 0x2f7f9a, ko: '캔버스 비치 토트', en: 'Canvas Beach Tote', icon: '👝' }
+};
+
+const BOOTH_LOOKS = {
+  ny: { ko: '뉴욕 소호 시크 룩', en: 'New York SoHo Chic look', worn: { top: 'bl_ny_top', bottom: 'bl_ny_bottom', shoes: 'bl_ny_shoes', hat: 'bl_ny_hat', glasses: 'bl_ny_glasses', bag: 'bl_ny_bag' } },
+  la: { ko: 'LA 골든아워 리조트 룩', en: 'LA Golden-Hour Resort look', worn: { top: 'bl_la_top', bottom: 'bl_la_bottom', shoes: 'bl_la_shoes', hat: 'bl_la_hat', glasses: 'bl_la_glasses', bag: 'bl_la_bag' } },
+  chi: { ko: '시카고 트와일라잇 울 룩', en: 'Chicago Twilight Wool look', worn: { top: 'bl_chi_top', bottom: 'bl_chi_bottom', shoes: 'bl_chi_shoes', hat: 'bl_chi_hat', scarf: 'bl_chi_scarf' } },
+  tyo: { ko: '도쿄 퓨리쿠라 룩', en: 'Tokyo Purikura look', worn: { top: 'bl_tyo_top', bottom: 'bl_tyo_bottom', shoes: 'bl_tyo_shoes', hat: 'bl_tyo_hat', bag: 'bl_tyo_bag', earrings: 'bl_tyo_earrings' } },
+  osa: { ko: '오사카 레트로 팝 룩', en: 'Osaka Retro Pop look', worn: { top: 'bl_osa_top', bottom: 'bl_osa_bottom', shoes: 'bl_osa_shoes', hat: 'bl_osa_hat', glasses: 'bl_osa_glasses', earrings: 'bl_osa_earrings', bag: 'bl_osa_bag' } },
+  sel: { ko: '서울 성수 K-패션 룩', en: 'Seoul Seongsu K-Fashion look', worn: { top: 'bl_sel_top', bottom: 'bl_sel_bottom', shoes: 'bl_sel_shoes', hat: 'bl_sel_hat', bag: 'bl_sel_bag', necklace: 'bl_sel_necklace' } },
+  pus: { ko: '부산 해운대 마린 룩', en: 'Busan Coastal Marine look', worn: { top: 'bl_pus_top', bottom: 'bl_pus_bottom', shoes: 'bl_pus_shoes', hat: 'bl_pus_hat', scarf: 'bl_pus_scarf', bag: 'bl_pus_bag' } }
+};
+function boothLookOf(cityId) { return BOOTH_LOOKS[cityId] || BOOTH_LOOKS.sel; }
+function boothLookName(cityId) { const l = boothLookOf(cityId); return S.lang === 'ko' ? l.ko : l.en; }
+function boothLookWorn(cityId) { const l = boothLookOf(cityId); return Object.assign({}, BASE_WORN, l.worn); }
+
+/* register look items into ITEM_INDEX right after the game builds it */
+(function () {
+  const _prevBuildItemIndex = buildItemIndex;
+  buildItemIndex = function () {
+    _prevBuildItemIndex();
+    Object.keys(BOOTH_LOOK_WEAR).forEach(function (id) {
+      const w = BOOTH_LOOK_WEAR[id];
+      ITEM_INDEX[id] = Object.assign({ id: id, ko: w.ko, en: w.en, icon: w.icon, city: 'look', src: 'booth', wearable: false, est: 0, price: 0, retail: 0 }, w);
+    });
+  };
+})();
+
+/* =====================================================================
+   2) 3D CITY BOOTH BACKDROPS
+   ===================================================================== */
+function _boothRoundRect(x, px, py, w, h, r) {
+  const rr = Math.max(0, Math.min(r, w / 2, h / 2));
+  x.beginPath();
+  x.moveTo(px + rr, py); x.lineTo(px + w - rr, py); x.quadraticCurveTo(px + w, py, px + w, py + rr);
+  x.lineTo(px + w, py + h - rr); x.quadraticCurveTo(px + w, py + h, px + w - rr, py + h);
+  x.lineTo(px + rr, py + h); x.quadraticCurveTo(px, py + h, px, py + h - rr);
+  x.lineTo(px, py + rr); x.quadraticCurveTo(px, py, px + rr, py);
+  x.closePath();
+}
+
+const BOOTH_3D = {
+  ny: { wall: 0x7a3a30, wall2: 0x63302a, trim: 0xd9b25c, cream: 0xf2e4c8, valance: [0x2d463a, 0xf2e4c8], glow: 0xffb070, signBg: 'rgba(30,18,20,0.94)', signBorder: '#ffd76a', side: ['#5a2f2a', '#2c1c24'], sideWord: 'SOHO', emoji: '🗽' },
+  la: { wall: 0xf2a68a, wall2: 0xe8907a, trim: 0xd9b25c, cream: 0xfff2e0, valance: [0xf28a6a, 0xfff2e0], glow: 0xffb07a, signBg: 'rgba(90,42,42,0.94)', signBorder: '#fff0c0', side: ['#ffb48a', '#c96a86'], sideWord: 'MALIBU', emoji: '🌴' },
+  chi: { wall: 0x3a4666, wall2: 0x2f3a58, trim: 0xc9d2e0, cream: 0xe8e2d4, valance: [0x2f3a58, 0xe8e2d4], glow: 0x9ab8e8, signBg: 'rgba(22,30,52,0.94)', signBorder: '#c9d2e0', side: ['#2f3a66', '#16223e'], sideWord: 'CHICAGO', emoji: '🏙️' },
+  tyo: { wall: 0xffb6d8, wall2: 0xf29ac6, trim: 0xfff4fa, cream: 0xfff0f8, valance: [0xff8ec4, 0xfff4fa], glow: 0xff8ac8, signBg: 'rgba(255,90,160,0.95)', signBorder: '#ffe36a', side: ['#ffc6e0', '#c9a8ee'], sideWord: 'PURIKURA', emoji: '🌸' },
+  osa: { wall: 0x9e2622, wall2: 0x7a1c1c, trim: 0xffd24a, cream: 0xffe6b0, valance: [0xd9452e, 0xffd24a], glow: 0xffa048, signBg: 'rgba(150,32,24,0.95)', signBorder: '#ffd24a', side: ['#8a1e1e', '#470f18'], sideWord: 'DOTONBORI', emoji: '🏮' },
+  sel: { wall: 0xcfdccd, wall2: 0xbfd0bc, trim: 0xd9b25c, cream: 0xf3ece0, valance: [0x7e9278, 0xf3ece0], glow: 0xf0d8a8, signBg: 'rgba(60,70,62,0.94)', signBorder: '#f3ead8', side: ['#dfe7d2', '#b9cdb6'], sideWord: 'SEONGSU', emoji: '🏯' },
+  pus: { wall: 0x1f5f80, wall2: 0x184c6a, trim: 0xffd24a, cream: 0xe8f4f8, valance: [0x2f7f9a, 0xf6efe2], glow: 0x6fd8f0, signBg: 'rgba(16,48,72,0.95)', signBorder: '#8fe0ee', side: ['#1c4f72', '#0e2440'], sideWord: 'GWANGAN', emoji: '🌊' }
+};
+
+function boothBackdropTex(id) {
+  const lang = (typeof S !== 'undefined' && S && S.lang) ? S.lang : 'ko';
+  const key = 'boothback_' + id + '_' + lang;
+  return canvasTex(key, 512, 624, function (x, w, h) {
+    x.textAlign = 'center'; x.textBaseline = 'middle';
+    if (id === 'ny') {
+      const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#5a2f2a'); g.addColorStop(0.55, '#7a3a30'); g.addColorStop(1, '#3a2020');
+      x.fillStyle = g; x.fillRect(0, 0, w, h);
+      x.strokeStyle = 'rgba(30,14,14,0.45)'; x.lineWidth = 3;
+      for (let ry = 0; ry < h; ry += 40) {
+        x.beginPath(); x.moveTo(0, ry); x.lineTo(w, ry); x.stroke();
+        const off = (Math.floor(ry / 40) % 2) * 60;
+        for (let bx = -off; bx < w; bx += 120) { x.beginPath(); x.moveTo(bx, ry); x.lineTo(bx, ry + 40); x.stroke(); }
+      }
+      for (let i = 0; i < 40; i++) { x.fillStyle = 'rgba(255,190,150,0.05)'; x.fillRect((i * 97) % w, (i * 53) % h, 90, 30); }
+      x.save(); x.shadowColor = '#ffd76a'; x.shadowBlur = 24; x.strokeStyle = '#ffe6a0'; x.lineWidth = 6;
+      _boothRoundRect(x, 84, 20, 344, 108, 20); x.stroke(); x.restore();
+      x.fillStyle = '#2a1a1e'; _boothRoundRect(x, 92, 28, 328, 92, 14); x.fill();
+      x.save(); x.shadowColor = '#ffb04a'; x.shadowBlur = 18; x.fillStyle = '#ffe6a0'; x.font = '800 64px "Hahmlet",Georgia,serif'; x.fillText('SOHO', w / 2, 64); x.restore();
+      x.fillStyle = '#ffd76a'; x.font = '700 18px "Pretendard",sans-serif'; x.fillText('N Y C   ·   E S T .   1 6 6 4', w / 2, 104);
+      x.strokeStyle = 'rgba(40,24,20,0.8)'; x.lineWidth = 2.5; x.beginPath(); x.moveTo(0, 148); x.quadraticCurveTo(w / 2, 186, w, 148); x.stroke();
+      for (let i = 0; i < 11; i++) { const px = 26 + i * 46, py = 154 + Math.sin(i / 10 * Math.PI) * 22; x.fillStyle = 'rgba(255,200,120,0.25)'; x.beginPath(); x.arc(px, py, 16, 0, 6.3); x.fill(); x.fillStyle = 'rgba(255,228,156,0.95)'; x.beginPath(); x.arc(px, py, 7, 0, 6.3); x.fill(); }
+      x.strokeStyle = 'rgba(28,24,30,0.8)'; x.lineWidth = 4;
+      for (const sx of [30, 482]) { x.beginPath(); x.moveTo(sx, 350); x.lineTo(sx, h); x.stroke(); }
+      for (let i = 0; i < 5; i++) { x.beginPath(); x.moveTo(16, 380 + i * 50); x.lineTo(44, 380 + i * 50); x.stroke(); x.beginPath(); x.moveTo(w - 44, 380 + i * 50); x.lineTo(w - 16, 380 + i * 50); x.stroke(); }
+    } else if (id === 'la') {
+      const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#ffd9a8'); g.addColorStop(0.34, '#ffb48a'); g.addColorStop(0.6, '#ff8f7a'); g.addColorStop(0.82, '#d96a86'); g.addColorStop(1, '#7a4a7a');
+      x.fillStyle = g; x.fillRect(0, 0, w, h);
+      const sg = x.createRadialGradient(404, 150, 8, 404, 150, 170); sg.addColorStop(0, 'rgba(255,252,230,1)'); sg.addColorStop(0.3, 'rgba(255,236,170,0.95)'); sg.addColorStop(1, 'rgba(255,190,120,0)');
+      x.fillStyle = sg; x.fillRect(0, 0, w, h);
+      x.fillStyle = '#fff6d2'; x.beginPath(); x.arc(404, 150, 54, 0, 6.3); x.fill();
+      x.fillStyle = 'rgba(255,240,225,0.5)'; [[110, 150, 84, 18], [400, 110, 60, 14], [170, 296, 92, 16], [390, 300, 70, 14]].forEach(function (c) { x.beginPath(); x.ellipse(c[0], c[1], c[2], c[3], 0, 0, 6.3); x.fill(); });
+      function frond(tx, ty, ang, len, wd) { x.save(); x.translate(tx, ty); x.rotate(ang); x.beginPath(); x.moveTo(0, 0); x.quadraticCurveTo(len * 0.5, -wd, len, 0); x.quadraticCurveTo(len * 0.5, wd, 0, 0); x.fill(); x.restore(); }
+      const palmCol = '#3a2547';
+      // left palm
+      x.strokeStyle = palmCol; x.fillStyle = palmCol; x.lineWidth = 13; x.lineCap = 'round';
+      x.beginPath(); x.moveTo(30, h - 40); x.quadraticCurveTo(64, h - 190, 76, h - 330); x.stroke();
+      [-2.6, -2.15, -1.15, -0.72, 0.15, 0.75].forEach(function (a) { frond(76, h - 330, a, 112, 22); });
+      // right palm
+      x.beginPath(); x.moveTo(w - 26, h - 20); x.quadraticCurveTo(w - 60, h - 170, w - 74, h - 300); x.stroke();
+      [-3.0, -2.45, -1.9, -1.2, -0.35, 0.2].forEach(function (a) { frond(w - 74, h - 300, a + Math.PI, 104, 20); });
+      // ocean horizon shimmer
+      for (let i = 0; i < 4; i++) { x.strokeStyle = 'rgba(255,236,214,' + (0.42 - i * 0.08) + ')'; x.lineWidth = 4; x.beginPath(); for (let px = 0; px <= w; px += 10) { const py = h - 116 + i * 26 + Math.sin(px / 40 + i) * 7; if (px === 0) x.moveTo(px, py); else x.lineTo(px, py); } x.stroke(); }
+      x.fillStyle = '#5a2a4a'; x.font = '800 46px "Hahmlet",Georgia,serif'; x.fillText('MALIBU', 206, 64);
+      x.fillStyle = 'rgba(255,244,224,0.92)'; x.font = '700 18px "Pretendard",sans-serif'; x.fillText('G O L D E N   H O U R   B E A C H', 206, 100);
+    } else if (id === 'chi') {
+      const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#16223e'); g.addColorStop(0.45, '#2f3a66'); g.addColorStop(0.72, '#6a4a7a'); g.addColorStop(0.88, '#d97a7a'); g.addColorStop(1, '#f2a070');
+      x.fillStyle = g; x.fillRect(0, 0, w, h);
+      for (let i = 0; i < 44; i++) { x.fillStyle = 'rgba(255,245,220,' + (0.25 + (i % 4) * 0.14) + ')'; x.beginPath(); x.arc((i * 83 + 17) % w, (i * 47 + 11) % 210, 1.4 + (i % 3) * 0.6, 0, 6.3); x.fill(); }
+      const blds = [[14, 120, 250], [58, 150, 90], [92, 110, 200], [150, 70, 130], [226, 96, 180], [304, 120, 110], [356, 140, 210], [424, 96, 160], [460, 76, 120]];
+      blds.forEach(function (b, bi) {
+        x.fillStyle = '#141a30'; x.fillRect(b[0], h - 190 - b[2], b[1], b[2] + 190);
+        for (let r = 0; r < Math.floor(b[2] / 26); r++) for (let c = 0; c < Math.floor(b[1] / 22); c++) { if (((r * 7 + c * 3 + bi) % 5) < 2) { x.fillStyle = 'rgba(255,214,130,0.85)'; x.fillRect(b[0] + 7 + c * 22, h - 190 - b[2] + 12 + r * 26, 8, 12); } }
+      });
+      // Willis Tower antennas
+      x.strokeStyle = '#141a30'; x.lineWidth = 6; x.beginPath(); x.moveTo(78, h - 190 - 250); x.lineTo(78, h - 190 - 310); x.stroke(); x.beginPath(); x.moveTo(96, h - 190 - 250); x.lineTo(96, h - 190 - 296); x.stroke();
+      x.fillStyle = 'rgba(30,40,80,0.92)'; x.fillRect(0, h - 150, w, 150);
+      for (let i = 0; i < 30; i++) { x.fillStyle = 'rgba(255,200,140,' + (0.12 + (i % 3) * 0.08) + ')'; x.fillRect((i * 71) % w, h - 140 + (i % 8) * 16, 40, 3); }
+      // Cloud Gate bean
+      const bg2 = x.createLinearGradient(60, 330, 240, 500); bg2.addColorStop(0, '#f2f6fc'); bg2.addColorStop(0.35, '#b8c8e0'); bg2.addColorStop(0.6, '#e89a8a'); bg2.addColorStop(0.8, '#6a7aa8'); bg2.addColorStop(1, '#39406a');
+      x.fillStyle = bg2; x.beginPath(); x.ellipse(140, 420, 104, 62, -0.12, 0, 6.3); x.fill();
+      x.strokeStyle = 'rgba(255,255,255,0.75)'; x.lineWidth = 5; x.beginPath(); x.ellipse(126, 398, 70, 18, -0.18, Math.PI * 1.05, Math.PI * 1.85); x.stroke();
+      x.fillStyle = '#fff2d8'; x.font = '800 46px "Hahmlet",Georgia,serif'; x.fillText('CHICAGO', w / 2, 66);
+      x.fillStyle = 'rgba(255,220,170,0.85)'; x.font = '700 19px "Pretendard",sans-serif'; x.fillText('T W I L I G H T   L A K E F R O N T', w / 2, 104);
+    } else if (id === 'tyo') {
+      const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#ffe8f4'); g.addColorStop(0.5, '#ffc6e0'); g.addColorStop(1, '#c9a8ee');
+      x.fillStyle = g; x.fillRect(0, 0, w, h);
+      x.save(); x.globalAlpha = 0.16; x.translate(w / 2, 250);
+      for (let i = 0; i < 18; i++) { x.rotate(Math.PI / 9); x.fillStyle = i % 2 ? '#ffffff' : '#ff7ab8'; x.beginPath(); x.moveTo(0, 0); x.lineTo(720, -60); x.lineTo(720, 60); x.closePath(); x.fill(); }
+      x.restore();
+      x.strokeStyle = '#8a4a6a'; x.lineWidth = 9; x.lineCap = 'round';
+      x.beginPath(); x.moveTo(-10, 116); x.quadraticCurveTo(90, 150, 160, 232); x.stroke();
+      x.beginPath(); x.moveTo(70, 150); x.quadraticCurveTo(120, 110, 190, 102); x.stroke();
+      function blossom(px, py, r, col) { for (let i = 0; i < 5; i++) { const a = i / 5 * 6.283 - 1.57; x.fillStyle = col; x.beginPath(); x.ellipse(px + Math.cos(a) * r * 0.62, py + Math.sin(a) * r * 0.62, r * 0.52, r * 0.36, a, 0, 6.3); x.fill(); } x.fillStyle = '#ffe07a'; x.beginPath(); x.arc(px, py, r * 0.22, 0, 6.3); x.fill(); }
+      [[36, 104, 24, '#ff9ec8'], [98, 142, 27, '#fff4fa'], [156, 208, 23, '#ff9ec8'], [180, 96, 21, '#fff4fa'], [122, 168, 19, '#ffc2dc'], [252, 100, 19, '#ff9ec8'], [336, 130, 21, '#fff4fa']].forEach(function (b) { blossom(b[0], b[1], b[2], b[3]); });
+      x.save(); x.shadowColor = '#ff4fa0'; x.shadowBlur = 20; x.fillStyle = '#fff6fc'; x.font = '800 62px "Hahmlet",Georgia,serif'; x.fillText('TOKYO', w / 2 + 20, 66); x.restore();
+      x.fillStyle = '#ff4fa0'; x.font = '800 26px "Pretendard",sans-serif'; x.fillText('♡ PURIKURA ♡', w / 2 + 20, 106);
+      function star4(px, py, r, col) { x.fillStyle = col; x.beginPath(); for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283 - 1.57, rr = i % 2 ? r * 0.32 : r; x.lineTo(px + Math.cos(a) * rr, py + Math.sin(a) * rr); } x.closePath(); x.fill(); }
+      [[70, 322, 18, '#ffffff'], [442, 352, 22, '#ffffff'], [110, 470, 14, '#ffe36a'], [420, 520, 18, '#ffe36a'], [300, 436, 14, '#ffffff'], [58, 544, 16, '#ff8ec4'], [462, 252, 14, '#ffffff']].forEach(function (s) { star4(s[0], s[1], s[2], s[3]); });
+      for (let i = 0; i < 18; i++) { x.fillStyle = 'rgba(255,150,196,0.75)'; x.beginPath(); x.ellipse((i * 97 + 30) % w, (i * 71 + 300) % (h - 40), 8, 4.5, i, 0, 6.3); x.fill(); }
+    } else if (id === 'osa') {
+      const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#470f18'); g.addColorStop(0.5, '#8a1e1e'); g.addColorStop(1, '#c9452e');
+      x.fillStyle = g; x.fillRect(0, 0, w, h);
+      [26, 486].forEach(function (px, pi) { x.fillStyle = pi ? '#1a8fa8' : '#ffd24a'; x.fillRect(px - 14, 120, 28, 430); x.fillStyle = 'rgba(255,255,255,0.35)'; x.fillRect(px - 5, 130, 10, 410); });
+      x.save(); x.shadowColor = '#ffd24a'; x.shadowBlur = 20; x.fillStyle = '#ffe36a'; x.font = '900 66px "Hahmlet",Impact,serif'; x.fillText('OSAKA', w / 2, 64); x.restore();
+      x.fillStyle = '#4fd0e8'; x.font = '800 23px "Pretendard",sans-serif'; x.fillText('★ DOTONBORI  POP ★', w / 2, 104);
+      function lantern(px, py, rx, ry, col) {
+        x.fillStyle = '#2a1218'; x.fillRect(px - 3, py - ry - 14, 6, 14);
+        x.fillStyle = col; x.beginPath(); x.ellipse(px, py, rx, ry, 0, 0, 6.3); x.fill();
+        x.fillStyle = 'rgba(255,240,180,0.35)'; x.beginPath(); x.ellipse(px - rx * 0.3, py - ry * 0.35, rx * 0.4, ry * 0.22, -0.4, 0, 6.3); x.fill();
+        x.fillStyle = '#ffd24a'; x.fillRect(px - rx * 0.45, py - ry - 4, rx * 0.9, 7); x.fillRect(px - rx * 0.45, py + ry - 3, rx * 0.9, 7);
+      }
+      [[40, 190], [104, 214], [472, 190], [408, 214]].forEach(function (p, i) { lantern(p[0], p[1], 30, 24, i % 2 ? '#e23a2e' : '#ff7a3a'); });
+      [[86, 356], [426, 356], [110, 478], [404, 490], [256, 540]].forEach(function (p, i) { lantern(p[0], p[1], 30, 42, i % 2 ? '#ffb14a' : '#e8402e'); });
+      for (let i = 0; i < 26; i++) { x.fillStyle = ['#ffd24a', '#4fd0e8', '#ffffff'][i % 3]; x.globalAlpha = 0.65; x.beginPath(); x.arc((i * 113 + 40) % w, (i * 61 + 300) % 300 + 260, 3 + (i % 3), 0, 6.3); x.fill(); } x.globalAlpha = 1;
+    } else if (id === 'sel') {
+      const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#f0e6d0'); g.addColorStop(0.55, '#dfe7d2'); g.addColorStop(1, '#c6d6c2');
+      x.fillStyle = g; x.fillRect(0, 0, w, h);
+      x.fillStyle = 'rgba(255,252,244,0.62)'; x.beginPath(); x.moveTo(0, h); x.lineTo(0, 430); x.quadraticCurveTo(w / 2, 356, w, 430); x.lineTo(w, h); x.closePath(); x.fill();
+      x.strokeStyle = 'rgba(90,110,90,0.35)'; x.lineWidth = 3; x.beginPath(); x.moveTo(0, 430); x.quadraticCurveTo(w / 2, 356, w, 430); x.stroke();
+      function filmStrip(py) { x.fillStyle = '#26262e'; x.fillRect(0, py, w, 44); x.fillStyle = '#f6f2ea'; for (let i = 0; i < 16; i++) { x.fillRect(10 + i * 32, py + 6, 18, 12); x.fillRect(10 + i * 32, py + 28, 18, 10); } }
+      filmStrip(0); filmStrip(h - 44);
+      x.strokeStyle = '#6a7e68'; x.lineWidth = 8; x.beginPath(); x.arc(w / 2, 158, 108, Math.PI, 0); x.stroke();
+      x.fillStyle = '#2f3a34'; x.font = '800 46px "Hahmlet",Georgia,serif'; x.fillText('SEOUL', w / 2, 100);
+      x.fillStyle = '#5f7262'; x.font = '700 17px "Pretendard",sans-serif'; x.fillText('S E O N G S U   S T U D I O', w / 2, 136);
+      [[64, 404, -0.12, '#f6c9d8'], [402, 420, 0.1, '#c9dff0'], [70, 516, 0.08, '#f6e2b8'], [394, 528, -0.09, '#d8e6c8']].forEach(function (p) {
+        x.save(); x.translate(p[0], p[1]); x.rotate(p[2]);
+        x.fillStyle = '#fffdf8'; x.fillRect(-46, -50, 92, 110);
+        x.fillStyle = p[3]; x.fillRect(-36, -40, 72, 72);
+        x.fillStyle = '#d9b25c'; x.beginPath(); x.arc(0, -50, 6, 0, 6.3); x.fill();
+        x.restore();
+      });
+      const rl = x.createRadialGradient(w * 0.5, 120, 10, w * 0.5, 120, 260); rl.addColorStop(0, 'rgba(255,248,230,0.45)'); rl.addColorStop(1, 'rgba(255,248,230,0)'); x.fillStyle = rl; x.fillRect(0, 0, w, h);
+    } else if (id === 'pus') {
+      const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#0e2440'); g.addColorStop(0.4, '#1c4f72'); g.addColorStop(0.72, '#2f86a4'); g.addColorStop(1, '#63c4d4');
+      x.fillStyle = g; x.fillRect(0, 0, w, h);
+      for (let i = 0; i < 30; i++) { x.fillStyle = 'rgba(255,246,220,' + (0.3 + (i % 4) * 0.14) + ')'; x.beginPath(); x.arc((i * 89 + 13) % w, (i * 41 + 9) % 170, 1.5 + (i % 3) * 0.7, 0, 6.3); x.fill(); }
+      const mg = x.createRadialGradient(410, 88, 4, 410, 88, 76); mg.addColorStop(0, 'rgba(255,250,220,0.95)'); mg.addColorStop(1, 'rgba(255,240,200,0)'); x.fillStyle = mg; x.fillRect(0, 0, w, h);
+      x.fillStyle = '#fff6d8'; x.beginPath(); x.arc(410, 88, 26, 0, 6.3); x.fill();
+      const by = 330;
+      x.strokeStyle = 'rgba(220,235,245,0.45)'; x.lineWidth = 1.5;
+      for (let i = 0; i < 26; i++) { const t = i / 25; const px2 = -10 + t * (w + 20); const py2 = by + 30 - Math.sin(t * Math.PI) * 76; x.beginPath(); x.moveTo(px2, py2); x.lineTo(px2, py2 - 26 - Math.sin(t * Math.PI) * 24); x.stroke(); }
+      x.strokeStyle = '#dfeaf4'; x.lineWidth = 7; x.beginPath(); x.moveTo(-10, by + 30); x.quadraticCurveTo(w / 2, by - 46, w + 10, by + 30); x.stroke();
+      x.lineWidth = 3; for (const tx of [120, 392]) { x.beginPath(); x.moveTo(tx, by - 66); x.lineTo(tx, by + 40); x.stroke(); x.beginPath(); x.moveTo(tx - 16, by - 60); x.lineTo(tx + 16, by - 60); x.stroke(); }
+      const lc = ['#ff5a4a', '#ffd24a', '#4fe0e8', '#7aff9a', '#ff9ad8'];
+      for (let i = 0; i < 24; i++) { const t = i / 23; const px2 = 14 + t * (w - 28); const py2 = by + 26 - Math.sin(t * Math.PI) * 72; x.fillStyle = lc[i % 5]; x.beginPath(); x.arc(px2, py2, 5, 0, 6.3); x.fill(); }
+      function wave(y0, amp, col, lw) { x.strokeStyle = col; x.lineWidth = lw; x.beginPath(); for (let px2 = 0; px2 <= w; px2 += 8) { const py2 = y0 + Math.sin(px2 / 46 + y0) * amp; if (px2 === 0) x.moveTo(px2, py2); else x.lineTo(px2, py2); } x.stroke(); }
+      wave(430, 12, 'rgba(235,250,255,0.75)', 5); wave(478, 14, 'rgba(190,240,250,0.6)', 5); wave(528, 16, 'rgba(255,255,255,0.5)', 6); wave(580, 12, 'rgba(255,240,200,0.35)', 5);
+      x.fillStyle = '#fff6e0'; x.font = '800 54px "Hahmlet",Georgia,serif'; x.fillText('BUSAN', w / 2, 66);
+      x.fillStyle = 'rgba(220,245,255,0.9)'; x.font = '700 19px "Pretendard",sans-serif'; x.fillText('G W A N G A N   B R I D G E', w / 2, 104);
+    }
+  }, 1, 1);
+}
+function boothSideTex(id) {
+  const C = BOOTH_3D[id] || BOOTH_3D.sel;
+  return canvasTex('boothside_' + id, 256, 512, function (x, w, h) {
+    const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, C.side[0]); g.addColorStop(1, C.side[1]); x.fillStyle = g; x.fillRect(0, 0, w, h);
+    for (let i = 0; i < 16; i++) { x.fillStyle = 'rgba(255,255,255,' + (0.12 + (i % 3) * 0.08) + ')'; x.beginPath(); x.arc((i * 73 + 24) % w, (i * 97 + 30) % h, 3 + (i % 3) * 2, 0, 6.3); x.fill(); }
+    x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.font = '120px serif'; x.fillText(C.emoji || '📸', w / 2, h * 0.36);
+    x.font = '800 30px "Hahmlet",Georgia,serif'; x.fillStyle = 'rgba(255,246,232,0.92)'; x.fillText(C.sideWord || '', w / 2, h * 0.74);
+  }, 1, 1);
+}
+
+function buildCityBoothSpot(city, L, sp, env, G) {
+  const id = city.id || 'sel';
+  const th = BOOTH_3D[id] || BOOTH_3D.sel;
+  const g = new THREE.Group(); G.add(g); onSpot(sp, g, 0, 0.95);
+  const wallM = MAT(th.wall, { rough: 0.78 }), wall2M = MAT(th.wall2, { rough: 0.82 });
+  const trimM = MAT(th.trim, { rough: 0.36, metal: 0.62 }), creamM = MAT(th.cream, { rough: 0.84 });
+  const darkM = MAT(0x2a2230, { rough: 0.72 });
+  /* body: back wall + two side walls + roof (open front faces the plaza center) */
+  SH(ADD(g, boxGeo(2.1, 2.62, 0.16), wallM, 0, 1.31, -0.68));
+  SH(ADD(g, boxGeo(0.16, 2.62, 1.5), wall2M, -0.98, 1.31, 0));
+  SH(ADD(g, boxGeo(0.16, 2.62, 1.5), wall2M, 0.98, 1.31, 0));
+  SH(ADD(g, boxGeo(2.3, 0.24, 1.75), creamM, 0, 2.74, 0));
+  ADD(g, boxGeo(2.34, 0.08, 1.8), trimM, 0, 2.58, 0);
+  /* scalloped themed valance over the opening */
+  for (let i = 0; i < 7; i++) { const sc = ADD(g, new THREE.CircleGeometry(0.16, 12, 0, Math.PI), MAT(i % 2 ? th.valance[0] : th.valance[1], { rough: 0.85 }), -0.9 + i * 0.3, 2.3, 0.86); sc.rotation.z = Math.PI; }
+  /* interior city backdrop + side-wall motif panels */
+  const bkMat = new THREE.MeshBasicMaterial({ map: boothBackdropTex(id), fog: false, toneMapped: false });
+  ADD(g, new THREE.PlaneGeometry(2.02, 2.46), bkMat, 0, 1.23, -0.596);
+  const sideMat = new THREE.MeshBasicMaterial({ map: boothSideTex(id), fog: false, toneMapped: false });
+  for (const sd of [-1, 1]) { const pn = ADD(g, new THREE.PlaneGeometry(1.24, 2.3), sideMat, sd * 0.897, 1.26, 0); pn.rotation.y = -sd * Math.PI / 2; }
+  /* bench + themed floor strip */
+  SH(ADD(g, boxGeo(1.7, 0.1, 0.5), darkM, 0, 0.48, -0.34));
+  for (const sx of [-0.74, 0.74]) SH(ADD(g, boxGeo(0.08, 0.46, 0.4), darkM, sx, 0.24, -0.34));
+  ADD(g, boxGeo(1.5, 0.025, 1.1), MAT(shade(th.wall, 0.55), { rough: 0.95 }), 0, 0.04, 0.28);
+  /* soft studio glow — sits just in front of the backdrop, behind the player */
+  const gl = makeGlow(th.glow, 2.6, 0.28); gl.position.set(0, 1.9, -0.52); g.add(gl);
+
+  /* ---------- city motif props ---------- */
+  const anims = env.anims;
+  if (id === 'ny') {
+    const brickM = MAT(0x8a4a3c, { rough: 0.86 });
+    for (const sx of [-0.86, 0.86]) SH(ADD(g, boxGeo(0.16, 2.5, 0.14), brickM, sx, 1.25, -0.5));
+    const neonY = MAT(0xffd76a, { rough: 0.4, emissive: 0xffc04a, emissiveIntensity: 0.95 });
+    const neonP = MAT(0xff7ab0, { rough: 0.4, emissive: 0xff5a9a, emissiveIntensity: 0.9 });
+    ADD(g, boxGeo(0.86, 0.05, 0.04), neonY, 0, 2.42, -0.52);
+    for (const sx of [-0.43, 0.43]) ADD(g, boxGeo(0.05, 0.46, 0.04), neonY, sx, 2.19, -0.52);
+    ADD(g, boxGeo(0.86, 0.045, 0.04), neonP, 0, 1.96, -0.52);
+    for (let i = 0; i < 7; i++) ADD(g, sphGeo(0.036, 8, 6), BASIC(0xffe6a8, { toneMapped: false }), -0.6 + i * 0.2, 2.5 + Math.sin(i * 0.9) * 0.03, -0.46);
+  } else if (id === 'la') {
+    // glowing sun disc + two stubby 3D palms + pastel rug
+    const sun = ADD(g, new THREE.CircleGeometry(0.17, 20), BASIC(0xfff2c0, { toneMapped: false }), 0.55, 1.88, -0.54);
+    const sg = makeGlow(0xffd08a, 1.5, 0.45); sg.position.set(0.55, 1.88, -0.48); g.add(sg);
+    const palmCol = MAT(0x3a2547, { rough: 0.85 }), leafCol = MAT(0x2f5a44, { rough: 0.8 });
+    for (const sd of [-1, 1]) {
+      const px = sd * 0.76, base = 0.56;
+      const trunk = SH(ADD(g, cylGeo(0.035, 0.05, 1.16, 8), palmCol, px, base + 0.56, -0.46)); trunk.rotation.z = sd * 0.14;
+      const tx = px - sd * 0.08, ty = base + 1.12;
+      for (let i = 0; i < 5; i++) {
+        const a = -0.5 + i * 0.62 + (sd < 0 ? Math.PI : 0);
+        const lf = ADD(g, sphGeo(0.26, 8, 6), leafCol, tx + Math.cos(a) * 0.2, ty + 0.04, -0.46); lf.scale.set(1.15, 0.14, 0.42); lf.rotation.z = a * 0.5 * (sd < 0 ? 1 : -1); lf.rotation.y = 0.1;
+      }
+      ADD(g, sphGeo(0.06, 8, 6), MAT(0xd9a05a, { rough: 0.7 }), tx, ty - 0.1, -0.45);
+    }
+    ADD(g, boxGeo(1.3, 0.02, 0.5), MAT(0xfff2e0, { rough: 0.95 }), 0, 0.06, 0.36);
+    for (let i = 0; i < 3; i++) ADD(g, boxGeo(1.3, 0.012, 0.06), MAT(i % 2 ? 0xf28a6a : 0x3f9f9f, { rough: 0.9 }), 0, 0.072, 0.2 + i * 0.16);
+  } else if (id === 'chi') {
+    // pedestal with a metallic mini Cloud Gate + silver sparkles
+    const silver = new THREE.MeshStandardMaterial({ color: 0xdfe8f4, roughness: 0.12, metalness: 0.92, emissive: 0x6a7aa8, emissiveIntensity: 0.18 });
+    SH(ADD(g, boxGeo(0.4, 0.3, 0.34), MAT(0x2f3a58, { rough: 0.8 }), -0.62, 0.68, -0.42));
+    const bean = SH(ADD(g, sphGeo(0.24, 18, 12), silver, -0.62, 0.96, -0.42)); bean.scale.set(1.05, 0.66, 0.85);
+    ADD(g, boxGeo(0.06, 0.05, 0.06), MAT(0xc9d2e0, { rough: 0.3, metal: 0.7 }), -0.62, 0.85, -0.42);
+    const sg = makeGlow(0xbfd4f4, 1.3, 0.32); sg.position.set(-0.62, 0.98, -0.32); g.add(sg);
+    for (let i = 0; i < 6; i++) ADD(g, sphGeo(0.03, 8, 6), BASIC(0xffe6a8, { toneMapped: false }), -0.62 + Math.cos(i * 1.05) * 0.3, 1.2 + (i % 3) * 0.08, -0.5);
+    for (let i = 0; i < 8; i++) ADD(g, sphGeo(0.032, 8, 6), BASIC(i % 2 ? 0xffe6a8 : 0xc9d8f4, { toneMapped: false }), -0.7 + i * 0.2, 2.46 + Math.sin(i * 0.8) * 0.03, -0.47);
+  } else if (id === 'tyo') {
+    const neonPk = MAT(0xff8ac8, { rough: 0.4, emissive: 0xff5aa8, emissiveIntensity: 0.95 });
+    const neonY = MAT(0xffe36a, { rough: 0.4, emissive: 0xffd24a, emissiveIntensity: 0.9 });
+    ADD(g, boxGeo(0.92, 0.05, 0.04), neonPk, 0, 2.42, -0.52);
+    for (const sx of [-0.46, 0.46]) ADD(g, boxGeo(0.05, 0.46, 0.04), neonPk, sx, 2.19, -0.52);
+    ADD(g, boxGeo(0.92, 0.045, 0.04), neonY, 0, 1.96, -0.52);
+    for (let i = 0; i < 7; i++) ADD(g, sphGeo(0.034, 8, 6), BASIC(i % 2 ? 0xffe6f4 : 0xffd76a, { toneMapped: false }), -0.6 + i * 0.2, 2.5 + Math.sin(i * 0.9) * 0.03, -0.46);
+    // 3D sakura cluster on the left wall
+    const pkM = MAT(0xffb6d8, { rough: 0.6, emissive: 0xff8ec4, emissiveIntensity: 0.25 });
+    for (let i = 0; i < 5; i++) ADD(g, sphGeo(0.07, 10, 8), pkM, -0.82 + Math.sin(i * 1.3) * 0.12, 1.5 + i * 0.18, -0.44);
+    // drifting petals
+    const petals = [];
+    const pMat = new THREE.MeshBasicMaterial({ color: 0xffb6d8, transparent: true, opacity: 0.9, side: THREE.DoubleSide, fog: false });
+    for (let i = 0; i < 12; i++) {
+      const p = new THREE.Mesh(new THREE.PlaneGeometry(0.055, 0.035), pMat);
+      p.position.set(-0.8 + (i * 0.137) % 1.6, 0.6 + (i * 0.219) % 1.95, -0.36 + (i % 3) * 0.06);
+      g.add(p); petals.push({ m: p, y0: p.position.y, x0: p.position.x, ph: i * 0.7, sp: 0.12 + (i % 4) * 0.035 });
+    }
+    anims.push(function (dt, t) {
+      for (let i = 0; i < petals.length; i++) {
+        const q = petals[i];
+        q.m.position.y = 0.35 + ((q.y0 - 0.35 - t * q.sp) % 2.05 + 2.05) % 2.05;
+        q.m.position.x = q.x0 + Math.sin(t * 0.9 + q.ph) * 0.07;
+        q.m.rotation.z = t * 0.8 + q.ph; q.m.rotation.y = Math.sin(t * 1.1 + q.ph) * 0.6;
+      }
+    });
+  } else if (id === 'osa') {
+    const neonC = MAT(0x4fd0e8, { rough: 0.4, emissive: 0x2fb8d8, emissiveIntensity: 0.85 });
+    const neonY = MAT(0xffd24a, { rough: 0.4, emissive: 0xffb82a, emissiveIntensity: 0.85 });
+    for (const sd of [-1, 1]) { ADD(g, boxGeo(0.05, 0.9, 0.04), sd < 0 ? neonY : neonC, sd * 0.84, 1.5, -0.5); ADD(g, boxGeo(0.05, 0.5, 0.04), sd < 0 ? neonC : neonY, sd * 0.84, 2.15, -0.5); }
+    const lant = [];
+    [[-0.64, 0xd9452e], [-0.22, 0xff8a3a], [0.22, 0xd9452e], [0.64, 0xff8a3a]].forEach(function (L2, i) {
+      const grp = new THREE.Group(); grp.position.set(L2[0], 2.55, -0.42); g.add(grp);
+      ADD(grp, cylGeo(0.012, 0.012, 0.22, 5), darkM, 0, -0.11, 0);
+      const body = SH(ADD(grp, sphGeo(0.125, 12, 10), MAT(L2[1], { rough: 0.55, emissive: L2[1], emissiveIntensity: 0.55 }), 0, -0.36, 0)); body.scale.set(1, 1.2, 1);
+      ADD(grp, cylGeo(0.06, 0.06, 0.035, 10), MAT(0xffd24a, { rough: 0.4, metal: 0.5 }), 0, -0.2, 0);
+      ADD(grp, cylGeo(0.06, 0.06, 0.035, 10), MAT(0xffd24a, { rough: 0.4, metal: 0.5 }), 0, -0.52, 0);
+      lant.push({ g: grp, ph: i * 1.1 });
+    });
+    anims.push(function (dt, t) { for (let i = 0; i < lant.length; i++) lant[i].g.rotation.z = Math.sin(t * 1.3 + lant[i].ph) * 0.12; });
+    for (let i = 0; i < 8; i++) ADD(g, sphGeo(0.032, 8, 6), BASIC(i % 2 ? 0xffd24a : 0x4fd0e8, { toneMapped: false }), -0.7 + i * 0.2, 2.5 + Math.sin(i * 0.8) * 0.03, -0.47);
+  } else if (id === 'sel') {
+    // hanging film strip + softbox light + pastel arch
+    const filmTex = canvasTex('booth_film', 256, 32, function (x, w, h) {
+      x.fillStyle = '#26262e'; x.fillRect(0, 0, w, h);
+      x.fillStyle = '#f6f2ea'; for (let i = 0; i < 10; i++) { x.fillRect(4 + i * 26, 4, 12, 7); x.fillRect(4 + i * 26, 21, 12, 7); }
+      x.fillStyle = 'rgba(255,255,255,0.1)'; x.fillRect(0, 15, w, 2);
+    }, 1, 1);
+    const film = ADD(g, boxGeo(1.72, 0.15, 0.02), new THREE.MeshBasicMaterial({ map: filmTex, fog: false, toneMapped: false }), 0, 2.44, -0.5); film.rotation.z = 0.012;
+    ADD(g, boxGeo(0.86, 0.05, 0.1), MAT(0xfff6e2, { rough: 0.4, emissive: 0xfff0d0, emissiveIntensity: 0.85 }), 0, 2.52, -0.3);
+    const arch = ADD(g, new THREE.TorusGeometry(0.36, 0.036, 8, 20, Math.PI), MAT(0xcfc0a0, { rough: 0.8 }), 0.62, 0.56, -0.46);
+    ADD(g, boxGeo(0.86, 0.1, 0.3), MAT(0xcfdccd, { rough: 0.85 }), 0.62, 0.57, -0.44);
+    for (let i = 0; i < 6; i++) ADD(g, sphGeo(0.032, 8, 6), BASIC(0xf6e2b8, { toneMapped: false }), -0.7 + i * 0.28, 2.5, -0.46);
+  } else if (id === 'pus') {
+    const bulbCols = [0xff5a4a, 0xffd24a, 0x4fe0e8, 0x7aff9a, 0xff9ad8];
+    const bulbs = [];
+    for (let i = 0; i < 9; i++) {
+      const b = ADD(g, sphGeo(0.045, 10, 8), BASIC(bulbCols[i % 5], { toneMapped: false }), -0.66 + i * 0.165, 2.46 - Math.sin(i / 8 * Math.PI) * 0.1, -0.47);
+      bulbs.push(b);
+    }
+    for (let i = 0; i < 9; i++) { const gl2 = makeGlow(bulbCols[i % 5], 0.4, 0.42); gl2.position.set(-0.66 + i * 0.165, 2.46 - Math.sin(i / 8 * Math.PI) * 0.1, -0.44); g.add(gl2); }
+    anims.push(function (dt, t) { for (let i = 0; i < bulbs.length; i++) { const s = 1 + Math.sin(t * 2.4 + i * 0.9) * 0.22; bulbs[i].scale.setScalar(s); } });
+    // wave ribbon rings on the sides
+    const waveM = MAT(0x8fe0ee, { rough: 0.5, emissive: 0x3fb0c8, emissiveIntensity: 0.55 });
+    for (const sd of [-1, 1]) for (let i = 0; i < 2; i++) {
+      const wv = ADD(g, new THREE.TorusGeometry(0.3, 0.028, 6, 18, Math.PI * 0.85), waveM, sd * 0.68, 1.36 + i * 0.34, -0.46);
+      wv.rotation.z = i ? 0.35 : -0.25; wv.rotation.y = sd * 0.15;
+    }
+  }
+
+  /* marquee bulbs arch + city marquee sign on top */
+  const nm = S.lang === 'ko' ? (LO(city) + ' 4컷') : (LO(city).toUpperCase() + ' 4-CUT');
+  const sg = textPlane('📸 ' + nm, { bg: th.signBg, fg: '#fffaf0', border: th.signBorder, h: 0.56, maxW: 2.5 });
+  sg.position.set(0, 3.18, 0.5); g.add(sg);
+  for (let i = 0; i < 9; i++) { const a = (i / 8 - 0.5) * 2.4; ADD(g, sphGeo(0.07, 8, 6), BASIC(i % 2 ? th.trim : th.glow, { toneMapped: false }), Math.sin(a) * 1.05, 2.98 + Math.cos(a) * 0.16, 0.55); }
+  /* roll of printed photo strips stuck on the side */
+  ADD(g, boxGeo(0.08, 0.5, 0.34), creamM, 1.08, 1.4, 0.2);
+  const bg = spotBasis(sp); env.colliders.push({ x: sp.x + bg.ox * 0.95, z: sp.z + bg.oz * 0.95, r: 1.15 });
+  env.booth = { x: sp.x + bg.ox * 0.95, z: sp.z + bg.oz * 0.95, ox: bg.ox, oz: bg.oz, theme: id };
+  env.boothTheme = id;
+  return g;
+}
+/* replace the generic booth builder with our city-styled studio */
+buildBoothSpot = function (city, L, sp, env, G) { return buildCityBoothSpot(city, L, sp, env, G); };
+
+/* =====================================================================
+   3) CITY-THEMED 4-CUT STRIP PNG
+   ===================================================================== */
+const BOOTH_STRIP_THEMES = {
+  ny: { emoji: '🗽', titleKo: '뉴욕 · 4컷', titleEn: 'NEW YORK · 4-CUT', footKo: '뉴욕 소호 시크 룩', footEn: 'New York SoHo Chic look',
+    bg: ['#18202e', '#2c3a54', '#3f4c66'], ink: '#fff2d8', sub: '#c9d6ea', accent: '#f2c04a', frame: '#f2c04a', frame2: '#18202e', pillBg: 'rgba(24,32,46,0.84)', pillInk: '#ffe9b0', stickers: ['🗽', '✨', '🚕', '💛'], motif: 'ny' },
+  la: { emoji: '🌴', titleKo: 'LA · 4컷', titleEn: 'LOS ANGELES · 4-CUT', footKo: 'LA 골든아워 리조트 룩', footEn: 'LA Golden-Hour Resort look',
+    bg: ['#ffd9a8', '#ff9f7a', '#c96a86'], ink: '#5a2a2a', sub: '#8a4238', accent: '#fff2c0', frame: '#fff2c0', frame2: '#c96a4a', pillBg: 'rgba(90,42,42,0.8)', pillInk: '#fff2d8', stickers: ['🌴', '🌅', '🕶️', '🍊'], motif: 'la' },
+  chi: { emoji: '🏙️', titleKo: '시카고 · 4컷', titleEn: 'CHICAGO · 4-CUT', footKo: '시카고 트와일라잇 울 룩', footEn: 'Chicago Twilight Wool look',
+    bg: ['#16223e', '#2f3a66', '#5a4a7a'], ink: '#fff2d8', sub: '#c9d2e0', accent: '#c9d2e0', frame: '#c9d2e0', frame2: '#2f3a66', pillBg: 'rgba(22,30,52,0.84)', pillInk: '#dfe8f4', stickers: ['🏙️', '🫘', '✨', '🌙'], motif: 'chi' },
+  tyo: { emoji: '🌸', titleKo: '도쿄 · 4컷', titleEn: 'TOKYO · 4-CUT', footKo: '도쿄 퓨리쿠라 룩', footEn: 'Tokyo Purikura look',
+    bg: ['#ffe8f4', '#ffc6e0', '#c9a8ee'], ink: '#5a1e4a', sub: '#8a3a72', accent: '#ff4fa0', frame: '#ffffff', frame2: '#ff7ab8', pillBg: 'rgba(255,79,160,0.86)', pillInk: '#ffffff', stickers: ['🌸', '💖', '⭐', '✨'], motif: 'tyo' },
+  osa: { emoji: '🐙', titleKo: '오사카 · 4컷', titleEn: 'OSAKA · 4-CUT', footKo: '오사카 레트로 팝 룩', footEn: 'Osaka Retro Pop look',
+    bg: ['#470f18', '#8a1e1e', '#c9452e'], ink: '#ffe36a', sub: '#ffd0b0', accent: '#4fd0e8', frame: '#ffd24a', frame2: '#8a1e1e', pillBg: 'rgba(255,210,74,0.9)', pillInk: '#4a1018', stickers: ['🐙', '🏮', '✨', '💥'], motif: 'osa' },
+  sel: { emoji: '🏯', titleKo: '서울 · 4컷', titleEn: 'SEOUL · 4-CUT', footKo: '서울 성수 K-패션 룩', footEn: 'Seoul Seongsu K-Fashion look',
+    bg: ['#f8f2e6', '#eef2e4', '#dfe8dc'], ink: '#2f3a34', sub: '#62726a', accent: '#8a9a84', frame: '#ffffff', frame2: '#8a9a84', pillBg: 'rgba(47,58,52,0.82)', pillInk: '#f6f2e8', stickers: ['🏯', '🎞️', '✨', '🤍'], motif: 'sel' },
+  pus: { emoji: '🌊', titleKo: '부산 · 4컷', titleEn: 'BUSAN · 4-CUT', footKo: '부산 해운대 마린 룩', footEn: 'Busan Coastal Marine look',
+    bg: ['#0e2440', '#1f5f80', '#4fb0c8'], ink: '#fff6e0', sub: '#c9ecf4', accent: '#ffd24a', frame: '#8fe0ee', frame2: '#1c4f72', pillBg: 'rgba(14,36,64,0.84)', pillInk: '#d8f6ff', stickers: ['🌊', '🐚', '✨', '💙'], motif: 'pus' }
+};
+function boothStripTheme(cityId) { return BOOTH_STRIP_THEMES[cityId] || BOOTH_STRIP_THEMES.sel; }
+
+function boothStripMotif(x, th, W, H, top, fy) {
+  const m = th.motif;
+  if (m === 'ny') {
+    // faint brick corners + neon star bursts
+    x.strokeStyle = 'rgba(255,220,170,0.14)'; x.lineWidth = 2;
+    for (let ry = 0; ry < 100; ry += 16) { x.beginPath(); x.moveTo(0, ry); x.lineTo(W, ry); x.stroke(); }
+    x.save(); x.shadowColor = th.accent; x.shadowBlur = 14; x.fillStyle = th.accent;
+    for (const p of [[34, 38], [W - 34, 38], [34, fy + 44], [W - 150, H - 22]]) { x.beginPath(); for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283 - 1.57, rr = i % 2 ? 4 : 11; x.lineTo(p[0] + Math.cos(a) * rr, p[1] + Math.sin(a) * rr); } x.closePath(); x.fill(); }
+    x.restore();
+  } else if (m === 'la') {
+    x.fillStyle = 'rgba(255,246,220,0.75)'; x.beginPath(); x.arc(W - 44, 42, 20, 0, 6.3); x.fill();
+    // corner palm leaves
+    x.save(); x.fillStyle = 'rgba(90,42,66,0.5)';
+    for (const c of [[16, 10, 1, 1], [W - 16, 10, -1, 1], [16, H - 10, 1, -1], [W - 16, H - 10, -1, -1]]) {
+      for (let i = 0; i < 4; i++) { x.save(); x.translate(c[0], c[1]); x.rotate((i - 1.5) * 0.55 * c[2] + (c[3] < 0 ? Math.PI : 0)); x.beginPath(); x.ellipse(30, 0, 28, 6, 0, 0, 6.3); x.fill(); x.restore(); }
+    }
+    x.restore();
+  } else if (m === 'chi') {
+    for (let i = 0; i < 16; i++) { x.fillStyle = 'rgba(255,242,216,' + (0.25 + (i % 3) * 0.16) + ')'; x.beginPath(); x.arc((i * 61 + 16) % W, 12 + (i * 37) % 82, 1.2 + (i % 2) * 0.8, 0, 6.3); x.fill(); }
+    // skyline silhouette along the bottom footer
+    x.fillStyle = 'rgba(14,20,38,0.7)';
+    for (let i = 0; i < 15; i++) { const bw = 22 + (i * 7) % 16, bh = 10 + (i * 13) % 26; x.fillRect(8 + i * 31, H - bh, bw, bh); }
+    x.fillStyle = 'rgba(255,214,130,0.7)'; for (let i = 0; i < 14; i++) { if (i % 2) x.fillRect(14 + i * 31, H - 8 - (i * 5) % 12, 4, 4); }
+  } else if (m === 'tyo') {
+    for (let i = 0; i < 14; i++) { x.fillStyle = 'rgba(255,255,255,0.55)'; x.beginPath(); const px = (i * 79 + 24) % W, py = i % 2 ? 16 + (i * 23) % 60 : H - 18 - (i * 17) % 70; x.arc(px, py, 2.5 + (i % 3), 0, 6.3); x.fill(); }
+    x.fillStyle = 'rgba(255,140,190,0.6)'; for (let i = 0; i < 10; i++) { x.beginPath(); x.ellipse((i * 97 + 10) % W, i % 2 ? 26 + (i * 19) % 40 : H - 30 - (i * 13) % 40, 7, 3.6, i * 0.8, 0, 6.3); x.fill(); }
+    x.font = '20px serif'; x.textAlign = 'left'; x.textBaseline = 'middle'; x.fillStyle = '#ff9ec8'; x.fillText('🌸', 14, 40); x.fillText('⭐', W - 34, 40); x.fillText('💖', 14, H - 26); x.fillText('🌸', W - 34, H - 26);
+  } else if (m === 'osa') {
+    for (const p of [[26, 34], [W - 26, 34], [26, H - 28], [W - 26, H - 28]]) { x.fillStyle = '#ff7a3a'; x.beginPath(); x.ellipse(p[0], p[1], 11, 14, 0, 0, 6.3); x.fill(); x.fillStyle = '#ffd24a'; x.fillRect(p[0] - 6, p[1] - 16, 12, 3); x.fillRect(p[0] - 6, p[1] + 13, 12, 3); }
+    for (let i = 0; i < 14; i++) { x.fillStyle = i % 2 ? 'rgba(79,208,232,0.5)' : 'rgba(255,210,74,0.5)'; x.beginPath(); x.arc((i * 71 + 20) % W, i % 2 ? 22 + (i * 19) % 60 : H - 20 - (i * 17) % 60, 2 + (i % 2), 0, 6.3); x.fill(); }
+  } else if (m === 'sel') {
+    // film-strip perforations + minimal arch
+    for (const py of [0, H - 18]) { x.fillStyle = 'rgba(38,38,46,0.85)'; x.fillRect(0, py, W, 18); x.fillStyle = '#f6f2ea'; for (let i = 0; i < 15; i++) x.fillRect(8 + i * 31, py + 5, 12, 8); }
+    x.strokeStyle = 'rgba(138,154,132,0.5)'; x.lineWidth = 4; x.beginPath(); x.arc(W / 2, 96, 34, Math.PI, 0); x.stroke();
+    x.fillStyle = 'rgba(217,178,92,0.6)'; for (let i = 0; i < 10; i++) { x.beginPath(); x.arc((i * 83 + 22) % W, i % 2 ? 26 : H - 8 - 14, 2.4, 0, 6.3); x.fill(); }
+  } else if (m === 'pus') {
+    for (let i = 0; i < 14; i++) { x.fillStyle = 'rgba(255,246,220,' + (0.3 + (i % 3) * 0.18) + ')'; x.beginPath(); x.arc((i * 67 + 12) % W, 10 + (i * 29) % 74, 1.4 + (i % 2), 0, 6.3); x.fill(); }
+    x.strokeStyle = 'rgba(220,245,255,0.55)'; x.lineWidth = 3;
+    for (let k = 0; k < 2; k++) { x.beginPath(); for (let px = 0; px <= W; px += 10) { const py = H - 34 - k * 16 + Math.sin(px / 30 + k * 1.7) * 5; if (!px) x.moveTo(px, py); else x.lineTo(px, py); } x.stroke(); }
+    const lc = ['#ff5a4a', '#ffd24a', '#4fe0e8', '#7aff9a', '#ff9ad8'];
+    for (let i = 0; i < 16; i++) { x.fillStyle = lc[i % 5]; x.beginPath(); x.arc(20 + i * 28, 54 + Math.sin(i / 15 * Math.PI) * 12, 3.4, 0, 6.3); x.fill(); }
+  }
+}
+
+function boothCutFrame(i) {
+  const shot = grabSceneCanvas(420, 420, 1.0);
+  const cityId = (GD.fourcut && GD.fourcut.cityId) || (GD.city && GD.city.id) || S.city || 'sel';
+  const th = boothStripTheme(cityId);
+  const f = document.createElement('canvas'); f.width = 420; f.height = 420; const fx = f.getContext('2d');
+  drawFilmPhoto(fx, shot, 0, 0, 420, 420);
+  // city-themed pose sticker (top-left) + tiny city emoji (top-right)
+  fx.textAlign = 'left'; fx.textBaseline = 'alphabetic';
+  fx.font = '42px serif'; fx.fillText(th.stickers[i % th.stickers.length], 14, 54);
+  fx.textAlign = 'right'; fx.font = '26px serif'; fx.fillText(th.emoji, 404, 44);
+  // CUT n pill in the theme color (bottom-right)
+  const label = (S.lang === 'ko' ? '컷 ' : 'CUT ') + (i + 1);
+  fx.font = 'bold 20px "Pretendard",sans-serif'; fx.textAlign = 'center'; fx.textBaseline = 'middle';
+  const tw = fx.measureText(label).width + 24;
+  fx.fillStyle = th.pillBg; _boothRoundRect(fx, 406 - tw, 404 - 16, tw, 32, 16); fx.fill();
+  fx.fillStyle = th.pillInk; fx.fillText(label, 406 - tw / 2, 405);
+  return f;
+}
+captureCutFrame = function (i) { return boothCutFrame(i); };
+
+function composeBoothStrip(frames, caption, cityId) {
+  const th = boothStripTheme(cityId);
+  const W = 460, fw = 400, gap = 14, top = 108, H = top + 4 * fw + 3 * gap + 128;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const x = cv.getContext('2d');
+  const bg = x.createLinearGradient(0, 0, 0, H); th.bg.forEach(function (c, i) { bg.addColorStop(i / (th.bg.length - 1), c); });
+  x.fillStyle = bg; x.fillRect(0, 0, W, H);
+  const fy = top + 4 * fw + 3 * gap + 16;
+  boothStripMotif(x, th, W, H, top, fy);
+  // header
+  x.textAlign = 'center'; x.textBaseline = 'middle';
+  const title = S.lang === 'ko' ? th.titleKo : th.titleEn;
+  let tf = 33; x.font = '800 ' + tf + 'px "Hahmlet","Noto Serif KR",Georgia,serif';
+  while (x.measureText(title).width > W - 70 && tf > 18) { tf -= 1; x.font = '800 ' + tf + 'px "Hahmlet","Noto Serif KR",Georgia,serif'; }
+  x.fillStyle = th.ink; x.fillText(title, W / 2, 42);
+  x.font = '600 16px "Pretendard",sans-serif'; x.fillStyle = th.sub;
+  x.fillText('SUNSET DRIFT · ' + LO(CITY_BY_ID[cityId] || { ko: cityId, en: cityId }) + ' · ' + fmtTodayKR(), W / 2, 78);
+  x.strokeStyle = th.accent; x.lineWidth = 3; x.beginPath(); x.moveTo(W / 2 - 92, 93); x.lineTo(W / 2 - 10, 93); x.stroke();
+  x.beginPath(); x.moveTo(W / 2 + 10, 93); x.lineTo(W / 2 + 92, 93); x.stroke();
+  x.fillStyle = th.accent; x.beginPath(); x.arc(W / 2, 93, 5, 0, 6.3); x.fill();
+  // 4 themed frames
+  for (let i = 0; i < 4; i++) {
+    const y = top + i * (fw + gap);
+    x.fillStyle = th.frame; _boothRoundRect(x, W / 2 - fw / 2 - 7, y - 7, fw + 14, fw + 14, 18); x.fill();
+    x.fillStyle = th.frame2; _boothRoundRect(x, W / 2 - fw / 2 - 2, y - 2, fw + 4, fw + 4, 14); x.fill();
+    if (frames[i]) {
+      x.save(); _boothRoundRect(x, W / 2 - fw / 2, y, fw, fw, 11); x.clip();
+      x.drawImage(frames[i], W / 2 - fw / 2, y, fw, fw); x.restore();
+    }
+    x.fillStyle = th.accent;
+    x.beginPath(); x.arc(W / 2 - fw / 2 - 3, y + 4, 4.5, 0, 6.3); x.fill();
+    x.beginPath(); x.arc(W / 2 + fw / 2 + 3, y + 4, 4.5, 0, 6.3); x.fill();
+    x.beginPath(); x.arc(W / 2 - fw / 2 - 3, y + fw - 4, 4.5, 0, 6.3); x.fill();
+    x.beginPath(); x.arc(W / 2 + fw / 2 + 3, y + fw - 4, 4.5, 0, 6.3); x.fill();
+  }
+  // footer
+  x.fillStyle = th.ink; x.textAlign = 'left'; x.textBaseline = 'middle';
+  x.font = '700 22px "Hahmlet","Noto Serif KR",Georgia,serif';
+  let shortCap = caption || '';
+  while (x.measureText(shortCap).width > W - 200 && shortCap.length > 6) shortCap = shortCap.slice(0, -2);
+  x.fillText(shortCap, 30, fy + 30);
+  x.font = '600 15px "Pretendard",sans-serif'; x.fillStyle = th.sub;
+  x.fillText((S.lang === 'ko' ? th.footKo : th.footEn) + ' · ' + (S.lang === 'ko' ? '4컷' : '4-CUT'), 30, fy + 58);
+  drawCityStamp(x, cityId, W - 70, fy + 44, 50, -0.2, 0.9);
+  return cv.toDataURL('image/jpeg', 0.85);
+}
+composeFourCut = function (frames, caption, cityId) { return composeBoothStrip(frames, caption, cityId); };
+
+/* =====================================================================
+   4) AUTO CITY LOOK ON BOOTH ENTRY + TOGGLE + RESTORE
+   ===================================================================== */
+function applyBoothLookRig(worn) { try { GD.player.rig.applyWorn(worn); } catch (e) { } }
+function updateBoothLookUI() {
+  const bl = GD.boothLook;
+  if (!bl) { if (dom.cutStyleBadge) dom.cutStyleBadge.hidden = true; if (dom.btnCutLook) dom.btnCutLook.hidden = true; return; }
+  const badge = dom.cutStyleBadge, btn = dom.btnCutLook;
+  if (badge) {
+    badge.hidden = false;
+    badge.textContent = bl.on ? ('✨ ' + T('x_booth_styled', { look: boothLookName(bl.city) })) : ('✨ ' + T('x_booth_fit_badge'));
+  }
+  if (btn) {
+    btn.hidden = false;
+    btn.textContent = bl.on ? ('👗 ' + T('x_booth_keep')) : ('✨ ' + T('x_booth_city'));
+    btn.setAttribute('aria-label', bl.on ? T('x_booth_keep') : T('x_booth_city'));
+  }
+}
+function setBoothLookOn(on) {
+  const bl = GD.boothLook; if (!bl || !GD.fourcut) return;
+  bl.on = !!on;
+  if (bl.on) applyBoothLookRig(boothLookWorn(bl.city));
+  else applyBoothLookRig(Object.assign({}, S.worn));
+  updateBoothLookUI();
+  try { AU.sfx('ui'); } catch (e) { }
+}
+function toggleBoothLook() { const bl = GD.boothLook; if (!bl) return; setBoothLookOn(!bl.on); }
+
+const _origStartFourCut = startFourCut;
+startFourCut = function () {
+  const prevMode = GD.mode;
+  _origStartFourCut();
+  if (!GD.fourcut || GD.mode !== 'fourcut') return;
+  const cityId = GD.fourcut.cityId || (GD.city && GD.city.id) || S.city || 'sel';
+  GD.boothLook = { city: cityId, on: true, prevWorn: Object.assign({}, S.worn) };
+  applyBoothLookRig(boothLookWorn(cityId));
+  updateBoothLookUI();
+};
+const _origEndFourCut = endFourCut;
+endFourCut = function () {
+  const bl = GD.boothLook;
+  const had = !!GD.fourcut;
+  _origEndFourCut();
+  if (had) {
+    // restore whatever she was wearing before entering the booth
+    applyBoothLookRig(Object.assign({}, S.worn));
+  }
+  GD.boothLook = null;
+  if (dom.cutStyleBadge) dom.cutStyleBadge.hidden = true;
+  if (dom.btnCutLook) dom.btnCutLook.hidden = true;
+};
+/* clean up the look as well if the mode is reset elsewhere (defensive) */
+const _origCutAgain = cutAgain;
+cutAgain = function () { _origCutAgain(); try { if (GD.boothLook) updateBoothLookUI(); } catch (e) { } };
+
+function boothStateInfo() {
+  const bl = GD.boothLook;
+  const th = GD.env && GD.env.boothTheme ? GD.env.boothTheme : null;
+  return {
+    boothTheme: th,
+    boothLook: bl ? {
+      city: bl.city, on: !!bl.on, name: boothLookName(bl.city),
+      worn: Object.assign({}, boothLookWorn(bl.city)), prevWorn: Object.assign({}, bl.prevWorn),
+      rigWorn: GD.player && GD.player.rig && GD.player.rig.wornNow ? Object.assign({}, GD.player.rig.wornNow) : null
+    } : null,
+    cutStyleBadge: (dom.cutStyleBadge && !dom.cutStyleBadge.hidden) ? dom.cutStyleBadge.textContent : '',
+    cutLookBtn: (dom.btnCutLook && !dom.btnCutLook.hidden) ? dom.btnCutLook.textContent : '',
+    boothLookNames: (function () { const o = {}; Object.keys(BOOTH_LOOKS).forEach(function (k) { o[k] = S.lang === 'ko' ? BOOTH_LOOKS[k].ko : BOOTH_LOOKS[k].en; }); return o; })()
+  };
+}
+
+/* ---------- boot hook: new DOM buttons + state / debug API ---------- */
+(function installBoothHooks() {
+  const prevExtraBoot = extraBoot;
+  extraBoot = function () {
+    prevExtraBoot();
+    dom.cutStyleBadge = $('cutStyleBadge'); dom.btnCutLook = $('btnCutLook');
+    if (dom.btnCutLook) dom.btnCutLook.addEventListener('click', function (e) { e.preventDefault(); try { AU.init(); } catch (er) { } toggleBoothLook(); });
+    if (window.__SUNSET) {
+      const s0 = window.__SUNSET.state;
+      window.__SUNSET.state = function () { const o = s0(); try { Object.assign(o, boothStateInfo()); } catch (e) { } return o; };
+      Object.assign(window.__SUNSET, {
+        toggleBoothLook: toggleBoothLook,
+        setBoothLook: setBoothLookOn,
+        boothLooks: function () { return JSON.parse(JSON.stringify(BOOTH_LOOK_STRIP_INFO())); },
+        composeStrip: function (cid) {
+          const fr = [0, 1, 2, 3].map(function (i) { const c = document.createElement('canvas'); c.width = 420; c.height = 420; const x = c.getContext('2d'); x.fillStyle = '#c9c2b8'; x.fillRect(0, 0, 420, 420); x.fillStyle = '#6a6258'; x.fillRect(40 + i * 20, 120, 220, 200); return c; });
+          return composeFourCut(fr, '📸 4-CUT · TEST · 12.23', cid || (GD.city && GD.city.id) || 'sel');
+        }
+      });
+    }
+  };
+})();
+function BOOTH_LOOK_STRIP_INFO() {
+  const out = {};
+  Object.keys(BOOTH_LOOKS).forEach(function (id) {
+    out[id] = { ko: BOOTH_LOOKS[id].ko, en: BOOTH_LOOKS[id].en, worn: BOOTH_LOOKS[id].worn, strip: { titleKo: BOOTH_STRIP_THEMES[id].titleKo, titleEn: BOOTH_STRIP_THEMES[id].titleEn } };
+  });
+  return out;
+}
 
 /* =====================================================================
    photo_clean.js — hide floating 3D spot labels / rings / text planes
