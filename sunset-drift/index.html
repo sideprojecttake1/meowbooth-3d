@@ -1927,10 +1927,10 @@ const HAIR_STYLES = ['bob', 'long', 'ponytail', 'bun', 'twin', 'short', 'wavy', 
 const HAIR_COLORS = [0x1c1614, 0x4a2f24, 0x6e4526, 0x8a3a24, 0xd9b25c, 0xb08a62, 0xd98aa8, 0x4a6a9a, 0xc9c9d2];
 
 const BASE_ITEMS = {
-  base_top: { id: 'base_top', slot: 'top', kind: 'blouse', c1: 0xf7ecd9, c2: 0xc96a45, icon: '👚', ko: '크림 블라우스', en: 'Cream Blouse', est: 0, base: true },
-  base_bottom: { id: 'base_bottom', slot: 'bottom', kind: 'skirt', c1: 0xc96a45, c2: 0xf7ecd9, icon: '👗', ko: '테라스 스커트', en: 'Terrace Skirt', est: 0, base: true },
-  base_shoes: { id: 'base_shoes', slot: 'shoes', kind: 'loafers', c1: 0x6b3f2a, c2: 0x3a2218, icon: '👞', ko: '브라운 로퍼', en: 'Brown Loafers', est: 0, base: true },
-  base_hat: { id: 'base_hat', slot: 'hat', kind: 'straw', c1: 0xe8c87a, c2: 0xc96a45, icon: '👒', ko: '밀짚 모자', en: 'Straw Hat', est: 0, base: true }
+  base_top: { id: 'base_top', slot: 'top', kind: 'blouse', c1: 0xf7ecd9, c2: 0xc96a45, icon: '👚', ko: '크림 블라우스', en: 'Cream Blouse', est: 0, base: true, wearable: true },
+  base_bottom: { id: 'base_bottom', slot: 'bottom', kind: 'skirt', c1: 0xc96a45, c2: 0xf7ecd9, icon: '👗', ko: '테라스 스커트', en: 'Terrace Skirt', est: 0, base: true, wearable: true },
+  base_shoes: { id: 'base_shoes', slot: 'shoes', kind: 'loafers', c1: 0x6b3f2a, c2: 0x3a2218, icon: '👞', ko: '브라운 로퍼', en: 'Brown Loafers', est: 0, base: true, wearable: true },
+  base_hat: { id: 'base_hat', slot: 'hat', kind: 'straw', c1: 0xe8c87a, c2: 0xc96a45, icon: '👒', ko: '밀짚 모자', en: 'Straw Hat', est: 0, base: true, wearable: true }
 };
 const BASE_WORN = { top: 'base_top', bottom: 'base_bottom', shoes: 'base_shoes', hat: 'base_hat' };
 function slotForKind(kind) {
@@ -2021,7 +2021,77 @@ const WEAR = {
   pus_s5: { slot: 'acc', kind: 'necklace', c1: 0xf3e6dc, c2: 0xf0b6c2 },
   pus_s6: { slot: 'acc', kind: 'hat-cap', c1: 0x23345c, c2: 0xd9b25c },
   pus_t1: { slot: 'acc', kind: 'watch', c1: 0xc9ced6, c2: 0xd9b25c },
-  pus_t2: { slot: 'acc', kind: 'scarf-twilly', c1: 0xf07a8a, c2: 0xd9a03c }
+  pus_t2: { slot: 'acc', kind: 'scarf-twilly', c1: 0xf07a8a, c2: 0xd9a03c },
+  /* ---- EXTRA SHOP RACKS (s7–s15 per city) — every rack find is wearable ---- */
+  /* New York */
+  ny_s7: { slot: 'top', kind: 'tweed', c1: 0xf2e8d8, c2: 0x1c1c22 },
+  ny_s8: { slot: 'top', kind: 'jacket', c1: 0x1c1a1a, c2: 0xc9ced6 },
+  ny_s9: { slot: 'bag', kind: 'bag-shoulder', c1: 0x2b2320, c2: 0xb07a4a },
+  ny_s10: { slot: 'ring', kind: 'ring', c1: 0xc9ced6, c2: 0xf6f2e8 },
+  ny_s11: { slot: 'top', kind: 'jacket', c1: 0x4a6f9a, c2: 0xc99a62 },
+  ny_s12: { slot: 'top', kind: 'bomber', c1: 0x8a8a92, c2: 0xf3e3c2 },
+  ny_s13: { slot: 'earrings', kind: 'earrings', c1: 0xd8dde4, c2: 0xc9ced6 },
+  ny_s14: { slot: 'bottom', kind: 'skirt', c1: 0xb56b7a, c2: 0xf3e3c2 },
+  ny_s15: { slot: 'hat', kind: 'hat-cap', c1: 0x23345c, c2: 0xf2a04a },
+  /* Los Angeles */
+  la_s7: { slot: 'bag', kind: 'bag-shoulder', c1: 0x2b2622, c2: 0xd9b25c },
+  la_s8: { slot: 'bottom', kind: 'jeans', c1: 0x6f96c4, c2: 0xd8c09a },
+  la_s9: { slot: 'glasses', kind: 'glasses-shades', c1: 0x8a4a2a, c2: 0x3a2418 },
+  la_s10: { slot: 'top', kind: 'tee', c1: 0xf3ecd8, c2: 0x2a2a30 },
+  la_s11: { slot: 'top', kind: 'jacket', c1: 0xb07a4a, c2: 0x6b4a2e },
+  la_s12: { slot: 'top', kind: 'vest', c1: 0x7f9fc4, c2: 0xf3e6cf },
+  la_s13: { slot: 'shoes', kind: 'boots', c1: 0x4a2f22, c2: 0xd9a05a },
+  la_s14: { slot: 'top', kind: 'cropped', c1: 0xf2c4a4, c2: 0xf6ecd8 },
+  la_s15: { slot: 'scarf', kind: 'scarf-bandana', c1: 0xb83a34, c2: 0xf3e3c2 },
+  /* Chicago */
+  chi_s7: { slot: 'bag', kind: 'bag-flap', c1: 0x3a2418, c2: 0xd9b25c },
+  chi_s8: { slot: 'top', kind: 'woolcoat', c1: 0x9a6a44, c2: 0xd9b25c },
+  chi_s9: { slot: 'necklace', kind: 'necklace', c1: 0xd9b25c, c2: 0x2f8f8a },
+  chi_s10: { slot: 'top', kind: 'tee', c1: 0xc92a2a, c2: 0x1c1c20 },
+  chi_s11: { slot: 'bag', kind: 'bag-satchel', c1: 0x6b4a2e, c2: 0xd8b48a },
+  chi_s12: { slot: 'top', kind: 'jacket', c1: 0x9c3b35, c2: 0x2f5a44, pattern: 'plaid' },
+  chi_s13: { slot: 'necklace', kind: 'necklace', c1: 0xc9ced6, c2: 0xe8eef4 },
+  chi_s14: { slot: 'hat', kind: 'hat-cap', c1: 0x8a7a5a, c2: 0x3a2a20 },
+  /* Tokyo */
+  tyo_s7: { slot: 'top', kind: 'blazer', c1: 0x1c1c22, c2: 0xf3ead8 },
+  tyo_s8: { slot: 'top', kind: 'pleats', c1: 0x3a3a44, c2: 0x6a6a78 },
+  tyo_s9: { slot: 'watch', kind: 'watch', c1: 0xc9ced6, c2: 0xf6f2e8 },
+  tyo_s10: { slot: 'bag', kind: 'bag-shoulder', c1: 0xc9ced6, c2: 0xf25a9a },
+  tyo_s11: { slot: 'bottom', kind: 'jeans', c1: 0x4a6f9a, c2: 0xd8c09a },
+  tyo_s12: { slot: 'top', kind: 'haori', c1: 0x7a2a34, c2: 0xe8d8b8 },
+  tyo_s13: { slot: 'top', kind: 'tee', c1: 0x1f1f26, c2: 0xf2c04a },
+  tyo_s14: { slot: 'shoes', kind: 'loafers', c1: 0x9a6a44, c2: 0xd94a34 },
+  tyo_s15: { slot: 'bag', kind: 'bag-tote', c1: 0xe8dcc4, c2: 0x2b3a5c },
+  /* Osaka */
+  osa_s7: { slot: 'watch', kind: 'watch', c1: 0xc9ced6, c2: 0x2a2a30 },
+  osa_s8: { slot: 'top', kind: 'jacket', c1: 0xf2c04a, c2: 0x1c1c22 },
+  osa_s9: { slot: 'top', kind: 'sweater', c1: 0x3a4a6a, c2: 0xf3e3c2 },
+  osa_s10: { slot: 'bottom', kind: 'jeans', c1: 0x3f5f8a, c2: 0xd9b25c },
+  osa_s11: { slot: 'top', kind: 'windbreaker', c1: 0x2fd0c8, c2: 0xf25a9a },
+  osa_s12: { slot: 'bottom', kind: 'jeans', c1: 0x4a5a7a, c2: 0xd9b25c },
+  osa_s13: { slot: 'shoes', kind: 'sneakers', c1: 0xf3efe6, c2: 0xd94f4a },
+  osa_s14: { slot: 'earrings', kind: 'earrings', c1: 0xd9b25c, c2: 0xb58a3c },
+  osa_s15: { slot: 'scarf', kind: 'scarf-bandana', c1: 0xf2c04a, c2: 0x1c1c22 },
+  /* Seoul */
+  sel_s7: { slot: 'watch', kind: 'watch', c1: 0xd9b25c, c2: 0x1c1c22 },
+  sel_s8: { slot: 'scarf', kind: 'scarf-silk', c1: 0xe8d9bc, c2: 0xb58a3c },
+  sel_s9: { slot: 'top', kind: 'trench', c1: 0xc9b89a, c2: 0x6b4a2e },
+  sel_s10: { slot: 'top', kind: 'cardigan', c1: 0xe8dcc4, c2: 0x8a6a4c },
+  sel_s11: { slot: 'bottom', kind: 'pleat-skirt', c1: 0x9a8aa8, c2: 0xf3e3c2 },
+  sel_s12: { slot: 'shoes', kind: 'loafers', c1: 0x6b3f2a, c2: 0xd9b25c },
+  sel_s13: { slot: 'ring', kind: 'ring', c1: 0xd9b25c, c2: 0xf6f2e8 },
+  sel_s14: { slot: 'top', kind: 'hanbok', c1: 0xf6efdc, c2: 0xd9607a },
+  sel_s15: { slot: 'hat', kind: 'beret', c1: 0xf3ead8, c2: 0xd9b25c },
+  /* Busan */
+  pus_s7: { slot: 'bag', kind: 'bag-tote', c1: 0xd9b98a, c2: 0x8a5a3c },
+  pus_s8: { slot: 'top', kind: 'jacket', c1: 0x1f3a5c, c2: 0xd9b25c },
+  pus_s9: { slot: 'necklace', kind: 'necklace', c1: 0xf3e6dc, c2: 0xf0b6c2 },
+  pus_s10: { slot: 'top', kind: 'blouse', c1: 0xf6f0e0, c2: 0xc9b89a },
+  pus_s11: { slot: 'hat', kind: 'straw', c1: 0xe8c87a, c2: 0x2f7f9a },
+  pus_s12: { slot: 'bottom', kind: 'shorts', c1: 0xf6f2e8, c2: 0x23345c },
+  pus_s13: { slot: 'top', kind: 'windbreaker', c1: 0xf2a04a, c2: 0x2f8fb0 },
+  pus_s14: { slot: 'hat', kind: 'hairclip', c1: 0xf3e6dc, c2: 0xf0b6c2 },
+  pus_s15: { slot: 'top', kind: 'tee', c1: 0x5fb0d0, c2: 0xf3efe6 }
 };
 
 /* split the old single 'acc' slot into real sub-slots so accessories stack */
@@ -3948,6 +4018,16 @@ function createPlayerRig() {
       const cl = ADD(accHead, boxGeo(0.1, 0.036, 0.03), c1, 0.155, 0.105, 0.075); cl.rotation.z = -0.5; cl.rotation.y = -0.2;
       ADD(accHead, sphGeo(0.024, 8, 6), c2, 0.19, 0.088, 0.09);
       ADD(accHead, sphGeo(0.018, 8, 6), c1, 0.14, 0.128, 0.08);
+    } else if (k === 'crown') {
+      // golden sunset crown — band + five star-tipped points with a jewel
+      const crownMat = MAT(0xf2c04a, { rough: 0.28, metal: 0.82 });
+      ADD(accHead, cylGeo(0.185, 0.175, 0.06, 18, 1, true), crownMat, 0, 0.17, 0);
+      for (let ci = 0; ci < 5; ci++) {
+        const ca = (ci / 5) * TAU + 0.3;
+        const sp2 = ADD(accHead, new THREE.ConeGeometry(0.036, 0.13, 4), crownMat, Math.sin(ca) * 0.17, 0.25, Math.cos(ca) * 0.17);
+        ADD(accHead, sphGeo(0.022, 8, 6), BASIC(0xfff2b8, { toneMapped: false }), Math.sin(ca) * 0.17, 0.318, Math.cos(ca) * 0.17);
+      }
+      ADD(accHead, sphGeo(0.03, 8, 6), MAT(c2, { rough: 0.25, metal: 0.4 }), 0, 0.18, 0.18);
     } else if (k === 'glasses-aviator' || k === 'glasses-clubmaster') {
       const frame = k === 'glasses-aviator' ? c1 : c1;
       [-0.074, 0.074].forEach(function (x) {
@@ -25058,6 +25138,174 @@ function streetFoliageGuard() {
   const prevExtraStep = extraStep;
   extraStep = function (dt) { prevExtraStep(dt); try { streetFoliageGuard(); } catch (e) { } };
 })();
+
+/* =====================================================================
+   extra_declutter.js — 2026-12-23 city declutter & wearable cleanup
+   1) All 7 city plazas trimmed: Hotel Suite & Hair Salon buildings/rings
+      leave the plaza and open from the top Menu drawer instead; per-city
+      overlapping spots are removed (konbini / flea / night).
+   2) Transit destinations trimmed to 2 iconic rides per city (DEST_INFO
+      entries are kept intact so old saves & park links stay valid).
+   3) Today's Drift List wording no longer mentions removed plaza spots.
+   4) Golden Sunset Crown reward registered as a wearable 3D hat.
+   ===================================================================== */
+
+/* ---------- 1) PLAZA SPOT DECLUTTER ---------- */
+const DECLUTTER_OFF_ALL = ['hotel', 'salon'];
+const DECLUTTER_OFF_CITY = {
+  ny: ['konbini', 'flea'],
+  la: ['konbini', 'flea', 'night'],
+  chi: ['konbini', 'flea', 'night'],
+  tyo: ['flea'],
+  osa: ['flea', 'night'],
+  sel: ['konbini', 'flea'],
+  pus: ['flea']
+};
+function declutterSpotOff(cityId, key) {
+  if (DECLUTTER_OFF_ALL.indexOf(key) >= 0) return true;
+  const list = DECLUTTER_OFF_CITY[cityId] || [];
+  return list.indexOf(key) >= 0;
+}
+(function () {
+  const _origCitySpots = citySpots;
+  citySpots = function (city) {
+    return _origCitySpots(city).filter(function (sp) { return !declutterSpotOff(city.id, sp.key); });
+  };
+})();
+
+/* ---------- 2) TRANSIT DESTINATIONS → 2 ICONIC RIDES PER CITY ---------- */
+const DECLUTTER_KEEP_RIDES = {
+  ny: ['ny_r2', 'ny_r4'],          // Central Park · Times Square
+  la: ['la_r1', 'la_r2', 'la_r3'], // Outlet drive (shop) · Santa Monica Pier · Griffith Observatory
+  chi: ['chi_r1', 'chi_r3'],       // Millennium Park (L-Train Loop) · Navy Pier
+  tyo: ['tyo_r1', 'tyo_r3'],       // Shibuya · Tokyo Tower
+  osa: ['osa_r1', 'osa_r2'],       // Dotonbori · Osaka Castle
+  sel: ['sel_r1', 'sel_r3'],       // Namsan Seoul Tower · Bukchon
+  pus: ['pus_r1', 'pus_r2']        // Haeundae Beach Train · Gamcheon
+};
+(function () {
+  Object.keys(DECLUTTER_KEEP_RIDES).forEach(function (cid) {
+    const c = CITY_BY_ID[cid]; if (!c || !c.rides) return;
+    const keep = DECLUTTER_KEEP_RIDES[cid];
+    c.rides = c.rides.filter(function (r) { return keep.indexOf(r.id) >= 0; });
+    c.rides.sort(function (a, b) { return keep.indexOf(a.id) - keep.indexOf(b.id); });
+    // city landmark list follows the kept rides (DEST_INFO entries themselves stay for save compat)
+    if (CITY_DESTS && CITY_DESTS[cid]) {
+      CITY_DESTS[cid] = c.rides.filter(function (r) { return r.dest && DEST_INFO[r.dest]; }).map(function (r) { return r.dest; });
+    }
+  });
+})();
+/* save compatibility: a destination's “ride back” uses the ride id (fallback to plaza if that ride was trimmed) */
+(function () {
+  const _prevRideBackFromDest = rideBackFromDest;
+  rideBackFromDest = function () {
+    const cur = GD.dest; const c = GD.city;
+    const rid = cur && (cur.rideId || (GD.placeReturn && GD.placeReturn.rideId));
+    const idx = rid ? c.rides.findIndex(function (r) { return r.id === rid; }) : (cur && cur.rideIdx != null ? cur.rideIdx : 0);
+    if (idx < 0 || !c.rides[idx]) { closeSheet(true); fadeThen(function () { leaveInterior(true); toast(T('ride_backPlaza'), 2200); }); return; }
+    closeSheet(true); leaveInterior(true); startRide(idx, true);
+  };
+})();
+
+/* ---------- 3) DAILY DRIFT LIST — no removed plaza spot wording ---------- */
+(function () {
+  try {
+    if (typeof DRIFT_TASKS !== 'undefined') {
+      Object.keys(DRIFT_TASKS).forEach(function (cid) {
+        const t = DRIFT_TASKS[cid]; if (!t || !t[2]) return;
+        t[2][0] = '빈티지 가게에서 흥정하기'; t[2][1] = 'Haggle at the vintage shop';
+      });
+      if (DRIFT_TASKS.la && DRIFT_TASKS.la[1]) { DRIFT_TASKS.la[1][0] = '산타모니카·그리피스에서 한 컷'; DRIFT_TASKS.la[1][1] = 'Snap a shot at Santa Monica/Griffith'; }
+      if (DRIFT_TASKS.chi && DRIFT_TASKS.chi[0]) { DRIFT_TASKS.chi[0][0] = '카페에서 노을 즐기기'; DRIFT_TASKS.chi[0][1] = 'Drink at a sunset café'; }
+    }
+  } catch (e) { }
+})();
+
+/* ---------- 4) MENU DRAWER ENTRIES — HOTEL SUITE & HAIR SALON ---------- */
+I18N.ko['menu_town'] = '호텔 & 미용실'; I18N.en['menu_town'] = 'Hotel & Salon';
+I18N.ko['menu_town_note'] = '플라자 건물 대신 메뉴에서 바로 들어가요';
+I18N.en['menu_town_note'] = 'Skip the plaza building — step right in from here';
+I18N.ko['menu_hotel_sub'] = '스위트 · 드레싱룸 · 발코니 · 루프탑';
+I18N.en['menu_hotel_sub'] = 'Suite · dressing room · balcony · rooftop';
+I18N.ko['menu_salon_sub'] = '헤어 스타일 & 컬러 미리보기';
+I18N.en['menu_salon_sub'] = 'Preview hair styles & colours';
+
+function declutterOpenHotel() {
+  closeSheet(true);
+  if (GD.place === 'hotel') return;
+  if (GD.place !== 'city') { try { leaveInterior(true); } catch (e) { } }
+  if (GD.place !== 'city' || GD.mode !== 'explore') return;
+  enterHotel();
+}
+function declutterOpenSalon() {
+  closeSheet(true);
+  if (GD.place === 'salon') { try { openSalonSheet(); } catch (e) { } return; }
+  if (GD.place !== 'city') { try { leaveInterior(true); } catch (e) { } }
+  if (GD.place !== 'city' || GD.mode !== 'explore') return;
+  enterSalon();
+}
+Object.assign(EXTRA_ACTS, {
+  menuHotel: function () { declutterOpenHotel(); },
+  menuSalon: function () { declutterOpenSalon(); }
+});
+(function () {
+  const _prevExtraSheet = extraSheet;
+  extraSheet = function (name) {
+    const o = _prevExtraSheet(name);
+    if (name === 'menu' && o) {
+      const sec = '<div class="sheetSec">🏨 ' + esc(T('menu_town')) + '</div>' +
+        '<div class="itemNote" style="margin:-2px 2px 6px">' + esc(T('menu_town_note')) + '</div>' +
+        '<div class="card"><div class="itemRow"><div class="icoTile">🏨</div><div class="itemMain">' +
+        '<div class="itemName">' + esc(T('tag_hotel')) + '</div><div class="itemNote">' + esc(T('menu_hotel_sub')) + '</div></div>' +
+        '<button class="btn sm" data-act="menuHotel">' + esc(S.lang === 'ko' ? '들어가기' : 'Enter') + '</button></div></div>' +
+        '<div class="card"><div class="itemRow"><div class="icoTile">💇</div><div class="itemMain">' +
+        '<div class="itemName">' + esc(T('tag_salon')) + '</div><div class="itemNote">' + esc(T('menu_salon_sub')) + '</div></div>' +
+        '<button class="btn sm" data-act="menuSalon">' + esc(S.lang === 'ko' ? '들어가기' : 'Enter') + '</button></div></div>';
+      o.html = sec + o.html;
+    }
+    return o;
+  };
+})();
+
+/* ---------- 5) GOLDEN SUNSET CROWN — wearable reward ---------- */
+(function () {
+  const _prevBuildItemIndex = buildItemIndex;
+  buildItemIndex = function () {
+    _prevBuildItemIndex();
+    ITEM_INDEX.gold_crown = { id: 'gold_crown', ko: '골든 선셋 크라운', en: 'Golden Sunset Crown', icon: '👑', city: null, src: 'reward', est: 0, price: 0, retail: 0, slot: 'hat', kind: 'crown', c1: 0xf2c04a, c2: 0xd9607a, wearable: true };
+  };
+})();
+
+/* ---------- debug hooks for the declutter gate (attached after boot creates __SUNSET) ---------- */
+function _declutterDebugHook() {
+  if (!window.__SUNSET || window.__SUNSET.__declutterHooked) return;
+  window.__SUNSET.__declutterHooked = true;
+  const _s0 = window.__SUNSET.state;
+  window.__SUNSET.state = function () {
+    const o = _s0();
+    try {
+      o.rideIds = (GD.city && GD.city.rides || []).map(function (r) { return r.id; });
+      o.cityDests = (CITY_DESTS[GD.city && GD.city.id] || []).slice();
+      o.allRideIds = {};
+      CITIES.forEach(function (c) { o.allRideIds[c.id] = (c.rides || []).map(function (r) { return r.id; }); });
+    } catch (e) { }
+    return o;
+  };
+  Object.assign(window.__SUNSET, {
+    menuHotel: declutterOpenHotel, menuSalon: declutterOpenSalon,
+    declutterOff: function (cid, key) { return declutterSpotOff(cid, key); },
+    itemIndex: function () {
+      const o = {};
+      Object.keys(ITEM_INDEX).forEach(function (k) {
+        const r = ITEM_INDEX[k];
+        o[k] = { id: r.id, ko: r.ko, en: r.en, icon: r.icon, city: r.city || null, src: r.src || null, wearable: !!r.wearable, slot: r.slot || null, kind: r.kind || null };
+      });
+      return o;
+    }
+  });
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', _declutterDebugHook);
+setTimeout(_declutterDebugHook, 0);
 
 })();
 </script>
