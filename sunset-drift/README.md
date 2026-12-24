@@ -2,7 +2,9 @@
 
 A cozy 3D golden-hour travel & exploration game across **7 cities** — New York, Los Angeles, Chicago, Tokyo, Osaka, Seoul and Busan. Playable right in the browser on phone or desktop; one self-contained `index.html` (Three.js inlined, no external assets, works offline).
 
-**Play:** https://sideprojecttake1.github.io/ghibli-city-3d/
+**Play:** https://sideprojecttake1.github.io/meowbooth-3d/sunset-drift/
+
+**Share card / icons:** `og-cover.png` (1200×630 Open Graph + Twitter card) · `favicon.png` (256×256, also inlined as a 64px data URI in the page). Web launch copy & community posts live in `../ghibli-city-3d-src/LAUNCH_KIT.md` and `ITCH_LISTING.md`.
 
 ## What's inside
 
