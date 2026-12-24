@@ -652,6 +652,49 @@ body.vol-open #driftHud { opacity: 0; visibility: hidden; pointer-events: none; 
 .hudBtns button.volActive { border-color: rgba(255, 214, 140, 0.85); background: rgba(70, 44, 56, 0.86); box-shadow: 0 0 0 2px rgba(243, 199, 126, 0.32), 0 4px 14px rgba(20, 10, 20, 0.3); }
 body.mode-breathe #volPop, body.mode-selfie #volPop, body.mode-fourcut #volPop, body.mode-sunset #volPop, body.mode-surf #volPop, body.mode-ferry #volPop, body.mode-ride #volPop, body.mode-fire #volPop, body.mode-dine #volPop, body.mode-park #volPop { display: none !important; }
 
+/* ---------- ✍️ Write in the Sand modal (hd_sand2 · Haeundae & Gwangalli) ---------- */
+#sandWrap { position: fixed; inset: 0; z-index: 120; display: flex; align-items: center; justify-content: center; padding: calc(8px + var(--safeT)) 10px calc(8px + var(--safeB)); background: radial-gradient(circle at 50% 20%, rgba(60, 34, 46, 0.55), rgba(16, 8, 16, 0.82)); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); box-sizing: border-box; }
+#sandWrap[hidden] { display: none !important; }
+#sandCard { position: relative; width: min(96vw, 480px); max-height: calc(100dvh - 16px); display: flex; flex-direction: column; gap: 7px; padding: 10px 12px 12px; border-radius: 24px; background: linear-gradient(180deg, #fff6e6 0%, #fbe7c8 100%); border: 1px solid rgba(214, 150, 84, 0.55); box-shadow: 0 22px 60px rgba(16, 8, 18, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.7); box-sizing: border-box; overflow: hidden; }
+.sandHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.sandTitle { font-family: 'Jua', 'Pretendard', sans-serif; font-size: 16px; font-weight: 800; color: #6b3f2a; letter-spacing: 0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sandTitle small { font-size: 11px; font-weight: 700; color: #a8764a; margin-left: 4px; }
+.sandX { flex: 0 0 30px; width: 30px; height: 30px; min-height: 0; padding: 0; border-radius: 50%; border: 1px solid rgba(150, 96, 54, 0.35); background: rgba(255, 250, 238, 0.9); color: #7a4a30; font-size: 13px; line-height: 1; display: flex; align-items: center; justify-content: center; }
+.sandStage { position: relative; display: flex; justify-content: center; align-items: center; min-height: 0; }
+#sandCanvas { display: block; width: auto; height: auto; max-width: 100%; max-height: min(50dvh, 560px); border-radius: 18px; touch-action: none; box-shadow: 0 10px 26px rgba(60, 30, 16, 0.35), inset 0 0 0 3px rgba(255, 250, 238, 0.55); cursor: crosshair; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.sandTools { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; justify-content: center; }
+.sandBtn { padding: 7px 11px; min-height: 36px; border-radius: 14px; border: 1px solid rgba(180, 120, 70, 0.42); background: rgba(255, 251, 240, 0.92); color: #6b3f2a; font-family: 'Jua', 'Pretendard', sans-serif; font-size: 12.5px; font-weight: 800; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; box-shadow: 0 3px 0 rgba(190, 140, 90, 0.35); }
+.sandBtn:active { transform: translateY(1px); box-shadow: none; }
+.sandBtn.wave { background: linear-gradient(180deg, #d8f2f6, #8fd0e2); color: #1f4e60; border-color: rgba(70, 150, 180, 0.5); }
+.sandBtn.carve { background: linear-gradient(180deg, #ffe6c2, #f2b878); color: #5a2f1e; }
+.sandStampWrap { display: inline-flex; gap: 4px; margin-left: auto; }
+.sandStamp { width: 36px; height: 36px; min-height: 0; padding: 0; border-radius: 12px; border: 1px solid rgba(180, 120, 70, 0.35); background: rgba(255, 251, 240, 0.92); font-size: 17px; line-height: 1; display: inline-flex; align-items: center; justify-content: center; }
+.sandStamp.on { background: linear-gradient(180deg, #ffe6c2, #f2b878); border-color: #d98a4a; box-shadow: 0 0 0 2px rgba(242, 180, 96, 0.5); transform: translateY(-1px); }
+.sandTextRow { display: flex; gap: 6px; }
+#sandTextInput { flex: 1 1 auto; min-width: 0; height: 38px; min-height: 0; padding: 0 12px; border-radius: 14px; border: 1px solid rgba(180, 120, 70, 0.45); background: rgba(255, 252, 244, 0.95); color: #5a3722; font-size: 13.5px; font-weight: 700; box-sizing: border-box; }
+#sandTextInput::placeholder { color: #b08a64; font-weight: 600; }
+.sandHint { text-align: center; font-size: 11px; color: #a06e44; font-weight: 700; line-height: 1.35; }
+.sandFoot { display: flex; gap: 8px; }
+.sandFoot .btn { flex: 1 1 0; min-height: 42px; font-size: 14px; }
+#sandPreview { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 14px; background: rgba(44, 26, 34, 0.88); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border-radius: 24px; box-sizing: border-box; }
+#sandPreview[hidden] { display: none !important; }
+#sandPrevImg { max-width: 100%; max-height: 62dvh; border-radius: 14px; border: 3px solid #f3d9a8; box-shadow: 0 14px 40px rgba(0, 0, 0, 0.5); display: block; }
+#sandPrevCap { color: #ffe9c8; font-size: 12.5px; font-weight: 800; text-align: center; line-height: 1.4; }
+.sandPrevBtns { display: flex; gap: 8px; width: 100%; }
+.sandPrevBtns .btn { flex: 1 1 0; }
+body.mode-breathe #sandWrap { display: none !important; }
+
+/* ---------- 🔒 Love Lock Wish modal (ns_lovelock) ---------- */
+.loveInput { width: 100%; height: 42px; min-height: 0; padding: 0 14px; border-radius: 14px; border: 1.5px solid rgba(200, 120, 150, 0.55); background: rgba(255, 252, 246, 0.97); color: #5a2f3a; font-size: 14px; font-weight: 700; box-sizing: border-box; }
+.loveInput::placeholder { color: #c29aa8; font-weight: 600; }
+.loveColors { display: flex; justify-content: center; gap: 10px; margin: 10px 0 4px; }
+.loveSwatch { width: 34px; height: 34px; min-height: 0; padding: 0; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.85); box-shadow: 0 2px 6px rgba(60, 20, 40, 0.3); }
+.loveSwatch.on { transform: scale(1.14); box-shadow: 0 0 0 3px rgba(242, 192, 74, 0.85), 0 2px 8px rgba(60, 20, 40, 0.35); }
+.loveRow { display: flex; align-items: center; gap: 8px; padding: 8px 12px; margin: 6px 0; border-radius: 14px; background: rgba(255, 250, 240, 0.92); border: 1px solid rgba(214, 170, 140, 0.45); }
+.loveDot { flex: 0 0 14px; width: 14px; height: 14px; border-radius: 50%; box-shadow: inset 0 -2px 3px rgba(0, 0, 0, 0.18); }
+.loveWish { flex: 1 1 auto; font-weight: 800; color: #5a2f3a; font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.loveDate { flex: 0 0 auto; font-size: 10.5px; font-weight: 700; color: #a07888; }
+
 </style>
 </head>
 <body>
@@ -6471,6 +6514,31 @@ function buildRideStage(city, opt, world, opts) {
       // small waterfall
       const wf = ADD(G, boxGeo(3.6, 2.4, 0.3), BASIC(0xd8f0f4, { opacity: 0.8 }), 0, 1.2, 16); wf.material.transparent = true;
       const wfGlow = makeGlow(0xcfeaf4, 4, 0.4); wfGlow.position.set(0, 1.4, 15.4); G.add(wfGlow);
+    } else if (opt.vehicle === 'gotomall_sel') {
+      // Seoul Goto Mall — warm-lit underground arcade corridor (기차 없이 걷는 지하상가 드라이브)
+      SH(ADD(G, boxGeo(9, 0.2, 130), MAT(0xefe6d4, { rough: 0.5 }), 0, -0.1, -10));
+      ADD(G, boxGeo(2.4, 0.05, 130), MAT(0xf8f0e2, { rough: 0.3 }), 0, 0.02, -10);
+      for (const sx of [-1.35, 1.35]) ADD(G, boxGeo(0.16, 0.04, 130), MAT(0xe89aa8, { rough: 0.5 }), sx, 0.03, -10);
+      SH(ADD(G, boxGeo(9.4, 0.2, 130), MAT(0x3a3440, { rough: 0.85 }), 0, 4.4, -10));
+      for (let i = 0; i < 28; i++) { const z = 52 - i * 4.4; ADD(G, boxGeo(6.4, 0.09, 0.5), BASIC(0xfff4dc, { toneMapped: false }), 0, 4.22, z); const gl = makeGlow(0xffe6b8, 7, 0.22); gl.position.set(0, 3.8, z); G.add(gl); }
+      for (const sx of [-4.6, 4.6]) {
+        SH(ADD(G, boxGeo(0.4, 4.6, 130), MAT(0xe9dfcc, { rough: 0.9 }), sx, 2.3, -10));
+        ADD(G, boxGeo(0.5, 0.5, 130), MAT(0x8a6a5a, { rough: 0.8 }), sx * 0.99, 0.25, -10);
+        for (let i = 0; i < 28; i++) {
+          const z = 50 - i * 4.4; const col = [0xf07a8a, 0x6f9ac8, 0xf2c04a, 0x9fd8a8, 0xc98ae8, 0xf2a05a][(i + (sx > 0 ? 2 : 0)) % 6];
+          SH(ADD(G, boxGeo(0.5, 3.3, 3.9), MAT(shade(col, 0.62), { rough: 0.85 }), sx, 1.8, z));
+          ADD(G, boxGeo(0.1, 2.2, 3.0), MAT(0xfff3da, { rough: 0.25, emissive: 0xffc47a, emissiveIntensity: 0.7 }), sx * 0.93, 1.6, z);
+          for (let k = 0; k < 4; k++) ADD(G, boxGeo(0.05, 0.8, 0.34), MAT([0xf07a8a, 0x6f9ac8, 0xf2c04a, 0x9fd8a8][k], { rough: 0.8 }), sx * 0.9, 1.95, z - 1.0 + k * 0.62);
+          ADD(G, boxGeo(0.14, 0.44, 2.6), MAT(0x3a2a30, { rough: 0.7 }), sx * 0.88, 3.05, z);
+          const gl = makeGlow(col, 6, 0.26); gl.position.set(sx * 0.82, 2.6, z); G.add(gl);
+        }
+        for (let i = 0; i < 5; i++) { const l = makeLanternString(6.0, 4, [0xf2c04a, 0xe4607a, 0x8fd8ff]); l.position.set(sx * 0.45, 3.7, 44 - i * 24); G.add(l); }
+      }
+      const gs1 = textPlane(signTxt('고투몰 GOTO MALL', 'GOTO MALL'), { bg: 'rgba(196,70,96,0.95)', fg: '#fff3e0', border: '#f2c04a', h: 0.95, maxW: 7.4 }); gs1.position.set(0, 3.4, 23); G.add(gs1);
+      const gs2 = textPlane(signTxt('고속터미널역 3·7·9호선', 'Express Bus Terminal 3·7·9'), { bg: 'rgba(32,44,72,0.94)', fg: '#ffffff', border: '#6fd080', h: 0.6, maxW: 6 }); gs2.position.set(0, 3.4, 10); G.add(gs2);
+      const gs3 = textPlane(signTxt('10,000원~ 특가', '10,000₩ DEALS'), { bg: 'rgba(255,244,224,0.95)', fg: '#c4466a', h: 0.7, maxW: 4 }); gs3.position.set(0, 3.2, -3); G.add(gs3);
+      const gs4 = textPlane(signTxt('여성의류 · 액세서리 · 수선', 'WOMEN’S WEAR · ACCESSORIES · ALTERATION'), { bg: 'rgba(42,26,34,0.9)', fg: '#fff0d2', h: 0.55, maxW: 6.4 }); gs4.position.set(0, 3.2, -16); G.add(gs4);
+      for (let i = 0; i < 12; i++) { const z = 46 - i * 6.0; for (const sx of [-2.7, 2.7]) { const kk = new THREE.Group(); kk.position.set(sx, 0, z); G.add(kk); ADD(kk, boxGeo(1.2, 0.9, 0.8), MAT(0xf2e6d4, { rough: 0.8 }), 0, 0.45, 0); for (let j = 0; j < 3; j++) ADD(kk, boxGeo(0.36, 0.5, 0.3), MAT([0xf07a8a, 0x6f9ac8, 0xf2c04a][(i + j) % 3], { rough: 0.8 }), -0.38 + j * 0.38, 1.15, 0); } }
     } else {
       // Osaka arcade
       ADD(G, boxGeo(9, 0.2, 130), MAT(0x8a7a6a, { rough: 0.9 }), 0, -0.1, -10);
@@ -16184,7 +16252,7 @@ function extraDestUpgradeProp(G, env, destId, sp) {
   else if (k === 'as_nakamise2' || k === 'db_tako2' || k === 'hd_pocha2' || k === 'hr_ramen2' || k === 'gc_pastel2') { const sg2 = new THREE.Group(); sg2.position.set(sp.x, 0, sp.z - 1.0); G.add(sg2); SH(ADD(sg2, boxGeo(1.8, 0.86, 0.8), wood, 0, 0.43, 0)); ADD(sg2, boxGeo(1.9, 0.07, 0.9), MAT(0xf6ecd8, { rough: 0.8 }), 0, 0.9, 0); for (let i = 0; i < 5; i++) ADD(sg2, boxGeo(0.32, 0.05, 0.9), MAT(i % 2 ? 0xf6ecd8 : 0xc9403a, { rough: 0.85 }), -0.64 + i * 0.32, 1.95, 0.1).rotation.x = 0.22; for (const px of [-0.8, 0.8]) SH(ADD(sg2, cylGeo(0.035, 0.035, 1.95, 6), MAT(0x6a4a2e, { rough: 0.85 }), px, 0.98, -0.28)); const st2 = makeGlow(0xffe0b0, 2.2, 0.32); st2.position.set(0, 1.15, 0.1); sg2.add(st2); env.colliders.push({ x: sp.x, z: sp.z - 1.0, r: 1.05 }); }
   else if (k === 'as_omikuji2' || k === 'gc_postcard2' || k === 'ns_lock2' || k === 'esb_card2') { SH(ADD(G, boxGeo(0.8, 1.3, 0.5), MAT(0xc9403a, { rough: 0.7 }), sp.x, 0.65, sp.z - 0.9)); ADD(G, boxGeo(0.9, 0.16, 0.6), MAT(0x3a2420, { rough: 0.7 }), sp.x, 1.4, sp.z - 0.9); ADD(G, boxGeo(0.6, 0.4, 0.05), MAT(0xfff2cc, { rough: 0.3, emissive: 0xffc070, emissiveIntensity: 0.5 }), sp.x, 0.9, sp.z - 0.63); if (k === 'ns_lock2') for (let i = 0; i < 8; i++) ADD(G, new THREE.TorusGeometry(0.07, 0.02, 5, 10), gold, sp.x - 0.6 + i * 0.18, 1.0 + (i % 2) * 0.2, sp.z - 0.6); }
   else if (k === 'as_rickshaw2' || k === 'gr_planet2' || k === 'ns_cablecar2' || k === 'hd_drone2' || k === 'hr_rainbow2') { const gl = makeGlow(0xffd27a, 5, 0.35); gl.position.set(sp.x, 2.2, sp.z - 1.0); G.add(gl); for (let i = 0; i < 5; i++) ADD(G, sphGeo(0.07, 6, 5), BASIC([0xffe08a, 0xff9a5a, 0x8fd4ff][i % 3], { toneMapped: false }), sp.x - 1.0 + i * 0.5, 1.9 + Math.sin(i) * 0.3, sp.z - 1.0); }
-  else if (k === 'oc_samurai2' || k === 'hd_sand2' || k === 'gc_prince2' || k === 'bc_photo' || k === 'ttt_illum' || k === 'ss_photo' || k === 'db_glico2' || k === 'gr_photo') { const fr = new THREE.Group(); fr.position.set(sp.x, 0, sp.z - 1.1); G.add(fr); for (const sx of [-1.1, 1.1]) SH(ADD(fr, cylGeo(0.06, 0.07, 2.4, 6), gold, sx, 1.2, 0)); ADD(fr, boxGeo(2.5, 0.16, 0.16), gold, 0, 2.44, 0); for (let i = 0; i < 7; i++) ADD(fr, sphGeo(0.08, 8, 6), BASIC(i % 2 ? 0xffe08a : 0xffb0d0, { toneMapped: false }), -0.9 + i * 0.3, 2.28, 0.1); ADD(fr, boxGeo(1.6, 0.8, 0.06), MAT(0xfbf4e4, { rough: 0.7 }), 0, 1.5, 0.05); }
+  else if (k === 'oc_samurai2' || k === 'hd_sand2' || k === 'bc_photo' || k === 'ttt_illum' || k === 'ss_photo' || k === 'db_glico2' || k === 'gr_photo') { const fr = new THREE.Group(); fr.position.set(sp.x, 0, sp.z - 1.1); G.add(fr); for (const sx of [-1.1, 1.1]) SH(ADD(fr, cylGeo(0.06, 0.07, 2.4, 6), gold, sx, 1.2, 0)); ADD(fr, boxGeo(2.5, 0.16, 0.16), gold, 0, 2.44, 0); for (let i = 0; i < 7; i++) ADD(fr, sphGeo(0.08, 8, 6), BASIC(i % 2 ? 0xffe08a : 0xffb0d0, { toneMapped: false }), -0.9 + i * 0.3, 2.28, 0.1); ADD(fr, boxGeo(1.6, 0.8, 0.06), MAT(0xfbf4e4, { rough: 0.7 }), 0, 1.5, 0.05); }
   else if (k === 'ec_wall2') { }
   else { const lp = makeLamp(0xffe0a8); lp.position.set(sp.x + 1.5, 0, sp.z - 1.0); G.add(lp); const bn = makeBench(0x9a7a54); bn.position.set(sp.x - 1.4, 0, sp.z - 1.0); bn.rotation.y = 0.3; G.add(bn); }
 }
@@ -18270,7 +18338,7 @@ function updateBowBridge() {
   updateCamera = function (dt) {
     prevUpdateCamera(dt);
     if (GD.mode === 'selfie' && GD.selfie && ((GD.selfieYaw || 0) !== 0 || (GD.selfiePitch || 0) !== 0)) {
-      const p = GD.player; const py = 1.36;
+      const p = GD.player; const py = 1.36 + ((p.root && p.root.position.y) || 0);
       let dx = camera.position.x - p.x, dy = camera.position.y - py, dz = camera.position.z - p.z;
       const cy = Math.cos(GD.selfieYaw || 0), sy = Math.sin(GD.selfieYaw || 0);
       const nx = dx * cy + dz * sy, nz = -dx * sy + dz * cy;
@@ -20947,7 +21015,7 @@ function gbnBuildGamcheon(env, G, info) {
   for (const q of [[-5.6, -10.6], [5.6, -10.6], [-1.9, -14.2], [1.9, -14.2]]) gbnPlanter(G, env, q[0], TH, q[1], 0.55 + (q[2] || 0));
   // potted camellia trees at the terrace corners
   for (const q of [[-5.7, -9.7], [5.7, -9.7], [-5.7, -15.0 + 0.55], [5.7, -14.75]]) gbnPotCamellia(G, env, q[0], TH, q[1]);
-  const ls = makeLanternString(11.6, 9, [0xff8a8a, 0xffd27a, 0x8fd8ff, 0xffc0e0]); ls.position.set(0, TH + 2.5, -12.2); G.add(ls);
+  const ls = makeLanternString(11.6, 9, [0xff8a8a, 0xffd27a, 0x8fd8ff, 0xffc0e0]); ls.position.set(0, TH + 2.5, -14.55); G.add(ls);
   env.anims.push(function (dt, t) { if (ls.userData && ls.userData.lanterns) ls.userData.lanterns.forEach(function (q, i) { q.rotation.z = Math.sin(t * 1.3 + i) * 0.08; }); });
   const tgl = makeGlow(0xffd08a, 9, 0.3); tgl.position.set(0, TH + 1.8, -11.8); G.add(tgl); env.anims.push(function (dt, t) { tgl.material.opacity = 0.26 + Math.sin(t * 1.5) * 0.05; });
 
@@ -21052,6 +21120,139 @@ function gbnPotCamellia(G, env, x, y, z) {
   for (let b = 0; b < 4; b++) ADD(G, sphGeo(0.52, 10, 8), MAT([0x1e4a30, 0x24553a, 0x173d27, 0x2a5c3e][b], { rough: 0.8 }), x + Math.cos(b * 1.6) * 0.32, y + 1.55 + (b % 2) * 0.2, z + Math.sin(b * 1.6) * 0.32).scale.set(1, 0.82, 1);
   for (let f = 0; f < 9; f++) { const a = f * 0.72; const fx = x + Math.cos(a) * 0.62, fz = z + Math.sin(a) * 0.62, fy = y + 1.42 + (f % 3) * 0.24; ADD(G, sphGeo(0.115, 7, 5), MAT([0xd92b3a, 0xe63a4a, 0xf04a5a][f % 3], { rough: 0.55, emissive: 0x7a1018, emissiveIntensity: 0.25 }), fx, fy, fz).scale.set(1, 0.68, 1); ADD(G, sphGeo(0.045, 5, 4), MAT(0xf2c24a, { rough: 0.5 }), fx, fy + 0.03, fz + 0.06); }
   env.colliders.push({ x: x, z: z, r: 0.5, tree: 1 });
+}
+
+/* =====================================================================
+   A2) GAMCHEON · LITTLE PRINCE & DESERT FOX OVERLOOK (gc_prince2)
+   A pastel overlook bench with a seated Little Prince (blonde windswept
+   hair, teal-green coat, golden scarf) beside a small orange desert fox
+   with a fluffy white-tipped tail — facing the sunset harbor, with the
+   pastel hillside village & rainbow stairs behind them in the selfie.
+   ===================================================================== */
+const GBN_PRINCE = { x: 6.40, z: 10.40, bx: 7.42, bz: 10.05, cx: 7.05, cz: 14.00, cy: 1.45, ly: 1.10, lz: 10.20, yaw: 0.179 };
+const GBN_TOP = { x: 0.50, z: -10.60 };
+const GBN_VILLAGE = { x: -4.90, z: -12.90 };
+function gbnPrinceShades(c, f) { return shadeHex(c, Math.round((f - 1) * 150)); }
+function gbnBuildPrinceSet(env, G) {
+  if (!env || !env.spots) return;
+  const sp = env.spots['gc_prince2']; if (!sp) return;
+  const P = GBN_PRINCE;
+  // Rainbow Stairs Top Selfie ring sits just under the arch so the camera can frame the
+  // full character with the colorful stairs, archway and village beside her
+  const tv = env.spots['gc_village'];
+  if (tv) {
+    tv.x = GBN_VILLAGE.x; tv.z = GBN_VILLAGE.z; tv.centerX = GBN_VILLAGE.x; tv.centerZ = GBN_VILLAGE.z;
+    if (tv.ring) tv.ring.position.set(GBN_VILLAGE.x, 3.24, GBN_VILLAGE.z);
+    if (tv.sprite) tv.sprite.position.set(GBN_VILLAGE.x, 2.55 + 3.2, GBN_VILLAGE.z);
+    if (tv.dst) { tv.dst.x = GBN_VILLAGE.x; tv.dst.z = GBN_VILLAGE.z; }
+  }
+  const tp = env.spots['gc_top2'];
+  if (tp) {
+    tp.x = GBN_TOP.x; tp.z = GBN_TOP.z; tp.centerX = GBN_TOP.x; tp.centerZ = GBN_TOP.z;
+    if (tp.ring) tp.ring.position.set(GBN_TOP.x, 3.24, GBN_TOP.z);
+    if (tp.sprite) tp.sprite.position.set(GBN_TOP.x, 2.55 + 3.2, GBN_TOP.z);
+    if (tp.dst) { tp.dst.x = GBN_TOP.x; tp.dst.z = GBN_TOP.z; }
+  }
+  // relocate the selfie ring to the open plaza overlook (facing the rainbow stairs + hillside)
+  sp.x = P.x; sp.z = P.z;
+  if (sp.ring) sp.ring.position.set(P.x, 0.04, P.z);
+  if (sp.sprite) sp.sprite.position.set(P.x, 2.55, P.z);
+  if (sp.dst) { sp.dst.x = P.x; sp.dst.z = P.z; }
+  const INK = 0x4a3342, INK2 = 0x3a2a3a;
+  const g = new THREE.Group(); g.position.set(P.bx, 0, P.bz); G.add(g);
+  // ---- pastel stone overlook platform + rim ----
+  const plat = SH(ADD(g, cylGeo(1.42, 1.5, 0.1, 28), MAT(0xf6e6cc, { rough: 0.9 }), 0, 0.05, 0)); inkHull(plat, 0.02, INK);
+  ADD(g, new THREE.TorusGeometry(1.43, 0.05, 6, 30), MAT(0xf2b8a8, { rough: 0.75 }), 0, 0.1, 0).rotation.x = Math.PI / 2;
+  // little pastel path tiles from the ring to the bench
+  // ---- railing behind the bench (pastel overlook rail) ----
+  const railM = MAT(0xf6f0e4, { rough: 0.7 }), railTop = MAT(0xf2c4a4, { rough: 0.7 });
+  for (let i = 0; i < 5; i++) { const rx = -0.96 + i * 0.48; const p = SH(ADD(g, boxGeo(0.08, 0.82, 0.08), railM, rx, 0.51, -0.72)); inkBox(p, 0.014, INK); }
+  const rt = SH(ADD(g, boxGeo(2.02, 0.09, 0.11), railTop, 0, 0.96, -0.72)); inkBox(rt, 0.016, INK);
+  const rt2 = SH(ADD(g, boxGeo(2.02, 0.05, 0.07), railM, 0, 0.62, -0.72)); inkBox(rt2, 0.012, INK);
+  for (let i = 0; i < 5; i++) ADD(g, sphGeo(0.055, 8, 6), MAT([0xf2c04a, 0xf28aa8, 0x8fd0e8][i % 3], { rough: 0.5, emissive: [0xf2c04a, 0xf28aa8, 0x8fd0e8][i % 3], emissiveIntensity: 0.3 }), -0.88 + i * 0.44, 1.05, -0.72);
+  // ---- pastel bench (seat height 0.47) ----
+  const benchM = MAT(0xf6ecd8, { rough: 0.82 }), benchT = MAT(0x9fd8c0, { rough: 0.75 });
+  const seat = SH(ADD(g, boxGeo(1.16, 0.09, 0.52), benchM, 0, 0.47, 0.02)); inkBox(seat, 0.018, INK);
+  ADD(g, boxGeo(1.18, 0.05, 0.54), benchT, 0, 0.42, 0.02);
+  for (const lx of [-0.48, 0.48]) for (const lz of [-0.18, 0.2]) { const lg = SH(ADD(g, boxGeo(0.1, 0.42, 0.1), benchT, lx, 0.21, 0.02 + lz)); inkBox(lg, 0.014, INK); }
+  const back = SH(ADD(g, boxGeo(1.16, 0.3, 0.07), benchM, 0, 0.78, -0.25)); inkBox(back, 0.016, INK);
+  for (const lx of [-0.48, 0.48]) { const bp = SH(ADD(g, boxGeo(0.08, 0.42, 0.08), benchT, lx, 0.66, -0.25)); inkBox(bp, 0.012, INK); }
+  ADD(g, boxGeo(1.17, 0.055, 0.075), MAT(0xf2c04a, { rough: 0.5 }), 0, 0.865, -0.25);
+
+  // ---- THE LITTLE PRINCE (seated, facing +z) ----
+  const skin = MAT(0xfae0c8, { rough: 0.78 }), hairM = MAT(0xf5d47c, { rough: 0.72 }), coat = MAT(0x2f8f7a, { rough: 0.78 }), coatD = MAT(0x24705f, { rough: 0.8 }), goldM = MAT(0xf2c24a, { rough: 0.45, emissive: 0xc98a1a, emissiveIntensity: 0.25 }), bootM = MAT(0x6b4a32, { rough: 0.75 });
+  const pr = new THREE.Group(); pr.position.set(-0.2, 0, 0.03); g.add(pr);
+  // coat lower / seat
+  const hips = SH(ADD(pr, cylGeo(0.17, 0.2, 0.2, 14), coat, 0, 0.59, 0)); inkHull(hips, 0.016, INK);
+  // torso
+  const torso = SH(ADD(pr, cylGeo(0.155, 0.185, 0.42, 14), coat, 0, 0.88, 0)); inkHull(torso, 0.018, INK);
+  // coat front placket + gold buttons
+  ADD(pr, boxGeo(0.045, 0.4, 0.02), coatD, 0, 0.87, 0.168);
+  for (let i = 0; i < 3; i++) ADD(pr, sphGeo(0.022, 8, 6), goldM, 0, 0.99 - i * 0.12, 0.185);
+  // golden scarf + flowing tail
+  const sc = ADD(pr, new THREE.TorusGeometry(0.118, 0.05, 8, 18), goldM, 0, 1.11, 0); sc.rotation.x = Math.PI / 2; inkHull(sc, 0.012, INK);
+  const st1 = SH(ADD(pr, boxGeo(0.1, 0.3, 0.04), goldM, 0.15, 0.98, 0.1)); st1.rotation.z = 0.55; st1.rotation.x = 0.25; inkBox(st1, 0.012, INK);
+  const st2 = SH(ADD(pr, boxGeo(0.08, 0.2, 0.035), goldM, 0.28, 0.93, 0.08)); st2.rotation.z = 1.05; inkBox(st2, 0.01, INK);
+  // head + windswept blonde hair
+  const head = new THREE.Group(); head.position.set(0, 1.3, 0.01); pr.add(head);
+  const hd = SH(ADD(head, sphGeo(0.172, 16, 14), skin, 0, 0, 0)); hd.scale.set(1, 1.0, 0.97); inkHull(hd, 0.016, INK);
+  const hairCap = SH(ADD(head, sphGeo(0.184, 16, 12), hairM, 0, 0.038, -0.02)); hairCap.scale.set(1.02, 0.86, 1.0); inkHull(hairCap, 0.014, 0x6b5524);
+  // fluffy windswept tufts (blown toward +x)
+  for (const q of [[-0.1, 0.13, 0.09, -0.5, 0.2], [0.0, 0.16, 0.11, 0.1, 0.4], [0.1, 0.13, 0.1, 0.55, 0.35], [-0.14, 0.07, 0.04, -0.9, 0.15], [0.16, 0.06, 0.02, 0.95, 0.2], [0.02, 0.05, 0.165, 0.15, 0.1]]) {
+    const tf = SH(ADD(head, new THREE.ConeGeometry(0.055, 0.17, 7), hairM, q[0], q[1], q[2])); tf.rotation.z = -q[3]; tf.rotation.x = q[4]; inkHull(tf, 0.012, 0x6b5524);
+  }
+  ADD(head, sphGeo(0.023, 8, 6), BASIC(0x2b1c1c), -0.062, 0.0, 0.156); ADD(head, sphGeo(0.023, 8, 6), BASIC(0x2b1c1c), 0.062, 0.0, 0.156);
+  ADD(head, boxGeo(0.052, 0.014, 0.012), MAT(0xc96a5a, { rough: 0.7 }), 0, -0.062, 0.158);
+  // tiny gold star crown
+  const cr = SH(ADD(head, cylGeo(0.085, 0.098, 0.06, 8), goldM, 0, 0.2, -0.005)); inkHull(cr, 0.012, INK);
+  for (let i = 0; i < 5; i++) { const a = i / 5 * TAU; SH(ADD(head, new THREE.ConeGeometry(0.026, 0.075, 5), goldM, Math.cos(a) * 0.08, 0.255, Math.sin(a) * 0.08 - 0.005)); }
+  // arms resting toward knees
+  for (const s of [-1, 1]) {
+    const arm = SH(ADD(pr, cylGeo(0.05, 0.055, 0.4, 8), coat, s * 0.185, 0.87, 0.11)); arm.rotation.x = 0.55; arm.rotation.z = s * 0.16; inkHull(arm, 0.012, INK);
+    SH(ADD(pr, sphGeo(0.052, 8, 6), skin, s * 0.175, 0.675, 0.265));
+  }
+  // legs bent over the bench front
+  for (const s of [-1, 1]) {
+    const th = SH(ADD(pr, cylGeo(0.07, 0.065, 0.3, 8), coatD, s * 0.095, 0.58, 0.2)); th.rotation.x = Math.PI / 2; inkHull(th, 0.012, INK);
+    const sh = SH(ADD(pr, cylGeo(0.058, 0.062, 0.44, 8), coatD, s * 0.095, 0.36, 0.34)); inkHull(sh, 0.012, INK);
+    const bt = SH(ADD(pr, boxGeo(0.125, 0.11, 0.22), bootM, s * 0.095, 0.1, 0.37)); inkBox(bt, 0.014, INK);
+    ADD(pr, boxGeo(0.13, 0.03, 0.16), goldM, s * 0.095, 0.18, 0.34);
+  }
+
+  // ---- THE DESERT FOX (sitting beside him on the bench, facing +z) ----
+  const fox = new THREE.Group(); fox.position.set(0.3, 0, 0.05); g.add(fox);
+  const orM = MAT(0xe0762a, { rough: 0.8 }), orL = MAT(0xf59a4a, { rough: 0.8 }), whM = MAT(0xfff3e2, { rough: 0.8 }), dkM = MAT(0x3a2a22, { rough: 0.75 });
+  const haunch = SH(ADD(fox, sphGeo(0.15, 14, 10), orM, 0, 0.6, -0.04)); haunch.scale.set(1.05, 0.95, 1.0); inkHull(haunch, 0.014, INK);
+  const belly = SH(ADD(fox, sphGeo(0.11, 12, 10), whM, 0, 0.63, 0.075)); belly.scale.set(0.82, 1.0, 0.72); inkHull(belly, 0.012, INK);
+  for (const s of [-1, 1]) {
+    const leg = SH(ADD(fox, cylGeo(0.032, 0.028, 0.2, 8), orL, s * 0.062, 0.59, 0.115)); inkHull(leg, 0.01, INK);
+    SH(ADD(fox, sphGeo(0.036, 8, 6), dkM, s * 0.062, 0.5, 0.135));
+  }
+  const fh = SH(ADD(fox, sphGeo(0.12, 14, 12), orM, 0, 0.83, 0.05)); fh.scale.set(1.05, 0.95, 1.0); inkHull(fh, 0.013, INK);
+  const snout = SH(ADD(fox, sphGeo(0.06, 10, 8), whM, 0, 0.8, 0.155)); snout.scale.set(0.85, 0.72, 1.2);
+  ADD(fox, sphGeo(0.02, 8, 6), dkM, 0, 0.815, 0.215);
+  for (const s of [-1, 1]) {
+    ADD(fox, sphGeo(0.019, 8, 6), BASIC(0x2b1c1c), s * 0.052, 0.865, 0.147);
+    const ear = SH(ADD(fox, new THREE.ConeGeometry(0.05, 0.17, 7), orM, s * 0.075, 0.99, 0.02)); ear.rotation.z = -s * 0.24; inkHull(ear, 0.011, INK);
+    SH(ADD(fox, new THREE.ConeGeometry(0.028, 0.08, 6), dkM, s * 0.086, 1.045, 0.02)).rotation.z = -s * 0.24;
+  }
+  // big fluffy white-tipped tail curling up
+  const t1 = SH(ADD(fox, sphGeo(0.1, 12, 10), orM, 0.15, 0.64, -0.13)); inkHull(t1, 0.012, INK);
+  const t2 = SH(ADD(fox, sphGeo(0.105, 12, 10), orM, 0.23, 0.72, -0.1)); inkHull(t2, 0.012, INK);
+  const t3 = SH(ADD(fox, sphGeo(0.085, 12, 10), whM, 0.27, 0.83, -0.05)); inkHull(t3, 0.012, INK);
+
+  // ---- little glass-dome rose + sign + glow ----
+  const dome = SH(ADD(g, sphGeo(0.14, 12, 10), MAT(0xcfe8f0, { rough: 0.08, metal: 0.1, opacity: 0.3 }), 0.92, 0.2, 0.24)); dome.material.transparent = true; dome.material.depthWrite = false;
+  ADD(g, cylGeo(0.15, 0.16, 0.06, 12), MAT(0xd9b25c, { rough: 0.5, metal: 0.4 }), 0.92, 0.11, 0.24);
+  ADD(g, cylGeo(0.012, 0.012, 0.16, 6), MAT(0x3f8a4a, { rough: 0.8 }), 0.92, 0.2, 0.24);
+  ADD(g, sphGeo(0.05, 10, 8), MAT(0xe0384a, { rough: 0.6, emissive: 0x8a1420, emissiveIntensity: 0.35 }), 0.92, 0.29, 0.24);
+  const sg = textPlane(signTxt('🌹 어린 왕자 · LE PETIT PRINCE', '🌹 THE LITTLE PRINCE'), { bg: 'rgba(58,40,64,0.92)', fg: '#fff2d8', border: '#f2c04a', h: 0.32, maxW: 1.7 }); sg.position.set(0, 1.24, -0.72); g.add(sg);
+  const gl = makeGlow(0xffd9a0, 3.2, 0.28); gl.position.set(0, 0.9, 0.2); g.add(gl);
+  // tiny twinkling stars around the prince
+  for (let i = 0; i < 5; i++) { const a = i * 1.26 + 0.4, r = 0.7 + (i % 2) * 0.22; ADD(g, sphGeo(0.028, 6, 5), BASIC(0xffe8a8, { toneMapped: false }), Math.cos(a) * r, 1.2 + (i % 3) * 0.18, Math.sin(a) * r * 0.5 - 0.25); }
+  env.anims.push(function (dt, t) { gl.material.opacity = 0.24 + Math.sin(t * 1.6) * 0.05; });
+  env.colliders.push({ x: P.bx, z: P.bz, r: 0.62 });
+  env.gbnPrince = { x: P.bx, z: P.bz };
 }
 
 /* =====================================================================
@@ -21175,7 +21376,7 @@ function safetyAuditEnv(env) {
     try {
       if (destId === 'gamcheon') gbnPostBuild(env);
       safetyRescueSpots(env);
-      if (destId === 'gamcheon') { /* keep elevated rings after rescue */ gbnFixTerraceSpots(env); }
+      if (destId === 'gamcheon') { /* keep elevated rings after rescue */ gbnFixTerraceSpots(env); gbnBuildPrinceSet(env, env.group); }
     } catch (e) { console.warn(e); }
     return env;
   };
@@ -21217,6 +21418,19 @@ function safetyAuditEnv(env) {
     const t = prevSelfieTargets(sf);
     if (!GD.env || sf.where === 'mirror' || sf.where === 'table') return t;
     const p = GD.player; const py = (p.root && p.root.position.y) || 0;
+    if (sf.where === 'dest' && GD.place === 'dest' && GD.dest && GD.dest.id === 'gamcheon') {
+      if (sf.key === 'gc_top2') {
+        // Rainbow Stairs Top Selfie: step the camera back to the terrace rail so the
+        // full character + archway + colorful stairs + village sit cleanly in frame.
+        return { px: p.x, py: py + 1.72, pz: p.z - 3.15, lx: p.x + 0.40, ly: py + 0.72, lz: p.z + 2.65, fov: selfieFov(46) };
+      }
+      if (sf.key === 'gc_prince2') {
+        // Little Prince Bench Selfie: player on the left, Prince & fox on the right,
+        // pastel hillside village + rainbow stairs behind them.
+        const P = GBN_PRINCE;
+        return { px: P.cx, py: P.cy + py, pz: P.cz, lx: (p.x + P.bx) * 0.5, ly: P.ly + py, lz: P.lz, fov: selfieFov(46) };
+      }
+    }
     const base = Object.assign({}, t);
     if (py) { base.py += py; base.ly += py; }
     if (!safetyCamBlocked(base.px, base.pz, 0.34) && !safetySegBlocked(p.x, p.z, base.px, base.pz)) return base;
@@ -21242,8 +21456,8 @@ function safetyAuditEnv(env) {
     GD.selfieTurn = 0;
     const r = prevStartSelfie(opts);
     try {
-      if (opts && opts.key === 'gc_top2' && GD.selfie) {
-        const p = GD.player; p.yaw = Math.PI; p.root.rotation.set(0, p.yaw, 0);
+      if (opts && (opts.key === 'gc_top2' || opts.key === 'gc_prince2') && GD.selfie) {
+        const p = GD.player; p.yaw = opts.key === 'gc_top2' ? Math.PI : GBN_PRINCE.yaw; p.root.rotation.set(0, p.yaw, 0);
         const t0 = selfieCamTargets(GD.selfie);
         GD.camVec.px = t0.px; GD.camVec.py = t0.py; GD.camVec.pz = t0.pz; GD.camVec.lx = t0.lx; GD.camVec.ly = t0.ly; GD.camVec.lz = t0.lz;
         camera.position.set(t0.px, t0.py, t0.pz); camera.lookAt(t0.lx, t0.ly, t0.lz); camera.fov = t0.fov; camera.updateProjectionMatrix();
@@ -25332,6 +25546,1005 @@ function _declutterDebugHook() {
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', _declutterDebugHook);
 setTimeout(_declutterDebugHook, 0);
+
+/* =====================================================================
+   extra_sand.js — ✍️ Write in the Sand (해운대 & 광안리 · hd_sand2)
+   An interactive beach-sand canvas: finger/mouse carved-in-sand strokes
+   (umber shadow + sunlit rim), quick text carving, undo, 🌊 wave wash,
+   cute beach stamps (❤️ 🐚 ⭐ 🐾) and 📸 Snap Photo → postcard saved to
+   the Selfie Album with the hd_sand2 coins/chill reward.
+   ===================================================================== */
+(function () {
+  const SAND_W = 700, SAND_H = 840;
+  let SW = null; // sand state { canvas, bg, ops, cur, stamp, washing, opens }
+  let elWrap = null, elCanvas = null, elText = null, elPreview = null, elPrevImg = null, elPrevCap = null;
+
+  function sandT(ko, en) { return S.lang === 'ko' ? ko : en; }
+
+  /* ---------- deterministic rng for the sand grain ---------- */
+  function sandRng(seed) { let s = seed >>> 0; return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+
+  /* ---------- procedural golden-hour beach sand background ---------- */
+  function buildSandBg() {
+    const cv = document.createElement('canvas'); cv.width = SAND_W; cv.height = SAND_H;
+    const x = cv.getContext('2d'); const W = SAND_W, H = SAND_H; const rnd = sandRng(20261224);
+    // warm sunset sand gradient
+    const g = x.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#ffd9a0'); g.addColorStop(0.14, '#f6c282'); g.addColorStop(0.42, '#edb473'); g.addColorStop(0.74, '#e3a666'); g.addColorStop(1, '#d69a5c');
+    x.fillStyle = g; x.fillRect(0, 0, W, H);
+    // soft sunset light pool (upper-left warm sun glow)
+    const sg = x.createRadialGradient(W * 0.22, H * 0.05, 20, W * 0.22, H * 0.05, W * 0.9);
+    sg.addColorStop(0, 'rgba(255,236,190,0.55)'); sg.addColorStop(0.4, 'rgba(255,214,150,0.16)'); sg.addColorStop(1, 'rgba(255,200,140,0)');
+    x.fillStyle = sg; x.fillRect(0, 0, W, H);
+    // fine sand grain (fine speckles, light + dark)
+    for (let i = 0; i < 26000; i++) {
+      const px = rnd() * W, py = rnd() * H, r = 0.6 + rnd() * 1.5, a = 0.05 + rnd() * 0.16;
+      x.fillStyle = rnd() < 0.5 ? 'rgba(255,240,205,' + a.toFixed(3) + ')' : 'rgba(120,78,40,' + a.toFixed(3) + ')';
+      x.fillRect(px, py, r, r);
+    }
+    // gentle sand ripples (horizontal wavy darker/lighter bands)
+    for (let k = 0; k < 9; k++) {
+      const y0 = H * 0.42 + k * H * 0.062; x.beginPath();
+      for (let px = 0; px <= W; px += 14) { const yy = y0 + Math.sin(px * 0.021 + k * 1.7) * 9 + Math.sin(px * 0.05 + k) * 3; if (px === 0) x.moveTo(px, yy); else x.lineTo(px, yy); }
+      x.strokeStyle = k % 2 ? 'rgba(255,232,190,0.16)' : 'rgba(120,76,36,0.10)'; x.lineWidth = 5 + (k % 3) * 2; x.stroke();
+    }
+    // wet-sand darker band where the tide touched
+    const wet = x.createLinearGradient(0, H * 0.06, 0, H * 0.24);
+    wet.addColorStop(0, 'rgba(150,104,62,0.36)'); wet.addColorStop(1, 'rgba(150,104,62,0)');
+    x.fillStyle = wet; x.fillRect(0, H * 0.06, W, H * 0.2);
+    // sea-foam wave edge at the top
+    const sea = x.createLinearGradient(0, 0, 0, H * 0.10);
+    sea.addColorStop(0, '#2f7f9a'); sea.addColorStop(0.55, '#5fb0c0'); sea.addColorStop(1, '#bfe6e2');
+    x.beginPath(); x.moveTo(0, 0); x.lineTo(W, 0); x.lineTo(W, H * 0.075);
+    for (let px = W; px >= 0; px -= 10) { const yy = H * 0.075 + Math.sin(px * 0.019) * 12 + Math.sin(px * 0.047 + 1.2) * 5; x.lineTo(px, yy); }
+    x.closePath(); x.fillStyle = sea; x.fill();
+    // foam lace on the wave edge
+    x.lineCap = 'round';
+    for (let pass = 0; pass < 3; pass++) {
+      x.beginPath();
+      for (let px = 0; px <= W; px += 8) { const yy = H * 0.075 + 3 + pass * 7 + Math.sin(px * 0.019) * 12 + Math.sin(px * 0.047 + 1.2) * 5 + Math.sin(px * 0.11 + pass) * 3; if (px === 0) x.moveTo(px, yy); else x.lineTo(px, yy); }
+      x.strokeStyle = 'rgba(255,255,250,' + (0.78 - pass * 0.22) + ')'; x.lineWidth = 7 - pass * 1.5; x.stroke();
+    }
+    // little foam bubbles
+    for (let i = 0; i < 70; i++) { const px = rnd() * W, yy = H * 0.085 + rnd() * H * 0.09; x.beginPath(); x.arc(px, yy + Math.sin(px * 0.019) * 12, 1.5 + rnd() * 3.2, 0, TAU); x.fillStyle = 'rgba(255,255,250,' + (0.25 + rnd() * 0.35).toFixed(2) + ')'; x.fill(); }
+    return cv;
+  }
+
+  /* ---------- carved-in-sand drawing primitives ---------- */
+  function carvePath(ctx, pts, w) {
+    if (!pts.length) return;
+    const passes = [
+      { dx: 1.8, dy: 2.2, col: 'rgba(104,64,30,0.55)', lw: w + 2.2 },
+      { dx: -1.6, dy: -1.9, col: 'rgba(255,238,198,0.82)', lw: w + 2.2 },
+      { dx: 0, dy: 0, col: '#b4854f', lw: w }
+    ];
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    for (const p of passes) {
+      ctx.strokeStyle = p.col; ctx.lineWidth = p.lw; ctx.beginPath();
+      for (let i = 0; i < pts.length; i++) { const q = pts[i]; if (i === 0) ctx.moveTo(q.x + p.dx, q.y + p.dy); else ctx.lineTo(q.x + p.dx, q.y + p.dy); }
+      if (pts.length === 1) { ctx.lineTo(pts[0].x + p.dx + 0.01, pts[0].y + p.dy); }
+      ctx.stroke();
+    }
+    // inner groove shadow core so it looks pressed into the wet sand
+    ctx.strokeStyle = 'rgba(122,78,40,0.55)'; ctx.lineWidth = Math.max(1.5, w * 0.4); ctx.beginPath();
+    for (let i = 0; i < pts.length; i++) { const q = pts[i]; if (i === 0) ctx.moveTo(q.x + 0.6, q.y + 0.8); else ctx.lineTo(q.x + 0.6, q.y + 0.8); }
+    if (pts.length === 1) ctx.lineTo(pts[0].x + 0.7, pts[0].y + 0.9);
+    ctx.stroke();
+  }
+  function carveText(ctx, op) {
+    ctx.save();
+    ctx.translate(op.x, op.y); ctx.rotate(op.rot || 0);
+    ctx.font = 'bold ' + op.size + 'px "Georgia","Times New Roman",serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const passes = [[2.2, 2.6, 'rgba(100,60,28,0.6)'], [-2.0, -2.2, 'rgba(255,240,205,0.85)'], [0, 0, '#a9773f']];
+    for (const p of passes) { ctx.fillStyle = p[2]; ctx.fillText(op.text, p[0], p[1]); }
+    ctx.restore();
+  }
+  function drawStamp(ctx, op) {
+    ctx.save(); ctx.translate(op.x, op.y); ctx.rotate(op.rot || 0);
+    ctx.font = op.size + 'px "Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.shadowColor = 'rgba(80,45,20,0.45)'; ctx.shadowBlur = 6; ctx.shadowOffsetX = 2; ctx.shadowOffsetY = 3;
+    ctx.fillText(op.emoji, 0, 0);
+    ctx.restore();
+  }
+  function redrawAll() {
+    if (!SW) return; const ctx = SW.canvas.getContext('2d');
+    ctx.clearRect(0, 0, SAND_W, SAND_H); ctx.drawImage(SW.bg, 0, 0);
+    for (const op of SW.ops) {
+      if (op.type === 'stroke') carvePath(ctx, op.pts, op.w);
+      else if (op.type === 'text') carveText(ctx, op);
+      else if (op.type === 'stamp') drawStamp(ctx, op);
+    }
+  }
+
+  /* ---------- build the modal DOM once ---------- */
+  function ensureModal() {
+    if (elWrap) return;
+    elWrap = document.createElement('div'); elWrap.id = 'sandWrap'; elWrap.hidden = true;
+    elWrap.innerHTML =
+      '<div id="sandCard">' +
+        '<div class="sandHead"><div class="sandTitle" id="sandTitle"></div><button id="sandClose" class="sandX" type="button" aria-label="Close">✕</button></div>' +
+        '<div class="sandStage"><canvas id="sandCanvas" width="' + SAND_W + '" height="' + SAND_H + '" aria-label="sand"></canvas></div>' +
+        '<div class="sandTools">' +
+          '<button type="button" class="sandBtn" data-sand="undo" id="sandUndo">↩️ <span id="sandUndoLbl"></span></button>' +
+          '<button type="button" class="sandBtn wave" data-sand="wash" id="sandWash">🌊 <span id="sandWashLbl"></span></button>' +
+          '<span class="sandStampWrap">' +
+            '<button type="button" class="sandStamp" data-sand="stamp" data-v="❤️">❤️</button>' +
+            '<button type="button" class="sandStamp" data-sand="stamp" data-v="🐚">🐚</button>' +
+            '<button type="button" class="sandStamp" data-sand="stamp" data-v="⭐">⭐</button>' +
+            '<button type="button" class="sandStamp" data-sand="stamp" data-v="🐾">🐾</button>' +
+          '</span>' +
+        '</div>' +
+        '<div class="sandTextRow">' +
+          '<input id="sandTextInput" type="text" maxlength="24" autocomplete="off" />' +
+          '<button type="button" class="sandBtn carve" data-sand="carve" id="sandCarve">✍️ <span id="sandCarveLbl"></span></button>' +
+        '</div>' +
+        '<div class="sandHint" id="sandHint"></div>' +
+        '<div class="sandFoot">' +
+          '<button type="button" class="btn rose" id="btnSandSnap"></button>' +
+          '<button type="button" class="btn ghost" id="btnSandClose2"></button>' +
+        '</div>' +
+        '<div id="sandPreview" hidden>' +
+          '<img id="sandPrevImg" alt="sand postcard">' +
+          '<div id="sandPrevCap"></div>' +
+          '<div class="sandPrevBtns">' +
+            '<button type="button" class="btn teal sm" id="btnSandAgain"></button>' +
+            '<button type="button" class="btn ghost sm" id="btnSandDone"></button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(elWrap);
+    elCanvas = document.getElementById('sandCanvas'); elText = document.getElementById('sandTextInput');
+    elPreview = document.getElementById('sandPreview'); elPrevImg = document.getElementById('sandPrevImg'); elPrevCap = document.getElementById('sandPrevCap');
+    SW = { canvas: elCanvas, bg: buildSandBg(), ops: [], cur: null, stamp: null, washing: false, snaps: 0 };
+    // pointer drawing (mouse + touch via pointer events)
+    elCanvas.addEventListener('pointerdown', function (e) {
+      if (SW.washing) return;
+      e.preventDefault();
+      try { elCanvas.setPointerCapture(e.pointerId); } catch (err) { }
+      const pt = sandPt(e);
+      if (SW.stamp) {
+        const op = { type: 'stamp', emoji: SW.stamp, x: pt.x, y: pt.y, size: 62 + Math.random() * 10, rot: (Math.random() - 0.5) * 0.4 };
+        SW.ops.push(op); drawStamp(elCanvas.getContext('2d'), op); AU.sfx('ui'); return;
+      }
+      SW.cur = { type: 'stroke', pts: [pt], w: 16 };
+      SW.ops.push(SW.cur);
+    });
+    elCanvas.addEventListener('pointermove', function (e) {
+      if (!SW.cur || SW.washing) return;
+      e.preventDefault();
+      const pt = sandPt(e); const last = SW.cur.pts[SW.cur.pts.length - 1];
+      const d = Math.hypot(pt.x - last.x, pt.y - last.y); if (d < 2.4) return;
+      const seg = [last, pt]; SW.cur.pts.push(pt);
+      carvePath(elCanvas.getContext('2d'), seg, SW.cur.w);
+    });
+    const endStroke = function () { SW.cur = null; };
+    elCanvas.addEventListener('pointerup', endStroke); elCanvas.addEventListener('pointercancel', endStroke); elCanvas.addEventListener('pointerleave', endStroke);
+    elCanvas.addEventListener('touchstart', function (e) { if (e.cancelable) e.preventDefault(); }, { passive: false });
+    elCanvas.addEventListener('touchmove', function (e) { if (e.cancelable) e.preventDefault(); }, { passive: false });
+    // buttons
+    document.getElementById('sandClose').addEventListener('click', closeSandModal);
+    document.getElementById('btnSandClose2').addEventListener('click', closeSandModal);
+    document.getElementById('btnSandSnap').addEventListener('click', sandSnapPhoto);
+    document.getElementById('btnSandAgain').addEventListener('click', function () { elPreview.hidden = true; AU.sfx('ui'); });
+    document.getElementById('btnSandDone').addEventListener('click', closeSandModal);
+    elWrap.addEventListener('click', function (e) {
+      const b = e.target.closest ? e.target.closest('[data-sand]') : null; if (!b) return;
+      e.preventDefault(); AU.init(); AU.sfx('ui');
+      const act = b.dataset.sand;
+      if (act === 'undo') sandUndo();
+      else if (act === 'wash') sandWash();
+      else if (act === 'stamp') {
+        const v = b.dataset.v; SW.stamp = SW.stamp === v ? null : v;
+        Array.prototype.forEach.call(elWrap.querySelectorAll('.sandStamp'), function (s) { s.classList.toggle('on', s.dataset.v === SW.stamp); });
+        sandRefreshLabels();
+      } else if (act === 'carve') sandCarveText();
+    });
+    elText.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); AU.init(); sandCarveText(); } });
+    elWrap.addEventListener('pointerdown', function (e) { if (e.target === elWrap) closeSandModal(); });
+  }
+  function sandPt(e) {
+    const r = elCanvas.getBoundingClientRect();
+    return { x: (e.clientX - r.left) / r.width * SAND_W, y: (e.clientY - r.top) / r.height * SAND_H };
+  }
+  function sandRefreshLabels() {
+    if (!elWrap) return;
+    document.getElementById('sandTitle').innerHTML = '✍️ ' + sandT('모래에 글씨 쓰기', 'Write in the Sand') + ' <small>' + sandT('해운대 & 광안리', 'Haeundae & Gwangalli') + '</small>';
+    document.getElementById('sandUndoLbl').textContent = sandT('되돌리기', 'Undo');
+    document.getElementById('sandWashLbl').textContent = sandT('파도로 지우기', 'Wave Wash');
+    document.getElementById('sandCarveLbl').textContent = sandT('글씨 새기기', 'Carve Text');
+    document.getElementById('btnSandSnap').textContent = '📸 ' + sandT('사진 찍기', 'Snap Photo');
+    document.getElementById('btnSandClose2').textContent = sandT('닫기', 'Close');
+    document.getElementById('btnSandAgain').textContent = sandT('다시 그리기', 'Draw Again');
+    document.getElementById('btnSandDone').textContent = sandT('완료', 'Done');
+    elText.placeholder = sandT('모래에 새길 글씨 (예: 2027 평안과 행운)', 'Text to carve in the sand (e.g. 2027)');
+    document.getElementById('sandHint').textContent = SW && SW.stamp
+      ? sandT('모래를 탭해서 도장을 찍어요 · 손가락으로 직접 그려도 돼요', 'Tap the sand to place the stamp · or draw with your finger')
+      : sandT('손가락(마우스)으로 모래에 글씨를 쓰거나 그림을 그려 보세요', 'Draw with your finger or mouse in the sand');
+  }
+  function sandUndo() {
+    if (!SW || !SW.ops.length) return;
+    SW.ops.pop(); redrawAll();
+  }
+  function sandWash() {
+    if (!SW || SW.washing) return;
+    SW.washing = true; SW.cur = null;
+    const ctx = elCanvas.getContext('2d'); const t0 = performance.now(); const DUR = 720;
+    AU.sfx('wave');
+    (function step(now) {
+      const t = Math.min(1, (now - t0) / DUR);
+      ctx.clearRect(0, 0, SAND_W, SAND_H); ctx.drawImage(SW.bg, 0, 0);
+      // translucent sea water sheet sweeping top → bottom with a foam line
+      const y = t * (SAND_H + 120) - 60;
+      const wg = ctx.createLinearGradient(0, y - 260, 0, y);
+      wg.addColorStop(0, 'rgba(84,168,186,0.62)'); wg.addColorStop(0.75, 'rgba(120,196,206,0.5)'); wg.addColorStop(1, 'rgba(235,250,250,0.85)');
+      ctx.fillStyle = wg;
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(SAND_W, 0); ctx.lineTo(SAND_W, y);
+      for (let px = SAND_W; px >= 0; px -= 12) ctx.lineTo(px, y + Math.sin(px * 0.03 + t * 9) * 12 + Math.sin(px * 0.07) * 5);
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,252,0.9)'; ctx.lineWidth = 7; ctx.beginPath();
+      for (let px = 0; px <= SAND_W; px += 12) { const yy = y + Math.sin(px * 0.03 + t * 9) * 12 + Math.sin(px * 0.07) * 5; if (px === 0) ctx.moveTo(px, yy); else ctx.lineTo(px, yy); }
+      ctx.stroke();
+      if (t < 1) requestAnimationFrame(step);
+      else { SW.ops = []; SW.cur = null; SW.washing = false; redrawAll(); }
+    })(t0);
+  }
+  function sandCarveText() {
+    if (!SW) return;
+    const raw = (elText.value || '').trim(); if (!raw) { elText.focus(); return; }
+    const text = raw.slice(0, 24);
+    const size = clamp(Math.round(SAND_W * 1.55 / Math.max(4, text.length)), 40, 92);
+    let hsh = 0; for (let i = 0; i < text.length; i++) hsh = (hsh * 31 + text.charCodeAt(i)) | 0;
+    const op = { type: 'text', text: text, x: SAND_W / 2, y: SAND_H * 0.4, size: size, rot: ((Math.abs(hsh) % 9) - 4) * 0.012 };
+    SW.ops.push(op); carveText(elCanvas.getContext('2d'), op);
+    elText.value = ''; SW.stamp = null;
+    Array.prototype.forEach.call(elWrap.querySelectorAll('.sandStamp'), function (s) { s.classList.remove('on'); });
+  }
+  function sandReset() {
+    if (!SW) return;
+    SW.ops = []; SW.cur = null; SW.stamp = null; SW.washing = false;
+    Array.prototype.forEach.call(elWrap.querySelectorAll('.sandStamp'), function (s) { s.classList.remove('on'); });
+    if (elPreview) elPreview.hidden = true;
+    redrawAll();
+  }
+  function openSandModal() {
+    ensureModal();
+    try { closeSheet(true); } catch (e) { }
+    sandReset(); sandRefreshLabels();
+    elWrap.hidden = false; setBodyMode();
+    AU.sfx('open');
+  }
+  function closeSandModal() {
+    if (!elWrap) return;
+    elWrap.hidden = true; SW.cur = null; SW.stamp = null;
+    try { AU.sfx('close'); } catch (e) { }
+    try { updateInteractBtn(); } catch (e) { }
+  }
+  function sandPostcardDataUrl() {
+    // polished sunset-beach postcard 720 × 1040
+    const PW = 720, PH = 1040; const cv = document.createElement('canvas'); cv.width = PW; cv.height = PH;
+    const x = cv.getContext('2d');
+    // sky
+    const sky = x.createLinearGradient(0, 0, 0, PH); sky.addColorStop(0, '#5a4a8a'); sky.addColorStop(0.3, '#e0708a'); sky.addColorStop(0.55, '#ffb46a'); sky.addColorStop(0.8, '#ffe0a0'); sky.addColorStop(1, '#f2c48a');
+    x.fillStyle = sky; x.fillRect(0, 0, PW, PH);
+    // sun
+    const sun = x.createRadialGradient(PW * 0.5, PH * 0.13, 8, PW * 0.5, PH * 0.13, 130); sun.addColorStop(0, 'rgba(255,248,220,1)'); sun.addColorStop(0.4, 'rgba(255,214,140,0.85)'); sun.addColorStop(1, 'rgba(255,180,110,0)');
+    x.fillStyle = sun; x.beginPath(); x.arc(PW * 0.5, PH * 0.13, 130, 0, Math.PI * 2); x.fill();
+    // photo window (the sand canvas) with white instant-frame border
+    const fx = 40, fy = 96, fw = PW - 80, fh = Math.round(fw * SAND_H / SAND_W);
+    x.save(); x.shadowColor = 'rgba(40,20,30,0.35)'; x.shadowBlur = 24; x.shadowOffsetY = 10; x.fillStyle = '#fff9ee'; roundRect(x, fx - 14, fy - 14, fw + 28, fh + 28, 18); x.fill(); x.restore();
+    x.save(); roundRect(x, fx, fy, fw, fh, 10); x.clip(); x.drawImage(elCanvas, 0, 0, SAND_W, SAND_H, fx, fy, fw, fh); x.restore();
+    // bottom caption strip
+    const by = fy + fh + 34;
+    x.fillStyle = '#fff9ee'; roundRect(x, fx - 14, by - 16, fw + 28, PH - by - 16, 14); x.fill();
+    x.fillStyle = '#6b4632'; x.font = 'bold 30px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillText('✍️ ' + sandT('해운대 & 광안리 · 모래에 글씨 쓰기', 'Haeundae & Gwangalli · Write in the Sand').slice(0, 34), PW / 2, by + 44);
+    x.fillStyle = '#a8764a'; x.font = '20px sans-serif';
+    x.fillText('노을산책 · BUSAN · ' + today(), PW / 2, by + 92);
+    // gold frame accent
+    x.strokeStyle = '#f2c04a'; x.lineWidth = 8; roundRect(x, 8, 8, PW - 16, PH - 16, 20); x.stroke();
+    return cv.toDataURL('image/jpeg', 0.84);
+  }
+  function roundRect(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+  function sandSnapPhoto() {
+    if (!SW) return;
+    let url = '';
+    try { url = sandPostcardDataUrl(); } catch (e) { url = ''; }
+    const cap = '✍️ ' + sandT('해운대 & 광안리 · 모래에 글씨 쓰기', 'Haeundae & Gwangalli · Write in the Sand');
+    try {
+      S.selfies.unshift({ url: url, caption: cap, city: 'pus', ts: Date.now() });
+      if (S.selfies.length > 24) S.selfies.length = 24;
+      const dk = 'haeundae|hd_sand2|' + today(); const first = S.destDay[dk] !== today(); S.destDay[dk] = today();
+      let msg;
+      if (first) { addCoins(8); addChill(6); addEnergy(2); msg = '📸 ' + sandT('모래 사진을 셀피 앨범에 저장했어요! 🪙 +8 · 🌤 +6 · ⚡ +2', 'Sand photo saved to your Selfie Album! 🪙 +8 · 🌤 +6 · ⚡ +2'); }
+      else { addChill(2); msg = '📸 ' + sandT('모래 사진을 셀피 앨범에 저장했어요! 🌤 +2', 'Sand photo saved to your Selfie Album! 🌤 +2'); }
+      SW.snaps++;
+      save(); updateHUD();
+      toast(msg, 2800);
+      if (elPrevImg) elPrevImg.src = url;
+      if (elPrevCap) elPrevCap.textContent = cap + ' · ' + sandT('셀피 앨범에 저장됨', 'saved to Selfie Album');
+      if (elPreview) elPreview.hidden = false;
+      AU.sfx('chime');
+      try { spawnHearts(GD.player.x, 1.5, GD.player.z, 5); } catch (e) { }
+    } catch (e) { console.warn(e); }
+  }
+
+  /* ---------- hooks: startSelfie(hd_sand2) → sand modal; sheet button text ---------- */
+  const prevStartSelfie = startSelfie;
+  startSelfie = function (opts) {
+    if (opts && opts.where === 'dest' && opts.key === 'hd_sand2' && GD.place === 'dest' && GD.dest && GD.dest.id === 'haeundae') { openSandModal(); return; }
+    return prevStartSelfie(opts);
+  };
+  const prevSheetDest = sheetDest;
+  sheetDest = function (key) {
+    const o = prevSheetDest(key);
+    try {
+      if (key === 'hd_sand2' && o && typeof o.html === 'string') {
+        const lbl = '✍️ ' + sandT('모래에 글씨 쓰기', 'Write in the Sand');
+        const note = sandT('손가락으로 모래에 글씨를 쓰고 📸 사진으로 남겨요 · 파도로 지우거나 도장도 찍을 수 있어요', 'Write in the sand with your finger and snap a postcard · wave wash & beach stamps');
+        o.html = o.html.replace(/<div class="card"><div class="itemRow"><div class="icoTile">📸<\/div><div class="itemMain"><div class="itemName">[^<]*<\/div><div class="itemNote">[^<]*<\/div><\/div><button class="btn teal sm" data-act="destSelfie" data-key="hd_sand2">[^<]*<\/button><\/div><\/div>/,
+          '<div class="card hi"><div class="itemRow"><div class="icoTile">✍️</div><div class="itemMain"><div class="itemName">' + esc(sandT('모래에 글씨 쓰기', 'Write in the Sand')) + '</div><div class="itemNote">' + esc(note) + '</div></div><button class="btn teal sm" data-act="sandWrite">' + esc(lbl) + '</button></div></div>');
+      }
+    } catch (e) { }
+    return o;
+  };
+  Object.assign(EXTRA_ACTS, { sandWrite: function () { AU.init(); openSandModal(); } });
+
+  /* ---------- debug hooks ---------- */
+  function _sandDebug() {
+    if (!window.__SUNSET || window.__SUNSET.__sandHooked) return;
+    window.__SUNSET.__sandHooked = true;
+    const _s0 = window.__SUNSET.state;
+    window.__SUNSET.state = function () {
+      const o = _s0();
+      try {
+        const cv = document.getElementById('sandCanvas');
+        o.sand = { open: !!(elWrap && !elWrap.hidden), ops: SW ? SW.ops.length : 0, snaps: SW ? SW.snaps : 0, stamp: SW ? SW.stamp : null,
+          w: cv ? cv.width : 0, h: cv ? cv.height : 0, rect: cv ? (function () { const r = cv.getBoundingClientRect(); return { l: r.left, t: r.top, w: r.width, h: r.height }; })() : null,
+          preview: !!(elPreview && !elPreview.hidden), previewLen: elPrevImg ? (elPrevImg.src || '').length : 0, washing: !!(SW && SW.washing) };
+      } catch (e) { }
+      return o;
+    };
+    Object.assign(window.__SUNSET, {
+      sandOpen: openSandModal, sandClose: closeSandModal, sandSnap: sandSnapPhoto, sandWash: sandWash, sandUndo: sandUndo,
+      sandCarve: function (t) { if (elText) elText.value = t || ''; sandCarveText(); },
+      sandStamp: function (v) { if (!SW) return; SW.stamp = v; if (v) { const pt = { x: SAND_W * 0.72, y: SAND_H * 0.62 }; const op = { type: 'stamp', emoji: v, x: pt.x, y: pt.y, size: 62, rot: 0.1 }; SW.ops.push(op); drawStamp(elCanvas.getContext('2d'), op); } }
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', _sandDebug);
+  setTimeout(_sandDebug, 0);
+})();
+
+/* =====================================================================
+   extra_seoul.js — 2026-12-24 Seoul pass:
+   1) N Seoul Tower rebuild: octagonal brick terrace + 팔각정 pavilion +
+      wooden viewing deck + lantern strings + colourful love-lock railings
+      + heart lock sculpture, slender tapered white shaft → two-tier glass
+      observation pod (gold/pink/cyan sunset windows + lit collar rings) →
+      red-and-white tapered spire with glowing beacon. Scenic View camera
+      pulled back & tilted up to frame the whole tower.
+   2) Dedupe: ONE Namsan Cable Car (the rideable ns_cablecar2) and ONE
+      unified interactive Love Lock Fence (ns_lovelock).
+   3) Love Lock Wish modal: write a wish (≤24 chars) + pick a lock colour
+      (Gold · Rose Pink · Lavender · Sky Blue · Mint) → 3D lock-hanging
+      motion + click SFX + hearts + a real 3D padlock added to the fence,
+      persisted in localStorage; tapping the fence shows her hung wishes.
+   4) Gangnam · Express Bus Terminal Goto Mall (고속터미널 지하상가):
+      new Seoul transit destination with a warm-lit underground arcade 3D
+      scene (tiled floor, light strips, Korean subway/mall signs, glass
+      boutique windows, clothing racks, mannequins, shoppers) and the
+      Goto Mall Boutique — 8 affordable, 100% wearable items (18–55 🪙).
+   ===================================================================== */
+(function () {
+  const K = function (ko, en) { return S.lang === 'ko' ? ko : en; };
+  const getSpotInfo = function (destId, key) { const i = DEST_INFO[destId]; if (!i) return null; return (i.spots || []).find(function (s) { return s.key === key; }) || null; };
+
+  /* =================================================================
+     A) DEDUPE: one cable car (ns_cablecar2) + one love lock (ns_lovelock)
+     ================================================================= */
+  (function () {
+    const info = DEST_INFO.namsan; if (!info) return;
+    info.spots = info.spots.filter(function (s) { return s.key !== 'ns_cable' && s.key !== 'ns_lock2'; });
+    if (typeof DEST_UPGRADES !== 'undefined' && DEST_UPGRADES.namsan) DEST_UPGRADES.namsan = DEST_UPGRADES.namsan.filter(function (u) { return u.key !== 'ns_lock2'; });
+    const tw = info.spots.find(function (s) { return s.key === 'ns_tower'; });
+    if (tw) tw.scenic = { tx: 0, ty: 14.4, tz: -12.6, az: 0, dist: 31, pitch: -0.088 };
+    const ll = info.spots.find(function (s) { return s.key === 'ns_lovelock'; });
+    if (ll) { ll.ko = '사랑의 자물쇠'; ll.en = 'Love Lock Fence'; ll.icon = '🔒'; ll.kind = 'view'; ll.reward = { c: 8, e: 2 }; }
+  })();
+  /* the tower scenic camera is allowed to sit far back across the plaza (no 2D occlusion pull-in) */
+  (function () {
+    const prevSafetyScenicDist = safetyScenicDist;
+    safetyScenicDist = function (sc, dist) {
+      try {
+        if (sc && sc.key === 'ns_tower') {
+          for (let k = 1; k >= 0.42; k -= 0.05) {
+            const d = dist * k, px = sc.target.x + Math.sin(sc.yaw) * Math.cos(sc.pitch) * d, pz = sc.target.z + Math.cos(sc.yaw) * Math.cos(sc.pitch) * d;
+            if (!safetyCamBlocked(px, pz, 0.3)) return d;
+          }
+          return dist * 0.42;
+        }
+      } catch (e) { }
+      return prevSafetyScenicDist(sc, dist);
+    };
+  })();
+
+  /* =================================================================
+     B) N SEOUL TOWER — upgraded landmark + terrace
+     ================================================================= */
+  const NST = { x: 0, z: -12.6 };
+  if (typeof DEST_BUILD !== 'undefined') DEST_BUILD.namsan = nstBuildNamsan;
+  function nstRingBand(g, y, r, mat, tube) { const m = ADD(g, new THREE.TorusGeometry(r, tube || 0.1, 8, 28), mat, 0, y, 0); m.rotation.x = Math.PI / 2; return m; }
+  function nstBuildNamsan(env, G) {
+    destPad(env, G, 0x6a7a5a, 'stone');
+    const TX = NST.x, TZ = NST.z;
+    const brick = MAT(0xb87058, { rough: 0.9 }), brickD = MAT(0x9a5a44, { rough: 0.9 }), stoneM = MAT(0xd9d2c4, { rough: 0.9 }), stoneD = MAT(0xb8a890, { rough: 0.9 });
+    const wood = MAT(0xb98a5a, { rough: 0.85 }), woodD = MAT(0x8a6240, { rough: 0.85 });
+    const gold = MAT(0xd9b25c, { rough: 0.35, metal: 0.65 });
+    const oct = function (r, h, y, mat, x, z) { const m = SH(ADD(G, new THREE.CylinderGeometry(r, r + 0.14, h, 8), mat, x == null ? TX : x, y, z == null ? TZ : z)); m.rotation.y = Math.PI / 8; return m; };
+    // ---- multi-tier base plaza: octagonal brick terrace → stone tiers ----
+    oct(8.7, 0.1, 0.05, brickD);
+    const t1 = oct(8.2, 0.12, 0.11, brick); t1.material = brick;
+    oct(5.5, 0.1, 0.17, stoneD);
+    oct(5.1, 0.1, 0.23, stoneM);
+    oct(3.6, 0.12, 0.3, stoneD);
+    oct(3.25, 0.12, 0.36, stoneM);
+    // brick coping ring around tier 1
+    nstRingBand(G, 0.16, 8.18, brick, 0.07).position.set(TX, 0.16, TZ);
+
+    // ---- tower pedestal (octagonal stone plinth) + front steps ----
+    oct(2.55, 1.15, 0.95, stoneM); oct(2.85, 0.16, 0.42, stoneD); oct(2.3, 0.14, 1.56, stoneD);
+    for (let i = 0; i < 4; i++) SH(ADD(G, boxGeo(2.3 - i * 0.12, 0.16, 0.42), stoneM, 0, 0.24 + (3 - i) * 0.24, -10.25 + i * 0.42)); // steps toward the plaza
+    ADD(G, boxGeo(2.0, 0.9, 0.14), MAT(0xffe2a8, { rough: 0.3, emissive: 0xffb460, emissiveIntensity: 0.6 }), 0, 0.95, -10.0); // glowing entrance
+    env.colliders.push({ x: TX, z: TZ, r: 2.75 });
+
+    // ---- THE TOWER (group at pedestal top y=1.58) ----
+    const tg = new THREE.Group(); tg.position.set(TX, 1.58, TZ); G.add(tg);
+    const white = MAT(0xf3f1ec, { rough: 0.55 }), whiteS = MAT(0xe3e0da, { rough: 0.65 });
+    // slender tapered white shaft (bottom r 2.05 → top r 0.95)
+    SH(ADD(tg, new THREE.CylinderGeometry(0.95, 2.05, 13.6, 24), white, 0, 6.8, 0));
+    // base flare + shaft rib rings
+    SH(ADD(tg, new THREE.CylinderGeometry(2.1, 2.6, 0.5, 24), whiteS, 0, 0.25, 0));
+    for (const yy of [3.4, 7.0, 10.4, 12.9]) nstRingBand(tg, yy, 2.05 - yy * 0.081, whiteS, 0.09);
+    for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; const fin = SH(ADD(tg, boxGeo(0.14, 13.2, 0.1), whiteS, Math.cos(a) * 1.46, 6.8, Math.sin(a) * 1.46)); fin.rotation.y = -a; fin.rotation.z = Math.cos(a) * 0.08; }
+    // ---- two-tier circular glass observation pod ----
+    const podY = 14.95; // local → world 16.53
+    const glassGold = MAT(0x2f4a7a, { rough: 0.25, metal: 0.35, emissive: 0xffb455, emissiveIntensity: 0.55 });
+    const podLo = SH(ADD(tg, new THREE.CylinderGeometry(3.1, 2.75, 2.05, 24), glassGold, 0, podY, 0));
+    const winCols = [0xffd27a, 0xff9ab0, 0x9fe0e8];
+    const glowM = function (c) { return new THREE.MeshBasicMaterial({ color: c, toneMapped: false }); };
+    for (let i = 0; i < 18; i++) {
+      const a = i / 18 * TAU, c = winCols[i % 3]; const wm = MAT(c, { rough: 0.2, emissive: c, emissiveIntensity: 0.85 });
+      const pw = ADD(tg, new THREE.PlaneGeometry(0.82, 1.45), wm, Math.sin(a) * 2.97, podY + 0.05, Math.cos(a) * 2.97); pw.rotation.y = a;
+      const pw2 = ADD(tg, new THREE.PlaneGeometry(0.82, 1.45), wm, Math.sin(a + 0.1745) * 2.94, podY + 0.05, Math.cos(a + 0.1745) * 2.94); pw2.rotation.y = a + 0.1745;
+    }
+    // lit collar ring between the tiers
+    const collar = nstRingBand(tg, podY + 1.08, 3.12, MAT(0xffd27a, { rough: 0.3, emissive: 0xffb448, emissiveIntensity: 0.95 }), 0.17);
+    // upper glass tier
+    const glassPink = MAT(0x3a3a7a, { rough: 0.25, metal: 0.35, emissive: 0xff8fb0, emissiveIntensity: 0.5 });
+    SH(ADD(tg, new THREE.CylinderGeometry(2.25, 2.55, 1.5, 24), glassPink, 0, podY + 1.85, 0));
+    for (let i = 0; i < 14; i++) { const a = i / 14 * TAU, c = winCols[(i + 1) % 3]; const wm = MAT(c, { rough: 0.2, emissive: c, emissiveIntensity: 0.8 }); const p2 = ADD(tg, new THREE.PlaneGeometry(0.68, 0.95), wm, Math.sin(a) * 2.37, podY + 1.88, Math.cos(a) * 2.37); p2.rotation.y = a; }
+    nstRingBand(tg, podY + 2.62, 2.32, MAT(0xffb0c8, { rough: 0.3, emissive: 0xff7aa0, emissiveIntensity: 0.8 }), 0.13);
+    // roof cap
+    SH(ADD(tg, new THREE.CylinderGeometry(0.55, 2.3, 0.8, 24), MAT(0xc9454a, { rough: 0.55 }), 0, podY + 3.02, 0));
+    ADD(tg, cylGeo(0.5, 0.55, 0.12, 16), gold, 0, podY + 3.46, 0);
+    // ---- tall red-and-white tapered lattice spire ----
+    const spBase = podY + 3.52, spH = 10.2, NS = 9;
+    for (let i = 0; i < NS; i++) {
+      const f0 = i / NS, f1 = (i + 1) / NS; const r0 = lerp(0.56, 0.12, f0), r1 = lerp(0.56, 0.12, f1);
+      const col = i % 2 ? 0xf6f2ea : 0xd94a4a;
+      SH(ADD(tg, new THREE.CylinderGeometry(r1, r0, spH / NS, 10), MAT(col, { rough: 0.5, emissive: i % 2 ? 0 : 0x7a1a1a, emissiveIntensity: 0.25 }), 0, spBase + (f0 + 0.5 / NS) * spH, 0));
+    }
+    // lattice fins + rings
+    for (let i = 0; i < 4; i++) { const a = i / 4 * TAU + 0.4; const fin = ADD(tg, boxGeo(0.07, spH * 0.92, 0.07), MAT(0xd94a4a, { rough: 0.5 }), Math.cos(a) * 0.42, spBase + spH * 0.44, Math.sin(a) * 0.42); fin.rotation.z = Math.cos(a) * 0.05; fin.rotation.x = -Math.sin(a) * 0.05; }
+    for (let i = 1; i < 5; i++) { const y = spBase + i * spH / 5; nstRingBand(tg, y, lerp(0.56, 0.12, i / 5) + 0.12, MAT(i % 2 ? 0xf6f2ea : 0xd94a4a, { rough: 0.5 }), 0.05); }
+    // beacon + glows
+    ADD(tg, sphGeo(0.28, 10, 8), BASIC(0xff6a6a, { toneMapped: false }), 0, spBase + spH + 0.25, 0);
+    const beaGl = makeGlow(0xff5a5a, 5.4, 0.6); beaGl.position.set(0, spBase + spH + 0.25, 0); tg.add(beaGl);
+    const podGl = makeGlow(0xffb868, 16, 0.3); podGl.position.set(0, podY + 1.2, 0); tg.add(podGl);
+    const podGl2 = makeGlow(0xff9ab0, 9, 0.26); podGl2.position.set(0, podY + 1.9, 0); tg.add(podGl2);
+    env.anims.push(function (dt, t) { const p = 0.5 + 0.5 * Math.sin(t * 2.2); beaGl.material.opacity = 0.4 + p * 0.35; collar.material.emissiveIntensity = 0.7 + p * 0.4; podGl.material.opacity = 0.24 + p * 0.08; });
+
+    // ---- octagonal pavilion (팔각정) at the left of the terrace ----
+    (function () {
+      const px = -5.9, pz = -10.4;
+      const pg = new THREE.Group(); pg.position.set(px, 0, pz); G.add(pg);
+      const woodM = MAT(0x9a6a44, { rough: 0.85 }), redM = MAT(0x9a3a30, { rough: 0.75 }), tileM = MAT(0x3f4a5a, { rough: 0.8 }), tile2 = MAT(0x54627a, { rough: 0.8 });
+      SH(ADD(pg, new THREE.CylinderGeometry(2.15, 2.3, 0.3, 8), woodM, 0, 0.15, 0)).rotation.y = Math.PI / 8;
+      ADD(pg, new THREE.CylinderGeometry(1.95, 1.95, 0.05, 8), woodD, 0, 0.32, 0).rotation.y = Math.PI / 8;
+      for (let i = 0; i < 8; i++) {
+        const a = i / 8 * TAU + Math.PI / 8; const x = Math.cos(a) * 1.72, z = Math.sin(a) * 1.72;
+        SH(ADD(pg, cylGeo(0.085, 0.1, 2.5, 8), redM, x, 1.57, z));
+        const nx = Math.cos(a + TAU / 8) * 1.72, nz = Math.sin(a + TAU / 8) * 1.72;
+        if (i !== 2 && i !== 3) { // leave the front bay open
+          const len = Math.hypot(nx - x, nz - z), yaw = Math.atan2(nx - x, nz - z);
+          const rl = ADD(pg, boxGeo(0.07, 0.09, len), redM, (x + nx) / 2, 0.92, (z + nz) / 2); rl.rotation.y = yaw;
+          const rl2 = ADD(pg, boxGeo(0.06, 0.07, len), redM, (x + nx) / 2, 0.62, (z + nz) / 2); rl2.rotation.y = yaw;
+          const rr = ADD(pg, boxGeo(0.07, 0.08, len), redM, (x + nx) / 2, 2.55, (z + nz) / 2); rr.rotation.y = yaw;
+        }
+      }
+      ADD(pg, new THREE.CylinderGeometry(1.98, 2.05, 0.16, 8), tile2, 0, 2.78, 0).rotation.y = Math.PI / 8;
+      SH(ADD(pg, new THREE.CylinderGeometry(0.32, 2.95, 1.05, 8), tileM, 0, 3.36, 0)).rotation.y = Math.PI / 8;
+      ADD(pg, new THREE.CylinderGeometry(0.2, 0.6, 0.3, 8), tile2, 0, 4.0, 0).rotation.y = Math.PI / 8;
+      ADD(pg, sphGeo(0.17, 8, 6), gold, 0, 4.26, 0);
+      const pl = makeGlow(0xffd9a0, 3.0, 0.36); pl.position.set(0, 1.9, 0); pg.add(pl);
+      const ps = textPlane(signTxt('팔각정 · PALGAK PAVILION', 'PALGAK PAVILION'), { bg: 'rgba(120,44,32,0.94)', fg: '#ffeccb', border: '#d9b25c', h: 0.34, maxW: 2.3 }); ps.position.set(0, 2.42, 2.02); pg.add(ps);
+      const pb = makeBench(0x8a5a3a); pb.position.set(0, 0.34, -0.6); pb.rotation.y = 0.5; pg.add(pb);
+      env.colliders.push({ x: px, z: pz, r: 2.3 });
+      env.nstPavilion = { x: px, z: pz };
+    })();
+
+    // ---- wooden viewing deck + benches (right of the terrace) ----
+    (function () {
+      const dx = 4.9, dz = -6.4;
+      SH(ADD(G, boxGeo(3.6, 0.14, 3.0), wood, dx, 0.07, dz));
+      for (let i = 0; i < 8; i++) ADD(G, boxGeo(0.04, 0.03, 3.0), woodD, dx - 1.6 + i * 0.46, 0.15, dz);
+      ADD(G, boxGeo(3.7, 0.12, 0.12), woodD, dx, 0.06, dz - 1.56); ADD(G, boxGeo(3.7, 0.12, 0.12), woodD, dx, 0.06, dz + 1.56);
+      const b1 = makeBench(0x8a6240); b1.position.set(dx + 0.5, 0.14, dz - 0.4); b1.rotation.y = Math.PI; G.add(b1); env.colliders.push({ x: dx + 0.5, z: dz - 0.4, r: 0.55 });
+      const b2 = makeBench(0x8a6240); b2.position.set(dx - 0.9, 0.14, dz + 0.6); b2.rotation.y = 1.2; G.add(b2); env.colliders.push({ x: dx - 0.9, z: dz + 0.6, r: 0.55 });
+      for (const lx of [dx - 1.7, dx + 1.7]) { const l = makeLamp(0xffe0a8); l.position.set(lx, 0, dz + 1.5); l.scale.setScalar(0.85); G.add(l); env.colliders.push({ x: lx, z: dz + 1.5, r: 0.22 }); }
+    })();
+
+    // ---- colourful love-lock railings along the terrace front + heart lock sculpture ----
+    (function () {
+      const railM = MAT(0xf6f0e4, { rough: 0.7 }), lockCols = [0xf2c04a, 0xd9607a, 0x3f8fd0, 0x6fd080, 0xf6f0e2, 0xb58ae8];
+      for (const side of [-1, 1]) {
+        const xs = side * 7.1, xe = side * 2.25, n = 8;
+        for (let i = 0; i <= n; i++) { const x = lerp(xs, xe, i / n); const p = SH(ADD(G, boxGeo(0.09, 1.0, 0.09), railM, x, 0.5, -4.05)); env.colliders.push({ x: x, z: -4.05, r: 0.26 }); }
+        ADD(G, boxGeo(Math.abs(xe - xs), 0.08, 0.1), MAT(0xf2c4a4, { rough: 0.7 }), (xs + xe) / 2, 0.98, -4.05);
+        ADD(G, boxGeo(Math.abs(xe - xs), 0.05, 0.07), railM, (xs + xe) / 2, 0.56, -4.05);
+        for (let i = 0; i < 14; i++) { const x = lerp(xs, xe, (i + 0.5) / 14) + (side * (i % 3) * 0.06); ADD(G, boxGeo(0.13, 0.16, 0.06), MAT(lockCols[i % lockCols.length], { rough: 0.45, metal: 0.25 }), x, 0.72 + (i % 2) * 0.2, -4.0); }
+      }
+      // heart lock sculpture beside the stairs
+      const hg = new THREE.Group(); hg.position.set(2.9, 0, -4.6); G.add(hg);
+      SH(ADD(hg, cylGeo(0.62, 0.72, 0.3, 14), stoneM, 0, 0.15, 0));
+      ADD(hg, cylGeo(0.5, 0.56, 0.1, 14), MAT(0xf2c4a4, { rough: 0.6 }), 0, 0.34, 0);
+      const hm = MAT(0xf0628a, { rough: 0.35, emissive: 0xc9305a, emissiveIntensity: 0.35 });
+      const h1 = SH(ADD(hg, sphGeo(0.34, 14, 12), hm, -0.26, 1.12, 0)); h1.scale.set(1, 1, 0.72);
+      const h2 = SH(ADD(hg, sphGeo(0.34, 14, 12), hm, 0.26, 1.12, 0)); h2.scale.set(1, 1, 0.72);
+      const h3 = SH(ADD(hg, new THREE.ConeGeometry(0.48, 0.72, 14), hm, 0, 0.82, 0)); h3.rotation.x = Math.PI;
+      ADD(hg, new THREE.TorusGeometry(0.2, 0.05, 8, 16, Math.PI), gold, 0, 1.62, 0);
+      ADD(hg, sphGeo(0.1, 8, 6), gold, 0, 1.5, 0.16);
+      const hgl = makeGlow(0xff9ab0, 3.6, 0.32); hgl.position.set(0, 1.05, 0.2); hg.add(hgl);
+      env.colliders.push({ x: 2.9, z: -4.6, r: 0.62 });
+      const hs = textPlane(signTxt('💗 사랑의 자물쇠', '💗 LOVE LOCKS'), { bg: 'rgba(120,40,66,0.92)', fg: '#fff0e4', border: '#f2c04a', h: 0.3, maxW: 1.9 }); hs.position.set(0, 1.95, 0.1); hg.add(hs);
+    })();
+
+    // ---- string lights across the terrace front ----
+    const ls = makeLanternString(11.4, 9, [0xff8a8a, 0xffd27a, 0x8fd8ff, 0xffc0e0]); ls.position.set(0, 3.9, -4.4); G.add(ls);
+    env.anims.push(function (dt, t) { if (ls.userData && ls.userData.lanterns) ls.userData.lanterns.forEach(function (q, i) { q.rotation.z = Math.sin(t * 1.25 + i) * 0.08; }); });
+    const ls2 = makeLanternString(5.2, 5, [0xffd27a, 0xff8a8a, 0xfff0c8]); ls2.position.set(-5.9, 4.7, -10.4); ls2.rotation.y = Math.PI / 4; G.add(ls2);
+
+    // ---- pines, autumn maples, lamps ----
+    [[-11.2, 3.2], [-12, -6.4], [11.4, 3.6], [12, -6.2], [-6.4, 9.4], [6.2, 9.6], [-14, -13], [14, -13], [-4.8, -16.8], [4.8, -16.8]].forEach(function (p, i) { const tr = makeTree(i % 3 === 0 ? 'maple' : 'pine', 1.05); tr.position.set(p[0], 0, p[1]); G.add(tr); env.colliders.push({ x: p[0], z: p[1], r: 0.5 }); });
+    [[-8.2, 1.8], [8.2, 1.8], [-6.4, -3.0], [6.6, -3.0], [0, -15.8]].forEach(function (p) { const l = makeLamp(0xffe2a8); l.position.set(p[0], 0, p[1]); G.add(l); env.colliders.push({ x: p[0], z: p[1], r: 0.25 }); });
+    for (let k = 0; k < 22; k++) { const a = k * 1.9, r = 6.2 + (k % 5) * 1.8; ADD(G, sphGeo(0.08, 6, 4), MAT([0xf6c94a, 0xf28a9a, 0xfff3e0][k % 3], { rough: 0.6 }), Math.cos(a) * r, 0.14, Math.sin(a) * r - 3); }
+
+    // ---- THE LOVE LOCK FENCE (interactive, with her hung padlocks) ----
+    buildNamsanFence(env, G);
+  }
+
+  /* ---------- unified love lock fence (spot ns_lovelock at -4.4,-2.6) ---------- */
+  const LOVE_FENCE = { x: -4.81, z: -3.35, rot: 0.5, len: 4.8 }; // normal (toward player) = (sin .5, cos .5)
+  function ffn(s) { return { x: Math.sin(LOVE_FENCE.rot), z: Math.cos(LOVE_FENCE.rot), tx: Math.cos(LOVE_FENCE.rot), tz: -Math.sin(LOVE_FENCE.rot), s: s }; }
+  function buildNamsanFence(env, G) {
+    const F = LOVE_FENCE; const n = ffn(0);
+    const g = new THREE.Group(); g.position.set(F.x, 0, F.z); g.rotation.y = F.rot; G.add(g);
+    const ironM = MAT(0x3a3438, { rough: 0.6, metal: 0.2 }), topM = MAT(0x6a5a52, { rough: 0.55, metal: 0.2 });
+    const L = F.len;
+    for (let i = 0; i <= 8; i++) { const x = -L / 2 + i * (L / 8); SH(ADD(g, boxGeo(0.07, 1.12, 0.07), ironM, x, 0.56, 0)); }
+    ADD(g, boxGeo(L + 0.1, 0.08, 0.09), topM, 0, 1.1, 0);
+    ADD(g, boxGeo(L + 0.04, 0.055, 0.06), ironM, 0, 0.78, 0);
+    ADD(g, boxGeo(L + 0.04, 0.055, 0.06), ironM, 0, 0.44, 0);
+    // decorative colourful padlocks already covering the fence
+    const lockCols = [0xf2c04a, 0xd9607a, 0x3f8fd0, 0x6fd080, 0xf6f0e2, 0xb58ae8, 0xff9a5a];
+    let li = 0;
+    for (let row = 0; row < 2; row++) for (let i = 0; i < 17; i++) {
+      if (row === 1 && i % 2) continue;
+      const x = -L / 2 + 0.28 + i * (L - 0.56) / 16 + ((i * 7) % 5 - 2) * 0.02;
+      ADD(g, boxGeo(0.12, 0.15, 0.05), MAT(lockCols[(li++) % lockCols.length], { rough: 0.45, metal: 0.25 }), x, 0.62 + row * 0.24 + (i % 2) * 0.05, 0.055);
+    }
+    const hrt = textPlane(signTxt('💗 사랑의 자물쇠 · LOVE LOCKS', '💗 LOVE LOCK FENCE'), { bg: 'rgba(120,44,72,0.92)', fg: '#fff0e4', border: '#f2c04a', h: 0.3, maxW: 2.2 });
+    hrt.position.set(0, 1.32, 0.02); g.add(hrt);
+    // hanging heart ornaments
+    for (const hx of [-1.9, 1.9]) ADD(g, sphGeo(0.09, 8, 6), MAT(0xf0628a, { rough: 0.4, emissive: 0xc9305a, emissiveIntensity: 0.3 }), hx, 1.2, 0.06);
+    // colliders in world space along the fence (leave the spot 1.1m in front free)
+    for (let i = -2; i <= 2; i++) { const s = i * 0.95; env.colliders.push({ x: F.x + s * n.tx, z: F.z + s * n.tz, r: 0.26 }); }
+    // ---- her hung 3D padlocks (persisted in localStorage) ----
+    const slots = [];
+    for (let row = 0; row < 2; row++) for (let i = 0; i < 12; i++) {
+      const x = -L / 2 + 0.25 + i * (L - 0.5) / 11 + ((i * 5 + row * 3) % 5 - 2) * 0.02;
+      slots.push({ x: x, y: row ? 0.98 : 0.52, z: 0.085 });
+    }
+    const locks = [];
+    const saved = (S.namsanLocks || []);
+    for (let i = 0; i < saved.length; i++) {
+      const sl = slots[i % slots.length]; const mesh = makePadlockMesh(saved[i].color); mesh.position.set(sl.x + ((i > 11) ? 0.12 : 0), sl.y + (i > 11 ? -0.14 : 0), sl.z + (i % 4) * 0.006);
+      mesh.rotation.z = (((i * 37) % 13) - 6) * 0.035; g.add(mesh); locks.push(mesh);
+    }
+    env.nsFence = { group: g, slots: slots, locks: locks, x: F.x, z: F.z, spot: { x: -4.4, z: -2.6 } };
+  }
+  function makePadlockMesh(colorId) {
+    const col = LOVE_COLOR_HEX[colorId] || 0xf2c04a;
+    const m = new THREE.Group();
+    const body = SH(ADD(m, boxGeo(0.16, 0.18, 0.055), MAT(col, { rough: 0.35, metal: 0.45 }), 0, 0, 0));
+    ADD(m, boxGeo(0.175, 0.045, 0.06), MAT(shade(col, 0.7), { rough: 0.4, metal: 0.4 }), 0, 0.075, 0.003);
+    const sh = ADD(m, new THREE.TorusGeometry(0.06, 0.017, 8, 14, Math.PI), MAT(0xd9d2c4, { rough: 0.3, metal: 0.75 }), 0, 0.085, 0); sh.rotation.z = 0;
+    ADD(m, sphGeo(0.022, 8, 6), MAT(0x2a2028, { rough: 0.4 }), 0, 0.0, 0.03);
+    return m;
+  }
+
+  /* =================================================================
+     C) LOVE LOCK WISH MODAL + hang animation + persistence
+     ================================================================= */
+  const LOVE_COLORS = [
+    { id: 'gold', ko: '골드', en: 'Gold', hex: '#f2c04a', c: 0xf2c04a },
+    { id: 'rose', ko: '로즈 핑크', en: 'Rose Pink', hex: '#f0729a', c: 0xf0729a },
+    { id: 'lavender', ko: '라벤더', en: 'Lavender', hex: '#b59ae8', c: 0xb59ae8 },
+    { id: 'sky', ko: '스카이 블루', en: 'Sky Blue', hex: '#6fb8e8', c: 0x6fb8e8 },
+    { id: 'mint', ko: '민트', en: 'Mint', hex: '#7fd8b0', c: 0x7fd8b0 }
+  ];
+  const LOVE_COLOR_HEX = {}; LOVE_COLORS.forEach(function (c) { LOVE_COLOR_HEX[c.id] = c.c; });
+  function loveColorName(id) { const c = LOVE_COLORS.find(function (x) { return x.id === id; }) || LOVE_COLORS[0]; return K(c.ko, c.en); }
+  function loveWishList() { if (!Array.isArray(S.namsanLocks)) S.namsanLocks = []; return S.namsanLocks; }
+  function loveLockHtml() {
+    const ko = S.lang === 'ko'; const locks = loveWishList(); const sel = GD.loveColor || 'gold';
+    const rows = locks.length
+      ? locks.slice().reverse().map(function (l, i) {
+        const col = LOVE_COLORS.find(function (c) { return c.id === l.color; }) || LOVE_COLORS[0];
+        return '<div class="loveRow"><span class="loveDot" style="background:' + col.hex + '"></span><span class="loveWish">' + esc(l.wish) + '</span><span class="loveDate">' + esc(col[ko ? 'ko' : 'en']) + (l.date ? ' · ' + esc(l.date) : '') + '</span></div>';
+      }).join('')
+      : '<div class="emptyNote">' + esc(ko ? '아직 건 자물쇠가 없어요 — 첫 소원을 적어 걸어 보세요!' : 'No locks yet — write your first wish and hang one!') + '</div>';
+    const sw = LOVE_COLORS.map(function (c) { return '<button type="button" class="loveSwatch' + (c.id === sel ? ' on' : '') + '" data-act="lovePick" data-v="' + c.id + '" title="' + esc(ko ? c.ko : c.en) + '" aria-label="' + esc(ko ? c.ko : c.en) + '" style="background:' + c.hex + '"></button>'; }).join('');
+    const html =
+      '<div class="sheetP" style="font-size:13.5px;line-height:1.66">' + esc(ko ? '남산 서울타워의 사랑의 자물쇠 난간. 소원을 적어 색깔 자물쇠를 골라 난간에 걸어 보세요 — 건 자물쇠는 이 난간에 그대로 남아요.' : 'The love lock railing at Namsan Seoul Tower. Write a wish, pick a lock colour and hang it on the fence — your locks stay right here.') + '</div>' +
+      '<div class="sheetSec">🔒 ' + esc(ko ? '소원 적고 자물쇠 걸기' : 'Write a wish & hang a lock') + '</div>' +
+      '<div class="card hi">' +
+        '<input id="loveWishInput" class="loveInput" type="text" maxlength="24" autocomplete="off" placeholder="' + esc(ko ? '예: 2027 평안과 행운' : 'e.g. Peace & luck in 2027') + '" value="' + esc(GD.loveDraft || '') + '">' +
+        '<div class="loveColors">' + sw + '</div>' +
+        '<div class="itemNote" style="text-align:center;margin:2px 0 6px">' + esc(loveColorName(sel)) + ' · ' + esc(ko ? '최대 24자' : 'up to 24 characters') + '</div>' +
+        '<button type="button" class="btn rose wide" data-act="loveHang">🔒 ' + esc(ko ? '자물쇠 걸기' : 'Hang Lock') + '</button>' +
+      '</div>' +
+      '<div class="sheetSec">💗 ' + esc(ko ? '이 난간에 걸린 내 자물쇠' : 'My locks on this fence') + ' · ' + locks.length + '</div>' + rows;
+    return { title: '🔒 ' + (ko ? '사랑의 자물쇠' : 'Love Lock Fence'), sub: ko ? '남산서울타워 · 사랑의 자물쇠 난장' : 'Namsan Seoul Tower · love lock fence', html: html };
+  }
+  function loveHangNow() {
+    const inp = document.getElementById('loveWishInput');
+    const raw = (inp && inp.value != null ? inp.value : (GD.loveDraft || '')).trim().slice(0, 24);
+    if (!raw) { toast(K('먼저 자물쇠에 새길 소원을 적어 주세요', 'Write your wish for the lock first'), 2000); AU.sfx('no'); return; }
+    const color = GD.loveColor || 'gold';
+    const locks = loveWishList();
+    locks.push({ wish: raw, color: color, ts: Date.now(), date: today() });
+    if (locks.length > 60) locks.shift();
+    GD.loveDraft = ''; save();
+    closeSheet(true);
+    startLoveHangAnim(raw, color);
+  }
+  function startLoveHangAnim(wish, color) {
+    const p = GD.player; const F = LOVE_FENCE; const n = ffn(0);
+    const sx = p.x, sz = p.z, syaw = p.yaw;
+    const fx = p.x, fz = p.z;
+    GD.loveHang = { t: 0, dur: 2.0, wish: wish, color: color, sx: sx, sz: sz, syaw: syaw, fx: fx, fz: fz, done: false, clicked: false, back: false };
+    AU.sfx('ui');
+  }
+  function updateLoveHang(dt) {
+    const h = GD.loveHang; if (!h) return;
+    const p = GD.player; const F = LOVE_FENCE; const n = ffn(0);
+    h.t += dt; const T = h.t;
+    // stand point: 0.55m in front of the fence, facing it
+    const standX = F.x + n.x * 1.02, standZ = F.z + n.z * 1.02;
+    const faceYaw = Math.atan2(-n.x, -n.z);
+    const k1 = 1 - Math.exp(-dt * 7);
+    if (T < 0.75) {
+      p.x = lerp(p.x, standX, k1); p.z = lerp(p.z, standZ, k1);
+      p.yaw = lerpAngle(p.yaw, faceYaw, k1); p.root.position.set(p.x, p.root.position.y || 0, p.z); p.root.rotation.set(0, p.yaw, 0);
+    } else if (T < 0.95) {
+      if (!h.arm) { h.arm = true; try { p.rig.setPose('selfie'); p.rig.selfiePose = 1; } catch (e) { } }
+    } else if (!h.clicked) {
+      h.clicked = true;
+      AU.sfx('seal'); spawnHearts(p.x, 1.45, p.z, 6);
+      // add the real 3D padlock mesh to the fence
+      try {
+        const env = GD.env; const f = env && env.nsFence;
+        if (f) {
+          const idx = f.locks.length; const sl = f.slots[idx % f.slots.length];
+          const mesh = makePadlockMesh(h.color); mesh.position.set(sl.x + (idx > 11 ? 0.12 : 0), sl.y + (idx > 11 ? -0.14 : 0), sl.z + 0.03 + (idx % 4) * 0.006);
+          mesh.rotation.z = (((idx * 37) % 13) - 6) * 0.035; mesh.scale.setScalar(0.01); f.group.add(mesh); f.locks.push(mesh);
+          GD.nsPop = GD.nsPop || []; GD.nsPop.push({ mesh: mesh, t: 0 });
+        }
+      } catch (e) { console.warn(e); }
+      try { if (typeof toasts !== 'undefined') { } } catch (e) { }
+    }
+    if (T > 1.25 && !h.back) {
+      h.back = true; try { p.rig.setPose('stand'); } catch (e) { }
+      toast('🔒 ' + K('자물쇠를 걸었어요! 「' + h.wish + '」', 'Lock hung! "' + h.wish + '"'), 2600);
+      AU.sfx('chime'); save();
+    }
+    if (h.back) {
+      const k2 = 1 - Math.exp(-dt * 6);
+      p.x = lerp(p.x, h.fx, k2); p.z = lerp(p.z, h.fz, k2);
+      p.root.position.set(p.x, p.root.position.y || 0, p.z);
+    }
+    if (T >= h.dur) { p.x = h.fx; p.z = h.fz; p.yaw = h.syaw; p.root.position.set(p.x, p.root.position.y || 0, p.z); p.root.rotation.set(0, p.yaw, 0); try { p.rig.setPose('stand'); } catch (e) { } GD.loveHang = null; }
+  }
+  let _lastYaw = null;
+  function lerpAngle(a, b, k) { let d = ((b - a + Math.PI) % TAU + TAU) % TAU - Math.PI; return a + d * k; }
+
+  /* =================================================================
+     D) GOTO MALL — Gangnam · Express Bus Terminal underground arcade
+     ================================================================= */
+  const GOTO_ITEMS = [
+    { id: 'goto_knit', ko: '소프트 골지 니트 가디건', en: 'Soft Ribbed Knit Cardigan', icon: '🧥', tag: 'BEST', price: 32, est: 78, blurbKo: '부드러운 골지 짜임의 크림 니트 가디건 — 사계절 데일리', blurbEn: 'Soft cream ribbed knit cardigan — an everyday layer' },
+    { id: 'goto_slacks', ko: '테일러드 와이드 슬랙스', en: 'Tailored Wide Slacks', icon: '👖', tag: 'DEAL', price: 36, est: 88, blurbKo: '허리선을 잡아 주는 네이비 와이드 슬랙스', blurbEn: 'Navy wide slacks with a clean tailored waist' },
+    { id: 'goto_midi', ko: '파리지엔 플리츠 미디 스커트', en: 'Parisienne Pleated Midi Skirt', icon: '👗', tag: 'NEW', price: 28, est: 70, blurbKo: '바람에 사르르 흩날리는 더스티로즈 플리츠 미디', blurbEn: 'Dusty-rose pleats that catch the breeze' },
+    { id: 'goto_tweed', ko: '크롭 트위드 재킷', en: 'Cropped Tweed Jacket', icon: '🧥', tag: '10,000원~', price: 48, est: 120, blurbKo: '크림 트위드에 골드 버튼을 단 크롭 재킷', blurbEn: 'Cream tweed cropped jacket with gold buttons' },
+    { id: 'goto_coat', ko: '캐시미어 블렌드 발마칸 코트', en: 'Cashmere-Blend Balmacaan Coat', icon: '🧥', tag: '특가', price: 55, est: 160, blurbKo: '카멜 캐시미어 블렌드 발마칸 코트 — 지하상가에선 이 가격!', blurbEn: 'Camel cashmere-blend balmacaan — an underground-mall steal' },
+    { id: 'goto_loafer', ko: '데일리 레더 로퍼', en: 'Everyday Leather Loafer', icon: '👞', tag: 'BEST', price: 42, est: 105, blurbKo: '발이 편한 브라운 소프트 레더 로퍼', blurbEn: 'Soft brown leather loafers made for walking' },
+    { id: 'goto_mini', ko: '미니 퀼티드 크로스백', en: 'Mini Quilted Crossbody', icon: '👜', tag: 'HOT', price: 38, est: 96, blurbKo: '골드 체인의 블랙 미니 퀼팅 크로스백', blurbEn: 'Black mini quilted crossbody with a gold chain' },
+    { id: 'goto_twilly', ko: '실크 트윌리 스카프', en: 'Silk Twilly Scarf', icon: '🧣', tag: '18🪙', price: 18, est: 46, blurbKo: '오렌지·블루 프린트 실크 트윌리 — 가방에 묶어도 예뻐요', blurbEn: 'Orange-and-blue silk twilly — tie it on a bag too' }
+  ];
+  Object.assign(WEAR, {
+    goto_knit: { slot: 'top', kind: 'cardigan', c1: 0xf6e3d4, c2: 0xd9a08a },
+    goto_slacks: { slot: 'bottom', kind: 'slacks', c1: 0x3a3f52, c2: 0x262a38 },
+    goto_midi: { slot: 'bottom', kind: 'pleat-skirt', c1: 0xd08a9a, c2: 0xf3e3c2 },
+    goto_tweed: { slot: 'top', kind: 'cropped', c1: 0xf3ead8, c2: 0xd9b25c },
+    goto_coat: { slot: 'top', kind: 'woolcoat', c1: 0xb89a78, c2: 0x6b4a2e },
+    goto_loafer: { slot: 'shoes', kind: 'loafers', c1: 0x6b4632, c2: 0x2e1e14 },
+    goto_mini: { slot: 'bag', kind: 'bag-flap', c1: 0x26262c, c2: 0xd9b25c },
+    goto_twilly: { slot: 'scarf', kind: 'scarf-twilly', c1: 0xe8a05a, c2: 0x2f6a8a }
+  });
+  (function () {
+    const prevBuildItemIndex = buildItemIndex;
+    buildItemIndex = function () {
+      prevBuildItemIndex();
+      GOTO_ITEMS.forEach(function (it) { indexItem(it, 'sel', 'goto'); });
+    };
+  })();
+
+  /* ---------- destination registration + transit ride ---------- */
+  (function () {
+    if (!DEST_INFO.gotomall) {
+      DEST_INFO.gotomall = {
+        city: 'sel', ko: '강남 · 고속터미널 지하상가', en: 'Gangnam · Express Bus Terminal Goto Mall', subKo: '고투몰 지하상가 & 가성비 의류샵', subEn: 'Goto Mall underground arcade & budget boutique', col: 0xd9cfc0,
+        npcs: [
+          { id: 'gm_n1', ko: '고투몰 상인 미소', en: 'Miso the Boutique Keeper', role: 'keeper', look: { hair: 0x2a1c18, top: 0xf2a6b8, bottom: 0x3a4250, hat: null, bag: 0xd9b25c }, stand: [-2.4, -6.6, 170], lines: [{ ko: '고투몰은 1만 원대부터 특가가 쏟아져요! 가성비 끝판왕이죠.', en: 'Goto Mall deals start at 10,000 won — the best value underground!' }, { ko: '마음에 드는 옷은 바로 입어보고 가세요!', en: 'Try on anything you like right away!' }] },
+          { id: 'gm_n2', ko: '쇼핑객 하늘', en: 'Haneul the Shopper', role: 'shopper', look: { hair: 0x1c1614, top: 0xdfe9f2, bottom: 0x2f3038, hat: null, bag: 0xf2c04a }, path: [[3, 3], [3.4, -3], [-1, -8], [-3.4, -2], [-2, 3]], lines: [{ ko: '3·7·9호선 갈아타는 길에 들렀어요. 오늘도 한 보따리!', en: 'Stopped by on the way to Lines 3·7·9 — another bag full today!' }, { ko: '지하상가인데 햇살처럼 따뜻한 불빛이 좋아요.', en: 'An underground arcade, but the lights feel like warm sunlight.' }] }
+        ],
+        spots: [
+          { key: 'gm_boutique', x: 0, z: -6.6, icon: '🛍️', ko: '고투몰 가성비 의류샵', en: 'Goto Mall Boutique', kind: 'boutique',
+            desc: { ko: '지하상가 한가운데 가성비 끝판왕 옷가게! 18~55 코인 특가 의류를 만나 보세요.', en: 'The best-value clothing shop in the arcade — 18–55 coin deals ready to wear.' } },
+          { key: 'gm_snack', x: -3.6, z: -1.2, icon: '🥟', ko: '지하상가 분식 한 컵', en: 'Arcade Snack Cup', kind: 'snack', price: 5,
+            desc: { ko: '쇼핑하다 출출할 때 떠먹는 불닭 떡볶이 한 컵!', en: 'A warm tteokbokki cup while you shop.' }, say: { ko: '떡볶이 한 컵 먹고 쇼핑 계속!', en: 'Tteokbokki cup, then more shopping!' } },
+          { key: 'gm_sign', x: 3.4, z: -1.6, icon: '📸', ko: 'GOTO MALL 포토존', en: 'GOTO MALL Photo Zone', kind: 'selfie',
+            desc: { ko: '오렌지빛 GOTO MALL 간판과 쇼핑 가방 조형물 앞에서 한 컷!', en: 'Snap a shot by the glowing GOTO MALL sign and shopping-bag sculpture.' } },
+          { key: 'gm_access', x: 0, z: 2.2, icon: '🚇', ko: '3·7·9호선 환승 통로', en: 'Lines 3·7·9 Transfer Corridor', kind: 'view', reward: { c: 7, e: 3 },
+            scenic: { tx: 0, ty: 2.0, tz: -8.5, az: 0, dist: 10.5, pitch: 0.06 },
+            desc: { ko: '고속터미널역 3·7·9호선이 만나는 환승 통로. 불빛 가득한 복도 끝까지 바라봐요.', en: 'The transfer corridor where Lines 3·7·9 meet — gaze down the glowing underground mall.' } },
+          { key: 'gm_back', x: 0, z: 12.6, icon: '🚇', ko: '서울 광장으로', en: 'Back to Seoul Plaza', kind: 'back',
+            desc: { ko: '서울 광장으로 돌아가거나 다른 명소로 이동해요.', en: 'Back to Seoul Plaza or on to another landmark.' } }
+        ]
+      };
+      if (CITY_DESTS.sel && CITY_DESTS.sel.indexOf('gotomall') < 0) CITY_DESTS.sel.push('gotomall');
+      const sel = CITY_BY_ID.sel;
+      if (sel && sel.rides && !sel.rides.some(function (r) { return r.id === 'sel_r4'; })) {
+        sel.rides.push({ id: 'sel_r4', ko: '고속터미널 지하상가 가는 길', en: 'Express Bus Terminal Goto Mall Line', type: 'walk', badge: 'GOTO MALL', badgeColor: '#d9607a', vehicle: 'gotomall_sel', dest: 'gotomall', destKo: '강남 · 고속터미널 지하상가', destEn: 'Gangnam · Goto Mall', lineKo: '강남역 → 고속터미널역 3·7·9호선 → 지하상가', lineEn: 'Gangnam → Express Bus Terminal 3·7·9 → Goto Mall', flavorKo: '지하철 계단을 내려가면 따뜻한 불빛이 가득한 고투몰 지하상가가 펼쳐져요.', flavorEn: 'Down the subway steps, the warm-lit Goto Mall arcade unfolds.' });
+      }
+      DEST_BUILD.gotomall = function (env, G) { gotoBuildMall(env, G); };
+    }
+  })();
+
+  function gotoBuildMall(env, G) {
+    // ---- tiled floor ----
+    const tileTex = canvasTex('goto_floor', 256, 256, function (x, w, h) {
+      x.fillStyle = '#efe6d4'; x.fillRect(0, 0, w, h);
+      for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) { x.fillStyle = (r + c) % 2 ? '#f6efe0' : '#e6d8c2'; x.fillRect(c * 64 + 1, r * 64 + 1, 62, 62); }
+      x.strokeStyle = 'rgba(150,120,96,0.35)'; x.lineWidth = 2; for (let i = 0; i <= 4; i++) { x.beginPath(); x.moveTo(i * 64, 0); x.lineTo(i * 64, h); x.moveTo(0, i * 64); x.lineTo(w, i * 64); x.stroke(); }
+    }, 7, 20);
+    const floor = ADD(G, new THREE.PlaneGeometry(14, 44), new THREE.MeshStandardMaterial({ map: tileTex, roughness: 0.45 }), 0, 0.01, 1); floor.rotation.x = -Math.PI / 2;
+    // glossy cream centre walkway + rose accent strip
+    const walk = ADD(G, new THREE.PlaneGeometry(4.6, 40), MAT(0xf8f0e2, { rough: 0.25, metal: 0.12 }), 0, 0.02, 1); walk.rotation.x = -Math.PI / 2;
+    for (const sx of [-2.5, 2.5]) { const strip = ADD(G, new THREE.PlaneGeometry(0.24, 40), MAT(0xe89aa8, { rough: 0.4 }), sx, 0.025, 1); strip.rotation.x = -Math.PI / 2; }
+    // ---- ceiling + warm light strips ----
+    SH(ADD(G, boxGeo(15, 0.3, 44), MAT(0x3a3440, { rough: 0.9 }), 0, 4.8, 1));
+    for (let i = 0; i < 13; i++) {
+      const z = 20 - i * 3.2;
+      for (const sx of [-2.9, 2.9]) { ADD(G, boxGeo(2.6, 0.08, 0.55), BASIC(0xfff4dc, { toneMapped: false }), sx, 4.58, z); const gl = makeGlow(0xffe6b8, 5.6, 0.22); gl.position.set(sx, 4.2, z); G.add(gl); }
+      ADD(G, boxGeo(0.5, 0.06, 0.3), BASIC(0xffffff, { toneMapped: false }), 0, 4.6, z);
+    }
+    const warm = makeGlow(0xffdca8, 22, 0.16); warm.position.set(0, 4.2, -4); G.add(warm);
+
+    // ---- both shop walls: glass boutique windows, signs, clothing racks, mannequins ----
+    const shops = [
+      ['여성의류 · WOMEN', '10,000원~ 특가', '원피스 · 니트', 'SALE 50%', '가방 · 슈즈', '액세서리', '수선 · 리폼', '커피 & 스낵'],
+      ['WOMEN’S WEAR', 'FROM 10,000₩', 'DRESS · KNIT', 'SALE 50%', 'BAGS · SHOES', 'ACCESSORIES', 'ALTERATION', 'COFFEE & SNACKS']
+    ];
+    const pal = [[0xf6e3d4, 0xd98a6a, 0xf2c04a], [0xdfe9f2, 0x6a8fb0, 0xf6f0e2], [0xf6efd8, 0xc9a24a, 0xd9607a], [0xf2dbe6, 0xc9708a, 0xf6f0e2], [0xe0f0e0, 0x6aa87a, 0xd9b25c], [0xf2e6f6, 0x9a7ac0, 0xf2c04a], [0xfbe9c8, 0xd98a4a, 0x3f6f9a], [0xe8f2f6, 0x5f9ab0, 0xf07a8a]];
+    const garCols = [0xf07a8a, 0x6f9ac8, 0xf2c04a, 0x9fd8a8, 0xf6efe2, 0xc98ae8, 0xf2a05a, 0x3a4a6a];
+    for (const side of [-1, 1]) {
+      SH(ADD(G, boxGeo(0.4, 4.7, 44), MAT(0xe9dfcc, { rough: 0.9 }), side * 6.5, 2.35, 1));
+      ADD(G, boxGeo(0.5, 0.5, 44), MAT(0x8a6a5a, { rough: 0.8 }), side * 6.44, 0.25, 1);
+      for (let i = 0; i < 44; i += 0.7) env.colliders.push({ x: side * 6.35, z: -20 + i, r: 0.42 });
+      let si = 0;
+      for (let z = 17; z > -16.5; z -= 4.4, si++) {
+        const cc = pal[si % pal.length]; const zz = z - 0.9;
+        // shop frame + glowing glass window
+        SH(ADD(G, boxGeo(0.24, 3.5, 3.9), MAT(cc[0], { rough: 0.85 }), side * 6.1, 1.95, zz));
+        ADD(G, boxGeo(0.1, 2.3, 3.1), MAT(0xfff3da, { rough: 0.25, emissive: 0xffc47a, emissiveIntensity: 0.62 }), side * 5.99, 1.65, zz);
+        ADD(G, boxGeo(0.14, 2.5, 0.1), MAT(cc[1], { rough: 0.6 }), side * 5.94, 1.65, zz - 1.55); ADD(G, boxGeo(0.14, 2.5, 0.1), MAT(cc[1], { rough: 0.6 }), side * 5.94, 1.65, zz + 1.55);
+        ADD(G, boxGeo(0.14, 0.1, 3.2), MAT(cc[1], { rough: 0.6 }), side * 5.94, 2.9, zz); ADD(G, boxGeo(0.3, 0.5, 3.9), MAT(0x6a4a44, { rough: 0.8 }), side * 6.0, 0.3, zz);
+        // hanging clothing rack in the window
+        ADD(G, cylGeo(0.028, 0.028, 2.5, 6), MAT(0x9a8a7a, { rough: 0.5, metal: 0.4 }), side * 5.82, 2.5, zz).rotation.x = Math.PI / 2;
+        for (let k = 0; k < 5; k++) { const gcol = garCols[(si * 3 + k) % garCols.length]; const gz = zz - 1.0 + k * 0.5; ADD(G, boxGeo(0.05, 0.85, 0.36), MAT(gcol, { rough: 0.8 }), side * 5.84, 1.98, gz); ADD(G, boxGeo(0.06, 0.13, 0.14), MAT(shade(gcol, 0.8), { rough: 0.8 }), side * 5.83, 2.46, gz); }
+        // mannequin at the window edge
+        const mz = zz + 1.15; const mm = new THREE.Group(); mm.position.set(side * 5.72, 0.05, mz); G.add(mm);
+        ADD(mm, cylGeo(0.2, 0.24, 0.06, 12), MAT(0xd9d2c4, { rough: 0.6 }), 0, 0.03, 0);
+        ADD(mm, cylGeo(0.035, 0.045, 0.9, 8), MAT(0xd9d2c4, { rough: 0.6 }), 0, 0.5, 0);
+        ADD(mm, cylGeo(0.17, 0.21, 0.56, 12), MAT(garCols[(si + 2) % garCols.length], { rough: 0.8 }), 0, 1.22, 0);
+        ADD(mm, sphGeo(0.095, 10, 8), MAT(0xf1e8da, { rough: 0.5 }), 0, 1.66, 0);
+        for (const ax of [-1, 1]) { const ar = ADD(mm, cylGeo(0.045, 0.04, 0.5, 8), MAT(garCols[(si + 2) % garCols.length], { rough: 0.8 }), ax * 0.22, 1.22, 0); ar.rotation.z = ax * 0.18; }
+        // shop sign above the window
+        const sgn = textPlane(shops[S.lang === 'ko' ? 0 : 1][si % 8], { bg: 'rgba(42,26,34,0.9)', fg: '#fff0d2', border: hexCss(cc[1]), h: 0.42, maxW: 3.3 });
+        sgn.position.set(side * 5.96, 3.16, zz); sgn.rotation.y = -side * Math.PI / 2; G.add(sgn);
+        // sale placard on the floor (A-board)
+        if (si % 2 === 0) { const ab = new THREE.Group(); ab.position.set(side * 4.9, 0, zz + 0.6); ab.rotation.y = -side * 0.5; G.add(ab); ADD(ab, boxGeo(0.5, 0.8, 0.05), MAT(0xfff6e4, { rough: 0.7 }), 0, 0.4, 0).rotation.x = -0.18; ADD(ab, boxGeo(0.42, 0.26, 0.02), MAT(0xd9405a, { rough: 0.6 }), 0, 0.6, 0.07); }
+      }
+    }
+    // ---- far end wall: big GOTO MALL + subway line sign ----
+    SH(ADD(G, boxGeo(13.2, 4.7, 0.4), MAT(0x3a3440, { rough: 0.9 }), 0, 2.35, -17.2));
+    for (let i = -8; i <= 8; i += 0.8) env.colliders.push({ x: i, z: -16.9, r: 0.5 });
+    const bigSign = textPlane(signTxt('고투몰 GOTO MALL', 'GOTO MALL'), { bg: 'rgba(196,70,96,0.95)', fg: '#fff3e0', border: '#f2c04a', h: 0.9, maxW: 8.6 }); bigSign.position.set(0, 3.5, -16.9); G.add(bigSign);
+    const lineSign = textPlane(signTxt('⬅ 고속터미널역 3 · 7 · 9호선', '⬅ Express Bus Terminal 3 · 7 · 9'), { bg: 'rgba(32,44,72,0.94)', fg: '#ffffff', border: '#6fd080', h: 0.5, maxW: 7.4 }); lineSign.position.set(0, 2.5, -16.88); G.add(lineSign);
+    ADD(G, boxGeo(4.4, 1.9, 0.25), MAT(0x4a5a8a, { rough: 0.6, emissive: 0x2a3a6a, emissiveIntensity: 0.3 }), 0, 1.0, -16.9); // station entrance arch
+    for (const lx of [-1.6, 0, 1.6]) ADD(G, sphGeo(0.14, 8, 6), BASIC([0xfe5d10, 0x6f9a3a, 0xc9a24a][Math.round(lx + 1.6)], { toneMapped: false }), lx, 1.85, -16.74);
+    // ---- hanging corridor signs ----
+    const hang1 = textPlane(signTxt('지하상가 GOTO MALL →', 'GOTO MALL ARCADE →'), { bg: 'rgba(196,70,96,0.92)', fg: '#fff3e0', h: 0.55, maxW: 4.6 }); hang1.position.set(0, 3.95, 8.4); G.add(hang1);
+    const hang2 = textPlane(signTxt('← 고속터미널역 3·7·9호선', '← Express Bus Terminal 3·7·9'), { bg: 'rgba(32,44,72,0.92)', fg: '#ffffff', h: 0.55, maxW: 4.8 }); hang2.position.set(0, 3.95, -0.6); G.add(hang2);
+    for (const hz of [8.4, -0.6]) for (const hx of [-1.9, 1.9]) ADD(G, cylGeo(0.02, 0.02, 0.8, 5), MAT(0x5a5660, { rough: 0.6 }), hx, 4.35, hz);
+    // ---- pillars with line-colour bands + sale banners ----
+    for (const pz of [-4.4, 5.4]) for (const px of [-2.9, 2.9]) {
+      SH(ADD(G, boxGeo(0.5, 4.6, 0.5), MAT(0xf2ead8, { rough: 0.8 }), px, 2.3, pz));
+      ADD(G, boxGeo(0.54, 0.26, 0.54), MAT(0xfe5d10, { rough: 0.6 }), px, 2.9, pz);
+      ADD(G, boxGeo(0.54, 0.26, 0.54), MAT(0x6f9a3a, { rough: 0.6 }), px, 2.6, pz);
+      ADD(G, boxGeo(0.54, 0.26, 0.54), MAT(0xc9a24a, { rough: 0.6 }), px, 2.3, pz);
+      env.colliders.push({ x: px, z: pz, r: 0.42 });
+      const bn = textPlane(signTxt('10,000원~ 특가', '10,000₩ DEALS'), { bg: 'rgba(255,244,224,0.95)', fg: '#c4466a', border: '#d9405a', h: 0.42, maxW: 1.6 }); bn.position.set(px, 1.75, pz + 0.27); G.add(bn);
+    }
+    // ---- centre kiosk: GOTO MALL guide map + sale rack ----
+    (function () {
+      const kg = new THREE.Group(); kg.position.set(0, 0, -9.6); G.add(kg);
+      SH(ADD(kg, boxGeo(3.0, 1.0, 1.0), MAT(0xf2e6d4, { rough: 0.8 }), 0, 0.5, 0));
+      ADD(kg, boxGeo(3.1, 0.1, 1.1), MAT(0xd9607a, { rough: 0.6 }), 0, 1.05, 0);
+      const mp = textPlane(signTxt('GOTO MALL 안내도', 'GOTO MALL GUIDE'), { bg: 'rgba(48,34,40,0.92)', fg: '#fff0d4', border: '#f2c04a', h: 0.42, maxW: 2.2 }); mp.position.set(0, 1.44, 0.02); mp.rotation.x = -0.5; kg.add(mp);
+      for (let k = 0; k < 4; k++) ADD(kg, boxGeo(0.42, 0.52, 0.3), MAT(garCols[(k * 3) % garCols.length], { rough: 0.8 }), -0.95 + k * 0.64, 1.36, -0.2);
+      env.colliders.push({ x: 0, z: -9.6, r: 1.6 });
+      env.anims.push(function (dt, t) { });
+    })();
+    // ---- shopping bag sculptures at the photo zone ----
+    (function () {
+      const sg = new THREE.Group(); sg.position.set(4.4, 0, -3.0); sg.rotation.y = -0.5; G.add(sg);
+      for (let k = 0; k < 3; k++) {
+        const col = [0xf2c04a, 0xf07a8a, 0x8fd0e8][k]; const bg2 = new THREE.Group(); bg2.position.set((k - 1) * 0.62, 0, (k % 2) * 0.2); bg2.rotation.y = k * 0.25; sg.add(bg2);
+        SH(ADD(bg2, boxGeo(0.56, 0.68 + (k === 1 ? 0.2 : 0), 0.3), MAT(col, { rough: 0.55 }), 0, 0.4 + (k === 1 ? 0.1 : 0), 0));
+        ADD(bg2, new THREE.TorusGeometry(0.17, 0.028, 6, 14, Math.PI), MAT(0xfff6e6, { rough: 0.5 }), 0, 0.78 + (k === 1 ? 0.2 : 0), 0);
+        const txt = textPlane(k === 1 ? 'GOTO' : (k === 0 ? 'SALE' : '♥'), { bg: hexCss(shade(col, 0.8)), fg: '#fff6e6', h: 0.22, maxW: 0.5 }); txt.position.set(0, 0.42 + (k === 1 ? 0.1 : 0), 0.17); bg2.add(txt);
+      }
+      env.colliders.push({ x: 4.4, z: -3.0, r: 0.9 });
+    })();
+    // ---- a bench + planter pots + bin ----
+    const bn = makeBench(0xf2c9a0); bn.position.set(-4.4, 0, 3.6); bn.rotation.y = Math.PI / 2; G.add(bn); env.colliders.push({ x: -4.4, z: 3.6, r: 0.55 });
+    for (const q of [[-4.6, 8.8], [4.6, 8.8], [-4.5, -8.4], [4.6, -8.6]]) { SH(ADD(G, cylGeo(0.36, 0.3, 0.5, 12), MAT(0xc9a080, { rough: 0.8 }), q[0], 0.25, q[1])); for (let k = 0; k < 4; k++) ADD(G, sphGeo(0.24, 8, 6), MAT(k % 2 ? 0x5f9a5a : 0x4f8a4a, { rough: 0.85 }), q[0] + Math.cos(k * 1.6) * 0.16, 0.66, q[1] + Math.sin(k * 1.6) * 0.16); env.colliders.push({ x: q[0], z: q[1], r: 0.42 }); }
+  }
+
+  /* ---------- Goto Mall boutique sheet + buying ---------- */
+  function sheetGotoShop() {
+    const ko = S.lang === 'ko'; const rows = GOTO_ITEMS.map(function (it) {
+      const rec = ITEM_INDEX[it.id] || it; const owned = S.closet.indexOf(it.id) >= 0; const wearing = owned && rec.wearable && S.worn[rec.slot] === it.id;
+      const btns = owned
+        ? '<span class="badge ok">✓ ' + esc(ko ? '소유' : 'Owned') + '</span><button class="btn sm' + (wearing ? ' ghost' : '') + '" data-act="equip" data-id="' + it.id + '">' + esc(wearing ? T('wear_off') : T('wear_btn')) + '</button>'
+        : '<button class="btn sm rose" data-act="gotoBuy" data-id="' + it.id + '">🪙 ' + fmtNum(it.price) + ' · ' + esc(T('shop_buyShort')) + '</button>';
+      return '<div class="card"><div class="itemRow"><div class="icoTile">' + it.icon + '</div><div class="itemMain">' +
+        '<div class="itemName">' + esc(K(it.ko, it.en)) + '</div>' +
+        '<div class="itemNote">' + esc(K(it.blurbKo, it.blurbEn)) + '</div>' +
+        '<div class="itemTags"><span class="badge steal">' + esc(it.tag) + '</span>' + slotBadge(rec) + '<span class="badge ok">' + esc(T('shop_est', { p: fmtNum(it.est || 0) })) + '</span></div>' +
+        '<div class="price" style="margin-top:5px">' + fmtNum(it.price) + ' 🪙</div></div>' +
+        '<div class="itemBtns">' + btns + '</div></div></div>';
+    }).join('');
+    return {
+      title: '🛍️ ' + (ko ? '고투몰 가성비 의류샵' : 'Goto Mall Boutique'),
+      sub: ko ? '고속터미널 지하상가 · 18~55 🪙 특가 의류 (전부 입어보기 가능!)' : 'Express Bus Terminal arcade · 18–55 🪙 deals (all wearable!)',
+      html: '<div class="sheetP" style="font-size:13.5px;line-height:1.66">' + esc(ko ? '지하상가답게 가격은 착하게, 퀄리티는 제대로. 마음에 드는 옷을 사고 「입어보기」를 tap 하면 바로 입어져요!' : 'Underground-mall prices, real quality. Buy a piece and tap “Wear it” to put it on right away!') + '</div>' +
+        '<div class="sheetSec">👗 ' + esc(ko ? '가성비 특가 랙' : 'Budget deal rack') + '</div>' + rows +
+        '<div class="btnRow" style="margin-top:6px"><button class="btn ghost wide" data-act="openCloset">👗 ' + esc(T('shop_closet', { n: S.closet.length, v: fmtNum(closetValue()) })) + '</button></div>'
+    };
+  }
+  function gotoBuy(id) {
+    const it = GOTO_ITEMS.find(function (x) { return x.id === id; }); if (!it) return;
+    if (S.closet.indexOf(id) >= 0) return;
+    if (S.coins < it.price) { const msg = T('shop_needMore', { n: fmtNum(it.price - S.coins), p: fmtNum(it.price) }); GD.sheetMsg = { ok: false, text: msg }; toast(msg, 2600); AU.sfx('no'); refreshSheet(); return; }
+    addCoins(-it.price); S.closet.push(id); S.paid[id] = it.price; S.bought[id] = today();
+    AU.sfx('buy'); try { spawnHearts(GD.player.x, 1.7, GD.player.z, 4); } catch (e) { }
+    const msg = '🛍️ ' + K(it.ko, it.en) + ' · ' + T('shop_bought') + ' — ' + K('「입어보기」를 눌러 바로 입어 보세요!', 'tap “Wear it” to put it on!');
+    GD.sheetMsg = { ok: true, text: msg }; toast(msg, 2800); addChill(4); save(); refreshSheet();
+  }
+
+  /* =================================================================
+     E) HOOKS: sheets, acts, tap on fence, step anim, home city list
+     ================================================================= */
+  Object.assign(EXTRA_ACTS, {
+    lovePick: function (el) { const inp = document.getElementById('loveWishInput'); if (inp) GD.loveDraft = inp.value; GD.loveColor = el.dataset.v || 'gold'; AU.sfx('ui'); refreshSheet(); },
+    loveHang: function () { AU.init(); loveHangNow(); },
+    gotoShop: function () { AU.sfx('ui'); openSheet('gotoShop'); },
+    gotoBuy: function (el) { gotoBuy(el.dataset.id); }
+  });
+  const prevExtraSheet = extraSheet;
+  extraSheet = function (name) {
+    if (name === 'gotoShop') return sheetGotoShop();
+    return prevExtraSheet(name);
+  };
+  const prevSheetDest = sheetDest;
+  sheetDest = function (key) {
+    if (GD.dest && GD.dest.id === 'namsan' && key === 'ns_lovelock') return loveLockHtml();
+    const o = prevSheetDest(key);
+    try {
+      if (GD.dest && GD.dest.id === 'gotomall' && key === 'gm_boutique' && o && typeof o.html === 'string') {
+        o.html = o.html.replace(/data-act="destAct" data-key="gm_boutique"[^>]*>[^<]*<\/button>/, 'data-act="gotoShop">🛍️ ' + esc(K('옷 둘러보기', 'Browse the racks')) + '</button>');
+      }
+    } catch (e) { }
+    return o;
+  };
+  // tapping the fence itself shows her hung wishes (opens the Love Lock panel)
+  const prevHandleTap = handleTap;
+  handleTap = function (rc) {
+    try {
+      if (GD.place === 'dest' && GD.dest && GD.dest.id === 'namsan' && GD.mode === 'explore' && !GD.sheet && GD.env && GD.env.nsFence && GD.env.nsFence.group) {
+        const hits = rc.intersectObject(GD.env.nsFence.group, true);
+        if (hits.length && hits[0].distance < 12) { openSheet('dest', { key: 'ns_lovelock' }); return; }
+      }
+    } catch (e) { }
+    return prevHandleTap(rc);
+  };
+  // per-frame: love-lock hang animation + padlock pop-in
+  const prevExtraStep = extraStep;
+  extraStep = function (dt) {
+    prevExtraStep(dt);
+    try {
+      if (GD.loveHang) updateLoveHang(dt);
+      if (GD.nsPop && GD.nsPop.length) {
+        for (let i = GD.nsPop.length - 1; i >= 0; i--) {
+          const q = GD.nsPop[i]; q.t += dt; const k = Math.min(1, q.t / 0.35); const s = 0.01 + (1.18 * Math.sin(k * Math.PI * 0.5)) * (k >= 1 ? 1 : 1) * k; const sc = k < 1 ? Math.max(0.01, k * 1.18) : 1 - Math.max(0, (q.t - 0.35) / 0.15) * 0.18;
+          q.mesh.scale.setScalar(k < 1 ? Math.max(0.01, sc) : 1);
+          if (q.t > 0.5) { q.mesh.scale.setScalar(1); GD.nsPop.splice(i, 1); }
+        }
+      }
+    } catch (e) { }
+  };
+  // state debug additions
+  function _seoulDebug() {
+    if (!window.__SUNSET || window.__SUNSET.__seoulHooked) return;
+    window.__SUNSET.__seoulHooked = true;
+    const _s0 = window.__SUNSET.state;
+    window.__SUNSET.state = function () {
+      const o = _s0();
+      try {
+        o.namsanLocks = (S.namsanLocks || []).length;
+        o.namsanLockList = (S.namsanLocks || []).map(function (l) { return { wish: l.wish, color: l.color }; });
+        o.loveColor = GD.loveColor || 'gold';
+        o.loveHanging = !!GD.loveHang;
+        o.nsFenceLocks = GD.env && GD.env.nsFence ? GD.env.nsFence.locks.length : null;
+        o.nsSpots = GD.place === 'dest' && GD.dest && GD.dest.id === 'namsan' && GD.env ? Object.keys(GD.env.spots) : null;
+        o.gotoShopOpen = GD.sheet === 'gotoShop';
+      } catch (e) { }
+      return o;
+    };
+    Object.assign(window.__SUNSET, {
+      lovePick: function (v) { GD.loveColor = v; if (GD.sheet === 'dest') refreshSheet(); },
+      loveHangWish: function (wish, color) { GD.loveColor = color || GD.loveColor || 'gold'; const inp = document.getElementById('loveWishInput'); if (inp) inp.value = wish || ''; loveHangNow(); },
+      loveLocks: function () { return (S.namsanLocks || []).slice(); },
+      gotoItems: function () { return GOTO_ITEMS.map(function (it) { return { id: it.id, price: it.price, ko: it.ko, en: it.en }; }); },
+      openGotoShop: function () { openSheet('gotoShop'); }
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', _seoulDebug);
+  setTimeout(_seoulDebug, 0);
+})();
 
 })();
 </script>
