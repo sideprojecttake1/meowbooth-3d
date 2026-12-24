@@ -31134,7 +31134,7 @@ function swBoatStart() {
 }
 function swBoatCam(t) {
   const b = GD.swBoat; const k = Math.min(1, b.t / b.dur);
-  return { px: b.x * 0.82, py: 3.0 + Math.sin(t * 1.1) * 0.06, pz: b.z + 6.4, lx: b.x * 0.9, ly: 1.3, lz: b.z - 9.5, fov: (typeof selfieFov === 'function') ? selfieFov(56) : 56 };
+  return { px: b.x * 0.95, py: 2.7 + Math.sin(t * 1.1) * 0.05, pz: b.z + 5.6, lx: b.x, ly: 1.1, lz: b.z - 8.0, fov: (typeof selfieFov === 'function') ? selfieFov(54) : 54 };
 }
 function swBoatEnd(silent) {
   if (!GD.swBoat) return;
@@ -31214,6 +31214,8 @@ function swSkiStart() {
   closeSheet(true); AU.init(); try { AU.sfx('wave'); } catch (e) { }
   const p = GD.player; GD.swSkiRestore = { x: p.x, z: p.z, yaw: p.yaw };
   GD.swSki = { t: 0, dur: SW_SKI.dur, x: 0, vx: 0, z: SW_SKI.z0, passed: 0, total: SW_SKI.gates.length, gateHit: [false, false, false, false, false, false], done: false, snapped: false, sprayT: 0 };
+  // little red skis under her boots (attached to the player root while skiing)
+  try { if (!p.root.userData.swSkis) { const sg = new THREE.Group(); const red = MAT(0xc9442e, { rough: 0.6 }), wh = MAT(0xf6f2e8, { rough: 0.6 }); for (const sx of [-0.11, 0.11]) { SH(ADD(sg, boxGeo(0.09, 0.03, 1.35), red, sx, 0.02, 0.12)); ADD(sg, boxGeo(0.09, 0.03, 0.22), wh, sx, 0.05, 0.82).rotation.x = -0.4; ADD(sg, boxGeo(0.07, 0.06, 0.16), wh, sx, 0.07, 0.1); } p.root.add(sg); p.root.userData.swSkis = sg; } p.root.userData.swSkis.visible = true; } catch (e) { }
   GD.mode = 'swski'; GD.near = null; GD.nearKey = ''; GD.nearCat = null;
   GD.skyT = clamp((GD.city ? GD.city.defaultSkyT : 0.14) + 0.18, 0.12, 0.42);
   (function () { const tg = swSkiCam(0); GD.camVec.px = tg.px; GD.camVec.py = tg.py; GD.camVec.pz = tg.pz; GD.camVec.lx = tg.lx; GD.camVec.ly = tg.ly; GD.camVec.lz = tg.lz; camera.position.set(tg.px, tg.py, tg.pz); camera.lookAt(tg.lx, tg.ly, tg.lz); camera.fov = tg.fov; camera.updateProjectionMatrix(); })();
@@ -31225,14 +31227,14 @@ function swSkiStart() {
 function swSkiY(z) { return 1.15 + (z + 11) * 0.0867; }
 function swSkiCam(t) {
   const s = GD.swSki; const k = Math.min(1, s.t / s.dur);
-  return { px: s.x * 0.72, py: swSkiY(s.z) + 2.35, pz: s.z + 6.2, lx: s.x * 0.85, ly: 1.5, lz: s.z - 8.5, fov: (typeof selfieFov === 'function') ? selfieFov(58) : 58 };
+  return { px: s.x * 0.96, py: swSkiY(s.z) + 2.05, pz: s.z + 5.5, lx: s.x, ly: swSkiY(s.z) + 0.75, lz: s.z - 7.5, fov: (typeof selfieFov === 'function') ? selfieFov(54) : 54 };
 }
 function swSkiEnd(silent) {
   if (!GD.swSki) return;
   const s = GD.swSki; GD.swSki = null;
   const h = document.getElementById('swSkiHud'); if (h) h.hidden = true;
   if (GD.mode === 'swski') GD.mode = 'explore';
-  const p = GD.player; p.rig.setPose('stand'); p.root.visible = true;
+  const p = GD.player; p.rig.setPose('stand'); p.root.visible = true; try { if (p.root.userData.swSkis) p.root.userData.swSkis.visible = false; } catch (e) { }
   const r = GD.swSkiRestore || { x: 0, z: 3.2, yaw: Math.PI };
   p.x = r.x; p.z = r.z; p.yaw = r.yaw; p.root.position.set(p.x, 0, p.z); p.root.rotation.set(0, p.yaw, 0);
   GD.camVec.px = camera.position.x; GD.camVec.py = camera.position.y; GD.camVec.pz = camera.position.z;
@@ -31290,8 +31292,8 @@ function swSkiStep(dt, dtr) {
   }
   // put the player on the slope in a carving pose
   const p = GD.player; const y = swSkiY(s.z);
-  p.root.visible = true; p.root.position.set(s.x, y + 0.02, s.z); p.root.rotation.set(0, Math.PI + clamp(-s.vx * 0.09, -0.5, 0.5), clamp(-s.vx * 0.12, -0.35, 0.35));
-  p.rig.setPose('surf'); p.rig.lean = clamp(-s.vx * 0.05, -0.3, 0.3); p.rig.update(dt, 1, GD.time);
+  p.root.visible = true; p.root.position.set(s.x, y + 0.02, s.z); p.root.rotation.set(0, Math.PI + clamp(-s.vx * 0.06, -0.28, 0.28), 0);
+  p.rig.setPose('surf'); p.rig.lean = clamp(-s.vx * 0.05, -0.14, 0.14); p.rig.update(dt, 1, GD.time);
   const k = Math.min(1, s.t / s.dur);
   const bar = document.getElementById('swSkiBar'), pct = document.getElementById('swSkiPct');
   if (bar) bar.style.width = (k * 100).toFixed(0) + '%';
@@ -31432,21 +31434,21 @@ Object.assign(EXTRA_ACTS, {
   const prevUpdateCamera = updateCamera;
   updateCamera = function (dt) {
     if (GD.mode === 'swboat' && GD.swBoat) {
-      const tg = swBoatCam(GD.swBoat.t); const k = 1 - Math.exp(-dt * 2.6);
+      const tg = swBoatCam(GD.swBoat.t); const k = 1 - Math.exp(-dt * 14);
       GD.camVec.px = lerp(GD.camVec.px, tg.px, k); GD.camVec.py = lerp(GD.camVec.py, tg.py, k); GD.camVec.pz = lerp(GD.camVec.pz, tg.pz, k);
       GD.camVec.lx = lerp(GD.camVec.lx, tg.lx, k); GD.camVec.ly = lerp(GD.camVec.ly, tg.ly, k); GD.camVec.lz = lerp(GD.camVec.lz, tg.lz, k);
       camera.position.set(GD.camVec.px, GD.camVec.py, GD.camVec.pz); camera.lookAt(GD.camVec.lx, GD.camVec.ly, GD.camVec.lz);
       camera.fov = lerp(camera.fov, tg.fov, k); camera.updateProjectionMatrix(); return;
     }
     if (GD.mode === 'swski' && GD.swSki) {
-      const tg = swSkiCam(GD.swSki.t); const k = 1 - Math.exp(-dt * 3.2);
+      const tg = swSkiCam(GD.swSki.t); const k = 1 - Math.exp(-dt * 16);
       GD.camVec.px = lerp(GD.camVec.px, tg.px, k); GD.camVec.py = lerp(GD.camVec.py, tg.py, k); GD.camVec.pz = lerp(GD.camVec.pz, tg.pz, k);
       GD.camVec.lx = lerp(GD.camVec.lx, tg.lx, k); GD.camVec.ly = lerp(GD.camVec.ly, tg.ly, k); GD.camVec.lz = lerp(GD.camVec.lz, tg.lz, k);
       camera.position.set(GD.camVec.px, GD.camVec.py, GD.camVec.pz); camera.lookAt(GD.camVec.lx, GD.camVec.ly, GD.camVec.lz);
       camera.fov = lerp(camera.fov, tg.fov, k); camera.updateProjectionMatrix(); return;
     }
     if (GD.mode === 'swtrain' && GD.swTrain) {
-      const tg = swTrainCam(GD.swTrain.t); const k = 1 - Math.exp(-dt * 2.4);
+      const tg = swTrainCam(GD.swTrain.t); const k = 1 - Math.exp(-dt * 12);
       GD.camVec.px = lerp(GD.camVec.px, tg.px, k); GD.camVec.py = lerp(GD.camVec.py, tg.py, k); GD.camVec.pz = lerp(GD.camVec.pz, tg.pz, k);
       GD.camVec.lx = lerp(GD.camVec.lx, tg.lx, k); GD.camVec.ly = lerp(GD.camVec.ly, tg.ly, k); GD.camVec.lz = lerp(GD.camVec.lz, tg.lz, k);
       camera.position.set(GD.camVec.px, GD.camVec.py, GD.camVec.pz); camera.lookAt(GD.camVec.lx, GD.camVec.ly, GD.camVec.lz);
