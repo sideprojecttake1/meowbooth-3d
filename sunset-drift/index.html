@@ -27921,7 +27921,8 @@ function xsWhiteHouse(G, env, x, z, w, h, d, rot, domeCol, opts) {
 }
 
 function xsBuildOia(env, G) {
-  destPad(env, G, 0xf0ece0, 'stone');
+  const padM = destPad(env, G, 0xf0ece0, 'stone');
+  try { padM.scale.set(1, 0.28, 1); const pl = G.children[G.children.length - 1]; if (pl && pl.geometry && pl.geometry.type === 'CircleGeometry') pl.scale.set(1, 0.52, 1); } catch (e) { }
   // deep-blue Aegean sea with sunset glitter + caldera cliff edge
   destWater(G, { w: 260, d: 110, x: 0, y: -1.3, z: -68, deep: 0x0f3f6e, shallow: 0x2f8fb8, sun: 0xffc27a, amp: 0.22, glitter: 0.55 });
   // whitewashed terrace floor (wider cream stone promenade)
@@ -27930,7 +27931,7 @@ function xsBuildOia(env, G) {
     for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) { x.fillStyle = (r + c) % 2 ? '#f7f4ea' : '#eae5d8'; x.fillRect(c * 64 + 1, r * 64 + 1, 62, 62); }
     x.strokeStyle = 'rgba(150,140,120,0.32)'; x.lineWidth = 2; for (let i = 0; i <= 4; i++) { x.beginPath(); x.moveTo(i * 64, 0); x.lineTo(i * 64, h); x.moveTo(0, i * 64); x.lineTo(w, i * 64); x.stroke(); }
   }, 9, 9);
-  const terr = ADD(G, new THREE.CircleGeometry(15.6, 44), new THREE.MeshStandardMaterial({ map: tT, roughness: 0.86 }), 0, 0.03, -0.6); terr.rotation.x = -Math.PI / 2; terr.receiveShadow = true;
+  const terr = ADD(G, new THREE.CircleGeometry(15.6, 44), new THREE.MeshStandardMaterial({ map: tT, roughness: 0.86 }), 0, 0.03, -0.6); terr.rotation.x = -Math.PI / 2; terr.scale.set(1, 0.72, 1); terr.receiveShadow = true;
   // cliff rim + infinity edge of the terrace (whitewashed parapet only at the far sides so the sea stays open)
   for (let i = -8; i <= 8; i++) {
     if (Math.abs(i) <= 4) continue; // the bath infinity edge opens straight onto the Aegean
@@ -28051,7 +28052,8 @@ function xsBuildOia(env, G) {
 }
 
 function xsBuildMeddine(env, G) {
-  destPad(env, G, 0xf2eee2, 'stone');
+  const padM2 = destPad(env, G, 0xf2eee2, 'stone');
+  try { padM2.scale.set(1, 0.28, 1); const pl2 = G.children[G.children.length - 1]; if (pl2 && pl2.geometry && pl2.geometry.type === 'CircleGeometry') pl2.scale.set(1, 0.52, 1); } catch (e) { }
   destWater(G, { w: 260, d: 110, x: 0, y: -1.3, z: -68, deep: 0x0f3f6e, shallow: 0x2f8fb8, sun: 0xffc27a, amp: 0.22, glitter: 0.55 });
   // cream stone terrace floor
   const tT = canvasTex('xs_med_floor', 256, 256, function (x, w, h) {
@@ -28059,7 +28061,7 @@ function xsBuildMeddine(env, G) {
     for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) { x.fillStyle = (r + c) % 2 ? '#f8f5ec' : '#ebe5d6'; x.fillRect(c * 64 + 1, r * 64 + 1, 62, 62); }
     x.strokeStyle = 'rgba(150,140,120,0.3)'; x.lineWidth = 2; for (let i = 0; i <= 4; i++) { x.beginPath(); x.moveTo(i * 64, 0); x.lineTo(i * 64, h); x.moveTo(0, i * 64); x.lineTo(w, i * 64); x.stroke(); }
   }, 8, 8);
-  const terr = ADD(G, new THREE.CircleGeometry(15.0, 44), new THREE.MeshStandardMaterial({ map: tT, roughness: 0.86 }), 0, 0.03, -0.6); terr.rotation.x = -Math.PI / 2; terr.receiveShadow = true;
+  const terr = ADD(G, new THREE.CircleGeometry(15.0, 44), new THREE.MeshStandardMaterial({ map: tT, roughness: 0.86 }), 0, 0.03, -0.6); terr.rotation.x = -Math.PI / 2; terr.scale.set(1, 0.70, 1); terr.receiveShadow = true;
   // whitewashed parapet along the cliff (leaves an opening for the view)
   for (let i = -8; i <= 8; i++) {
     if (Math.abs(i) <= 4) continue;
