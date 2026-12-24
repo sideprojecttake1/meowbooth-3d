@@ -1,6 +1,6 @@
 # 노을산책 · Sunset Drift 3D
 
-A cozy 3D golden-hour travel & exploration game across **7 cities** — New York, Los Angeles, Chicago, Tokyo, Osaka, Seoul and Busan. Playable right in the browser on phone or desktop; one self-contained `index.html` (Three.js inlined, no external assets, works offline).
+A cozy 3D golden-hour travel & exploration game across **9 cities** — New York, Los Angeles, Chicago, Tokyo, Osaka, Seoul, Busan, **Paris** and **Santorini**. Playable right in the browser on phone or desktop; one self-contained `index.html` (Three.js inlined, no external assets, works offline).
 
 **Play:** https://sideprojecttake1.github.io/meowbooth-3d/sunset-drift/
 
@@ -42,3 +42,12 @@ A cozy 3D golden-hour travel & exploration game across **7 cities** — New York
 - 390×844 mobile-first UI with safe-area support; desktop keyboard controls too (WASD, E interact, C camera, M mute).
 - Source lives in `../ghibli-city-3d-src/` (`python3 build.py` → this folder's `index.html`).
 - Original game by Atelier Elaine. Not affiliated with any animation studio, brand, transit authority or tourism board.
+
+---
+
+## Phase 1 Expansion & 2026-12-24 urgent fixes (latest)
+
+- **🇺🇸 New York — Broadway Musical Theatre (Sunset Theatre)**: new NY transit line `ny_r6` → lit marquee plaza, box office **seat booking** (3 original musicals: *Phantom of the Golden Hour*, *Wicked Emerald Sky*, *Starlight Jazz Cabaret*; 5 sections Orchestra Front/Center/Side + Mezzanine Front/Center, 92 seats, 🪙48→26) and a **3D seated performance from your chosen seat** — rising velvet curtain, 3 distinct stage sets (gothic chandelier & organ · emerald city & Glinda's bubble levitation · gold art-deco sunburst kick line & mirror ball), moving spotlights, animated performers, a unique WebAudio score per show, **👏 Applause / Encore** and **🧘 Breathe / 감상** (+chill reward).
+- **🇫🇷 Paris (8th city)**: Champs-Élysées & Arc de Triomphe promenade with Haussmann facades and the **Parisian Luxury Boutique** (8 items, all wearable on the 3D character: Tweed Bouclé Jacket, Silk Beret, Quilted Chain Bag, Trench Coat, Pearl Drop Earrings, Silk Print Scarf, Ballet Flats, Breton Stripe Knit) + **Montmartre Hill street portrait artist** who paints a watercolor/oil-pastel 2D portrait of your character in the currently worn outfit, hat, hair color & skin tone → saved to the Selfie Album with PNG download/share.
+- **🇬🇷 Santorini (9th city)**: Oia village with whitewashed cliff houses, cobalt domes & bougainvillea, the **infinity-edge Ocean-View Cliffside Bath** (swimsuit soak with rising steam, rose petals, wave audio, +Chill/+Energy, sunset photo) and **Mediterranean cliff-terrace dining** (mezze → grilled sea bass → olives & lemon → sunset wine sparkler, 4 courses).
+- **Goto Mall widened** (~2× wider arcade, taller ceiling, camera clamped inside so 360° orbit never clips), **Gyeongbokgung & Bukchon rebuilt** (two-tier curved-eave palace gate & hall with dancheong, red pillars, stone 월대, haechi guardians, lotus pond + pavilion, and a walkable 돌담길 stone-wall lane with ginkgo/maple trees & stone lanterns), **Hanbok Try-On & Selfie** (3 sets: Royal Crimson & Gold / Blossom Pink & Jade / Lavender & Ivory → auto-equips jeogori + wide chima, hwagwan/jokduri headpiece, yeonji-gonji cheek & forehead dots → Gyeongbokgung palace selfie), **Gamcheon Little Prince & Fox v2** (mustard-yellow stone pillars, fennec fox, bareheaded wavy-blonde prince with red scarf, teal puff-shoulder jacket, blue/yellow striped breeches, white socks & red boots, wrapped pipe rail), **Restroom NPCs** now player-height with city-specific outfits & dialogue, every plaza/destination ring keeps ≥ 3.6 spacing, and the old Food Arcade is now a **2000s Retro Korean Snack Tycoon** mini-game (bungeoppang · tteokbokki · eomuk · hotteok · cup ramen, timed orders, combos, coins + chill).
