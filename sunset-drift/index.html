@@ -30811,7 +30811,7 @@ CITY_DESTS.sw = ['swlake', 'swski', 'swtrain'];
    D) SHARED ALPINE PROPS
    ===================================================================== */
 function swPeak(G, x, z, w, h, snowFrom) {
-  const rock = MAT(0x6a7280, { rough: 0.95 }), rock2 = MAT(0x58606e, { rough: 0.95 });
+  const rock = MAT(0x93a2b8, { rough: 0.95 }), rock2 = MAT(0x7c8ba3, { rough: 0.95 });
   const snow = MAT(0xf6f8fc, { rough: 0.72 });
   const g = new THREE.Group(); g.position.set(x, 0, z); G.add(g);
   const base = SH(ADD(g, new THREE.ConeGeometry(w, h, 7), rock, 0, h / 2, 0)); base.rotation.y = (x * 0.13) % 3;
@@ -30886,8 +30886,11 @@ function swRowboat() {
   const g = new THREE.Group(); const wood = MAT(0x8a5230, { rough: 0.82 }), wood2 = MAT(0xc99a68, { rough: 0.85 }), red = MAT(0xc9442e, { rough: 0.7 });
   SH(ADD(g, boxGeo(1.2, 0.3, 2.8), wood, 0, 0.2, 0));
   const bow = SH(ADD(g, cylGeo(0.01, 0.64, 1.05, 4), wood, 0, 0.2, 1.85)); bow.rotation.x = Math.PI / 2; bow.rotation.z = Math.PI / 4; bow.scale.set(1, 1, 0.5);
-  ADD(g, boxGeo(1.24, 0.09, 2.82), red, 0, 0.37, 0);
-  ADD(g, boxGeo(0.9, 0.06, 0.22), wood2, 0, 0.3, 0.5); ADD(g, boxGeo(0.9, 0.06, 0.22), wood2, 0, 0.3, -0.5); ADD(g, boxGeo(0.9, 0.06, 0.22), wood2, 0, 0.3, -1.2);
+  // red gunwale rim rails + cream inner floor & thwarts
+  for (const sx of [-1, 1]) ADD(g, boxGeo(0.1, 0.13, 2.86), red, sx * 0.56, 0.37, 0);
+  ADD(g, boxGeo(1.22, 0.13, 0.1), red, 0, 0.37, 1.4); ADD(g, boxGeo(1.22, 0.13, 0.1), red, 0, 0.37, -1.4);
+  ADD(g, boxGeo(1.0, 0.05, 2.62), wood2, 0, 0.34, 0);
+  ADD(g, boxGeo(0.98, 0.07, 0.24), MAT(0xf3e7d0, { rough: 0.8 }), 0, 0.38, 0.55); ADD(g, boxGeo(0.98, 0.07, 0.24), MAT(0xf3e7d0, { rough: 0.8 }), 0, 0.38, -0.6); ADD(g, boxGeo(0.98, 0.07, 0.24), MAT(0xf3e7d0, { rough: 0.8 }), 0, 0.38, -1.25);
   const oars = [ADD(g, cylGeo(0.028, 0.028, 1.65, 6), wood2, -0.74, 0.46, 0.1), ADD(g, cylGeo(0.028, 0.028, 1.65, 6), wood2, 0.74, 0.46, 0.1)];
   oars[0].rotation.z = 0.72; oars[1].rotation.z = -0.72;
   const bladeL = ADD(g, boxGeo(0.04, 0.02, 0.5), MAT(0xd9b98a, { rough: 0.8 }), -1.32, 0.26, 0.1); const bladeR = ADD(g, boxGeo(0.04, 0.02, 0.5), MAT(0xd9b98a, { rough: 0.8 }), 1.32, 0.26, 0.1);
@@ -30898,9 +30901,9 @@ function swRowboat() {
 function swBuildLake(env, G) {
   destPad(env, G, 0x86ae64, 'grass');
   // emerald lake (near-shore water ellipse) + far vista
-  const wmat = trackWater(makeWaterMat({ deep: 0x0e6a72, shallow: 0x4fc2b0, sun: 0xffd28a, amp: 0.13, glitter: 0.86 }));
+  const wmat = trackWater(makeWaterMat({ deep: 0x1a8a8c, shallow: 0x7fdcc6, sun: 0xffd28a, amp: 0.13, glitter: 0.92 }));
   const lake = ADD(G, new THREE.CircleGeometry(20, 44), wmat, 0, 0.028, -24); lake.rotation.x = -Math.PI / 2; lake.scale.set(1.5, 0.95, 1); lake.receiveShadow = true;
-  destWater(G, { w: 280, d: 120, x: 0, y: -0.5, z: -72, deep: 0x0d6a74, shallow: 0x54c6b2, sun: 0xffd28a, amp: 0.12, glitter: 0.7 });
+  destWater(G, { w: 280, d: 120, x: 0, y: -0.5, z: -72, deep: 0x1a8a8c, shallow: 0x7fdcc6, sun: 0xffd28a, amp: 0.12, glitter: 0.8 });
   // pebble shoreline rim
   const rim = ADD(G, new THREE.RingGeometry(19.4, 20.4, 48), MAT(0xd9d0b8, { rough: 0.95 }), 0, 0.032, -24); rim.rotation.x = -Math.PI / 2; rim.scale.set(1.5, 0.95, 1);
   // snow peaks behind the lake
@@ -31015,7 +31018,7 @@ function swBuildTrain(env, G) {
   const vt = new THREE.Group(); vt.position.set(-8, 8.1, 0); via.add(vt);
   for (let c = 0; c < 3; c++) SH(ADD(vt, boxGeo(1.0, 1.1, 2.6), MAT(0xd9443a, { rough: 0.6 }), c * 3.0, 0.55, 0));
   env.anims.push(function (dt, t) { vt.position.x = -14 + ((t * 2.2) % 28); });
-  destWater(G, { w: 260, d: 100, x: 0, y: -0.5, z: -60, deep: 0x0f6a78, shallow: 0x54c6b2, sun: 0xffd28a, amp: 0.12, glitter: 0.8 });
+  destWater(G, { w: 260, d: 100, x: 0, y: -0.5, z: -60, deep: 0x1a8a8c, shallow: 0x7fdcc6, sun: 0xffd28a, amp: 0.12, glitter: 0.8 });
   swPeak(G, -16, -46, 18, 32, 0.46); swPeak(G, 2, -56, 24, 42, 0.48); swPeak(G, 20, -44, 16, 28, 0.44); swPeak(G, -32, -36, 12, 20, 0.42); swPeak(G, 32, -36, 12, 20, 0.42);
   swChalet(G, env, 8.6, -6.4, -0.4, 0.9); swChalet(G, env, 12.0, 0.6, -0.6, 0.8);
   swFlowerPatch(G, -4.4, 5.6, 3.0, 36, 0.7); swFlowerPatch(G, 4.2, 5.8, 2.8, 32, 1.9);
