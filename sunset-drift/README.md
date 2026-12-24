@@ -1,6 +1,6 @@
 # 노을산책 · Sunset Drift 3D
 
-A cozy 3D golden-hour travel & exploration game across **9 cities** — New York, Los Angeles, Chicago, Tokyo, Osaka, Seoul, Busan, **Paris** and **Santorini**. Playable right in the browser on phone or desktop; one self-contained `index.html` (Three.js inlined, no external assets, works offline).
+A cozy 3D golden-hour travel & exploration game across **10 cities** — New York, Los Angeles, Chicago, Tokyo, Osaka, Seoul, Busan, **Paris**, **Santorini** and the **Swiss Alps** (Mont Blanc lake, golden-hour ski slope, panorama first-class train). Playable right in the browser on phone or desktop; one self-contained `index.html` (Three.js inlined, no external assets, works offline).
 
 **Play:** https://sideprojecttake1.github.io/meowbooth-3d/sunset-drift/
 
@@ -44,6 +44,17 @@ A cozy 3D golden-hour travel & exploration game across **9 cities** — New York
 - Original game by Atelier Elaine. Not affiliated with any animation studio, brand, transit authority or tourism board.
 
 ---
+
+## Phase 2 Expansion — Swiss Alps, City Vinyl LPs, Travel Scrapbook, 1,000-book Library & Ghibli polish (2026-12-24, latest)
+
+- **🇨🇭 Swiss Alps (10th city)**: Mont Blanc / Zermatt lake · ski · panorama train plaza with red-roofed chalets, wildflower meadow, snow peaks and a giant sacred hill tree. 3 transit lines: `sw_r1` lake steamer, `sw_r2` cog railway, `sw_r3` panorama express. Alpine chalet boutique (8 items, all wearable: Nordic sweater, Mont Blanc puffer parka, knit beret, cozy beanie, edelweiss silk scarf, snowflake earrings, lace-up snow boots, cashmere cardigan), Alpine library / Mountain Museum / Edelweiss Meadow park / restroom NPCs / own street skit.
+  - **🚣 Alpine Lake Stroll & Boating (`swlake`)**: emerald lake reflecting snow peaks, waterfall, red-roofed wooden chalets, giant hill tree with forest spirits, long wooden dock & rowboat → interactive **Alpine Lake Boat Ride** (row left/right across the lake, 4 hidden photo spots, photo snap, +Chill/+Energy).
+  - **⛷️ Alpine Golden-Hour Skiing (`swski`)**: sunlit snowy slope with frosted pines, 6 wooden gates and crisp snow-spray particles → interactive 3D downhill ski run (steer S-turns through gates, gate score, photo snap, +Chill/+Energy).
+  - **🚂 Swiss Panorama First-Class Train (`swtrain`)**: station with clock & red panorama train, viaduct, lake village backdrop → interactive glass-dome first-class lounge ride watching snowy Alps, viaducts and lakeside villages glide past while sipping hot cocoa (+Chill/+Energy, photo snap).
+- **💿 City-Exclusive Vinyl LP Collection**: every city has one limited LP (*NY Midnight Sax*, *LA Golden Coast Drive*, *Chicago Lakefront Blues*, *Tokyo Neon Rain*, *Osaka Dotonbori Boogie*, *Seoul City-Pop Sunset*, *Busan Haeundae Breeze*, *Paris Champs-Élysées Waltz*, *Santorini Aegean Breeze*, *Swiss Alpine Acoustic*). Buy it with coins only while in that city, or earn it free by scrapping a library book from that city. Wired into **Menu ▸ Hotel Turntable**: selecting a collected LP spins the vinyl platter with its sleeve art and plays that city's dedicated WebAudio mood (new `chanson`, `aegean` and `alpine` vibes + seeds).
+- **📖 노을 여행 스크랩북 · Sunset Travel Scrapbook** (top Menu): 7 illustrated pages that auto-collect her own memories — 10-City Passport Stamps, 4-Cut Photo Booth strips, Haeundae Sand Postcards, Montmartre Custom Portraits, Selfie Album shots, Namsan Love Lock Wishes and Collected Vinyl LPs; page-flip, all-pages index and per-page PNG download.
+- **📚 1,000-Entry City Library Archive**: 100 original KO/EN cozy readings, poems, letters, guides, lore & sound/light notes per city (1,000+ total). The featured shelf pick auto-rotates every **3 days** (`Math.floor(Date.now() / (3*86400*1000))`); **다른 책 둘러보기 / Browse Shelf** opens the full 100+ book shelf.
+- **🎨 Ghibli polish**: giant billowing cumulus clouds; wildflowers & ferns, tiny glowing white forest spirits, soaring seagulls over coasts/lakes, and a **painter under a cream parasol on a green hill with a dapper top-hat black cat** in parks; Central Park squirrels slowed to gentle hops with acorn-nibbling pauses; picnic couples sit naturally; stray floating glowing park pickups rest quietly on the grass; Goto Mall lighting toned down; 연지곤지 hanbok dots now vivid crimson unlit; Paris · Santorini · Swiss Alps street skits use their own city dialogue (no Busan line leak).
 
 ## Phase 1 Expansion & 2026-12-24 urgent fixes (latest)
 
