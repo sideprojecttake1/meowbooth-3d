@@ -703,6 +703,27 @@ body.mode-breathe #sandWrap { display: none !important; }
   .btnRow.wayChips .btn { min-height: 36px; font-size: 11.5px; padding: 0 11px; border-radius: 12px; }
 }
 
+/* ---------- Swiss Alps rides — joystick never collides with the ride HUD ---------- */
+/* non-steered ride (Panorama First-Class train): the joystick is hidden completely */
+body.mode-swtrain #joyZone,
+body.mode-swtrain #btnInteract,
+body.mode-swtrain #btnJump,
+body.mode-swtrain #driftHud { display: none !important; }
+body.mode-swtrain #camZone { cursor: grab; }
+/* steered rides (Emerald Lake Boat · Golden-Hour Ski): hide explore-only buttons & keep the action bar right of the joystick on phones */
+body.mode-swboat #btnInteract, body.mode-swboat #btnJump, body.mode-swboat #btnSelfie, body.mode-swboat #driftHud,
+body.mode-swski #btnInteract, body.mode-swski #btnJump, body.mode-swski #btnSelfie, body.mode-swski #driftHud { display: none !important; }
+body.mode-swboat .x1hud, body.mode-swski .x1hud { pointer-events: none; }
+@media (max-width: 760px) {
+  /* steered rides on phones: the whole ride HUD column sits right of the joystick (x >= 164px) so nothing ever covers it */
+  body.mode-swboat .x1hud, body.mode-swski .x1hud { padding-left: 164px; box-sizing: border-box; }
+  body.mode-swboat .x1hud > *, body.mode-swski .x1hud > * { max-width: 100%; width: 100%; box-sizing: border-box; }
+  body.mode-swboat .x1hud > .x1ribbon, body.mode-swski .x1hud > .x1ribbon { max-width: 100%; }
+  body.mode-swboat .x1hud > .x1row, body.mode-swski .x1hud > .x1row { justify-content: center; }
+  body.mode-swboat #swBoatHint { text-align: center; white-space: normal; line-height: 1.3; }
+  body.mode-swboat .x1hud > .x1row .x1btn, body.mode-swski .x1hud > .x1row .x1btn { flex: 1 1 auto; min-width: 0; padding: 10px 10px; }
+}
+
 </style>
 </head>
 <body>
@@ -32721,6 +32742,200 @@ function swBuildSki(env, G) {
   const gl = makeGlow(0xffdf9e, 26, 0.42); gl.position.set(0, 10, -54); G.add(gl);
 }
 
+/* =====================================================================
+   Panorama cyclorama for the Swiss Panorama First-Class train (0→100 %)
+   Two looping 100 m strips (right & left of the car) so the view through
+   the glass dome stays full the whole ride: snow peaks, spruce forests,
+   terraced chalet villages, stone viaducts over emerald rivers, lakes,
+   cascading waterfalls and wildflower meadows.
+   ===================================================================== */
+const SWTP = { len: 10, n: 10, speed: 4.4 };     // cell length (m) · cells per side · scroll (m/s) → 100 m loop
+function swBuildTrainPano(pano) {
+  const L = SWTP.len, N = SWTP.n, P = L * N;    // 100 m loop
+  const segs = [];
+  /* shared materials */
+  const M_grass = [MAT(0x7fb35e, { rough: 0.95 }), MAT(0x72a956, { rough: 0.95 }), MAT(0x8bbf66, { rough: 0.95 })];
+  const M_stone = MAT(0xcfc6b2, { rough: 0.92 }), M_stoneD = MAT(0xb0a690, { rough: 0.92 });
+  const M_river = MAT(0x36b7b9, { rough: 0.2, metal: 0.25, emissive: 0x1a8088, emissiveIntensity: 0.32 });
+  const M_lake = MAT(0x2fa8b4, { rough: 0.2, metal: 0.25, emissive: 0x16707c, emissiveIntensity: 0.32 });
+  const M_snow = MAT(0xf6f8fc, { rough: 0.78 });
+  const M_rockA = MAT(0x8a99ad, { rough: 0.95 }), M_rockB = MAT(0x73839a, { rough: 0.95 });
+  const M_trunk = MAT(0x6a4a30, { rough: 0.95 });
+  const M_pine = [MAT(0x2f5f46, { rough: 0.9 }), MAT(0x3a6b4e, { rough: 0.9 }), MAT(0x2a5440, { rough: 0.9 })];
+  const M_wood = MAT(0x9a6a42, { rough: 0.9 }), M_woodD = MAT(0x7a4e2c, { rough: 0.9 }), M_cream = MAT(0xf3e7d0, { rough: 0.86 });
+  const M_roof = MAT(0xb84a34, { rough: 0.82 }), M_roofD = MAT(0x8a3426, { rough: 0.85 });
+  const M_win = MAT(0xffe9b8, { rough: 0.3, emissive: 0xffb860, emissiveIntensity: 0.85 });
+  const M_red = MAT(0xd9443a, { rough: 0.6 }), M_white = MAT(0xf6f2e8, { rough: 0.6 });
+  const M_copper = MAT(0x6f9586, { rough: 0.6, emissive: 0x2f4a40, emissiveIntensity: 0.16 });
+  const M_gold = MAT(0xe8c27a, { rough: 0.35, metal: 0.5, emissive: 0xffc870, emissiveIntensity: 0.35 });
+  const M_pool = new THREE.MeshBasicMaterial({ color: 0x9ff2e6, toneMapped: false });
+  const M_foam = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.86, toneMapped: false, side: THREE.DoubleSide });
+  const M_flw = [MAT(0xf6d24a, { rough: 0.62 }), MAT(0xf28aa8, { rough: 0.62 }), MAT(0xf6f2e8, { rough: 0.62 }), MAT(0xb48ae0, { rough: 0.62 })];
+
+  function farPeak(g, sd, u, z, w, h, seed) {
+    const c1 = ADD(g, new THREE.ConeGeometry(w, h, 6), Math.abs(seed) % 2 ? M_rockA : M_rockB, sd * u, h / 2, z); c1.rotation.y = seed * 0.9;
+    const c2 = ADD(g, new THREE.ConeGeometry(w * 0.4, h * 0.38, 6), M_snow, sd * u, h - h * 0.19 + 0.05, z); c2.rotation.y = seed * 0.9;
+  }
+  function spruce(g, sd, u, z, s, snow, k) {
+    const m = M_pine[((k || 0) % 3 + 3) % 3];
+    ADD(g, cylGeo(0.12 * s, 0.17 * s, 1.0 * s, 6), M_trunk, sd * u, 0.5 * s, z);
+    ADD(g, new THREE.ConeGeometry(1.0 * s, 2.3 * s, 7), m, sd * u, 1.55 * s, z);
+    ADD(g, new THREE.ConeGeometry(0.76 * s, 1.9 * s, 7), m, sd * u, 2.65 * s, z);
+    ADD(g, new THREE.ConeGeometry(0.5 * s, 1.7 * s, 7), m, sd * u, 3.65 * s, z);
+    if (snow) ADD(g, new THREE.ConeGeometry(0.4 * s, 0.85 * s, 7), M_snow, sd * u, 4.2 * s, z);
+  }
+  function rock(g, sd, u, z, s) {
+    const r = ADD(g, new THREE.IcosahedronGeometry(1, 0), M_rockA, sd * u, s * 0.32, z); r.scale.set(s, s * 0.62, s * 0.8); r.rotation.set(s, s * 2, 0);
+  }
+  function liteChalet(g, sd, u, z, s, seed) {
+    const h = new THREE.Group(); h.position.set(sd * u, 0, z); h.rotation.y = -sd * Math.PI / 2 + ((seed % 3) - 1) * 0.16; h.scale.setScalar(s); g.add(h);
+    ADD(h, boxGeo(3.0, 1.2, 2.6), M_cream, 0, 0.6, 0);
+    ADD(h, boxGeo(3.0, 1.4, 2.6), M_wood, 0, 1.85, 0);
+    for (const sx of [-1, 1]) { const sl = ADD(h, boxGeo(2.3, 0.17, 3.25), Math.abs(seed) % 2 ? M_roof : M_roofD, sx * 0.88, 3.2, 0); sl.rotation.z = -sx * 0.6; }
+    ADD(h, boxGeo(0.42, 0.7, 0.42), M_roofD, 0.82, 3.8, -0.6);
+    ADD(h, boxGeo(3.1, 0.1, 0.42), M_woodD, 0, 2.0, 1.5);
+    ADD(h, boxGeo(3.15, 0.3, 0.1), M_woodD, 0, 2.25, 1.72);
+    ADD(h, boxGeo(0.55, 1.05, 0.08), M_roofD, 0, 1.03, 1.32);
+    for (const sx of [-0.86, 0.86]) ADD(h, boxGeo(0.52, 0.56, 0.07), M_win, sx, 1.7, 1.32);
+    const gl = makeGlow(0xffcf8a, 3.0 * s, 0.24); gl.position.set(sd * (u - 1.9), 1.8 * s, z); g.add(gl);
+    return h;
+  }
+  function church(g, sd, u, z) {
+    const h = new THREE.Group(); h.position.set(sd * u, 0, z); h.rotation.y = -sd * Math.PI / 2; g.add(h);
+    ADD(h, boxGeo(1.9, 6.4, 1.9), M_cream, 0, 3.2, 0);
+    ADD(h, boxGeo(2.3, 3.0, 3.8), M_cream, 0, 1.5, -2.5);
+    for (const sx of [-1, 1]) { const sl = ADD(h, boxGeo(1.5, 0.16, 4.0), M_roof, sx * 0.62, 3.4, -2.5); sl.rotation.z = -sx * 0.62; }
+    const o1 = ADD(h, sphGeo(0.95, 12, 8), M_copper, 0, 6.95, 0); o1.scale.set(1, 1.12, 1);
+    ADD(h, new THREE.ConeGeometry(0.32, 1.5, 8), M_copper, 0, 7.95, 0);
+    ADD(h, sphGeo(0.12, 8, 6), M_gold, 0, 8.75, 0);
+    const ck = ADD(h, cylGeo(0.48, 0.48, 0.1, 16), M_win, 0, 5.2, 0.98); ck.rotation.x = Math.PI / 2;
+    ADD(h, boxGeo(0.8, 1.4, 0.1), M_roofD, 0, 0.7, 0.98);
+    const gl = makeGlow(0xffcf8a, 4.2, 0.26); gl.position.set(sd * (u - 2.2), 2.0, z); g.add(gl);
+    return h;
+  }
+  function sailboat(g, sd, u, z) {
+    const b = new THREE.Group(); b.position.set(sd * u, 0.12, z); b.rotation.y = sd > 0 ? 0.55 : -0.55; g.add(b);
+    ADD(b, boxGeo(1.2, 0.4, 3.0), M_wood, 0, 0.25, 0);
+    ADD(b, boxGeo(1.32, 0.1, 3.1), M_red, 0, 0.46, 0);
+    ADD(b, boxGeo(0.9, 0.5, 1.3), M_cream, 0, 0.72, -0.4);
+    ADD(b, cylGeo(0.05, 0.06, 2.6, 6), M_woodD, 0, 1.9, 0.4);
+    const sail = ADD(b, new THREE.ConeGeometry(0.95, 2.3, 4), M_white, 0, 2.25, 0.45); sail.rotation.y = Math.PI / 4; sail.scale.set(0.08, 1, 1);
+    return b;
+  }
+  function waterfall(g, sd, u, z, hgt) {
+    ADD(g, boxGeo(4.6, hgt, 6.2), M_rockB, sd * (u + 2.6), hgt / 2, z);
+    rock(g, sd, u + 2.2, z + 3.0, 2.2); rock(g, sd, u + 2.0, z - 3.2, 2.6); rock(g, sd, u + 1.3, z + 1.2, 1.5);
+    ADD(g, boxGeo(2.6, hgt * 0.62, 3.6), M_rockA, sd * (u + 1.2), hgt * 0.31, z + 0.3);
+    const fall = ADD(g, new THREE.PlaneGeometry(1.5, hgt * 0.9), M_foam, sd * (u - 0.12), hgt * 0.5, z); fall.rotation.y = -sd * Math.PI / 2;
+    const fall2 = ADD(g, new THREE.PlaneGeometry(0.62, hgt * 0.74), M_foam, sd * (u - 0.24), hgt * 0.43, z + 0.55); fall2.rotation.y = -sd * Math.PI / 2;
+    const pool = ADD(g, new THREE.CircleGeometry(2.3, 18), M_pool, sd * (u - 1.7), 0.14, z); pool.rotation.x = -Math.PI / 2; pool.scale.set(1, 1.3, 1);
+    const mist = makeGlow(0xffffff, 4.2, 0.3); mist.position.set(sd * (u - 0.8), 0.9, z); g.add(mist);
+  }
+
+  const RECIPE = {
+    peaks: function (g, sd, i) {
+      farPeak(g, sd, 36, -3.0, 11, 21, i); farPeak(g, sd, 42, 3.2, 12, 25, i + 1); farPeak(g, sd, 31, 3.0, 7.5, 13, i + 2);
+      const hill = ADD(g, sphGeo(1, 12, 8), M_grass[2], sd * 22, -1.4, 0); hill.scale.set(7.5, 3.6, 7.5);
+      spruce(g, sd, 17.5, -3.4, 1.25, true, i); spruce(g, sd, 20.0, 1.6, 1.4, true, i + 1); spruce(g, sd, 15.5, 3.6, 1.1, false, i + 2); spruce(g, sd, 12.6, -1.2, 0.95, false, i);
+      for (let k = 0; k < 5; k++) ADD(g, sphGeo(0.09, 6, 5), M_flw[k % 4], sd * (7.4 + (k % 3) * 1.5), 0.2, -3.4 + k * 1.5);
+    },
+    forest: function (g, sd, i) {
+      farPeak(g, sd, 38, 1.0, 12, 22, i);
+      const pts = [[11.6, -3.8, 1.1], [14.2, -1.6, 1.35], [11.2, 0.6, 0.95], [15.6, 2.6, 1.3], [12.4, 3.9, 1.15], [18.4, -2.8, 1.45], [19.2, 1.8, 1.25], [10.4, 4.6, 0.85]];
+      pts.forEach(function (p, k) { spruce(g, sd, p[0], p[1], p[2], k % 3 === 0, i + k); });
+      rock(g, sd, 16.5, 4.0, 0.9);
+    },
+    village: function (g, sd, i) {
+      farPeak(g, sd, 37, -2.5, 11, 21, i); farPeak(g, sd, 43, 3.4, 12, 24, i + 1);
+      const hill = ADD(g, sphGeo(1, 12, 8), M_grass[1], sd * 24, -1.6, 0); hill.scale.set(6.5, 3.2, 7.5);
+      liteChalet(g, sd, 15.0, -2.8, 0.98, i); liteChalet(g, sd, 19.2, 1.4, 0.9, i + 1); liteChalet(g, sd, 23.0, -1.6, 0.84, i + 2);
+      ADD(g, boxGeo(1.8, 0.06, 2.2), M_cream, sd * 10.6, 0.05, 0.4);
+      spruce(g, sd, 12.6, -4.2, 1.05, false, i); spruce(g, sd, 21.4, 4.2, 1.25, true, i + 1); spruce(g, sd, 17.6, 4.4, 0.95, false, i + 2);
+    },
+    viaduct: function (g, sd, i) {
+      const rv = ADD(g, new THREE.CircleGeometry(1, 26), M_river, sd * 28.5, 0.05, 0); rv.rotation.x = -Math.PI / 2; rv.scale.set(5.0, 6.2, 1);
+      ADD(g, boxGeo(2.6, 0.65, L + 0.06), M_stone, sd * 24.2, 5.2, 0);
+      for (const dz of [0, 5.0]) ADD(g, boxGeo(1.3, 5.0, 1.3), M_stoneD, sd * 24.2, 2.5, dz);
+      const arch = ADD(g, new THREE.TorusGeometry(2.35, 0.4, 6, 14, Math.PI), M_stone, sd * 24.2, 3.15, 2.5); arch.rotation.y = Math.PI / 2; arch.scale.set(1, 0.8, 1);
+      const tr = new THREE.Group(); tr.position.set(sd * 24.2, 5.56, 2.5); g.add(tr);
+      for (let c = 0; c < 2; c++) { ADD(tr, boxGeo(1.9, 1.5, 4.1), c ? M_cream : M_red, 0, 0.9, -2.1 + c * 4.2); ADD(tr, boxGeo(1.94, 0.26, 4.14), M_white, 0, 1.72, -2.1 + c * 4.2); ADD(tr, boxGeo(1.96, 0.44, 4.16), M_red, 0, 0.3, -2.1 + c * 4.2); }
+      rock(g, sd, 10.2, -3.6, 0.95); rock(g, sd, 10.4, 3.6, 1.05);
+      farPeak(g, sd, 41, 0.5, 12, 23, i);
+    },
+    lake: function (g, sd, i) {
+      const lk = ADD(g, new THREE.CircleGeometry(1, 28), M_lake, sd * 25.5, 0.06, 0); lk.rotation.x = -Math.PI / 2; lk.scale.set(13.5, 6.2, 1);
+      sailboat(g, sd, 17.0, -1.2); sailboat(g, sd, 25.5, 2.4);
+      const lgl = makeGlow(0xffe2b0, 12, 0.2); lgl.position.set(sd * 27, 1.6, 0); g.add(lgl);
+      rock(g, sd, 10.6, -3.4, 1.0); rock(g, sd, 10.9, 3.2, 0.85); rock(g, sd, 16.5, -4.6, 1.1);
+      farPeak(g, sd, 37, -2.0, 11, 20, i); farPeak(g, sd, 43, 3.0, 12, 24, i + 1);
+      spruce(g, sd, 36.0, 2.6, 1.35, true, i); spruce(g, sd, 37.4, -2.8, 1.25, false, i + 1);
+    },
+    waterfall: function (g, sd, i) {
+      waterfall(g, sd, 16.0, 0, 10.5);
+      spruce(g, sd, 12.4, -4.0, 0.95, false, i); spruce(g, sd, 22.0, 3.8, 1.3, true, i + 1);
+      farPeak(g, sd, 38, -2.8, 11, 21, i);
+    },
+    town: function (g, sd, i) {
+      church(g, sd, 21.5, -2.2); liteChalet(g, sd, 14.4, 2.2, 0.95, i); liteChalet(g, sd, 17.8, 4.0, 0.8, i + 1);
+      spruce(g, sd, 12.6, -3.8, 1.0, false, i); spruce(g, sd, 26.4, 2.4, 1.35, true, i + 1);
+      farPeak(g, sd, 37, -1.6, 11, 21, i); farPeak(g, sd, 43, 3.4, 12, 23, i + 1);
+    },
+    meadow: function (g, sd, i) {
+      for (let k = 0; k < 3; k++) ADD(g, boxGeo(0.12, 0.9, 0.12), M_woodD, sd * 8.4, 0.45, -3.4 + k * 1.5);
+      ADD(g, boxGeo(0.08, 0.1, 3.4), M_wood, sd * 8.5, 0.78, -1.9); ADD(g, boxGeo(0.08, 0.1, 3.4), M_wood, sd * 8.5, 0.42, -1.9);
+      for (let k = 0; k < 6; k++) ADD(g, sphGeo(0.1, 6, 5), M_flw[k % 4], sd * (9.7 + (k % 3) * 1.8), 0.2, -3.2 + k * 1.2);
+      spruce(g, sd, 14.5, -3.2, 1.0, false, i); spruce(g, sd, 18.5, 2.8, 1.3, true, i + 1); spruce(g, sd, 22.5, -1.6, 1.2, false, i + 2);
+      farPeak(g, sd, 38, 2.6, 12, 22, i);
+      const hill = ADD(g, sphGeo(1, 12, 8), M_grass[2], sd * 27, -1.5, -1.0); hill.scale.set(8.0, 3.4, 7.0);
+    },
+    river: function (g, sd, i) {
+      const rv = ADD(g, new THREE.CircleGeometry(1, 26), M_river, sd * 17.5, 0.05, 0); rv.rotation.x = -Math.PI / 2; rv.scale.set(5.2, 6.3, 1);
+      for (let k = 0; k < 5; k++) { const stC = ADD(g, sphGeo(0.5 + (k % 2) * 0.2, 8, 6), M_stone, sd * (11.4 + (k % 2) * 0.45), 0.22, -4 + k * 2); stC.scale.set(1, 0.55, 0.9); }
+      ADD(g, boxGeo(3.0, 0.14, 1.1), M_wood, sd * 11.9, 0.55, 1.0);
+      for (const dz of [-0.45, 0.45]) ADD(g, boxGeo(3.0, 0.08, 0.08), M_woodD, sd * 11.9, 0.95, 1.0 + dz);
+      spruce(g, sd, 24.5, -2.6, 1.3, true, i); spruce(g, sd, 26.0, 2.8, 1.2, false, i + 1); spruce(g, sd, 14.6, -3.6, 1.0, false, i + 2);
+      farPeak(g, sd, 38, -3.0, 11, 20, i); farPeak(g, sd, 44, 3.6, 12, 23, i + 1);
+    }
+  };
+
+  const plans = [
+    ['peaks', 'forest', 'village', 'viaduct', 'lake', 'river', 'waterfall', 'town', 'forest', 'meadow'],
+    ['lake', 'meadow', 'town', 'forest', 'peaks', 'river', 'viaduct', 'village', 'waterfall', 'forest']
+  ];
+  [1, -1].forEach(function (sd) {
+    const plan = plans[sd > 0 ? 0 : 1];
+    for (let i = 0; i < N; i++) {
+      const sg = new THREE.Group(); pano.add(sg); segs.push(sg);
+      const z0 = -P / 2 + i * L; sg.userData.z0 = z0;
+      // grass terrace from the track out to the foot of the far peaks (same turf tone on every cell → no seams)
+      ADD(sg, boxGeo(46, 0.4, L + 0.06), M_grass[0], sd * 27.2, -0.2, 0);
+      RECIPE[plan[i]](sg, sd, i * 3 + (sd > 0 ? 0 : 1));
+      sg.position.set(0, 0, z0);
+    }
+  });
+  /* sky canopy: a warm golden-hour gradient dome around the car (radius 54 m) — it also hides the
+     town world 60 m above the hidden track, so no stray buildings ever show through the glass dome */
+  const skyTex = canvasTex('sw_train_sky_t', 32, 256, function (x, w, h) {
+    const g = x.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0.00, '#7c95d4'); g.addColorStop(0.22, '#a9a6dc'); g.addColorStop(0.36, '#e3a9c0');
+    g.addColorStop(0.47, '#ffc79c'); g.addColorStop(0.53, '#ffe3c0'); g.addColorStop(0.62, '#f0d2b0'); g.addColorStop(1.00, '#e2c4a2');
+    x.fillStyle = g; x.fillRect(0, 0, w, h);
+  }, 1, 1);
+  const skyMat = new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false, depthWrite: true, toneMapped: false });
+  const canopy = new THREE.Mesh(new THREE.SphereGeometry(54, 24, 16), skyMat);
+  canopy.position.set(0, 1.5, 0); canopy.renderOrder = -5; pano.add(canopy);
+  /* a few soft clouds drifting past the dome */
+  const M_cloud = new THREE.MeshBasicMaterial({ color: 0xfff1e2, transparent: true, opacity: 0.92, fog: false, toneMapped: false });
+  const clouds = [[30, 22, 16, 6.5], [-26, 20, 22, 5.5], [8, 27, 30, 7.0], [-32, 24, -14, 6.0], [22, 25, -26, 6.5], [-10, 29, -32, 5.5], [38, 19, -8, 5.0]];
+  clouds.forEach(function (c, k) {
+    const cg = new THREE.Group(); cg.position.set(c[0], c[1], c[2]); pano.add(cg);
+    for (let j = 0; j < 3; j++) { const q = new THREE.Mesh(sphGeo(1, 8, 6), M_cloud); q.position.set((j - 1) * c[3] * 0.85, j === 1 ? 0.7 : 0, (j % 2) * 1.2); q.scale.set(c[3] * (0.8 + (j % 2) * 0.35), c[3] * 0.42, c[3] * 0.5); cg.add(q); }
+  });
+  // warm low sun over the far peaks
+  const glowSun = makeGlow(0xffdf9e, 26, 0.3); glowSun.position.set(34, 15, 14); pano.add(glowSun);
+  return { segs: segs, period: P };
+}
+
 function swBuildTrain(env, G) {
   destPad(env, G, 0xd9d2c2, 'stone');
   // alpine station platform: roof, clock, sign, benches, low stone wall
@@ -32767,14 +32982,27 @@ function swBuildTrain(env, G) {
   // lounge car interior set (hidden; shown during the swtrain ride) — placed at y -60 so it never collides with the station
   const lounge = new THREE.Group(); lounge.position.set(0, -60, 0); lounge.visible = false; G.add(lounge);
   const wood = MAT(0x7a4e2c, { rough: 0.8 }), cream = MAT(0xf3e7d0, { rough: 0.8 }), gold = MAT(0xd9b25c, { rough: 0.3, metal: 0.75 }), seatM = MAT(0xb03a34, { rough: 0.8 }), glass = new THREE.MeshBasicMaterial({ color: 0xdff4ff, transparent: true, opacity: 0.14, side: THREE.DoubleSide, depthWrite: false });
+  const woodD = MAT(0x5a3a22, { rough: 0.85 });
   SH(ADD(lounge, boxGeo(7.4, 0.22, 14), wood, 0, 0.1, 0));                       // floor
-  SH(ADD(lounge, boxGeo(7.4, 0.3, 14), cream, 0, 3.16, 0));                       // ceiling frame
-  const dome = SH(ADD(lounge, new THREE.CylinderGeometry(3.6, 3.6, 14, 24, 1, true, 0, Math.PI), glass, 0, 3.2, 0)); dome.rotation.z = Math.PI / 2; dome.rotation.y = 0;
-  // glass dome ribs
-  for (let i = 0; i < 7; i++) { const rib = ADD(lounge, new THREE.TorusGeometry(3.62, 0.06, 6, 20, Math.PI), gold, 0, 3.2, -6 + i * 2); rib.rotation.y = Math.PI / 2; }
-  for (const sx of [-3.7, 3.7]) { SH(ADD(lounge, boxGeo(0.16, 0.5, 14), wood, sx, 0.4, 0)); }  // window sills
+  // perimeter ceiling beams + real barrel-vault glass dome running along the car (z)
+  for (const sx of [-3.66, 3.66]) SH(ADD(lounge, boxGeo(0.16, 0.24, 14), cream, sx, 3.12, 0));
+  for (const sz of [-6.9, 6.9]) SH(ADD(lounge, boxGeo(7.4, 0.24, 0.2), cream, 0, 3.12, sz));
+  const dome = SH(ADD(lounge, new THREE.CylinderGeometry(3.7, 3.7, 14, 28, 1, true, -Math.PI / 2, Math.PI), glass, 0, 3.2, 0)); dome.rotation.x = -Math.PI / 2;
+  // glass dome ribs (half-rings arching across the car) + ridge beam & purlins
+  for (let i = 0; i < 7; i++) { SH(ADD(lounge, new THREE.TorusGeometry(3.7, 0.07, 6, 22, Math.PI), gold, 0, 3.2, -6.6 + i * 2.2)); }
+  SH(ADD(lounge, boxGeo(0.14, 0.14, 14), gold, 0, 6.88, 0));
+  for (const sx of [-2.55, 2.55]) SH(ADD(lounge, boxGeo(0.1, 0.1, 14), gold, sx, 5.86, 0));
+  for (const sx of [-3.7, 3.7]) { SH(ADD(lounge, boxGeo(0.16, 0.5, 14), wood, sx, 0.4, 0)); SH(ADD(lounge, boxGeo(0.26, 0.26, 14), wood, sx, 3.1, 0)); }  // window sills + eave beams
   for (let i = 0; i < 5; i++) { SH(ADD(lounge, boxGeo(0.2, 3.2, 0.24), wood, -3.7, 1.7, -6.2 + i * 3.1)); SH(ADD(lounge, boxGeo(0.14, 2.9, 0.16), wood, 3.66, 1.75, -6.2 + i * 3.1)); } // pillars & window mullions
-  for (const sy of [0.96, 3.05]) SH(ADD(lounge, boxGeo(0.12, 0.12, 14), wood, 3.66, sy, 0)); // window top/bottom rails
+  for (const sy of [0.96, 3.05]) { SH(ADD(lounge, boxGeo(0.12, 0.12, 14), wood, 3.66, sy, 0)); SH(ADD(lounge, boxGeo(0.12, 0.12, 14), wood, -3.7, sy, 0)); } // window top/bottom rails (both sides)
+  // front & rear bulkhead walls close the car at both ends (looking back/forward stays inside)
+  for (const sz of [-6.95, 6.95]) {
+    SH(ADD(lounge, boxGeo(7.4, 3.3, 0.18), wood, 0, 1.65, sz));
+    const gable = new THREE.Mesh(new THREE.CircleGeometry(3.7, 24, 0, Math.PI), MAT(0x7a4e2c, { rough: 0.85, side: THREE.DoubleSide })); gable.position.set(0, 3.2, sz); if (sz > 0) gable.rotation.y = Math.PI; lounge.add(gable);
+    ADD(lounge, boxGeo(1.5, 2.4, 0.1), woodD, 0, 1.25, sz - Math.sign(sz) * 0.12);
+    ADD(lounge, boxGeo(1.2, 0.9, 0.06), MAT(0xbfe0f0, { rough: 0.2, emissive: 0xffd08a, emissiveIntensity: 0.35 }), 0, 2.05, sz - Math.sign(sz) * 0.15);
+    const bg = makeGlow(0xffd8a0, 3.4, 0.28); bg.position.set(0, 2.4, sz - Math.sign(sz) * 0.6); lounge.add(bg);
+  }
   // first-class seats (facing the windows) + table + cocoa
   for (const sz of [-3.6, -0.6, 2.4]) for (const sx of [1.2, -1.2]) { SH(ADD(lounge, boxGeo(1.25, 0.6, 1.1), seatM, sx, 0.72, sz)); SH(ADD(lounge, boxGeo(1.25, 1.1, 0.26), seatM, sx, 1.35, sz + (sx > 0 ? 0.55 : -0.55))); }
   SH(ADD(lounge, cylGeo(0.85, 0.9, 0.1, 18), cream, 0.25, 0.94, 0.75)); SH(ADD(lounge, cylGeo(0.1, 0.14, 0.8, 8), wood, 0.25, 0.5, 0.75));
@@ -32784,20 +33012,10 @@ function swBuildTrain(env, G) {
   ADD(lounge, cylGeo(0.06, 0.08, 0.2, 8), MAT(0x3f6a5a, { rough: 0.5 }), -0.02, 1.08, 0.78);
   ADD(lounge, sphGeo(0.07, 8, 6), MAT(0xf6d24a, { rough: 0.6 }), -0.02, 1.24, 0.78);
   const lgl = makeGlow(0xffe2a0, 5.5, 0.5); lgl.position.set(0, 2.2, 0.5); lounge.add(lgl);
-  // moving panorama outside the lounge windows: a long strip of peaks / forests / villages / viaduct, scrolled in the anim
-  const pano = new THREE.Group(); pano.position.set(8, -60, -28); G.add(pano);
-  const segs = [];
-  for (let i = 0; i < 8; i++) {
-    const sg = new THREE.Group(); sg.position.set(0, 0, -34 + i * 9); pano.add(sg); segs.push(sg);
-    if (i % 4 === 0) { swPeak(sg, 16, 0, 8, 20, 0.45); }
-    else if (i % 4 === 1) { for (let k = 0; k < 5; k++) { const tr2 = makeTree('pine', 1.3); tr2.position.set(7 + (k % 2) * 1.6, 0, -3 + k * 1.7); sg.add(tr2); } }
-    else if (i % 4 === 2) { const h = new THREE.Group(); h.position.set(8, 0, 0); sg.add(h); SH(ADD(h, boxGeo(2.4, 1.8, 2.2), MAT(0x9a6a42, { rough: 0.9 }), 0, 0.9, 0)); SH(ADD(h, boxGeo(2.8, 0.5, 2.6), MAT(0xb84a34, { rough: 0.8 }), 0, 2.0, 0)); SH(ADD(h, boxGeo(1.4, 0.7, 1.5), MAT(0xf6efe0, { rough: 0.8 }), -2.6, 0.35, 0.5)); SH(ADD(h, cylGeo(0.2, 0.28, 1.2, 8), MAT(0xf6efe0, { rough: 0.6 }), -4.6, 1.6, 0.5)); }
-    else { const lk = ADD(sg, new THREE.PlaneGeometry(9, 7), MAT(0x4fb8b0, { rough: 0.2, metal: 0.2 }), 9, 0.06, 0); lk.rotation.x = -Math.PI / 2; }
-    // ground shelf under each segment
-    ADD(sg, boxGeo(22, 0.4, 9), MAT(0x86ae64, { rough: 0.95 }), 8, -0.2, 0);
-  }
-  const glowSun = makeGlow(0xffdf9e, 14, 0.26); glowSun.position.set(40, 10, 10); pano.add(glowSun);
-  env.swTrainSet = { lounge: lounge, pano: pano, cup: cup };
+  // looping 360° alpine panorama outside the lounge (both sides, 0→100 % of the ride)
+  const pano = new THREE.Group(); pano.position.set(0, -60, 0); G.add(pano);
+  const panoInfo = swBuildTrainPano(pano);
+  env.swTrainSet = { lounge: lounge, pano: pano, cup: cup, segs: panoInfo.segs, period: panoInfo.period };
 }
 DEST_BUILD.swlake = function (env, G) { swBuildLake(env, G); };
 DEST_BUILD.swski = function (env, G) { swBuildSki(env, G); };
@@ -32850,7 +33068,8 @@ function swDressCity(city, env, G) {
     '<div class="x1ribbon" style="pointer-events:none"><div class="k">🚂 SWISS PANORAMA · FIRST CLASS</div><div class="t" id="swTrainTitle">Panorama First-Class Lounge</div><div class="s" id="swTrainSub">Peaks & viaducts glide past the glass dome</div></div>' +
     '<div class="x1bar"><i id="swTrainBar"></i></div>' +
     '<div class="x1count" id="swTrainPct">0%</div>' +
-    '<div class="x1row"><button class="x1btn" id="swTrainCocoa">☕ Sip hot cocoa</button><button class="x1btn" id="swTrainSnap">📸 Panorama shot</button><button class="x1btn ghost" id="swTrainLeave">✕ Get off</button></div>';
+    '<div class="x1row"><button class="x1btn" id="swTrainCocoa">☕ Sip hot cocoa</button><button class="x1btn" id="swTrainSnap">📸 Panorama shot</button><button class="x1btn" id="swTrainCam">🎥 Window</button><button class="x1btn ghost" id="swTrainLeave">✕ Get off</button></div>' +
+    '<div class="x1count" id="swTrainHint" style="font-size:10.5px;opacity:.85">👆 Drag anywhere = look around 360° · 🎥 = camera</div>';
 })();
 /* Swiss boat / ski / panorama-train HUD labels follow the active language (KO ↔ EN) */
 function swLocalizeHud() {
@@ -32862,6 +33081,26 @@ function swLocalizeHud() {
   setT('swTrainCocoa', '☕ ' + x1K('핫코코아 한 모금', 'Sip hot cocoa'));
   setT('swTrainSnap', '📸 ' + x1K('파노라마 한 컷', 'Panorama shot'));
   setT('swTrainLeave', '✕ ' + x1K('내리기', 'Get off'));
+  setT('swTrainCam', '🎥 ' + swTrainCamLabel());
+  setT('swTrainHint', x1K('👆 화면 드래그 = 360° 둘러보기 · 🎥 = 시점 전환', '👆 Drag anywhere = look around 360° · 🎥 = camera'));
+}
+function swTrainCamLabel() {
+  const tr = GD.swTrain; const m = tr ? (tr.camMode | 0) : 0;
+  return m === 2 ? x1K('돔 뷰', 'Dome') : m === 1 ? x1K('라운지 뷰', 'Lounge') : x1K('창가 뷰', 'Window');
+}
+function swTrainRefreshHud() {
+  const camBtn = document.getElementById('swTrainCam'); if (camBtn) camBtn.textContent = '🎥 ' + swTrainCamLabel();
+  const hint = document.getElementById('swTrainHint'); if (hint) hint.textContent = x1K('👆 화면 드래그 = 360° 둘러보기 · 🎥 = 시점 전환', '👆 Drag anywhere = look around 360° · 🎥 = camera');
+}
+function swTrainCycleCam() {
+  const tr = GD.swTrain; if (!tr) return;
+  tr.camMode = ((tr.camMode | 0) + 1) % 3; tr.camYaw = 0; tr.camPitch = 0;
+  swTrainRefreshHud();
+  try { AU.sfx('ui'); } catch (e) { }
+  const msg = tr.camMode === 2 ? x1K('🎥 돔 뷰 — 유리 돔 너머 하늘과 설봉을 올려다봐요', '🎥 Dome view — look up through the glass dome')
+    : tr.camMode === 1 ? x1K('🎥 라운지 뷰 — 1등석 좌석과 글래스 돔 라운지', '🎥 Lounge view — first-class seats & glass-dome lounge')
+      : x1K('🎥 창가 뷰 — 창밖 알프스 파노라마', '🎥 Window seat — the Alpine panorama outside');
+  toast(msg, 1900);
 }
 function swSkiHudReset() {
   const tEl = document.getElementById('swSkiTitle'), sEl = document.getElementById('swSkiSub');
@@ -33113,12 +33352,11 @@ function swTrainStart() {
   if (GD.mode !== 'explore') return;
   closeSheet(true); AU.init(); try { AU.sfx('train'); } catch (e) { }
   const p = GD.player; GD.swTrainRestore = { x: p.x, z: p.z, yaw: p.yaw };
-  GD.swTrain = { t: 0, dur: SW_TRAIN.dur, sips: 0, done: false, snapped: false };
+  GD.swTrain = { t: 0, dur: SW_TRAIN.dur, sips: 0, done: false, snapped: false, camMode: 0, camYaw: 0, camPitch: 0 };
   GD.mode = 'swtrain'; GD.near = null; GD.nearKey = ''; GD.nearCat = null;
   GD.skyT = clamp((GD.city ? GD.city.defaultSkyT : 0.14) + 0.16, 0.12, 0.4);
   (function () { const tg = swTrainCam(0); GD.camVec.px = tg.px; GD.camVec.py = tg.py; GD.camVec.pz = tg.pz; GD.camVec.lx = tg.lx; GD.camVec.ly = tg.ly; GD.camVec.lz = tg.lz; camera.position.set(tg.px, tg.py, tg.pz); camera.lookAt(tg.lx, tg.ly, tg.lz); camera.fov = tg.fov; camera.updateProjectionMatrix(); })();
   const env = GD.env; if (env && env.swTrainSet) env.swTrainSet.lounge.visible = true;
-  const pEl = env && env.swTrainSet ? env.swTrainSet.pano : null; if (pEl) pEl.position.z = -28;
   p.root.visible = false;
   const h = document.getElementById('swTrainHud'); if (h) h.hidden = false;
   swLocalizeHud();
@@ -33129,8 +33367,19 @@ function swTrainStart() {
   toast('🚂 ' + x1K('파노라마 특급 1등석 출발! 창밖 설봉을 바라보며 코코아를 즐겨요', 'Panorama Express first class departs — cocoa in hand, peaks outside'), 2800);
 }
 function swTrainCam(t) {
-  // seat-side camera in the first-class lounge, looking between the seats out the panoramic window
-  return { px: 0.06 + Math.sin(t * 0.4) * 0.07, py: -58.52 + Math.sin(t * 2.1) * 0.025, pz: 0.95 + Math.sin(t * 0.31) * 0.12, lx: 9.5, ly: -59.45, lz: 0.55, fov: (typeof selfieFov === 'function') ? selfieFov(58) : 58 };
+  // 360° look-around seat camera inside the first-class glass-dome lounge.
+  // camMode 0 = Window seat (out the right glass) · 1 = Lounge (seats & dome) · 2 = Dome (up to the sky)
+  const tr = GD.swTrain || { camMode: 0, camYaw: 0, camPitch: 0 };
+  const mode = tr.camMode | 0, yawOff = tr.camYaw || 0, pitOff = tr.camPitch || 0;
+  const sway = Math.sin(t * 0.55) * 0.03, bob = Math.sin(t * 2.2) * 0.012, roll = Math.sin(t * 1.1) * 0.006;
+  let ex, ey, ez, baseYaw, basePitch, fov;
+  if (mode === 2) { ex = 0.15; ey = -58.15; ez = 0.9; baseYaw = Math.PI / 2; basePitch = 0.66; fov = 62; }
+  else if (mode === 1) { ex = -0.35; ey = -58.0; ez = 4.5; baseYaw = 2.72; basePitch = 0.03; fov = 62; }
+  else { ex = 2.05 + sway; ey = -58.45 + bob; ez = 1.45; baseYaw = Math.PI / 2; basePitch = -0.02; fov = 58; }
+  const yaw = baseYaw + yawOff;
+  const pit = clamp(basePitch + pitOff + roll, -1.05, 1.2);
+  const cp = Math.cos(pit);
+  return { px: ex, py: ey, pz: ez, lx: ex + Math.sin(yaw) * cp * 10, ly: ey + Math.sin(pit) * 10, lz: ez + Math.cos(yaw) * cp * 10, fov: (typeof selfieFov === 'function') ? selfieFov(fov) : fov };
 }
 function swTrainEnd(silent) {
   if (!GD.swTrain) return;
@@ -33174,9 +33423,10 @@ function swTrainStep(dt, dtr) {
   const tr = GD.swTrain; if (!tr) return;
   tr.t += dtr;
   const env = GD.env; const set = env && env.swTrainSet;
-  if (set) {
-    // scroll the panorama past the lounge windows (it slides along z outside the +x glass)
-    set.pano.position.z = -28 + tr.t * 3.4;
+  if (set && set.segs && set.period) {
+    // loop the panorama cells around the car (wraps far outside the window → never an empty void)
+    const s = tr.t * SWTP.speed, P = set.period;
+    for (let i = 0; i < set.segs.length; i++) { const sg = set.segs[i]; sg.position.z = (((sg.userData.z0 + s + P / 2) % P) + P) % P - P / 2; }
   }
   const k = Math.min(1, tr.t / tr.dur);
   const bar = document.getElementById('swTrainBar'), pct = document.getElementById('swTrainPct');
@@ -33209,6 +33459,19 @@ Object.assign(EXTRA_ACTS, {
   swTrainStart: function () { swTrainStart(); },
   swTrainCocoa: function () { swTrainCocoa(); }
 });
+/* ride-mode body classes: swtrain hides the joystick (non-steered ride), swboat / swski keep it clear of the HUD */
+(function () {
+  const prevSBM = setBodyMode;
+  setBodyMode = function () {
+    prevSBM();
+    try {
+      const b = document.body.classList;
+      b.toggle('mode-swboat', GD.mode === 'swboat');
+      b.toggle('mode-swski', GD.mode === 'swski');
+      b.toggle('mode-swtrain', GD.mode === 'swtrain');
+    } catch (e) { }
+  };
+})();
 (function () {
   const prevSheetDest = sheetDest;
   sheetDest = function (key) {
@@ -33278,7 +33541,20 @@ Object.assign(EXTRA_ACTS, {
       const bind = function (id, fn) { const el = document.getElementById(id); if (el) el.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); AU.init(); fn(); }); };
       bind('swBoatSnap', swBoatSnap); bind('swBoatLeave', function () { swBoatEnd(false); });
       bind('swSkiSnap', swSkiSnap); bind('swSkiLeave', function () { swSkiEnd(false); });
-      bind('swTrainCocoa', swTrainCocoa); bind('swTrainSnap', swTrainSnap); bind('swTrainLeave', function () { swTrainEnd(false); });
+      bind('swTrainCocoa', swTrainCocoa); bind('swTrainSnap', swTrainSnap); bind('swTrainCam', swTrainCycleCam); bind('swTrainLeave', function () { swTrainEnd(false); });
+      // 360° drag look-around inside the glass-dome train (first-person look from the seat)
+      (function bindTrainDrag() {
+        const cz = document.getElementById('camZone'); if (!cz) return;
+        let td = null;
+        cz.addEventListener('pointerdown', function (e) { if (GD.mode !== 'swtrain' || !GD.swTrain) return; td = { id: e.pointerId, x: e.clientX, y: e.clientY }; });
+        cz.addEventListener('pointermove', function (e) {
+          const tr = GD.swTrain; if (!td || e.pointerId !== td.id || GD.mode !== 'swtrain' || !tr) return;
+          const dx = e.clientX - td.x, dy = e.clientY - td.y; td.x = e.clientX; td.y = e.clientY;
+          tr.camYaw -= dx * 0.0062; tr.camPitch = clamp(tr.camPitch - dy * 0.004, -0.95, 0.9);
+        });
+        const end = function (e) { if (td && (!e || e.pointerId === td.id)) td = null; };
+        window.addEventListener('pointerup', end); window.addEventListener('pointercancel', end);
+      })();
       if (window.__SUNSET) {
         const s0 = window.__SUNSET.state;
         window.__SUNSET.state = function () {
@@ -33287,8 +33563,10 @@ Object.assign(EXTRA_ACTS, {
             o.swBoat = GD.swBoat ? { t: +GD.swBoat.t.toFixed(2), x: +GD.swBoat.x.toFixed(2), z: +GD.swBoat.z.toFixed(2), hits: GD.swBoat.hits, total: GD.swBoat.total, done: !!GD.swBoat.done, snapped: !!GD.swBoat.snapped, active: true } : null;
             o.swSki = GD.swSki ? { t: +GD.swSki.t.toFixed(2), x: +GD.swSki.x.toFixed(2), z: +GD.swSki.z.toFixed(2), passed: GD.swSki.passed, total: GD.swSki.total, done: !!GD.swSki.done, snapped: !!GD.swSki.snapped, active: true } : null;
             o.swSkiLook = GD.swSkiLook ? { active: true, nameKo: '알파인 스키 룩', nameEn: 'Alpine Ski look', worn: Object.assign({}, (GD.player && GD.player.rig && GD.player.rig.wornNow) || {}), prevWorn: Object.assign({}, GD.swSkiLook.prevWorn || {}) } : null;
-            o.swTrain = GD.swTrain ? { t: +GD.swTrain.t.toFixed(2), sips: GD.swTrain.sips, done: !!GD.swTrain.done, snapped: !!GD.swTrain.snapped, active: true } : null;
+            o.swTrain = GD.swTrain ? { t: +GD.swTrain.t.toFixed(2), sips: GD.swTrain.sips, done: !!GD.swTrain.done, snapped: !!GD.swTrain.snapped, active: true, camMode: GD.swTrain.camMode | 0, camYaw: +GD.swTrain.camYaw.toFixed(3), camPitch: +GD.swTrain.camPitch.toFixed(3) } : null;
             o.swTrainLounge = !!(GD.env && GD.env.swTrainSet && GD.env.swTrainSet.lounge.visible);
+            o.swTrainPano = (GD.env && GD.env.swTrainSet && GD.env.swTrainSet.segs) ? GD.env.swTrainSet.segs.length : 0;
+            o.swTrainPanoZ = (GD.env && GD.env.swTrainSet && GD.env.swTrainSet.segs) ? GD.env.swTrainSet.segs.slice(0, 6).map(function (sg) { return +sg.position.z.toFixed(1); }) : [];
             o.swGates = (GD.env && GD.env.swGates) ? GD.env.swGates.length : 0;
             o.swSkiSpray = (GD.env && GD.env.swSkiFx) ? GD.env.swSkiFx.spray.filter(function (q) { return q.life > 0; }).length : 0;
             o.swCity = (GD.city && GD.city.id === 'sw');
@@ -33299,6 +33577,12 @@ Object.assign(EXTRA_ACTS, {
           swBoatStart: function () { swBoatStart(); }, swBoatEnd: function () { swBoatEnd(false); }, swBoatSnap: function () { swBoatSnap(); },
           swSkiStart: function () { swSkiStart(); }, swSkiEnd: function () { swSkiEnd(false); }, swSkiSnap: function () { swSkiSnap(); },
           swTrainStart: function () { swTrainStart(); }, swTrainEnd: function () { swTrainEnd(false); }, swTrainSnap: function () { swTrainSnap(); }, swTrainCocoa: function () { swTrainCocoa(); },
+          swTrainCycleCam: function () { swTrainCycleCam(); },
+          swTrainSetCam: function (n) { const tr = GD.swTrain; if (!tr) return; tr.camMode = clamp(n | 0, 0, 2); tr.camYaw = 0; tr.camPitch = 0; swTrainRefreshHud(); },
+          swTrainLook: function (yaw, pitch) { const tr = GD.swTrain; if (!tr) return; if (yaw != null) tr.camYaw = yaw; if (pitch != null) tr.camPitch = clamp(pitch, -0.95, 0.9); },
+          /* project a world point to screen-space NDC x/y (-1 = left edge, +1 = right edge) — steering audit */
+          screenX: function (x, z, y) { try { const v = new THREE.Vector3(x, y == null ? 0.6 : y, z).project(camera); return +v.x.toFixed(4); } catch (e) { return null; } },
+          screenY: function (x, z, y) { try { const v = new THREE.Vector3(x, y == null ? 0.6 : y, z).project(camera); return +v.y.toFixed(4); } catch (e) { return null; } },
           swSteer: function (x) { GD.swDebugSteer = x; },
           e2Info: function () {
             try {
@@ -34009,7 +34293,10 @@ function swBoatStep(dt, dtr) {
   b.speed = lerp(b.speed, targetSpeed, 1 - Math.exp(-dtr * 2.4));
   b.turn = lerp(b.turn, turnIn, 1 - Math.exp(-dtr * 6));
   const steerEff = 0.45 + 0.55 * Math.min(1, Math.abs(b.speed) / 2.2);
-  b.heading += b.turn * 1.9 * steerEff * dtr * (b.speed < -0.15 ? -1 : 1);
+  // screen-space right = clockwise from above: pushing the joystick RIGHT (turnIn > 0) must decrease `heading`
+  // (forward = (sin heading, cos heading); with the follow camera behind the boat, screen-right = (-cos h, sin h),
+  //  and d(forward)/d(heading) = (cos h, -sin h) is screen-LEFT — so heading must go DOWN on a right push).
+  b.heading -= b.turn * 1.9 * steerEff * dtr * (b.speed < -0.15 ? -1 : 1);
   let nx = b.x + Math.sin(b.heading) * b.speed * dtr;
   let nz = b.z + Math.cos(b.heading) * b.speed * dtr;
   // ---- shoreline collision (ellipse) + dock collision
@@ -34038,7 +34325,7 @@ function swBoatStep(dt, dtr) {
   const boat = b.boat;
   if (boat) {
     boat.position.set(b.x, 0.07 + Math.sin(GD.time * 1.8) * 0.035, b.z);
-    boat.rotation.set(Math.sin(GD.time * 1.3) * 0.025, b.heading, clamp(-b.turn * Math.abs(b.speed) * 0.035, -0.24, 0.24));
+    boat.rotation.set(Math.sin(GD.time * 1.3) * 0.025, b.heading, clamp(b.turn * Math.abs(b.speed) * 0.035, -0.24, 0.24));
     if (boat.userData.oars) {
       const rowAmp = clamp(Math.abs(b.speed) / 2.4, 0, 1);
       const rowT = GD.time * (2.4 + Math.min(2.2, Math.abs(b.speed) * 0.5));
