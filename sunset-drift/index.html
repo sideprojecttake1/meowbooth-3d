@@ -695,6 +695,14 @@ body.mode-breathe #sandWrap { display: none !important; }
 .loveWish { flex: 1 1 auto; font-weight: 800; color: #5a2f3a; font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .loveDate { flex: 0 0 auto; font-size: 10.5px; font-weight: 700; color: #a07888; }
 
+/* ---------- 📍 Spot wayfinder chips: natural pill widths, wrap across rows, names never split mid-word ---------- */
+.btnRow.wayChips { display: flex; flex-wrap: wrap; gap: 8px 8px; align-items: center; justify-content: flex-start; }
+.btnRow.wayChips .btn { flex: 0 0 auto; width: auto; white-space: nowrap; overflow-wrap: normal; word-break: keep-all; inline-size: auto; min-width: 0; max-width: 100%; }
+@media (max-width: 520px) {
+  .btnRow.wayChips { gap: 7px 6px; }
+  .btnRow.wayChips .btn { min-height: 36px; font-size: 11.5px; padding: 0 11px; border-radius: 12px; }
+}
+
 </style>
 </head>
 <body>
@@ -16914,13 +16922,13 @@ I18N.ko['x_new_dawn'] = '새로운 노을이 시작돼요'; I18N.en['x_new_dawn'
           chips += '<button class="btn ghost xs" data-act="wayTo" data-id="' + k + '">' + m.icon + ' ' + esc(T(m.tag)) + '</button>';
         });
       }
-      o.html += '<div class="sheetSec">📍 ' + esc(X('way_menu')) + '</div><div class="itemNote" style="margin:-2px 2px 6px">' + esc(X('way_hint')) + '</div><div class="btnRow">' + chips + '</div>';
+      o.html += '<div class="sheetSec">📍 ' + esc(X('way_menu')) + '</div><div class="itemNote" style="margin:-2px 2px 6px">' + esc(X('way_hint')) + '</div><div class="btnRow wayChips">' + chips + '</div>';
       return o;
     }
     if (name === 'park') {
       const o = _prevExtraSheet(name) || sheetPark();
       const L = PARK_LANDMARKS[GD.city.id] || [];
-      o.html += '<div class="sheetSec">📍 ' + esc(X('way_menu')) + '</div><div class="btnRow">' + L.map(function (d) { return '<button class="btn ghost xs" data-act="wayTo" data-id="' + d.key + '">' + d.icon + ' ' + esc(LO({ ko: d.ko, en: d.en })) + '</button>'; }).join('') + '</div>';
+      o.html += '<div class="sheetSec">📍 ' + esc(X('way_menu')) + '</div><div class="btnRow wayChips">' + L.map(function (d) { return '<button class="btn ghost xs" data-act="wayTo" data-id="' + d.key + '">' + d.icon + ' ' + esc(LO({ ko: d.ko, en: d.en })) + '</button>'; }).join('') + '</div>';
       return o;
     }
     return _prevExtraSheet(name);
@@ -28418,7 +28426,7 @@ function xpPaintCam(t) {
   const k = Math.min(1, (t || 0) / total);
   const push = 0.24 * k;
   const py = (p.root.position.y || 0);
-  return { px: 0.8 + Math.sin((t || 0) * 0.9) * 0.018, py: py + 1.50, pz: 2.98 - push, lx: 0.8, ly: py + 1.35, lz: 0.2, fov: 30 };
+  return { px: 0.8 + Math.sin((t || 0) * 0.9) * 0.018, py: py + 1.50, pz: 6.98 - push, lx: 0.8, ly: py + 1.35, lz: 4.2, fov: 30 };
 }
 function xpPaintShowHud(on) {
   const h = document.getElementById('xpPaintHud'); if (!h) return;
@@ -28503,7 +28511,7 @@ function xpPaintStart() {
   AU.init(); try { AU.sfx('open'); } catch (e) { }
   const p = GD.player;
   GD.parStage = { x: p.x, z: p.z, yaw: p.yaw };
-  p.x = 0.8; p.z = 0.2; p.yaw = 0; p.speed = 0;
+  p.x = 0.8; p.z = 4.2; p.yaw = 0; p.speed = 0;
   p.root.position.set(p.x, 0, p.z); p.root.rotation.set(0, 0, 0);
   p.rig.setPose('stand'); p.rig.guitarStrum = false; p.rig.selfiePose = 0;
   GD.parPaint = { t: 0, dur: 3.6, sfxT: 0 };
@@ -28544,7 +28552,7 @@ function xpPaintFinish() {
     GD.parPaint = null;
     xpPaintShowHud(false);
     GD.mode = 'explore';
-    const p = GD.player; p.x = 0.9; p.z = 1.1; p.yaw = Math.PI; p.root.position.set(p.x, 0, p.z); p.root.rotation.set(0, Math.PI, 0); p.rig.setPose('stand');
+    const p = GD.player; p.x = 0.9; p.z = 4.8; p.yaw = Math.PI; p.root.position.set(p.x, 0, p.z); p.root.rotation.set(0, Math.PI, 0); p.rig.setPose('stand');
     GD.camVec.px = camera.position.x; GD.camVec.py = camera.position.y; GD.camVec.pz = camera.position.z;
     GD.cam.yaw = 0; GD.cam.pitchOff = 0;
     setBodyMode(); updateHUD(); updateInteractBtn();
@@ -28659,6 +28667,790 @@ Object.assign(EXTRA_ACTS, {
         });
       }
     } catch (e) { console.warn(e); }
+  };
+})();
+
+/* =====================================================================
+   extra_montmartre.js — Montmartre Hill rebuild (2026-12-24)
+   · Sacré-Cœur Basilica crowning the hill (white travertine Romano-Byzantine:
+     ribbed central dome + lantern + cross, twin flanking domes, gabled
+     facade with arched niche & statue, three-arch portico, rose windows,
+     two bronze equestrian statues on pedestals)
+   · Grand stone terrace wall with balustrade + the iconic three recessed
+     semicircular arches (shell niches)
+   · Square Louise-Michel terraced lawn (lower lawn, green bank, upper
+     lawn) + twin symmetrical stone staircases with balustrades & clipped
+     conical topiary shrubs, dark-green Parisian benches, candelabra lamps,
+     dense trees framing both sides
+   · Walkable hill elevation: plaza → staircases → esplanade in front of
+     the basilica (smooth height-follow for the player & camera)
+   ===================================================================== */
+
+const MN = {
+  espl: 5.6,
+  wallZ: -4.0, wallBack: -4.75,
+  lawnHalf: 3.8,
+  stairX0: 3.8, stairX1: 6.5, stairCX: 5.15, stairW: 2.5,
+  stairZBot: 3.2, stairZTop: -4.0, stairSteps: 20, stairRise: 0.28, stairRun: 0.36,
+  esplHalf: 10.0, esplBack: -13.6,
+  archCx: [-2.53, 0, 2.53], archR: 0.925, archSpring: 3.32, lawnTop: 1.95,
+  lowY: 0.30, lowZ0: 1.7, slopeZ1: -2.4,
+  zF: -7.55, baseZ: -9.45
+};
+
+/* hill elevation (y) for any point on the rebuilt Montmartre hill */
+function mnHeightAt(x, z) {
+  const ax = Math.abs(x);
+  if (z <= MN.wallZ + 0.05) return ax <= MN.esplHalf ? MN.espl : 0;
+  if (ax >= MN.stairX0 && ax <= MN.stairX1) {
+    return MN.espl * clamp((MN.stairZBot - z) / (MN.stairZBot - MN.stairZTop), 0, 1);
+  }
+  if (ax < MN.stairX0) {
+    if (z >= MN.stairZBot) return 0;
+    if (z >= MN.lowZ0) return MN.lowY;
+    if (z >= MN.slopeZ1) return lerp(MN.lowY, MN.lawnTop, (MN.lowZ0 - z) / (MN.lowZ0 - MN.slopeZ1));
+    return MN.lawnTop;
+  }
+  return 0;
+}
+
+/* ---------- small helpers ---------- */
+function mnCross(parent, x, y, z, h, mat) {
+  ADD(parent, boxGeo(h * 0.095, h, h * 0.095), mat, x, y + h * 0.5, z);
+  ADD(parent, boxGeo(h * 0.56, h * 0.095, h * 0.095), mat, x, y + h * 0.68, z);
+}
+function mnDome(parent, cx, cy, cz, R, yScale, ribs, domeMat, ribMat) {
+  const grp = new THREE.Group(); grp.position.set(cx, cy, cz); parent.add(grp);
+  const dome = SH(ADD(grp, sphGeo(R, 24, 16), domeMat, 0, 0, 0));
+  dome.scale.set(1, 1, 1);
+  for (let i = 0; i < ribs; i++) {
+    const rib = ADD(grp, new THREE.TorusGeometry(R + 0.015, R * 0.036, 6, 22, Math.PI), ribMat, 0, 0, 0);
+    rib.rotation.y = i / ribs * Math.PI;
+  }
+  grp.scale.y = yScale;
+  return grp;
+}
+function mnRoseTex() {
+  return canvasTex('mn_rose_t', 128, 128, function (x, w, h) {
+    const c = w / 2;
+    x.fillStyle = '#2a2448'; x.fillRect(0, 0, w, h);
+    x.translate(c, c);
+    for (let i = 0; i < 12; i++) {
+      x.rotate(Math.PI * 2 / 12);
+      x.fillStyle = i % 2 ? '#5a4a9a' : '#7a5ab0';
+      x.beginPath(); x.ellipse(0, -c * 0.56, c * 0.15, c * 0.36, 0, 0, Math.PI * 2); x.fill();
+      x.fillStyle = 'rgba(255,214,140,0.55)'; x.beginPath(); x.arc(0, -c * 0.86, c * 0.07, 0, Math.PI * 2); x.fill();
+    }
+    x.fillStyle = '#ffd98a'; x.beginPath(); x.arc(0, 0, c * 0.2, 0, Math.PI * 2); x.fill();
+    x.strokeStyle = 'rgba(255,236,190,0.75)'; x.lineWidth = 3; x.beginPath(); x.arc(0, 0, c * 0.94, 0, Math.PI * 2); x.stroke();
+  }, 1, 1);
+}
+function mnShellTex() {
+  return canvasTex('mn_shell_t', 256, 256, function (x, w, h) {
+    const cx = w / 2, cy = h / 2;           // disc centre (uv 0.5,0.5)
+    x.fillStyle = '#d9b87c'; x.fillRect(0, 0, w, h);
+    const n = 13;
+    for (let i = 0; i < n; i++) {
+      const a0 = Math.PI + (i / n) * Math.PI, a1 = Math.PI + ((i + 1) / n) * Math.PI;
+      x.fillStyle = i % 2 ? '#eed3a0' : '#c9a468';
+      x.beginPath(); x.moveTo(cx, cy); x.arc(cx, cy, w, a0, a1); x.closePath(); x.fill();
+    }
+    const g = x.createRadialGradient(cx, cy, 6, cx, cy, w * 0.55);
+    g.addColorStop(0, 'rgba(70,44,20,0.5)'); g.addColorStop(0.55, 'rgba(70,44,20,0.1)'); g.addColorStop(1, 'rgba(255,240,200,0.22)');
+    x.fillStyle = g; x.fillRect(0, 0, w, h / 2 + 2);
+  }, 1, 1);
+}
+function mnLawnTex() {
+  return canvasTex('mn_lawn_t', 256, 256, function (x, w, h) {
+    x.fillStyle = '#64b23c'; x.fillRect(0, 0, w, h);
+    for (let i = 0; i < 8; i++) { x.fillStyle = i % 2 ? '#74c246' : '#5aa835'; x.fillRect(0, i * 32, w, 32); }
+    for (let i = 0; i < 900; i++) {
+      const gx = (i * 97.3) % w, gy = (i * 53.7) % h;
+      x.strokeStyle = i % 3 ? 'rgba(140,214,92,0.5)' : 'rgba(52,110,40,0.45)'; x.lineWidth = 1.2;
+      x.beginPath(); x.moveTo(gx, gy); x.lineTo(gx + ((i % 5) - 2) * 0.7, gy - 3 - (i % 4)); x.stroke();
+    }
+    for (let i = 0; i < 26; i++) { x.fillStyle = ['#fff6d2', '#ffe27a', '#ffffff', '#ffd2e0'][i % 4]; x.beginPath(); x.arc((i * 71.3) % w, (i * 109.1) % h, 1.5, 0, Math.PI * 2); x.fill(); }
+  }, 2, 3);
+}
+function mnStoneTex() {
+  return canvasTex('mn_stone_t', 256, 256, function (x, w, h) {
+    x.fillStyle = '#f3ede0'; x.fillRect(0, 0, w, h);
+    const cols = ['#f7f2e8', '#efe8d8', '#f3ede1', '#ebe3d1'];
+    for (let r = 0; r < 8; r++) for (let c = -1; c < 5; c++) {
+      x.fillStyle = cols[(r + c + 12) % 4]; x.fillRect(c * 64 + (r % 2) * 32 + 1.5, r * 32 + 1.5, 61, 29);
+    }
+    x.strokeStyle = 'rgba(176,156,120,0.4)'; x.lineWidth = 2;
+    for (let r = 0; r <= 8; r++) { x.beginPath(); x.moveTo(0, r * 32); x.lineTo(w, r * 32); x.stroke(); }
+    x.strokeStyle = 'rgba(176,156,120,0.22)';
+    for (let c = 0; c < 8; c++) { x.beginPath(); x.moveTo(c * 64 + 32, 0); x.lineTo(c * 64 + 32, h); x.stroke(); }
+  }, 1, 1);
+}
+function mnCobbleTex() {
+  return canvasTex('mn_cobble_t', 256, 256, function (x, w, h) {
+    x.fillStyle = '#cdbb9c'; x.fillRect(0, 0, w, h);
+    for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+      x.fillStyle = (r + c) % 2 ? '#dcccaa' : '#c6b28e';
+      const ox = (r % 2) * 16;
+      x.beginPath(); x.roundRect(c * 32 + ox - (ox && c === 7 ? 32 : 0) + 2, r * 32 + 2, 28, 28, 8); x.fill();
+    }
+    x.strokeStyle = 'rgba(110,86,62,0.35)'; x.lineWidth = 1.5;
+    for (let i = 0; i <= 8; i++) { x.beginPath(); x.moveTo(0, i * 32); x.lineTo(w, i * 32); x.stroke(); }
+  }, 5, 5);
+}
+
+/* ---------- Sacré-Cœur Basilica ---------- */
+function mnBuildSacreCoeur(G, env) {
+  const b = MN.espl;
+  const g = new THREE.Group(); g.position.set(0, b, 0); G.add(g);
+  const white = MAT(0xefe9dc, { emissive: 0xffe2b8, emissiveIntensity: 0.04 });
+  const cream = MAT(0xe6dcc6, { emissive: 0xffd9a8, emissiveIntensity: 0.04 });
+  const trim = MAT(0xd2c4a4, { emissive: 0xffd9a8, emissiveIntensity: 0.03 });
+  const roseM = MAT(0xece5d4, { emissive: 0xffe2b8, emissiveIntensity: 0.045 });
+  const gold = MAT(0xe8c27a, { emissive: 0xffc870, emissiveIntensity: 0.4 });
+  const dark = MAT(0x3a3346, { rough: 0.6 });
+  const glass = MAT(0x4a4258, { rough: 0.4, emissive: 0xffb860, emissiveIntensity: 0.7 });
+  const bronze = MAT(0x5d7d6a, { rough: 0.6, emissive: 0x2f4a3e, emissiveIntensity: 0.14 });
+  const zF = MN.zF;
+
+  /* --- front steps platform --- */
+  SH(ADD(g, boxGeo(6.4, 0.36, 1.3), stoneMatC(0xf1e9d8), 0, 0.18, zF + 0.65));
+  ADD(g, boxGeo(6.6, 0.1, 1.4), trim, 0, 0.4, zF + 0.68);
+
+  /* --- central facade block + wings + rear --- */
+  SH(ADD(g, boxGeo(4.6, 6.6, 3.7), white, 0, 3.3, zF - 1.85));
+  SH(ADD(g, boxGeo(1.95, 5.0, 3.3), white, -3.32, 2.5, zF - 1.9));
+  SH(ADD(g, boxGeo(1.95, 5.0, 3.3), white, 3.32, 2.5, zF - 1.9));
+  SH(ADD(g, boxGeo(5.4, 5.9, 2.3), white, 0, 2.95, -11.95));
+  // side aisle bases
+  SH(ADD(g, boxGeo(6.6, 0.5, 3.4), trim, 0, 0.25, zF - 1.9));
+
+  /* --- three-arch entrance portico --- */
+  for (let k = -1; k <= 1; k++) {
+    const px = k * 1.18;
+    ADD(g, boxGeo(0.86, 1.25, 0.12), dark, px, 0.36 + 0.6, zF + 0.03);
+    const arc = ADD(g, new THREE.TorusGeometry(0.44, 0.105, 8, 16, Math.PI), trim, px, 1.45, zF + 0.07);
+    arc.renderOrder = 1;
+    ADD(g, boxGeo(0.1, 1.1, 0.1), trim, px - 0.5, 0.95, zF + 0.1);
+    ADD(g, boxGeo(0.1, 1.1, 0.1), trim, px + 0.5, 0.95, zF + 0.1);
+    const gl = makeGlow(0xffd08a, 1.5, 0.2); gl.position.set(px, 0.95, zF + 0.5); g.add(gl);
+  }
+  for (const cx of [-0.6, 0, 0.6]) ADD(g, cylGeo(0.095, 0.11, 1.1, 10), trim, cx, 0.92, zF + 0.16);
+  ADD(g, boxGeo(4.9, 0.3, 0.42), white, 0, 2.16, zF + 0.12);
+  ADD(g, boxGeo(5.1, 0.14, 0.56), trim, 0, 2.39, zF + 0.12);
+
+  /* --- middle level: three arched windows + pilasters --- */
+  [-1.35, 0, 1.35].forEach(function (wx) {
+    ADD(g, boxGeo(0.56, 1.12, 0.08), glass, wx, 3.24, zF + 0.02);
+    ADD(g, boxGeo(0.56, 0.44, 0.08), glass, wx, 3.84, zF + 0.02).scale.set(0.8, 1, 1);
+    ADD(g, new THREE.TorusGeometry(0.28, 0.075, 6, 14, Math.PI), trim, wx, 3.96, zF + 0.06);
+    ADD(g, boxGeo(0.72, 0.08, 0.14), trim, wx, 2.68, zF + 0.06);
+  });
+  for (const px of [-2.0, -0.72, 0.72, 2.0]) {
+    ADD(g, boxGeo(0.2, 1.9, 0.2), white, px, 3.42, zF + 0.04);
+    ADD(g, boxGeo(0.28, 0.12, 0.26), trim, px, 4.34, zF + 0.06);
+  }
+  ADD(g, boxGeo(4.85, 0.2, 0.34), white, 0, 4.46, zF + 0.06);
+  ADD(g, boxGeo(5.0, 0.12, 0.44), trim, 0, 4.62, zF + 0.06);
+
+  /* --- upper level: arched statue niche --- */
+  ADD(g, boxGeo(0.86, 1.0, 0.1), MAT(0xdccfb6, { rough: 0.8 }), 0, 5.15, zF + 0.02);
+  ADD(g, new THREE.TorusGeometry(0.43, 0.1, 8, 16, Math.PI), trim, 0, 5.66, zF + 0.06);
+  SH(ADD(g, cylGeo(0.13, 0.18, 0.72, 10), white, 0, 5.12, zF + 0.16));
+  SH(ADD(g, sphGeo(0.12, 10, 8), white, 0, 5.58, zF + 0.16));
+  ADD(g, sphGeo(0.22, 10, 8), white, 0, 5.32, zF + 0.13).scale.set(1.1, 0.5, 0.5);
+  ADD(g, boxGeo(0.4, 0.1, 0.26), trim, 0, 4.72, zF + 0.14);
+  for (const px of [-1.05, -1.95, 1.05, 1.95]) ADD(g, boxGeo(0.18, 1.92, 0.18), white, px, 5.62, zF + 0.04);
+  ADD(g, boxGeo(4.95, 0.22, 0.36), white, 0, 6.62, zF + 0.06);
+  ADD(g, boxGeo(5.1, 0.12, 0.46), trim, 0, 6.78, zF + 0.06);
+
+  /* --- gable pediment --- */
+  (function () {
+    const sh = new THREE.Shape();
+    sh.moveTo(-2.05, 6.8); sh.lineTo(2.05, 6.8); sh.lineTo(0, 8.15); sh.closePath();
+    const gm = new THREE.Mesh(new THREE.ShapeGeometry(sh), white); gm.position.set(0, 0, zF + 0.04); g.add(gm);
+    for (const sx of [-1, 1]) {
+      const sl = SH(ADD(g, boxGeo(2.62, 0.16, 0.36), trim, sx * 1.02, 7.5, zF + 0.08)); sl.rotation.z = -sx * 0.59;
+      const rf = SH(ADD(g, boxGeo(2.6, 0.2, 4.0), white, sx * 1.0, 7.36, zF - 1.8)); rf.rotation.z = -sx * 0.59;
+    }
+    const med = ADD(g, cylGeo(0.3, 0.3, 0.08, 16), gold, 0, 7.25, zF + 0.1); med.rotation.x = Math.PI / 2;
+    ADD(g, sphGeo(0.18, 8, 6), white, 0, 8.22, zF + 0.04);
+  })();
+
+  /* --- flanking towers + rose windows + smaller domes --- */
+  const roseT = mnRoseTex();
+  for (const sx of [-1, 1]) {
+    const tx = sx * 3.32;
+    SH(ADD(g, boxGeo(2.05, 5.15, 2.35), white, tx, 2.58, -9.35));
+    ADD(g, boxGeo(2.2, 0.22, 2.5), trim, tx, 0.55, -9.35);
+    ADD(g, boxGeo(2.22, 0.24, 2.52), trim, tx, 5.08, -9.35);
+    const fz = -9.35 + 1.18;
+    // rose window
+    const rw = ADD(g, cylGeo(0.52, 0.52, 0.08, 22), new THREE.MeshBasicMaterial({ map: roseT, toneMapped: false }), tx, 3.62, fz + 0.03);
+    rw.rotation.x = Math.PI / 2;
+    const rr = ADD(g, new THREE.TorusGeometry(0.58, 0.1, 8, 22), trim, tx, 3.62, fz + 0.06);
+    // arched windows
+    for (const wx of [-0.42, 0.42]) {
+      ADD(g, boxGeo(0.3, 0.86, 0.08), glass, tx + wx, 2.0, fz + 0.02);
+      ADD(g, new THREE.TorusGeometry(0.15, 0.06, 6, 12, Math.PI), trim, tx + wx, 2.44, fz + 0.05);
+    }
+    ADD(g, boxGeo(1.5, 0.12, 0.14), trim, tx, 1.42, fz + 0.04);
+    // tower drum
+    SH(ADD(g, cylGeo(1.05, 1.1, 0.95, 18), white, tx, 5.62, -9.35));
+    ADD(g, cylGeo(1.15, 1.15, 0.15, 18), trim, tx, 5.16, -9.35);
+    ADD(g, cylGeo(1.16, 1.16, 0.15, 18), trim, tx, 6.12, -9.35);
+    for (let i = 0; i < 8; i++) {
+      const a = i / 8 * Math.PI * 2;
+      const wm = ADD(g, boxGeo(0.24, 0.56, 0.06), glass, tx + Math.cos(a) * 1.07, 5.64, -9.35 + Math.sin(a) * 1.07);
+      wm.rotation.y = -a + Math.PI / 2;
+    }
+    mnDome(g, tx, 6.24, -9.35, 1.04, 1.3, 10, roseM, cream);
+    SH(ADD(g, cylGeo(0.24, 0.29, 0.5, 10), white, tx, 7.72, -9.35));
+    ADD(g, cylGeo(0.31, 0.31, 0.08, 10), trim, tx, 7.94, -9.35);
+    const cap = ADD(g, sphGeo(0.28, 12, 8), roseM, tx, 8.12, -9.35); cap.scale.y = 1.2;
+    mnCross(g, tx, 8.42, -9.35, 0.62, gold);
+    const lg = makeGlow(0xffdca6, 4.2, 0.13); lg.position.set(tx, 6.4, -9.1); g.add(lg);
+  }
+
+  /* --- central drum, colonnade + great ribbed dome --- */
+  const dz = -9.55;
+  SH(ADD(g, cylGeo(1.95, 2.04, 2.55, 26), white, 0, 7.78, dz));
+  ADD(g, cylGeo(2.16, 2.16, 0.2, 26), trim, 0, 6.56, dz);
+  ADD(g, cylGeo(2.16, 2.16, 0.2, 26), trim, 0, 8.98, dz);
+  for (let i = 0; i < 24; i++) {
+    const a = i / 24 * Math.PI * 2;
+    if (i % 2 === 0) {
+      const wm = ADD(g, boxGeo(0.28, 0.95, 0.06), glass, Math.cos(a) * 1.985, 7.76, dz + Math.sin(a) * 1.985);
+      wm.rotation.y = -a + Math.PI / 2;
+    } else {
+      ADD(g, cylGeo(0.06, 0.07, 1.05, 8), trim, Math.cos(a) * 2.07, 7.72, dz + Math.sin(a) * 2.07);
+    }
+  }
+  mnDome(g, 0, 9.12, dz, 2.0, 1.3, 18, roseM, cream);
+  // lantern with small columns + cap + cross
+  SH(ADD(g, cylGeo(0.42, 0.5, 0.85, 12), white, 0, 12.08, dz));
+  ADD(g, cylGeo(0.56, 0.56, 0.1, 12), trim, 0, 11.72, dz);
+  ADD(g, cylGeo(0.54, 0.54, 0.1, 12), trim, 0, 12.5, dz);
+  for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; ADD(g, cylGeo(0.04, 0.04, 0.62, 6), trim, Math.cos(a) * 0.46, 12.1, dz + Math.sin(a) * 0.46); }
+  const cap2 = ADD(g, sphGeo(0.42, 14, 10), roseM, 0, 12.78, dz); cap2.scale.y = 1.15;
+  ADD(g, sphGeo(0.1, 8, 6), gold, 0, 13.26, dz);
+  mnCross(g, 0, 13.32, dz, 0.98, gold);
+  const gl = makeGlow(0xffe2b0, 10, 0.15); gl.position.set(0, 7.6, dz - 1.4); g.add(gl);
+  const gl2 = makeGlow(0xffd49a, 16, 0.09); gl2.position.set(0, 10.5, dz - 4); g.add(gl2);
+  const gl3 = makeGlow(0xffd08a, 5, 0.16); gl3.position.set(0, 2.6, zF + 0.9); g.add(gl3);
+  g.position.y = b;
+  return g;
+}
+/* tiny stone-material cache (textured standard material for steps/platforms) */
+let _mnStoneT = null;
+function stoneMatC(col) {
+  if (!_mnStoneT) _mnStoneT = mnStoneTex();
+  return MAT(col, { rough: 0.88, emissive: 0xffe2b8, emissiveIntensity: 0.03 });
+}
+
+/* ---------- bronze equestrian statue on a pedestal ---------- */
+function mnEquestrian(G, x, z, rotY) {
+  const y0 = MN.espl;
+  const g = new THREE.Group(); g.position.set(x, y0, z); g.rotation.y = rotY; G.add(g);
+  const stone = MAT(0xe8e0cd, { rough: 0.88, emissive: 0xffe2b8, emissiveIntensity: 0.03 });
+  const bronze = MAT(0x5d7d6a, { rough: 0.6, emissive: 0x2f4a3e, emissiveIntensity: 0.16 });
+  const bronzeD = MAT(0x4c6a5a, { rough: 0.6, emissive: 0x2a4036, emissiveIntensity: 0.14 });
+  SH(ADD(g, boxGeo(1.2, 0.16, 1.2), stone, 0, 0.08, 0));
+  SH(ADD(g, boxGeo(0.92, 1.4, 0.92), stone, 0, 0.86, 0));
+  ADD(g, boxGeo(1.08, 0.14, 1.08), stone, 0, 1.62, 0);
+  ADD(g, boxGeo(0.72, 0.16, 0.72), stone, 0, 1.76, 0);
+  const hy = 1.8;
+  // horse body + neck + head + tail + legs
+  SH(ADD(g, boxGeo(0.38, 0.44, 1.02), bronze, 0, hy + 0.98, 0));
+  const neck = SH(ADD(g, boxGeo(0.2, 0.56, 0.26), bronze, 0, hy + 1.34, 0.5)); neck.rotation.x = -0.5;
+  SH(ADD(g, boxGeo(0.17, 0.19, 0.44), bronze, 0, hy + 1.58, 0.72)).rotation.x = 0.25;
+  for (const ex of [-0.06, 0.06]) ADD(g, new THREE.ConeGeometry(0.03, 0.1, 5), bronze, ex, hy + 1.72, 0.68);
+  const tail = SH(ADD(g, boxGeo(0.1, 0.5, 0.14), bronzeD, 0, hy + 0.96, -0.56)); tail.rotation.x = 0.5;
+  [[-0.13, 0.36, 0], [0.13, 0.36, 0], [-0.13, -0.36, 0], [0.13, -0.36, 0]].forEach(function (l, i) {
+    const leg = SH(ADD(g, boxGeo(0.1, 0.72, 0.12), bronzeD, l[0], hy + 0.42, l[1]));
+    if (i === 2) leg.rotation.x = -0.55;
+    ADD(g, boxGeo(0.12, 0.1, 0.16), bronzeD, l[0], hy + 0.05, l[1] + (i === 2 ? 0.2 : 0));
+  });
+  // rider
+  SH(ADD(g, boxGeo(0.24, 0.46, 0.22), bronze, 0, hy + 1.46, -0.04));
+  SH(ADD(g, sphGeo(0.11, 10, 8), bronze, 0, hy + 1.8, -0.04));
+  const arm = SH(ADD(g, boxGeo(0.08, 0.4, 0.08), bronze, 0.2, hy + 1.62, 0.08)); arm.rotation.x = -0.7; arm.rotation.z = -0.4;
+  SH(ADD(g, cylGeo(0.022, 0.026, 1.15, 6), bronzeD, 0.28, hy + 2.05, 0.22)).rotation.x = -0.12;
+  ADD(g, boxGeo(0.3, 0.2, 0.03), bronzeD, 0.42, hy + 2.5, 0.18);
+  return g;
+}
+
+/* ---------- Parisian dark-green bench ---------- */
+function mnBench(G, x, y, z, rotY) {
+  const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = rotY || 0; G.add(g);
+  const green = MAT(0x2c5a46, { rough: 0.82 }), iron = MAT(0x23262a, { rough: 0.55, metal: 0.5 });
+  for (let i = 0; i < 3; i++) SH(ADD(g, boxGeo(1.8, 0.055, 0.14), green, 0, 0.46, -0.1 + i * 0.16));
+  for (let i = 0; i < 3; i++) { const sl = SH(ADD(g, boxGeo(1.8, 0.13, 0.05), green, 0, 0.66 + i * 0.18, -0.32 - i * 0.05)); sl.rotation.x = -0.16; }
+  for (const sx of [-0.78, 0.78]) {
+    SH(ADD(g, boxGeo(0.07, 0.46, 0.52), iron, sx, 0.23, 0));
+    const bk = SH(ADD(g, boxGeo(0.07, 0.62, 0.07), iron, sx, 0.72, -0.34)); bk.rotation.x = -0.16;
+    ADD(g, boxGeo(0.06, 0.06, 0.5), iron, sx, 0.66, 0.06);
+    ADD(g, boxGeo(0.1, 0.06, 0.56), iron, sx, 0.03, 0);
+  }
+  return g;
+}
+
+/* ---------- Parisian triple-lantern candelabra streetlamp ---------- */
+function mnLamp(G, x, y, z, col) {
+  const g = new THREE.Group(); g.position.set(x, y || 0, z); G.add(g);
+  const iron = MAT(0x2b3a34, { rough: 0.55, metal: 0.45 });
+  const glass = MAT(0xfff0c4, { rough: 0.3, emissive: 0xffc070, emissiveIntensity: 0.95 });
+  SH(ADD(g, cylGeo(0.1, 0.17, 0.5, 10), iron, 0, 0.25, 0));
+  SH(ADD(g, cylGeo(0.055, 0.075, 3.0, 8), iron, 0, 1.9, 0));
+  ADD(g, cylGeo(0.07, 0.07, 0.12, 8), iron, 0, 3.3, 0);
+  for (const sx of [-1, 1]) {
+    const arm = ADD(g, boxGeo(0.5, 0.05, 0.05), iron, sx * 0.25, 3.28, 0); arm.rotation.z = sx * 0.2;
+    ADD(g, cylGeo(0.16, 0.11, 0.34, 8), glass, sx * 0.5, 3.36, 0);
+    ADD(g, cylGeo(0.08, 0.18, 0.12, 8), iron, sx * 0.5, 3.58, 0);
+    const gl = makeGlow(col || 0xffd28a, 1.9, 0.3); gl.position.set(sx * 0.5, 3.38, 0); g.add(gl);
+  }
+  ADD(g, cylGeo(0.19, 0.13, 0.42, 8), glass, 0, 3.5, 0);
+  ADD(g, cylGeo(0.1, 0.22, 0.14, 8), iron, 0, 3.76, 0);
+  ADD(g, sphGeo(0.07, 6, 5), iron, 0, 3.86, 0);
+  const gl0 = makeGlow(col || 0xffd28a, 2.3, 0.32); gl0.position.set(0, 3.52, 0); g.add(gl0);
+  return g;
+}
+
+/* ---------- clipped conical topiary in a stone pot ---------- */
+function mnTopiary(G, x, y, z, s) {
+  s = s || 1;
+  const g = new THREE.Group(); g.position.set(x, y, z); g.scale.setScalar(s); G.add(g);
+  ADD(g, cylGeo(0.36, 0.28, 0.32, 10), MAT(0xe9e1cf, { rough: 0.9 }), 0, 0.16, 0);
+  ADD(g, cylGeo(0.39, 0.39, 0.08, 10), MAT(0xf3ecdc, { rough: 0.9 }), 0, 0.34, 0);
+  SH(ADD(g, cylGeo(0.06, 0.07, 0.3, 6), MAT(0x6a4a30, { rough: 0.9 }), 0, 0.5, 0));
+  SH(ADD(g, new THREE.ConeGeometry(0.38, 1.25, 12), MAT(0x2f6a44, { rough: 0.9, emissive: 0x1c3c2a, emissiveIntensity: 0.12 }), 0, 1.18, 0));
+  SH(ADD(g, sphGeo(0.33, 10, 8), MAT(0x35754c, { rough: 0.9, emissive: 0x1c3c2a, emissiveIntensity: 0.12 }), 0, 0.66, 0));
+  ADD(g, sphGeo(0.09, 6, 5), MAT(0x2f6a44, { rough: 0.9 }), 0, 1.84, 0);
+  return g;
+}
+
+/* ---------- side garden mound height helper ---------- */
+function mnMoundY(cx, cy, cz, sx, sy, sz, x, z) {
+  const dx = (x - cx) / sx, dz = (z - cz) / sz;
+  const k = 1 - dx * dx - dz * dz;
+  return k > 0 ? cy + sy * Math.sqrt(k) : cy - 0.2;
+}
+
+/* =====================================================================
+   MAIN BUILDER — Montmartre Hill
+   ===================================================================== */
+function mnBuildMontmartre(env, G) {
+  destPad(env, G, 0xcdbda0, 'cobble');
+  const stone = MAT(0xe6dfd0, { emissive: 0xffe2b8, emissiveIntensity: 0.025 });
+  const stoneD = MAT(0xddd4c0, { emissive: 0xffe2b8, emissiveIntensity: 0.02 });
+  const stoneL = MAT(0xebe4d4, { emissive: 0xffe9c8, emissiveIntensity: 0.025 });
+  const green = MAT(0x4f8a4a, { rough: 0.9 });
+
+  /* ---------- 1) Place du Tertre cobbled plaza ---------- */
+  const cobT = mnCobbleTex();
+  const plaza = ADD(G, new THREE.CircleGeometry(14.2, 48), new THREE.MeshStandardMaterial({ map: cobT, roughness: 0.95 }), 0, 0.035, 6.2);
+  plaza.rotation.x = -Math.PI / 2; plaza.receiveShadow = true;
+  // pale stone ring border set into the cobbles
+  const ring = ADD(G, new THREE.RingGeometry(13.4, 14.3, 56), MAT(0xe4d8bf, { rough: 0.9 }), 0, 0.04, 6.2); ring.rotation.x = -Math.PI / 2;
+  // stone apron in front of the stairs
+  ADD(G, boxGeo(16.0, 0.06, 1.3), MAT(0xdfd3b9, { rough: 0.9 }), 0, 0.05, 3.85);
+
+  /* ---------- 2) Square Louise-Michel terraced lawn ---------- */
+  const lawnT = mnLawnTex();
+  const lawnM = new THREE.MeshStandardMaterial({ map: lawnT, roughness: 0.94 });
+  const LW = MN.lawnHalf * 2;
+  // lower lawn terrace (y 0.30): z 1.7 .. 3.2
+  const low = ADD(G, new THREE.PlaneGeometry(LW, 1.5), lawnM, 0, MN.lowY + 0.012, (1.7 + 3.2) / 2); low.rotation.x = -Math.PI / 2; low.receiveShadow = true;
+  // front stone curb of the lower terrace
+  SH(ADD(G, boxGeo(LW + 0.2, 0.30, 0.26), stoneD, 0, 0.15, 3.2));
+  ADD(G, boxGeo(LW + 0.3, 0.08, 0.34), stone, 0, 0.33, 3.21);
+  // green bank (slope) z 1.7 -> -2.4, y 0.30 -> 1.95
+  const slopeLen = Math.hypot(MN.lowZ0 - MN.slopeZ1, MN.lawnTop - MN.lowY);
+  const slopeAng = Math.atan2(MN.lawnTop - MN.lowY, MN.lowZ0 - MN.slopeZ1);
+  const bank = ADD(G, new THREE.PlaneGeometry(LW, slopeLen), lawnM, 0, (MN.lowY + MN.lawnTop) / 2, (MN.lowZ0 + MN.slopeZ1) / 2);
+  bank.rotation.x = -Math.PI / 2 + slopeAng; bank.receiveShadow = true;
+  // little stone step between lower terrace and bank
+  SH(ADD(G, boxGeo(LW, 0.32, 0.24), stoneD, 0, 0.30, 1.72));
+  ADD(G, boxGeo(LW + 0.06, 0.07, 0.3), stone, 0, 0.47, 1.72);
+  // upper lawn terrace (y 1.95): z -2.4 .. -4.0
+  const up = ADD(G, new THREE.PlaneGeometry(LW, 1.62), lawnM, 0, MN.lawnTop + 0.012, -3.2); up.rotation.x = -Math.PI / 2; up.receiveShadow = true;
+  SH(ADD(G, boxGeo(LW, 0.34, 0.24), stoneD, 0, MN.lawnTop - 0.16, -2.42));
+  ADD(G, boxGeo(LW + 0.06, 0.07, 0.3), stone, 0, MN.lawnTop + 0.02, -2.42);
+  // soil skirt under the bank so no gap shows at the sides
+  SH(ADD(G, boxGeo(LW, 1.7, 4.2), MAT(0x5a8a3e, { rough: 0.95 }), 0, 0.55, -0.35));
+
+  /* ---------- 3) twin symmetrical stone staircases + balustrades ---------- */
+  for (const sx of [-1, 1]) {
+    for (let i = 0; i < MN.stairSteps; i++) {
+      const topY = MN.stairRise * (i + 1);
+      const zc = MN.stairZBot - i * MN.stairRun - MN.stairRun / 2;
+      SH(ADD(G, boxGeo(MN.stairW, topY, MN.stairRun + 0.03), i % 2 ? stone : stoneD, sx * MN.stairCX, topY / 2, zc));
+      ADD(G, boxGeo(MN.stairW + 0.05, 0.055, 0.1), stoneL, sx * MN.stairCX, topY + 0.02, zc + MN.stairRun / 2 - 0.05);
+      // balustrade parapets on both sides of the staircase
+      for (const ex of [MN.stairX0 + 0.1, MN.stairX1 - 0.1]) {
+        const bx = sx * ex;
+        SH(ADD(G, boxGeo(0.24, 0.62, MN.stairRun + 0.02), stoneD, bx, topY + 0.31, zc));
+        ADD(G, boxGeo(0.32, 0.1, MN.stairRun + 0.04), stoneL, bx, topY + 0.66, zc);
+        if (i % 3 === 0) { SH(ADD(G, boxGeo(0.2, 0.3, 0.2), stone, bx, topY + 0.82, zc)); ADD(G, sphGeo(0.12, 8, 6), stone, bx, topY + 1.04, zc); }
+      }
+    }
+    // newel posts with ball finials at the foot & head of the stairs
+    for (const pz of [MN.stairZBot + 0.05, MN.stairZTop - 0.02]) {
+      const py = pz > 0 ? 0 : MN.espl;
+      for (const ex of [MN.stairX0 + 0.1, MN.stairX1 - 0.1]) {
+        SH(ADD(G, boxGeo(0.36, 1.25, 0.36), stone, sx * ex, py + 0.62, pz));
+        ADD(G, boxGeo(0.44, 0.12, 0.44), stoneL, sx * ex, py + 1.3, pz);
+        ADD(G, sphGeo(0.17, 10, 8), stoneL, sx * ex, py + 1.5, pz);
+      }
+    }
+  }
+
+  /* ---------- 4) grand terrace wall + three recessed arches + balustrade ---------- */
+  (function () {
+    const sh = new THREE.Shape();
+    sh.moveTo(-MN.lawnHalf, 1.4); sh.lineTo(MN.lawnHalf, 1.4); sh.lineTo(MN.lawnHalf, MN.espl); sh.lineTo(-MN.lawnHalf, MN.espl); sh.closePath();
+    MN.archCx.forEach(function (cx) {
+      const r = MN.archR, sp = MN.archSpring;
+      const hole = new THREE.Path();
+      hole.moveTo(cx - r, 1.4); hole.lineTo(cx - r, sp); hole.absarc(cx, sp, r, Math.PI, 0, true); hole.lineTo(cx + r, 1.4); hole.closePath();
+      sh.holes.push(hole);
+    });
+    const geo = new THREE.ExtrudeGeometry(sh, { depth: MN.wallZ - MN.wallBack, bevelEnabled: false, curveSegments: 20 });
+    const wall = new THREE.Mesh(geo, stone); wall.position.set(0, 0, MN.wallBack); SH(wall); G.add(wall);
+    // stone courses band above the arches
+    [4.34, 4.62, 4.9, 5.18, 5.42].forEach(function (cy) { ADD(G, boxGeo(MN.lawnHalf * 2 - 0.1, 0.05, 0.05), stoneD, 0, cy, MN.wallZ + 0.02); });
+    // archivolt rings, pilasters & capitals
+    const shellT = mnShellTex();
+    MN.archCx.forEach(function (cx) {
+      const r = MN.archR, sp = MN.archSpring;
+      ADD(G, new THREE.TorusGeometry(r + 0.04, 0.1, 8, 26, Math.PI), stoneL, cx, sp, MN.wallZ + 0.06);
+      // shell half-dome niche (radiating scallops) set deep inside the wall
+      const shell = ADD(G, new THREE.CircleGeometry(r, 26, 0, Math.PI), new THREE.MeshStandardMaterial({ map: shellT, roughness: 0.85, emissive: 0xffcf90, emissiveIntensity: 0.16 }), cx, sp, MN.wallBack + 0.02);
+      shell.scale.y = 1.0;
+      // lower recessed panel with a soft warm arched grille
+      ADD(G, boxGeo(r * 2 - 0.04, sp - 1.4, 0.06), MAT(0xc7a76c, { rough: 0.85, emissive: 0xffcf90, emissiveIntensity: 0.12 }), cx, (sp + 1.4) / 2, MN.wallBack + 0.05);
+      ADD(G, boxGeo(r * 2 + 0.12, 0.16, 0.14), stoneL, cx, 1.98, MN.wallZ + 0.04);
+    });
+    // niche reveal arch rings inside
+    for (const cx of [-1.265, 1.265, -3.63, 3.63]) {
+      ADD(G, boxGeo(0.46, 2.3, 0.12), stoneL, cx, 3.05, MN.wallZ + 0.03);
+      ADD(G, boxGeo(0.58, 0.16, 0.18), stone, cx, 4.28, MN.wallZ + 0.04);
+      ADD(G, boxGeo(0.56, 0.18, 0.16), stone, cx, 1.94, MN.wallZ + 0.03);
+    }
+    // balustrade over the arch wall (style: base rail + turned balusters + top rail + piers)
+    function balustrade(x0, x1, y0, z) {
+      const len = x1 - x0, cxm = (x0 + x1) / 2;
+      ADD(G, boxGeo(len, 0.16, 0.3), stoneD, cxm, y0 + 0.08, z);
+      ADD(G, boxGeo(len, 0.12, 0.34), stoneL, cxm, y0 + 0.82, z);
+      const n = Math.round(len / 0.32);
+      for (let i = 0; i < n; i++) {
+        const bx = x0 + (i + 0.5) * (len / n);
+        ADD(G, cylGeo(0.05, 0.065, 0.6, 6), stone, bx, y0 + 0.46, z);
+        ADD(G, sphGeo(0.075, 6, 5), stone, bx, y0 + 0.52, z).scale.set(1, 1.4, 1);
+      }
+      const np = Math.max(2, Math.round(len / 1.9) + 1);
+      for (let i = 0; i < np; i++) {
+        const px = x0 + 0.1 + i * (len - 0.2) / (np - 1);
+        ADD(G, boxGeo(0.26, 0.98, 0.34), stone, px, y0 + 0.49, z);
+        ADD(G, boxGeo(0.32, 0.1, 0.4), stoneL, px, y0 + 1.02, z);
+      }
+    }
+    balustrade(-MN.lawnHalf + 0.12, MN.lawnHalf - 0.12, MN.espl, MN.wallZ - 0.16);
+    // esplanade front wing balustrades (outer wings)
+    balustrade(-MN.esplHalf + 0.15, -MN.stairX1 - 0.15, MN.espl, MN.wallZ - 0.16);
+    balustrade(MN.stairX1 + 0.15, MN.esplHalf - 0.15, MN.espl, MN.wallZ - 0.16);
+  })();
+
+  /* ---------- 5) esplanade slab, fill & paving ---------- */
+  SH(ADD(G, boxGeo(MN.esplHalf * 2, MN.espl, 8.85), stoneD, 0, MN.espl / 2, (MN.wallBack + MN.esplBack) / 2));
+  SH(ADD(G, boxGeo(MN.esplHalf * 2 + 0.3, 0.3, MN.espl - MN.wallBack + 0.3), stone, 0, MN.espl - 0.15, (MN.wallBack + MN.esplBack) / 2));
+  const esplPave = canvasTex('mn_espl_t', 256, 256, function (x, w, h) {
+    x.fillStyle = '#f1ead9'; x.fillRect(0, 0, w, h);
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) { x.fillStyle = (r + c) % 2 ? '#f6f0e2' : '#ebe3d0'; x.fillRect(c * 64 + 1, r * 64 + 1, 62, 62); }
+    x.strokeStyle = 'rgba(170,150,116,0.4)'; x.lineWidth = 2;
+    for (let i = 0; i <= 4; i++) { x.beginPath(); x.moveTo(0, i * 64); x.lineTo(w, i * 64); x.stroke(); x.beginPath(); x.moveTo(i * 64, 0); x.lineTo(i * 64, h); x.stroke(); }
+  }, 6, 3);
+  const esplP = ADD(G, new THREE.PlaneGeometry(MN.esplHalf * 2 - 0.3, MN.wallZ - MN.esplBack - 0.5), new THREE.MeshStandardMaterial({ map: esplPave, roughness: 0.92 }), 0, MN.espl + 0.012, (MN.wallZ + MN.esplBack) / 2 - 0.1);
+  esplP.rotation.x = -Math.PI / 2; esplP.receiveShadow = true;
+  // esplanade front wing walls (outer of the staircases)
+  SH(ADD(G, boxGeo(MN.esplHalf - MN.stairX1 + 0.2, MN.espl - 1.4, 0.75), stone, (MN.esplHalf + MN.stairX1) / 2, (MN.espl + 1.4) / 2, MN.wallZ - 0.375));
+  SH(ADD(G, boxGeo(MN.esplHalf - MN.stairX1 + 0.2, MN.espl - 1.4, 0.75), stone, -(MN.esplHalf + MN.stairX1) / 2, (MN.espl + 1.4) / 2, MN.wallZ - 0.375));
+
+  /* ---------- 6) Sacré-Cœur + bronze equestrian statues ---------- */
+  mnBuildSacreCoeur(G, env);
+  mnEquestrian(G, -2.9, -6.25, 0.12);
+  mnEquestrian(G, 2.9, -6.25, -0.12);
+
+  /* ---------- 7) side garden mounds, framing trees, topiaries ---------- */
+  const moundCol = 0x66a049, moundCol2 = 0x5c9644;
+  const RG = { cx: 11.3, cy: 0.1, cz: -0.6, sx: 4.7, sy: 3.9, sz: 5.3 };
+  const LG = { cx: -11.3, cy: 0.1, cz: -0.6, sx: 4.7, sy: 3.9, sz: 5.3 };
+  [[RG, moundCol], [LG, moundCol2]].forEach(function (e) {
+    const m = SH(ADD(G, sphGeo(1, 20, 14), MAT(e[1], { rough: 0.95 }), e[0].cx, e[0].cy, e[0].cz)); m.scale.set(e[0].sx, e[0].sy, e[0].sz);
+  });
+  // dense framing trees on the garden mounds
+  [[RG, 8.6, -3.0, 0.95], [RG, 10.6, 1.4, 1.05], [RG, 12.9, -2.4, 1.0], [RG, 13.8, 2.6, 0.95], [RG, 8.9, 1.9, 0.85],
+   [LG, -8.6, -3.0, 0.95], [LG, -10.6, 1.4, 1.05], [LG, -12.9, -2.4, 1.0], [LG, -13.8, 2.6, 0.95], [LG, -8.9, 1.9, 0.85]].forEach(function (t, i) {
+    const y = mnMoundY(t[0].cx, t[0].cy, t[0].cz, t[0].sx, t[0].sy, t[0].sz, t[1], t[2]) - 0.35;
+    const tr = makeTree(i % 3 === 1 ? 'zelkova' : (i % 3 === 2 ? 'maple' : 'green'), t[3]); tr.position.set(t[1], Math.max(0, y), t[2]); tr.rotation.y = i * 1.3; G.add(tr);
+  });
+  // clipped conical topiaries lining both sides of each staircase
+  for (const sx of [-1, 1]) {
+    [2.7, 1.5, 0.3, -0.9, -2.1, -3.3].forEach(function (z, i) {
+      const yIn = mnHeightAt(MN.stairX0 - 0.28, z);   // on the lawn side, beside the inner parapet
+      mnTopiary(G, sx * (MN.stairX0 - 0.3), Math.max(yIn, mnHeightAt(sx * (MN.stairX0 - 0.3), z)) - 0.02, z + 0.05, 0.86 + (i % 2) * 0.08);
+    });
+    [2.6, 1.1, -0.4, -1.9, -3.2].forEach(function (z, i) {
+      const xo = sx * (MN.stairX1 + 0.55);
+      const y = mnMoundY(sx * RG.cx, RG.cy, RG.cz, RG.sx, RG.sy, RG.sz, xo, z);
+      mnTopiary(G, xo, Math.max(0.05, y - 0.12), z, 0.95 + (i % 2) * 0.1);
+    });
+  }
+  // round clipped bushes on the mounds
+  [[8.3, 0.6], [9.7, -1.6], [12.2, 0.9], [14.4, 1.8], [-8.3, 0.6], [-9.7, -1.6], [-12.2, 0.9], [-14.4, 1.8]].forEach(function (q, i) {
+    const y = mnMoundY((q[0] > 0 ? RG : LG).cx, RG.cy, RG.cz, RG.sx, RG.sy, RG.sz, q[0], q[1]);
+    const bsh = SH(ADD(G, sphGeo(0.55, 12, 9), MAT(i % 2 ? 0x4f8a4a : 0x5c9a50, { rough: 0.9 }), q[0], Math.max(0.3, y + 0.05), q[1])); bsh.scale.set(1.15, 0.78, 1.15);
+  });
+
+  /* ---------- 8) Parisian benches, candelabra lamps, plaza dressing ---------- */
+  // dark-green benches across the lower & upper lawn terraces
+  [[-2.5, MN.lowY, 2.45, Math.PI], [0, MN.lowY, 2.45, Math.PI], [2.5, MN.lowY, 2.45, Math.PI],
+   [-2.45, MN.lawnTop, -3.3, 0], [-0.45, MN.lawnTop, -3.3, 0], [1.9, MN.lawnTop, -3.3, 0]].forEach(function (b) {
+    mnBench(G, b[0], b[1], b[2], b[3]); env.colliders.push({ x: b[0], z: b[2], r: 0.62 });
+  });
+  // esplanade benches (flanking the terrace, looking over Paris)
+  [[-7.6, -5.0, Math.PI], [7.6, -5.0, Math.PI]].forEach(function (b) {
+    mnBench(G, b[0], MN.espl, b[1], b[2]); env.colliders.push({ x: b[0], z: b[1], r: 0.62 });
+  });
+
+  // candelabra streetlamps
+  [[-6.9, 4.3, 0], [6.9, 4.3, 0], [-7.0, 10.2, 0], [7.0, 10.2, 0]].forEach(function (p) {
+    mnLamp(G, p[0], 0, p[1]); env.colliders.push({ x: p[0], z: p[1], r: 0.28 });
+  });
+  [[-7.4, -5.3], [7.4, -5.3], [-8.6, -11.0], [8.6, -11.0]].forEach(function (p) {
+    mnLamp(G, p[0], MN.espl, p[1]); env.colliders.push({ x: p[0], z: p[1], r: 0.28 });
+  });
+  [[-7.3, 0.9], [7.3, 0.9], [-7.3, -3.0], [7.3, -3.0]].forEach(function (p) {
+    const y = mnMoundY((p[0] > 0 ? RG : LG).cx, RG.cy, RG.cz, RG.sx, RG.sy, RG.sz, p[0], p[1]);
+    mnLamp(G, p[0], y - 0.2, p[1]);
+  });
+
+  /* ---- portrait painter's easel, canvas, paints, parasol (right of the plaza) ---- */
+  const ex = 2.75, ez = 5.95;
+  const eas = new THREE.Group(); eas.position.set(ex, 0, ez); eas.rotation.y = Math.atan2(0.8 - ex, 4.2 - ez); G.add(eas);
+  const wood = MAT(0x9a6a3e, { rough: 0.85 }), woodD = MAT(0x7a5230, { rough: 0.85 });
+  for (const sx of [-0.42, 0.42]) { const l = SH(ADD(eas, boxGeo(0.07, 2.1, 0.07), wood, sx, 1.05, 0)); l.rotation.z = sx * 0.13; }
+  SH(ADD(eas, boxGeo(0.09, 2.4, 0.09), woodD, 0, 1.2, -0.34)).rotation.x = -0.16;
+  ADD(eas, boxGeo(1.1, 0.07, 0.14), wood, 0, 1.18, 0.14);
+  const cvT = canvasTex('xp_mn_canvas', 128, 160, function (x, w, h) {
+    const g2 = x.createLinearGradient(0, 0, 0, h); g2.addColorStop(0, '#ffd9a0'); g2.addColorStop(0.55, '#ffb48a'); g2.addColorStop(1, '#7a5a8a');
+    x.fillStyle = g2; x.fillRect(0, 0, w, h);
+    x.fillStyle = '#f6efe0'; x.beginPath(); x.arc(w * 0.5, h * 0.42, 22, 0, Math.PI * 2); x.fill();
+    x.fillStyle = '#8a94a8'; x.beginPath(); x.arc(w * 0.5, h * 0.34, 15, Math.PI, 0); x.fill();
+    x.fillStyle = '#3a2a3a'; x.beginPath(); x.moveTo(0, h); x.lineTo(0, h * 0.78); x.lineTo(w, h * 0.72); x.lineTo(w, h); x.fill();
+  }, 1, 1);
+  ADD(eas, boxGeo(0.9, 1.1, 0.06), new THREE.MeshStandardMaterial({ map: cvT, roughness: 0.8 }), 0, 1.72, 0.16);
+  ADD(eas, boxGeo(0.06, 1.1, 0.05), woodD, -0.48, 1.72, 0.16); ADD(eas, boxGeo(0.06, 1.1, 0.05), woodD, 0.48, 1.72, 0.16);
+  SH(ADD(eas, boxGeo(0.5, 0.42, 0.36), woodD, 0.95, 0.21, 0.3));
+  ADD(eas, boxGeo(0.44, 0.06, 0.3), MAT(0xf3ecd8, { rough: 0.7 }), 0.95, 0.45, 0.3);
+  [0xf2a0a0, 0xf2c04a, 0x8fb8e8, 0x9fd8a8, 0xd98ae8].forEach(function (c, i) { ADD(eas, sphGeo(0.07, 6, 5), MAT(c, { rough: 0.5 }), 0.8 + (i % 3) * 0.13, 0.5, 0.22 + Math.floor(i / 3) * 0.12); });
+  env.colliders.push({ x: ex, z: ez, r: 0.85 });
+  // painter's rainbow parasol
+  const um = new THREE.Group(); um.position.set(2.15, 0, 7.15); G.add(um);
+  SH(ADD(um, cylGeo(0.04, 0.05, 2.5, 8), MAT(0x6a4a2e, { rough: 0.8 }), 0, 1.25, 0));
+  [0xd9607a, 0xf2c04a, 0x6fa8d8, 0x8fc86a].forEach(function (c, i) { SH(ADD(um, new THREE.ConeGeometry(1.5 - i * 0.28, 0.4, 12, 1, true, i * Math.PI / 4, Math.PI / 4), MAT(c, { rough: 0.8 }), 0, 2.5 - i * 0.12, 0)); });
+  env.colliders.push({ x: 2.15, z: 7.15, r: 0.4 });
+
+  /* ---- print seller's stand (postcards & prints) on the left ---- */
+  const st = new THREE.Group(); st.position.set(-5.9, 0, 6.6); G.add(st);
+  SH(ADD(st, boxGeo(1.5, 0.9, 0.8), woodD, 0, 0.45, 0));
+  for (let r = 0; r < 2; r++) for (let c = 0; c < 4; c++) ADD(st, boxGeo(0.3, 0.36, 0.05), MAT([0xffd9a0, 0xf6efe0, 0xe8a0b0, 0xa8c0e8][(r + c) % 4], { rough: 0.7 }), -0.52 + c * 0.35, 1.12 + r * 0.42, -0.12).rotation.x = -0.28;
+  ADD(st, boxGeo(1.56, 0.06, 0.86), MAT(0x2f5a44, { rough: 0.8 }), 0, 0.94, 0);
+  env.colliders.push({ x: -5.9, z: 6.6, r: 0.8 });
+
+  /* ---- Café La Bohème facade on the left side + terrace tables ---- */
+  (function () {
+    const cf = new THREE.Group(); cf.position.set(-10.7, 0, 8.2); cf.rotation.y = Math.PI / 2; G.add(cf);
+    SH(ADD(cf, boxGeo(5.6, 5.8, 0.6), MAT(0xf1e4ca, { rough: 0.9 }), 0, 2.9, 0));
+    for (const sx of [-1.5, 1.5]) {
+      ADD(cf, boxGeo(0.7, 1.0, 0.1), MAT(0x3a3444, { rough: 0.4, emissive: 0xffb866, emissiveIntensity: 0.45 }), sx, 4.2, 0.32);
+      ADD(cf, boxGeo(0.86, 0.1, 0.16), MAT(0x5a4a3a, { rough: 0.8 }), sx, 3.64, 0.34);
+    }
+    for (let k = 0; k < 9; k++) ADD(cf, boxGeo(0.62, 0.06, 1.25), MAT(k % 2 ? 0xf6ecd8 : 0xc93a3a, { rough: 0.85 }), -2.48 + k * 0.62, 3.02, 0.55).rotation.x = 0.26;
+    ADD(cf, boxGeo(4.7, 2.1, 0.1), MAT(0xffedc4, { rough: 0.25, emissive: 0xffc070, emissiveIntensity: 0.68 }), 0, 1.55, 0.33);
+    for (const sx of [-1.55, 0, 1.55]) ADD(cf, boxGeo(0.09, 2.1, 0.12), MAT(0x4a3a34, { rough: 0.8 }), sx, 1.55, 0.36);
+    ADD(cf, boxGeo(4.9, 0.34, 0.2), MAT(0x4a3a34, { rough: 0.8 }), 0, 2.72, 0.38);
+    const csign = textPlane('LA BOHÈME · CAFÉ', { bg: 'rgba(120,32,44,0.94)', fg: '#fff0d2', border: '#d9b25c', h: 0.44, maxW: 3.8 });
+    csign.position.set(0, 3.42, 0.44); cf.add(csign);
+    const cgl = makeGlow(0xffd08a, 5.0, 0.22); cgl.position.set(0, 1.7, 0.9); cf.add(cgl);
+    env.obbs.push({ x: -10.95, z: 8.2, hw: 2.95, hd: 0.5, rot: Math.PI / 2 });
+  })();
+  // café terrace tables + bistro chairs
+  [[-7.8, 7.3], [-7.8, 9.2]].forEach(function (p, i) {
+    const tb = makeTable(0x2f5a44, 0xf6ecd8); tb.position.set(p[0], 0, p[1]); G.add(tb);
+    env.colliders.push({ x: p[0], z: p[1], r: 0.58 });
+    for (const sx of [-0.7, 0.7]) { ADD(G, boxGeo(0.36, 0.42, 0.36), MAT(0xb83a4a, { rough: 0.8 }), p[0] + sx, 0.21, p[1]); ADD(G, boxGeo(0.36, 0.5, 0.06), MAT(0xb83a4a, { rough: 0.8 }), p[0] + sx, 0.62, p[1] - 0.15); }
+  });
+
+  /* ---- framing trees around the plaza (dense lush green) ---- */
+  [[-11.6, 5.2, 1.25, 'zelkova'], [12.0, 5.4, 1.25, 'zelkova'], [-11.9, 9.6, 1.15, 'green'], [12.1, 9.9, 1.2, 'green'],
+   [-10.4, 12.6, 1.1, 'zelkova'], [10.4, 12.8, 1.1, 'zelkova'], [-6.9, 12.9, 1.0, 'green'], [7.1, 12.9, 1.0, 'green']].forEach(function (t, i) {
+    const tr = makeTree(t[3], t[2]); tr.position.set(t[0], 0, t[1]); tr.rotation.y = i * 1.7; G.add(tr); env.colliders.push({ x: t[0], z: t[1], r: 0.55 });
+  });
+
+  /* ---------- 9) Paris skyline backdrop, Eiffel silhouette, warm sunset glow ---------- */
+  const roofC = [0x6a5c82, 0x7a6a92, 0x5c5074];
+  for (let i = 0; i < 16; i++) {
+    const rx = -34 + i * 4.6, rz = -26 - (i % 3) * 3.6, h = 3.2 + ((i * 7) % 5) * 0.8;
+    if (Math.abs(rx) < 7.5) continue;
+    ADD(G, boxGeo(3.8, h, 3.4), MAT(roofC[i % 3], { rough: 0.92 }), rx, h / 2 - 1.0, rz);
+    ADD(G, boxGeo(4.1, h * 0.3, 3.7), MAT(0x9a8cb4, { rough: 0.9 }), rx, h * 0.86 - 1.0, rz);
+    for (let k = 0; k < 2; k++) ADD(G, boxGeo(0.3, 0.36, 0.12), BASIC(0xffd88a, { toneMapped: false }), rx - 0.9 + k * 1.4, h * 0.5 - 1.0, rz + 1.76);
+  }
+  if (typeof xpBuildEiffel === 'function') xpBuildEiffel(G, 11.5, -40, 0.95, 0x7a6a9a);
+  const sunsetGlow = makeGlow(0xffc27a, 30, 0.14); sunsetGlow.position.set(-10, 11, -34); G.add(sunsetGlow);
+
+  /* ---------- 10) colliders: hill terraces, balustrades, basilica, gardens ---------- */
+  // stair inner/outer balustrades (keep the player on the steps or the lawn)
+  for (const sx of [-1, 1]) {
+    env.obbs.push({ x: sx * (MN.stairX0 + 0.1), z: -0.4, hw: 0.13, hd: 3.6, rot: 0 });
+    env.obbs.push({ x: sx * (MN.stairX1 - 0.1), z: -0.4, hw: 0.13, hd: 3.6, rot: 0 });
+  }
+  // terrace-wall balustrade & esplanade wing balustrades (front edge of the esplanade)
+  env.obbs.push({ x: 0, z: MN.wallZ - 0.16, hw: MN.lawnHalf, hd: 0.13, rot: 0 });
+  env.obbs.push({ x: -(MN.esplHalf + MN.stairX1) / 2, z: MN.wallZ - 0.16, hw: (MN.esplHalf - MN.stairX1) / 2, hd: 0.13, rot: 0 });
+  env.obbs.push({ x: (MN.esplHalf + MN.stairX1) / 2, z: MN.wallZ - 0.16, hw: (MN.esplHalf - MN.stairX1) / 2, hd: 0.13, rot: 0 });
+  // esplanade side & back edges
+  env.obbs.push({ x: -MN.esplHalf + 0.05, z: -8.8, hw: 0.15, hd: 4.9, rot: 0 });
+  env.obbs.push({ x: MN.esplHalf - 0.05, z: -8.8, hw: 0.15, hd: 4.9, rot: 0 });
+  env.obbs.push({ x: 0, z: MN.esplBack + 0.1, hw: MN.esplHalf, hd: 0.16, rot: 0 });
+  // basilica footprint (front steps included)
+  env.obbs.push({ x: 0, z: -10.05, hw: 5.9, hd: 3.15, rot: 0 });
+  // side garden mounds (block the player from climbing into the trees)
+  env.obbs.push({ x: 9.3, z: -0.4, hw: 2.9, hd: 3.7, rot: 0 });
+  env.obbs.push({ x: -9.3, z: -0.4, hw: 2.9, hd: 3.7, rot: 0 });
+  // bronze statue pedestals
+  env.colliders.push({ x: -2.9, z: -6.25, r: 0.62 }, { x: 2.9, z: -6.25, r: 0.62 });
+  // warm uplights on the plaza front
+  const frontGlow = makeGlow(0xffe3b0, 9, 0.1); frontGlow.position.set(0, 6.2, -3.2); G.add(frontGlow);
+
+  env.mnHill = true;
+}
+
+/* =====================================================================
+   DEST_DATA refresh — new spot coordinates & elevated terrace spots
+   ===================================================================== */
+const MN_SPOTS = [
+  { key: 'mn_artist', x: 1.9, z: 5.2, icon: '🎨', ko: '거리 화가의 초상화', en: 'Street Portrait Artist', kind: 'portrait',
+    desc: { ko: '몽마르트 광장의 거리 화가가 이젤 앞에 앉아 수채화·오일파스텔 화풍의 초상화를 그려 드려요. 지금 입은 옷과 모자, 머리 색까지 그대로 담겨요.', en: 'The Montmartre street painter sets up an easel and paints you in warm watercolor & oil-pastel — your outfit, hat and hair color, exactly as you are.' } },
+  { key: 'mn_view', x: 5.2, z: -5.5, icon: '🌆', ko: '몽마르트 테라스 전망', en: 'Montmartre Terrace View', kind: 'view', reward: { c: 10, e: 3 },
+    scenic: { tx: 0, ty: 9.4, tz: -8.8, az: 0, dist: 21.6, pitch: 0.06 },
+    desc: { ko: '세 개의 아치 위 테라스에서 바라보는 사크레쾨르 성당. 하얀 트래버틴 돔과 쌍둥이 종탑, 계단 위 초록 잔디가 노을빛 속에 한눈에 들어옵니다.', en: 'From the balustrade terrace above the three arches, Sacré-Cœur rises in white travertine — great ribbed dome, twin flanking towers, and the green terraced lawn below in the sunset light.' } },
+  { key: 'mn_photo', x: 0.0, z: -5.6, icon: '📸', ko: '사크레쾨르 포토 스팟', en: 'Sacré-Cœur Photo Spot', kind: 'selfie',
+    desc: { ko: '사크레쾨르 성당과 장미창, 청동 기마상이 한 프레임에 담기는 테라스 포토 스팟!', en: 'The terrace photo spot framing Sacré-Cœur, its rose windows and the bronze equestrian statue in one shot!' } },
+  { key: 'mn_snack', x: -5.4, z: 8.0, icon: '☕', ko: '몽마르트 카페 테라스', en: 'Montmartre Café Terrace', kind: 'snack', price: 6,
+    desc: { ko: '언덕 위 카페 테라스에서 크레페와 시드르 한 잔 — 화가의 이젤을 바라보며 쉬어 가요.', en: 'A hilltop café terrace: a crêpe and a glass of cider while you watch the painter’s easel.' },
+    say: { ko: '크레페와 시드르 한 잔, 몽마르트의 낭만!', en: 'Crêpe and cider — Montmartre romance!' } },
+  { key: 'mn_back', x: 0, z: 11.2, icon: '🚇', ko: '아베스역', en: 'Abbesses Métro', kind: 'back',
+    desc: { ko: '아베스 메트로역. 파리 광장으로 돌아가거나 다른 명소로 이동해요.', en: 'Abbesses Métro — back to Paris Plaza or on to another landmark.' } }
+];
+(function () {
+  if (typeof DEST_INFO === 'undefined' || !DEST_INFO.montmartre) return;
+  const info = DEST_INFO.montmartre;
+  info.subKo = '사크레쾨르 · 세 개의 아치 · 쌍둥이 계단 초록 잔디';
+  info.subEn = 'Sacré-Cœur · three arches · terraced lawn & twin staircases';
+  info.spots = MN_SPOTS;
+  // refresh NPC positions for the rebuilt plaza
+  const npc = {};
+  (info.npcs || []).forEach(function (n) { npc[n.id] = n; });
+  if (npc.mn_n1) npc.mn_n1.stand = [3.75, 5.35, 250];
+  if (npc.mn_n2) npc.mn_n2.stand = [-4.7, 7.5, 150];
+  if (npc.mn_n3) npc.mn_n3.path = [[-5.2, 9.8], [0, 10.3], [5.2, 9.6], [0.6, 8.5]];
+})();
+DEST_BUILD.montmartre = function (env, G) { mnBuildMontmartre(env, G); };
+
+/* =====================================================================
+   HOOKS — elevation follow, camera, selfie, elevated labels, debug API
+   ===================================================================== */
+(function () {
+  function mnFixElevatedSpots(env) {
+    if (!env || !env.spots) return;
+    ['mn_view', 'mn_photo'].forEach(function (k) {
+      const sp = env.spots[k]; if (!sp) return;
+      const h = mnHeightAt(sp.x, sp.z); sp._mnH = h;
+      if (sp.ring) sp.ring.position.y = h + 0.05;
+      if (sp.sprite) sp.sprite.position.y = h + 2.55;
+    });
+  }
+  const prevBuild = buildDestEnv;
+  buildDestEnv = function (destId, world) {
+    const env = prevBuild(destId, world);
+    try { if (destId === 'montmartre') mnFixElevatedSpots(env); } catch (e) { console.warn('mnPostBuild', e); }
+    return env;
+  };
+
+  // per-frame: follow the hill height (player root + camera) and keep elevated labels raised
+  const prevStep = extraStep;
+  extraStep = function (dt) {
+    prevStep(dt);
+    try {
+      if (GD.place === 'dest' && GD.dest && GD.dest.id === 'montmartre') {
+        const p = GD.player; const h = mnHeightAt(p.x, p.z);
+        GD.mnH = lerp(GD.mnH == null ? h : GD.mnH, h, 1 - Math.exp(-dt * 14));
+        if (GD.mode !== 'view') p.root.position.y = GD.mnH;
+        if (GD.env && GD.env.spots) {
+          ['mn_view', 'mn_photo'].forEach(function (k) {
+            const sp = GD.env.spots[k]; if (sp && sp.sprite && sp._mnH) sp.sprite.position.y += sp._mnH;
+          });
+        }
+        // keep animated water/lights ticking in scenic & selfie modes too
+        if (GD.mode === 'view' || GD.mode === 'selfie') { try { x1EnvAnimsTick(dt, GD.time); } catch (e) { } }
+      } else if (GD.mnH) { GD.mnH = 0; GD.player.root.position.y = 0; }
+    } catch (e) { }
+  };
+  const prevCam = updateCamera;
+  updateCamera = function (dt) {
+    prevCam(dt);
+    try {
+      if (GD.mode === 'explore' && GD.place === 'dest' && GD.dest && GD.dest.id === 'montmartre' && GD.mnH > 0.01 && !GD.sheet) {
+        const p = GD.player; camera.position.y += GD.mnH;
+        camera.lookAt(p.x, (GD.cam.lookH || 1.2) + GD.mnH, p.z);
+      }
+    } catch (e) { }
+  };
+  // selfie camera: raise to the current hill height (explore camera on stairs/terrace)
+  const prevSelfieTargets = selfieCamTargets;
+  selfieCamTargets = function (sf) {
+    const t = prevSelfieTargets(sf);
+    try {
+      if (GD.env && GD.dest && GD.dest.id === 'montmartre' && sf.where !== 'mirror' && sf.where !== 'table') {
+        const p = GD.player; const h = mnHeightAt(p.x, p.z);
+        if (h > 0.01) {
+          const b = Object.assign({}, t); b.py += h - 1.5 + 1.5; // base already added player y via gamcheon hook; keep consistent
+          b.py = (t.py - ((p.root && p.root.position.y) || 0)) + h; b.ly = (t.ly - ((p.root && p.root.position.y) || 0)) + h;
+          if (sf.key === 'mn_photo' || Math.hypot(p.x, p.z + 5.6) < 1.1) {
+            // hero selfie on the esplanade: Sacré-Cœur's portico, gable & dome fill the frame behind her
+            return { px: p.x + 0.75, py: b.py + 0.1, pz: p.z + 3.9, lx: p.x - 0.25, ly: b.ly + 0.6, lz: p.z - 0.6, fov: (typeof selfieFov === 'function') ? selfieFov(50) : 50 };
+          }
+          return b;
+        }
+      }
+    } catch (e) { }
+    return t;
+  };
+  const prevBoot = extraBoot;
+  extraBoot = function () {
+    prevBoot();
+    try {
+      if (window.__SUNSET) {
+        const s0 = window.__SUNSET.state;
+        window.__SUNSET.state = function () {
+          const o = s0();
+          try { o.mnH = +(GD.mnH || 0).toFixed(2); o.mnHeight = (GD.dest && GD.dest.id === 'montmartre') ? +mnHeightAt(GD.player.x, GD.player.z).toFixed(2) : null; } catch (e) { }
+          return o;
+        };
+        Object.assign(window.__SUNSET, { mnHeightAt: mnHeightAt });
+      }
+    } catch (e) { }
   };
 })();
 
@@ -32520,6 +33312,856 @@ Object.assign(EXTRA_ACTS, {
           },
           swLakeInfo: function () { return GD.env && GD.env.swLake ? { boat: true } : null; },
           swSkiGates: function () { return (GD.env && GD.env.swGates) ? GD.env.swGates.map(function (g) { return { x: g.x, z: g.z }; }) : []; }
+        });
+      }
+    } catch (e) { console.warn(e); }
+  };
+})();
+
+/* =====================================================================
+   extra_swiss_lake.js — Swiss Alps · Alpine Lake Stroll & Emerald Lake Boat
+   rebuild (2026-12-24)
+   · Emerald-turquoise alpine lake with gentle ripples & shimmer
+   · Layered craggy grey-limestone cliffs, snow-capped Jungfrau-style peaks,
+     cascading terraced waterfalls with plunge pool, boulders & mist
+   · Lakeside Swiss village on green slopes: onion-domed church clocktower,
+     warm timber chalets, winding path
+   · Stone lakeside chapel on the grassy hill by the water
+   · Rocky coves, wooden piers with moored yellow/white rowboats, dense
+     spruce/pine forests framing the emerald water
+   · FULL 360° joystick boat steering (forward/reverse/turn, shoreline
+     collision) · free drag camera orbit · Camera toggle (Follow / Scenic /
+     Bow first-person view)
+   ===================================================================== */
+
+const SWL = {
+  cx: 0, cz: -21, rx: 23.6, rz: 14.2,             // navigable ellipse
+  lakeRx: 26, lakeRz: 16.5,
+  start: { x: 0, z: -7.9, heading: Math.PI },
+  jobs: [[0, -12.6], [-9.6, -20.2], [10.2, -19.4], [0, -31.0]],
+  obst: [{ x: 0, z: -5.2, r: 1.5 }]               // dock end
+};
+
+/* ---------- flat-shaded craggy rock materials ---------- */
+const _swvRockMats = {};
+function swvRockMat(hex) {
+  if (_swvRockMats[hex]) return _swvRockMats[hex];
+  const m = new THREE.MeshToonMaterial({ color: hex, gradientMap: getToonGradient(), flatShading: true });
+  _swvRockMats[hex] = m; return m;
+}
+const SWV_ROCK = [0x8b96a3, 0x76828f, 0x9ba6b1, 0x6b7785, 0xa5aeb7];
+const SWV_MOSS = [0x5f9a4a, 0x6ea653, 0x558f43];
+
+/* one faceted crag (icosahedron chunk) */
+function swvCrag(G, x, y, z, w, h, d, col, ry) {
+  const m = SH(ADD(G, new THREE.IcosahedronGeometry(1, 0), swvRockMat(col), x, y, z));
+  m.scale.set(w, h, d); m.rotation.set(0.12 * ((x * 3.1 + z) % 1), ry != null ? ry : (x * 1.7 + z * 0.9) % 3, 0.1 * ((x + z * 2) % 1));
+  return m;
+}
+/* a rocky mass made of 3 overlapping crags */
+function swvRockMass(G, x, y, z, w, h, d, seed) {
+  const c = SWV_ROCK;
+  swvCrag(G, x, y + h * 0.5, z, w, h * 0.62, d, c[seed % c.length], seed * 1.3);
+  swvCrag(G, x - w * 0.45, y + h * 0.32, z + d * 0.18, w * 0.62, h * 0.42, d * 0.72, c[(seed + 1) % c.length], seed * 0.7 + 1);
+  swvCrag(G, x + w * 0.42, y + h * 0.36, z - d * 0.12, w * 0.58, h * 0.46, d * 0.7, c[(seed + 2) % c.length], seed * 2.1 + 2);
+}
+
+/* snow-capped alpine peak (craggy cone + spire + snow streaks) */
+function swvPeak(G, x, z, w, h, seed) {
+  const rockC = [0x8493a3, 0x76858f, 0x8f9dab][seed % 3];
+  const snowM = MAT(0xf8fbff, { emissive: 0xdcecff, emissiveIntensity: 0.14 });
+  const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = seed * 0.7; G.add(g);
+  const body = SH(ADD(g, new THREE.ConeGeometry(w, h, 7, 1), swvRockMat(rockC), 0, h * 0.5, 0));
+  const spur = SH(ADD(g, new THREE.ConeGeometry(w * 0.55, h * 0.62, 5, 1), swvRockMat(0x6e7d8c), -w * 0.52, h * 0.31, w * 0.22));
+  spur.rotation.y = 0.6;
+  const spur2 = SH(ADD(g, new THREE.ConeGeometry(w * 0.45, h * 0.55, 5, 1), swvRockMat(0x909dab), w * 0.5, h * 0.28, -w * 0.12));
+  spur2.rotation.y = 1.2;
+  // snow cap + glacier streaks down the faces
+  const capH = h * 0.42;
+  SH(ADD(g, new THREE.ConeGeometry(w * 0.6, capH, 7, 1), snowM, 0, h * 0.84, 0));
+  for (let i = 0; i < 4; i++) {
+    const a = i * 1.6 + seed;
+    const st = ADD(g, boxGeo(w * 0.11, h * 0.34, 0.25), snowM, Math.sin(a) * w * 0.26, h * 0.62, Math.cos(a) * w * 0.26);
+    st.rotation.y = a; st.rotation.x = 0.18;
+  }
+  // small snowfield shoulder
+  const sh = ADD(g, sphGeo(1, 10, 8), snowM, -w * 0.2, h * 0.5, w * 0.16); sh.scale.set(w * 0.3, h * 0.07, w * 0.2);
+  return g;
+}
+
+/* ---------- animated foam texture for the cascading waterfalls ---------- */
+let _swvFoam = null;
+function swvFoamTex() {
+  if (_swvFoam) return _swvFoam;
+  _swvFoam = canvasTex('swv_foam_t', 64, 256, function (x, w, h) {
+    const g = x.createLinearGradient(0, 0, w, 0);
+    g.addColorStop(0, 'rgba(214,246,252,0.55)'); g.addColorStop(0.2, '#f2fdff'); g.addColorStop(0.5, '#d8f6fb'); g.addColorStop(0.8, '#ffffff'); g.addColorStop(1, 'rgba(214,246,252,0.55)');
+    x.fillStyle = g; x.fillRect(0, 0, w, h);
+    for (let i = 0; i < 26; i++) {
+      const px = (i * 13.7) % w, ln = 26 + (i * 7.3) % 60, py = (i * 47.1) % h;
+      x.fillStyle = i % 3 ? 'rgba(255,255,255,0.85)' : 'rgba(150,226,236,0.8)';
+      x.beginPath(); x.roundRect(px, py, 2.2 + (i % 3), ln, 2); x.fill();
+      x.beginPath(); x.roundRect(px, py - h, 2.2 + (i % 3), ln, 2); x.fill();
+    }
+  }, 1, 1);
+  _swvFoam.wrapS = _swvFoam.wrapT = THREE.RepeatWrapping;
+  return _swvFoam;
+}
+/* curved waterfall ribbon following a CatmullRom curve */
+function swvRibbon(parent, pts, width, facing) {
+  const curve = new THREE.CatmullRomCurve3(pts.map(function (p) { return new THREE.Vector3(p[0], p[1], p[2]); }));
+  const N = 16; const pos = [], uv = [], idx = [];
+  const nrm = new THREE.Vector3(facing[0], facing[1] || 0, facing[2]).normalize();
+  const tan = new THREE.Vector3(), side = new THREE.Vector3(), p = new THREE.Vector3();
+  for (let i = 0; i <= N; i++) {
+    const t = i / N; curve.getPoint(t, p); curve.getTangent(t, tan);
+    side.crossVectors(tan, nrm).normalize();
+    const w2 = width * (0.72 + 0.5 * t);
+    pos.push(p.x - side.x * w2, p.y - side.y * w2, p.z - side.z * w2);
+    pos.push(p.x + side.x * w2, p.y + side.y * w2, p.z + side.z * w2);
+    uv.push(0, t * 2.2); uv.push(1, t * 2.2);
+    if (i < N) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  geo.setIndex(idx); geo.computeVertexNormals();
+  const tex = swvFoamTex();
+  const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0.94, side: THREE.DoubleSide, depthWrite: false, toneMapped: false });
+  const mesh = new THREE.Mesh(geo, mat); parent.add(mesh); return mesh;
+}
+
+/* ---------- terraced alpine cliffside waterfall (natural rock + cascades) ---------- */
+function swvBuildWaterfall(G, env) {
+  const wf = new THREE.Group(); G.add(wf);
+  // big terraced cliff couloir rising straight out of the lake (left-far shore)
+  swvRockMass(wf, -21.5, 0.0, -26.0, 6.2, 17.5, 6.0, 0);
+  swvRockMass(wf, -19.0, 0.0, -27.5, 5.6, 13.5, 5.4, 1);
+  swvRockMass(wf, -23.4, 0.0, -21.0, 5.0, 11.5, 5.2, 2);
+  swvRockMass(wf, -17.2, 0.0, -25.0, 4.6, 9.6, 4.6, 3);
+  swvRockMass(wf, -20.2, 0.0, -19.4, 4.6, 6.4, 4.4, 4);
+  swvRockMass(wf, -15.2, 0.0, -23.2, 3.4, 5.6, 3.8, 2);
+  swvRockMass(wf, -12.4, 0.0, -22.6, 2.6, 3.0, 2.8, 0);
+  swvRockMass(wf, -19.0, 0.0, -18.0, 2.8, 2.6, 2.6, 3);
+  // mossy ledges + alpine grass on the shelves
+  [[-19.0, 13.4, -24.6, 1.7], [-17.9, 10.6, -22.7, 1.5], [-16.8, 7.7, -21.2, 1.4], [-15.7, 4.85, -19.8, 1.5], [-22.6, 11.0, -21.6, 1.6], [-21.8, 16.6, -26.4, 1.5], [-14.6, 2.3, -16.4, 1.1]].forEach(function (m, i) {
+    const ld = ADD(wf, sphGeo(1, 10, 7), MAT(SWV_MOSS[i % 3], { rough: 0.9 }), m[0], m[1] - 0.12, m[2]); ld.scale.set(m[3], 0.42, m[3] * 0.86);
+  });
+  // pines perched on the upper shelves
+  [[-21.6, 17.3, -26.8, 0.85], [-19.6, 14.0, -25.3, 0.8], [-22.9, 12.1, -22.2, 0.72], [-16.2, 9.2, -24.0, 0.68]].forEach(function (t) {
+    const tr = makeTree('pine', t[3]); tr.position.set(t[0], t[1], t[2]); wf.add(tr);
+  });
+  // stepped pools + cascade ribbons (top -> lake)
+  const pools = [
+    { x: -18.8, y: 13.0, z: -24.3, r: 0.95, lip: [-18.55, 12.85, -23.95] },
+    { x: -17.8, y: 10.3, z: -22.7, r: 1.1, lip: [-17.45, 10.15, -22.3] },
+    { x: -16.7, y: 7.5, z: -21.1, r: 1.2, lip: [-16.3, 7.35, -20.7] },
+    { x: -15.6, y: 4.65, z: -19.6, r: 1.25, lip: [-15.15, 4.5, -19.15] }
+  ];
+  const poolM = new THREE.MeshBasicMaterial({ color: 0x8ff0e4, toneMapped: false });
+  const foamM = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.7, toneMapped: false, depthWrite: false });
+  // top source stream feeding the first pool
+  swvRibbon(wf, [[-19.9, 14.6, -25.4], [-19.3, 13.9, -24.8], [-18.85, 13.25, -24.35]], 0.42, [0.55, 0.1, 0.83]);
+  pools.forEach(function (p, i) {
+    // rock basin rim
+    for (let k = 0; k < 7; k++) {
+      const a = k / 7 * Math.PI * 2 + 0.4;
+      swvCrag(wf, p.x + Math.cos(a) * (p.r + 0.22), p.y - 0.22, p.z + Math.sin(a) * (p.r + 0.22) * 0.9, 0.46, 0.34, 0.42, SWV_ROCK[(k + i) % 5], k * 1.1);
+    }
+    const disc = ADD(wf, new THREE.CircleGeometry(p.r, 20), poolM, p.x, p.y, p.z); disc.rotation.x = -Math.PI / 2;
+    const fr = ADD(wf, new THREE.RingGeometry(p.r * 0.45, p.r * 0.92, 20), foamM, p.x, p.y + 0.02, p.z); fr.rotation.x = -Math.PI / 2;
+    // cascade from this pool's lip down into the next pool (or the plunge pool)
+    const nxt = (i < pools.length - 1) ? pools[i + 1] : { x: -14.4, y: 0.32, z: -17.9 };
+    const lx = p.lip[0], ly = p.lip[1], lz = p.lip[2];
+    const mid1 = [lx + (nxt.x - lx) * 0.35, ly - 0.5, lz + (nxt.z - lz) * 0.35];
+    const mid2 = [lx + (nxt.x - lx) * 0.78, nxt.y + 0.6, lz + (nxt.z - lz) * 0.78];
+    swvRibbon(wf, [[lx, ly, lz], mid1, mid2, [nxt.x, nxt.y + 0.08, nxt.z]], i === 3 ? 0.58 : 0.46, [0.55, 0.12, 0.83]);
+  });
+  // crystal-clear turquoise plunge pool ringed by smooth river stones (feeds the lake)
+  const plunge = ADD(wf, new THREE.CircleGeometry(2.1, 26), new THREE.MeshBasicMaterial({ color: 0x7fe9dd, toneMapped: false }), -14.3, 0.09, -17.6); plunge.rotation.x = -Math.PI / 2;
+  const pfoam = ADD(wf, new THREE.RingGeometry(0.5, 1.7, 24), foamM, -14.3, 0.11, -17.6); pfoam.rotation.x = -Math.PI / 2;
+  const pfoam2 = ADD(wf, new THREE.CircleGeometry(0.75, 18), foamM, -14.3, 0.12, -17.6); pfoam2.rotation.x = -Math.PI / 2;
+  // smooth river stones & boulders around the plunge pool
+  const stoneC = [0xc9c4b8, 0xb5b0a4, 0xd6d2c6, 0xa8a59b, 0x8f8d86];
+  for (let i = 0; i < 18; i++) {
+    const a = i / 18 * Math.PI * 2 + 0.2;
+    const rr = 2.0 + (i % 3) * 0.42;
+    const sx = (i % 4 === 0) ? 0.85 : 0.5 + (i % 3) * 0.14;
+    const b = ADD(wf, new THREE.IcosahedronGeometry(1, 1), swvRockMat(stoneC[i % 5]), -14.3 + Math.cos(a) * rr, 0.1 + (i % 2) * 0.12, -17.6 + Math.sin(a) * rr * 0.92);
+    b.scale.set(sx, sx * 0.62, sx * 0.9); b.rotation.set(i * 0.7, i * 1.3, i * 0.4);
+  }
+  // mist & spray at every pool base
+  const mists = [];
+  [[-14.2, 0.7, -17.4, 4.6, 0.34], [-15.5, 4.9, -19.3, 2.6, 0.26], [-16.6, 7.8, -20.9, 2.4, 0.24], [-17.7, 10.5, -22.5, 2.2, 0.22], [-18.7, 13.1, -24.1, 1.9, 0.2]].forEach(function (m, i) {
+    const gl = makeGlow(0xffffff, m[3], m[4]); gl.position.set(m[0], m[1], m[2]); wf.add(gl); mists.push({ g: gl, ph: i * 1.7, y0: m[1], o: m[4] });
+  });
+  const spray = [];
+  for (let i = 0; i < 12; i++) { const s = makeGlow(0xf4feff, 0.45 + (i % 3) * 0.16, 0); s.position.set(-14.3, 0.4, -17.6); wf.add(s); spray.push({ g: s, life: -i * 0.16, x: -14.3 + ((i * 37) % 10 - 5) * 0.16, z: -17.6 + ((i * 53) % 10 - 5) * 0.14 }); }
+  env.anims.push(function (dt, t) {
+    const tex = swvFoamTex(); tex.offset.y = (t * 1.05) % 1;
+    mists.forEach(function (m, i) { m.g.material.opacity = m.o + Math.sin(t * 1.7 + m.ph) * 0.1; m.g.scale.setScalar((i === 0 ? 4.6 : 2.2) * (1 + Math.sin(t * 1.1 + m.ph) * 0.14)); m.g.position.y = m.y0 + Math.sin(t * 0.9 + m.ph) * 0.16; });
+    spray.forEach(function (q, i) {
+      q.life += dt; if (q.life < 0) { q.g.material.opacity = 0; return; }
+      if (q.life > 1.5) q.life = -((i % 4) * 0.12);
+      const k = q.life / 1.5;
+      q.g.position.set(q.x + Math.sin(t * 2 + i) * 0.12, 0.35 + k * 1.5, q.z + Math.cos(t * 1.6 + i) * 0.1);
+      q.g.material.opacity = Math.sin(Math.min(1, k * 3.2) * Math.PI * 0.5) * (1 - k) * 0.75;
+    });
+    pfoam.scale.setScalar(1 + Math.sin(t * 2.3) * 0.05);
+  });
+  return wf;
+}
+
+/* ---------- Swiss village church with onion-domed clocktower ---------- */
+let _swvClockT = null;
+function swvClockTex() {
+  if (_swvClockT) return _swvClockT;
+  _swvClockT = canvasTex('swv_clock_t', 128, 128, function (x, w, h) {
+    const c = w / 2;
+    x.fillStyle = '#3f4a44'; x.beginPath(); x.arc(c, c, c, 0, Math.PI * 2); x.fill();
+    x.fillStyle = '#fbf6e8'; x.beginPath(); x.arc(c, c, c * 0.84, 0, Math.PI * 2); x.fill();
+    x.strokeStyle = '#2f2a26'; x.lineWidth = 4;
+    for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; x.beginPath(); x.moveTo(c + Math.cos(a) * c * 0.68, c + Math.sin(a) * c * 0.68); x.lineTo(c + Math.cos(a) * c * 0.8, c + Math.sin(a) * c * 0.8); x.stroke(); }
+    x.lineWidth = 6; x.beginPath(); x.moveTo(c, c); x.lineTo(c + c * 0.36, c - c * 0.22); x.stroke();
+    x.lineWidth = 4; x.beginPath(); x.moveTo(c, c); x.lineTo(c - c * 0.1, c - c * 0.56); x.stroke();
+    x.fillStyle = '#2f2a26'; x.beginPath(); x.arc(c, c, 5, 0, Math.PI * 2); x.fill();
+  }, 1, 1);
+  return _swvClockT;
+}
+function swvChurch(G, x, y, z, rotY) {
+  const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = rotY || 0; G.add(g);
+  const plaster = MAT(0xf1e7d2, { rough: 0.86 });
+  const plasterD = MAT(0xe2d6bc, { rough: 0.86 });
+  const copper = MAT(0x6f9586, { rough: 0.6, emissive: 0x2f4a40, emissiveIntensity: 0.16 });
+  const roof = MAT(0xb8503a, { rough: 0.82 }), roofD = MAT(0x8f3a2a, { rough: 0.85 });
+  const glass = MAT(0xffe9b8, { rough: 0.3, emissive: 0xffb860, emissiveIntensity: 0.75 });
+  const trim = MAT(0xd9cdb2, { rough: 0.85 });
+  const goldM = MAT(0xe8c27a, { rough: 0.35, metal: 0.5, emissive: 0xffc870, emissiveIntensity: 0.35 });
+  // clocktower
+  SH(ADD(g, boxGeo(2.1, 8.4, 2.1), plaster, 0, 4.2, 0));
+  SH(ADD(g, boxGeo(2.4, 0.6, 2.4), plasterD, 0, 0.3, 0));
+  ADD(g, boxGeo(2.24, 0.2, 2.24), trim, 0, 4.4, 0); ADD(g, boxGeo(2.3, 0.24, 2.3), trim, 0, 8.36, 0);
+  // corner pilasters
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) ADD(g, boxGeo(0.16, 8.0, 0.16), plasterD, sx * 1.02, 4.2, sz * 1.02);
+  // clock faces on all four sides
+  const ckT = swvClockTex();
+  for (let i = 0; i < 4; i++) {
+    const a = i * Math.PI / 2;
+    const clk = ADD(g, cylGeo(0.62, 0.62, 0.08, 20), new THREE.MeshBasicMaterial({ map: ckT, toneMapped: false }), Math.sin(a) * 1.08, 6.5, Math.cos(a) * 1.08);
+    clk.rotation.x = Math.PI / 2; clk.rotation.z = -a;
+  }
+  // belfry arched openings under the clock + door
+  for (let i = 0; i < 4; i++) {
+    const a = i * Math.PI / 2;
+    const wbox = ADD(g, boxGeo(0.5, 0.95, 0.08), MAT(0x3a4250, { rough: 0.5 }), Math.sin(a) * 1.05, 5.05, Math.cos(a) * 1.05); wbox.rotation.y = a;
+    const arc = ADD(g, new THREE.TorusGeometry(0.26, 0.06, 6, 12, Math.PI), trim, Math.sin(a) * 1.09, 5.52, Math.cos(a) * 1.09); arc.rotation.y = a;
+  }
+  ADD(g, boxGeo(0.8, 1.5, 0.1), roofD, 0, 0.75, 1.06);
+  // onion dome: flare -> bulb -> tapered spire -> gold ball & cross
+  SH(ADD(g, cylGeo(0.78, 1.05, 0.5, 14), copper, 0, 8.72, 0));
+  const bulb = SH(ADD(g, sphGeo(1.12, 16, 12), copper, 0, 9.75, 0)); bulb.scale.set(1, 1.15, 1);
+  SH(ADD(g, cylGeo(0.1, 0.95, 1.05, 14), copper, 0, 10.85, 0));
+  SH(ADD(g, cylGeo(0.05, 0.1, 1.15, 8), copper, 0, 11.95, 0));
+  ADD(g, sphGeo(0.15, 10, 8), goldM, 0, 12.6, 0);
+  ADD(g, boxGeo(0.07, 0.72, 0.07), goldM, 0, 13.05, 0); ADD(g, boxGeo(0.36, 0.07, 0.07), goldM, 0, 13.16, 0);
+  // nave with red tile roof + glowing windows
+  SH(ADD(g, boxGeo(3.4, 3.7, 5.4), plaster, 0, 1.85, -3.5));
+  for (const sx of [-1, 1]) {
+    const sl = SH(ADD(g, boxGeo(2.55, 0.2, 5.9), roof, sx * 1.02, 4.55, -3.5)); sl.rotation.z = -sx * 0.66;
+    ADD(g, boxGeo(2.2, 0.1, 5.4), roofD, sx * 0.72, 4.06, -3.5).rotation.z = -sx * 0.66;
+    for (let k = 0; k < 3; k++) {
+      ADD(g, boxGeo(0.08, 1.1, 0.5), glass, sx * 1.72, 2.15, -1.8 - k * 1.5);
+      ADD(g, new THREE.TorusGeometry(0.25, 0.07, 6, 12, Math.PI), trim, sx * 1.74, 2.7, -1.8 - k * 1.5).rotation.y = Math.PI / 2;
+    }
+  }
+  ADD(g, boxGeo(3.5, 3.0, 0.2), plaster, 0, 1.5, -0.92);
+  ADD(g, boxGeo(0.9, 1.7, 0.12), roofD, 0, 0.85, -0.84);
+  const gl = makeGlow(0xffcf8a, 6.5, 0.25); gl.position.set(0, 2.2, 0.6); g.add(gl);
+  return g;
+}
+
+/* ---------- warm timber summer chalet (no snow) ---------- */
+function swvChalet(G, x, y, z, rot, s, roofHex) {
+  s = s || 1;
+  const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = rot || 0; g.scale.setScalar(s); G.add(g);
+  const wood = MAT(0x9a6a42, { rough: 0.9 }), wood2 = MAT(0x7a4e2c, { rough: 0.9 }), cream = MAT(0xf3e7d0, { rough: 0.86 });
+  const roof = MAT(roofHex || 0xb84a34, { rough: 0.82 }), roofD = MAT(0x8a3426, { rough: 0.85 }), glass = MAT(0xffe9b8, { rough: 0.3, emissive: 0xffb860, emissiveIntensity: 0.8 });
+  SH(ADD(g, boxGeo(3.0, 1.2, 2.6), MAT(0xe6dcc6, { rough: 0.88 }), 0, 0.6, 0));
+  SH(ADD(g, boxGeo(3.0, 1.4, 2.6), wood, 0, 1.85, 0));
+  SH(ADD(g, boxGeo(3.1, 0.2, 2.7), cream, 0, 2.56, 0));
+  for (const sx of [-1, 1]) {
+    const sl = SH(ADD(g, boxGeo(2.3, 0.17, 3.2), roof, sx * 0.88, 3.2, 0)); sl.rotation.z = -sx * 0.6;
+    ADD(g, boxGeo(2.32, 0.07, 3.26), roofD, sx * 0.92, 3.29, 0).rotation.z = -sx * 0.6;
+  }
+  SH(ADD(g, boxGeo(0.42, 0.7, 0.42), roofD, 0.82, 3.8, -0.6));
+  SH(ADD(g, boxGeo(3.1, 0.12, 0.5), wood2, 0, 2.05, 1.5));
+  for (let i = 0; i < 6; i++) ADD(g, boxGeo(0.08, 0.42, 0.08), wood2, -1.4 + i * 0.56, 2.27, 1.72);
+  SH(ADD(g, boxGeo(3.2, 0.09, 0.12), wood2, 0, 2.5, 1.72));
+  for (let i = 0; i < 7; i++) ADD(g, sphGeo(0.1, 6, 5), MAT([0xd9405a, 0xe86a7a, 0xf28aa0][i % 3], { rough: 0.7 }), -1.35 + i * 0.45, 2.2, 1.76);
+  ADD(g, boxGeo(0.55, 1.05, 0.08), roofD, 0, 1.03, 1.32);
+  for (const sx of [-0.85, 0.85]) { ADD(g, boxGeo(0.5, 0.55, 0.07), glass, sx, 1.7, 1.32); ADD(g, boxGeo(0.12, 0.62, 0.06), cream, sx - 0.32, 1.7, 1.33); ADD(g, boxGeo(0.12, 0.62, 0.06), cream, sx + 0.32, 1.7, 1.33); }
+  const gl = makeGlow(0xffcf8a, 3.6, 0.28); gl.position.set(0, 1.8, 1.8); g.add(gl);
+  return g;
+}
+
+/* ---------- stone lakeside chapel on the grassy hill ---------- */
+function swvChapel(G, x, y, z, rotY) {
+  const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = rotY || 0; G.add(g);
+  const stone = MAT(0xe9e2d2, { rough: 0.88 }), stoneD = MAT(0xd4cbb6, { rough: 0.9 }), trim = MAT(0xf2ece0, { rough: 0.88 });
+  const slate = MAT(0x6a7280, { rough: 0.8 }), slateD = MAT(0x545c68, { rough: 0.82 });
+  const glass = MAT(0xffe4a8, { rough: 0.3, emissive: 0xffb860, emissiveIntensity: 0.8 });
+  const goldM = MAT(0xe8c27a, { rough: 0.35, metal: 0.5, emissive: 0xffc870, emissiveIntensity: 0.35 });
+  // plinth & nave
+  SH(ADD(g, boxGeo(3.0, 0.36, 4.7), stoneD, 0, 0.18, 0));
+  SH(ADD(g, boxGeo(2.5, 2.5, 4.2), stone, 0, 1.5, 0));
+  // steep grey slate gable roof
+  for (const sx of [-1, 1]) {
+    const sl = SH(ADD(g, boxGeo(2.1, 0.16, 4.7), slate, sx * 0.74, 3.42, 0)); sl.rotation.z = -sx * 0.72;
+    ADD(g, boxGeo(2.14, 0.08, 4.74), slateD, sx * 0.78, 3.52, 0).rotation.z = -sx * 0.72;
+  }
+  ADD(g, boxGeo(0.22, 0.14, 4.74), slateD, 0, 4.2, 0);
+  // front & back gable triangles
+  for (const sz of [1, -1]) {
+    const sh = new THREE.Shape(); sh.moveTo(-1.25, 2.75); sh.lineTo(1.25, 2.75); sh.lineTo(0, 4.14); sh.closePath();
+    const gm = new THREE.Mesh(new THREE.ShapeGeometry(sh), stone); gm.position.set(0, 0, sz * 2.1 + (sz > 0 ? 0.012 : -0.012)); if (sz < 0) gm.rotation.y = Math.PI; g.add(gm);
+  }
+  // little ridge bell turret
+  for (const sx of [-0.2, 0.2]) for (const sz of [-0.2, 0.2]) SH(ADD(g, boxGeo(0.07, 0.62, 0.07), trim, sx, 4.5, sz));
+  for (const sz of [0.2, -0.2]) ADD(g, boxGeo(0.46, 0.08, 0.08), trim, 0, 4.82, sz);
+  for (const sx of [0.2, -0.2]) ADD(g, boxGeo(0.08, 0.08, 0.46), trim, sx, 4.82, 0);
+  const cap = SH(ADD(g, new THREE.ConeGeometry(0.4, 0.52, 4), slateD, 0, 5.18, 0)); cap.rotation.y = Math.PI / 4;
+  ADD(g, sphGeo(0.12, 8, 6), goldM, 0, 4.62, 0);
+  ADD(g, boxGeo(0.06, 0.5, 0.06), goldM, 0, 5.62, 0); ADD(g, boxGeo(0.28, 0.06, 0.06), goldM, 0, 5.7, 0);
+  // arched doorway + round window + side windows
+  ADD(g, boxGeo(0.76, 1.3, 0.1), MAT(0x5a3a2a, { rough: 0.7 }), 0, 0.98, 2.12);
+  ADD(g, new THREE.TorusGeometry(0.38, 0.09, 6, 14, Math.PI), trim, 0, 1.62, 2.16);
+  const rw = ADD(g, cylGeo(0.34, 0.34, 0.08, 16), glass, 0, 2.85, 2.12); rw.rotation.x = Math.PI / 2;
+  ADD(g, new THREE.TorusGeometry(0.36, 0.07, 6, 16), trim, 0, 2.85, 2.15);
+  for (const sx of [-1, 1]) for (let k = 0; k < 2; k++) {
+    ADD(g, boxGeo(0.08, 0.95, 0.42), glass, sx * 1.27, 1.75, -1.0 + k * 2.0);
+    ADD(g, new THREE.TorusGeometry(0.21, 0.06, 6, 12, Math.PI), trim, sx * 1.29, 2.22, -1.0 + k * 2.0).rotation.y = Math.PI / 2;
+  }
+  const gl = makeGlow(0xffd08a, 4.4, 0.3); gl.position.set(0, 1.5, 2.6); g.add(gl);
+  return g;
+}
+
+/* ---------- tinted rowboat (yellow / white moored boats) ---------- */
+function swvRowboat(hullHex, stripeHex) {
+  const g = new THREE.Group(); const wood = MAT(hullHex, { rough: 0.75 }), wood2 = MAT(0xf3e7d0, { rough: 0.85 }), stripe = MAT(stripeHex, { rough: 0.7 });
+  SH(ADD(g, boxGeo(1.15, 0.3, 2.7), wood, 0, 0.2, 0));
+  const bow = SH(ADD(g, cylGeo(0.01, 0.62, 1.0, 4), wood, 0, 0.2, 1.78)); bow.rotation.x = Math.PI / 2; bow.rotation.z = Math.PI / 4; bow.scale.set(1, 1, 0.5);
+  for (const sx of [-1, 1]) ADD(g, boxGeo(0.09, 0.12, 2.76), stripe, sx * 0.55, 0.36, 0);
+  ADD(g, boxGeo(1.17, 0.12, 0.09), stripe, 0, 0.36, 1.35); ADD(g, boxGeo(1.17, 0.12, 0.09), stripe, 0, 0.36, -1.35);
+  ADD(g, boxGeo(0.96, 0.06, 2.5), wood2, 0, 0.33, 0);
+  ADD(g, boxGeo(0.94, 0.07, 0.24), MAT(0xd9b98a, { rough: 0.8 }), 0, 0.38, 0.5); ADD(g, boxGeo(0.94, 0.07, 0.24), MAT(0xd9b98a, { rough: 0.8 }), 0, 0.38, -0.6);
+  for (const sx of [-0.62, 0.62]) { const o = ADD(g, cylGeo(0.026, 0.026, 1.5, 6), MAT(0xc99a68, { rough: 0.85 }), sx, 0.44, 0.1); o.rotation.z = sx * 0.75; o.rotation.x = 0.25; }
+  return g;
+}
+
+/* ---------- giant guardian broadleaf tree (built from primitives) ---------- */
+function swvBigTree(G, x, y, z, s) {
+  const g = new THREE.Group(); g.position.set(x, y, z); g.scale.setScalar(s); G.add(g);
+  const bark = MAT(0x6a4a30, { rough: 0.95 }), g1 = MAT(0x3f7a44, { rough: 0.9 }), g2 = MAT(0x4f9448, { rough: 0.9 }), g3 = MAT(0x68ac56, { rough: 0.9 });
+  SH(ADD(g, cylGeo(0.32, 0.52, 3.2, 9), bark, 0, 1.6, 0));
+  SH(ADD(g, cylGeo(0.14, 0.2, 1.8, 7), bark, 0.6, 3.3, 0.15)).rotation.z = -0.7;
+  SH(ADD(g, cylGeo(0.14, 0.2, 1.8, 7), bark, -0.55, 3.4, -0.1)).rotation.z = 0.68;
+  const blobs = [[0, 4.6, 0, 2.1, g2], [-1.5, 4.0, 0.4, 1.45, g1], [1.5, 4.1, -0.3, 1.4, g3], [-0.5, 4.0, -1.3, 1.3, g1], [0.7, 4.0, 1.3, 1.3, g2], [0.2, 5.7, 0.2, 1.5, g3], [-1.0, 5.3, -0.6, 1.15, g2], [1.0, 5.2, 0.5, 1.1, g1]];
+  blobs.forEach(function (b) { const m = SH(ADD(g, sphGeo(1, 14, 10), b[4], b[0], b[1], b[2])); m.scale.set(b[3] * 1.05, b[3] * 0.86, b[3] * 1.05); });
+  return g;
+}
+
+/* ---------- floating buoy marker for the lake photo spots ---------- */
+function swvBuoy(G, x, z) {
+  const g = new THREE.Group(); g.position.set(x, 0.06, z); G.add(g);
+  SH(ADD(g, cylGeo(0.26, 0.32, 0.34, 10), MAT(0xf6f2e8, { rough: 0.6 }), 0, 0.12, 0));
+  ADD(g, cylGeo(0.27, 0.27, 0.12, 10), MAT(0xd94a3a, { rough: 0.6 }), 0, 0.24, 0);
+  ADD(g, cylGeo(0.035, 0.04, 1.1, 6), MAT(0xf6f2e8, { rough: 0.6 }), 0, 0.8, 0);
+  const flag = ADD(g, boxGeo(0.42, 0.3, 0.04), MAT(0xd94a3a, { rough: 0.7, emissive: 0xd94a3a, emissiveIntensity: 0.25 }), 0.24, 1.2, 0);
+  const gl = makeGlow(0xffe6a0, 2.6, 0.42); gl.position.set(0, 1.0, 0); g.add(gl);
+  const ring = ADD(g, new THREE.RingGeometry(1.9, 2.2, 30), new THREE.MeshBasicMaterial({ color: 0xffd98a, transparent: true, opacity: 0.4, side: THREE.DoubleSide, toneMapped: false, depthWrite: false }), 0, 0.02, 0);
+  ring.rotation.x = -Math.PI / 2;
+  g.userData = { gl: gl, flag: flag, ring: ring };
+  return g;
+}
+
+/* =====================================================================
+   LAKE BUILDER
+   ===================================================================== */
+function swBuildLakeV2(env, G) {
+  destPad(env, G, 0x86ae64, 'grass');
+  /* ---------- 1) emerald-turquoise alpine lake ---------- */
+  const wmat = trackWater(makeWaterMat({ deep: 0x14929c, shallow: 0x46cdbf, sun: 0xfff0c8, amp: 0.045, glitter: 0.42 }));
+  const lake = ADD(G, new THREE.CircleGeometry(20, 56), wmat, 0, 0.032, SWL.cz); lake.rotation.x = -Math.PI / 2; lake.scale.set(SWL.lakeRx / 20, SWL.lakeRz / 20, 1); lake.receiveShadow = true;
+  env.lake = lake;
+  // distant water band beyond the basin (behind the peaks gap)
+  destWater(G, { w: 320, d: 90, x: 0, y: -0.4, z: -86, deep: 0x17959c, shallow: 0x55d6c6, sun: 0xfff0c8, amp: 0.06, glitter: 0.5 });
+  // soft glow hovering over the water
+  const wgl = makeGlow(0xcffcf0, 26, 0.14); wgl.position.set(0, 1.2, -22); G.add(wgl);
+  // shoreline rim: smooth boulders ring the whole lake (colliders on the near, walkable shore)
+  const stoneC = [0xc9c4b8, 0xb5b0a4, 0xd6d2c6, 0xa8a59b, 0x8f8d86, 0xbfbcb2];
+  for (let i = 0; i < 54; i++) {
+    const a = i / 54 * Math.PI * 2;
+    const bx = Math.cos(a) * (SWL.lakeRx - 0.2), bz = SWL.cz + Math.sin(a) * (SWL.lakeRz - 0.2);
+    if (Math.abs(bx) < 2.15) continue;                              // gap for the wooden pier
+    if (bx > 7.4 && bx < 9.8) continue;                             // gap for the village pier
+    const near = Math.sin(a) > 0.25;                                // south (walkable) shore arc
+    const sc = (near ? 0.72 : 0.55) + (i % 3) * 0.2;
+    const b = ADD(G, new THREE.IcosahedronGeometry(1, 1), swvRockMat(stoneC[i % 6]), bx + Math.cos(a) * (i % 2) * 0.4, 0.08, bz + Math.sin(a) * (i % 2) * 0.4);
+    b.scale.set(sc * 1.15, sc * 0.6, sc * 0.92); b.rotation.set(i * 0.6, i * 1.1, i * 0.3);
+    if (near && Math.abs(bx) < 13.5) env.colliders.push({ x: bx, z: bz + 0.3, r: 0.78 });
+    if (i % 5 === 0) { const gr = ADD(G, sphGeo(1, 8, 6), MAT(SWV_MOSS[i % 3], { rough: 0.9 }), bx - Math.cos(a) * 0.9, 0.14, bz - Math.sin(a) * 0.9); gr.scale.set(1.1, 0.3, 0.9); }
+  }
+
+  /* ---------- 2) dramatic layered limestone cliffs + snow peaks (far shore) ---------- */
+  // left-far sheer cliff wall above the lake
+  swvRockMass(G, -25.5, 0.0, -17.0, 5.6, 12.6, 6.4, 1);
+  swvRockMass(G, -24.0, 0.0, -11.6, 4.6, 8.4, 5.0, 0);
+  swvRockMass(G, -27.0, 0.0, -30.0, 6.0, 14.5, 5.8, 2);
+  // north cliff arc (craggy faces rising from the water)
+  const snowPatchM = MAT(0xf8fbff, { emissive: 0xdcecff, emissiveIntensity: 0.12 });
+  [[-12.5, -37.5, 5.2, 10.2], [-7.0, -39.0, 6.2, 13.0], [-1.0, -40.0, 6.6, 15.4], [5.2, -39.6, 6.0, 13.6], [10.8, -38.2, 5.4, 11.2], [16.2, -36.4, 5.0, 9.6]].forEach(function (c, i) {
+    swvRockMass(G, c[0], 0.0, c[1], c[2], c[3], 4.8, i);
+    // mossy green ledge + snow patch on the cliff shoulders
+    const ld = ADD(G, sphGeo(1, 10, 7), MAT(SWV_MOSS[i % 3], { rough: 0.9 }), c[0] + 0.4, c[3] * 0.74, c[1] + 1.5); ld.scale.set(c[2] * 0.46, 0.42, 1.35);
+    if (i % 2 === 0) { const sn = ADD(G, sphGeo(1, 10, 7), snowPatchM, c[0] - 0.6, c[3] * 0.9, c[1] + 0.6); sn.scale.set(c[2] * 0.4, 0.5, 1.3); }
+    if (i % 2 === 1) swvCrag(G, c[0] + c[2] * 0.55, c[3] * 0.4, c[1] + 1.8, 1.3, 1.6, 1.2, SWV_ROCK[(i + 2) % 5], i);
+  });
+  // right-far forested slope + rock outcrops
+  swvRockMass(G, 24.5, 0.0, -14.5, 5.2, 7.0, 5.4, 3);
+  swvRockMass(G, 23.5, 0.0, -24.0, 5.6, 11.0, 5.6, 2);
+  swvRockMass(G, 21.0, 0.0, -32.0, 5.6, 13.5, 5.4, 0);
+  // snow-capped Jungfrau-style peaks behind
+  swvPeak(G, -30, -49, 15, 31, 0); swvPeak(G, -9, -55, 20, 42, 1); swvPeak(G, 10, -56, 19, 38, 2);
+  swvPeak(G, 27, -48, 14, 29, 0); swvPeak(G, -46, -42, 14, 26, 1); swvPeak(G, 42, -42, 13, 24, 2);
+  // glacier shoulder & snowfield band linking the peaks
+  const snowM = MAT(0xf8fbff, { emissive: 0xdcecff, emissiveIntensity: 0.12 });
+  const shelf = ADD(G, sphGeo(1, 16, 10), snowM, 0, 19.5, -47); shelf.scale.set(26, 2.6, 5.2);
+  const glSun = makeGlow(0xffe2b0, 30, 0.2); glSun.position.set(4, 18, -52); G.add(glSun);
+
+  /* ---------- 3) hero terraced alpine waterfall (left-far cliff) ---------- */
+  const wf = swvBuildWaterfall(G, env);
+
+  /* ---------- 4) lakeside Swiss village on the right green slope ---------- */
+  const RG = { cx: 17.5, cy: 0.1, cz: 0.8, sx: 7.0, sy: 3.0, sz: 5.2 };
+  const LG = { cx: -17.5, cy: 0.1, cz: 0.8, sx: 6.6, sy: 2.8, sz: 5.0 };
+  const rgM = SH(ADD(G, sphGeo(1, 22, 14), MAT(0x6caa4e, { rough: 0.95 }), RG.cx, RG.cy, RG.cz)); rgM.scale.set(RG.sx, RG.sy, RG.sz);
+  const lgM = SH(ADD(G, sphGeo(1, 22, 14), MAT(0x64a24a, { rough: 0.95 }), LG.cx, LG.cy, LG.cz)); lgM.scale.set(LG.sx, LG.sy, LG.sz);
+  function rgY(x, z) { const dx = (x - RG.cx) / RG.sx, dz = (z - RG.cz) / RG.sz; const k = 1 - dx * dx - dz * dz; return k > 0 ? RG.cy + RG.sy * Math.sqrt(k) : RG.cy; }
+  function lgY(x, z) { const dx = (x - LG.cx) / LG.sx, dz = (z - LG.cz) / LG.sz; const k = 1 - dx * dx - dz * dz; return k > 0 ? LG.cy + LG.sy * Math.sqrt(k) : LG.cy; }
+  // church with onion-domed clocktower on the crest
+  const churchX = 15.0, churchZ = -0.6, churchY = rgY(churchX, churchZ) - 0.5;
+  swvChurch(G, churchX, churchY, churchZ, 0.1);
+  // timber chalets stepped down the slope
+  [[12.6, 3.7, 0.35, 0.86, 0xb84a34], [17.2, 4.5, -0.15, 0.92, 0xa8452f], [20.2, 1.4, -0.5, 0.9, 0x9a4230], [18.6, 3.0, -0.85, 0.8, 0xb84a34], [14.2, 5.2, 0.5, 0.78, 0xa8452f], [21.4, 4.0, -0.7, 0.75, 0xb84a34]].forEach(function (c, i) {
+    const cy = Math.max(0.15, rgY(c[0], c[1]) - 0.45);
+    swvChalet(G, c[0], cy, c[1], c[2], c[3], c[4]);
+  });
+  // tiny village lane winding from the dock up between the chalets
+  const lane = MAT(0xe9dfc4, { rough: 0.92 });
+  [[3.4, 3.6, 2.4, 0.5], [5.8, 3.9, 2.6, 0.42], [8.2, 4.7, 2.6, 0.36], [10.4, 5.6, 2.4, 0.3]].forEach(function (p, i) {
+    const l = ADD(G, boxGeo(p[2], 0.06, p[3]), lane, p[0], 0.05 + i * 0.01, p[1]); l.rotation.y = -0.2 + i * 0.16;
+  });
+
+  /* ---------- 5) stone lakeside chapel on the grassy hill (left) ---------- */
+  const cpX = -14.6, cpZ = 1.0, cpY = lgY(cpX, cpZ) - 0.45;
+  swvChapel(G, cpX, cpY, cpZ, 0.42);
+  // low stone retaining bank between chapel hill and the water
+  for (let i = 0; i < 6; i++) {
+    const bx = -19.6 + i * 1.5, bz = -2.9 - i * 0.28 - (i > 2 ? 0.4 : 0);
+    const st = ADD(G, new THREE.IcosahedronGeometry(1, 1), swvRockMat(stoneC[i % 6]), bx + (i % 2) * 0.2, 0.42 + (i % 2) * 0.18, bz); st.scale.set(0.95, 0.55, 0.75); st.rotation.y = i * 0.8;
+  }
+  // giant guardian tree + forest spirits on the chapel hill
+  const gtY = 0.12; const gTree = swvBigTree(G, -12.2, gtY, -1.8, 1.85);
+  env.colliders.push({ x: -12.2, z: -1.8, r: 1.05 });
+  const treeGlow = makeGlow(0xffe2a0, 5.4, 0.24); treeGlow.position.set(-12.2, gtY + 5.0, -1.8); G.add(treeGlow);
+  const spirits = [];
+  for (let i = 0; i < 6; i++) { const sp = makeGlow(0xf4fff0, 0.5 + (i % 3) * 0.16, 0.8); sp.position.set(-12.2 + Math.cos(i * 1.9) * 1.4, gtY + 2.6 + (i % 3) * 0.6, -1.8 + Math.sin(i * 1.4) * 1.0); G.add(sp); spirits.push({ s: sp, ph: i * 1.3, x0: sp.position.x, y0: sp.position.y, z0: sp.position.z }); }
+
+  /* ---------- 6) lakeside yodel path + wildflowers + benches + lamps on the near shore ---------- */
+  swFlowerPatch(G, -5.6, 5.6, 3.0, 44, 0.4); swFlowerPatch(G, 5.8, 5.2, 3.0, 40, 1.7); swFlowerPatch(G, 0.6, 9.0, 2.8, 30, 2.9);
+  swFlowerPatch(G, 14.5, 7.8, 2.6, 26, 1.2); swFlowerPatch(G, -9.8, 7.4, 2.4, 24, 0.6);
+  [[-3.6, 3.4], [4.6, 3.2], [-6.4, 8.0], [6.4, 8.2]].forEach(function (p) { const lp = makeLamp(0xffe2b0); lp.position.set(p[0], 0, p[1]); G.add(lp); env.colliders.push({ x: p[0], z: p[1], r: 0.26 }); });
+  const bn = makeBench(0x9a7a54); bn.position.set(6.9, 0, 1.2); bn.rotation.y = -1.15; G.add(bn); env.colliders.push({ x: 6.9, z: 1.2, r: 0.55 });
+  const bn2 = makeBench(0x9a7a54); bn2.position.set(-7.4, 0, 1.4); bn2.rotation.y = 1.15; G.add(bn2); env.colliders.push({ x: -7.4, z: 1.4, r: 0.55 });
+
+  /* ---------- 7) wooden pier & moored yellow/white rowboats ---------- */
+  const plank = MAT(0xb98652, { rough: 0.9 }), plank2 = MAT(0x9a6a3c, { rough: 0.9 });
+  const dockG = new THREE.Group(); G.add(dockG);
+  for (let i = 0; i < 16; i++) SH(ADD(dockG, boxGeo(2.5, 0.1, 0.5), i % 2 ? plank : plank2, 0, 0.26, 2.45 - i * 0.52));
+  for (const sx of [-1.18, 1.18]) for (let i = 0; i < 8; i++) SH(ADD(dockG, cylGeo(0.09, 0.11, 1.1, 8), plank2, sx, 0.2, 2.4 - i * 1.1));
+  for (const sx of [-1.18, 1.18]) { ADD(dockG, cylGeo(0.12, 0.12, 0.1, 8), MAT(0xf3ead8, { rough: 0.8 }), sx, 0.78, -5.5); const lg = makeGlow(0xffe2b0, 2.2, 0.3); lg.position.set(sx, 1.05, -5.5); dockG.add(lg); ADD(dockG, cylGeo(0.07, 0.08, 0.32, 8), MAT(0xfff0c4, { rough: 0.3, emissive: 0xffc070, emissiveIntensity: 0.9 }), sx, 0.95, -5.5); }
+  env.obbs.push({ x: 0, z: -1.5, hw: 1.3, hd: 4.1, rot: 0 });
+  const dockSign = textPlane('ALPINE LAKE · SCHIFFSTATION', { bg: 'rgba(50,36,26,0.9)', fg: '#fff0d2', border: '#d9b25c', h: 0.36, maxW: 3.0 });
+  dockSign.position.set(0, 2.2, 2.2); dockG.add(dockSign); ADD(dockG, cylGeo(0.05, 0.06, 2.1, 6), plank2, -1.4, 1.05, 2.2); ADD(dockG, cylGeo(0.05, 0.06, 2.1, 6), plank2, 1.4, 1.05, 2.2);
+  // moored yellow & white rowboats beside the pier (in the shallows)
+  const boatY = swvRowboat(0xf2c14a, 0xd96a2e); boatY.position.set(2.5, 0.1, -4.0); boatY.rotation.y = 0.32; G.add(boatY);
+  const boatW = swvRowboat(0xf4f0e6, 0x2f6a9a); boatW.position.set(-2.5, 0.1, -4.1); boatW.rotation.y = -0.3; G.add(boatW);
+  // second small shore pier on the right (village shore) with two more moored boats
+  const pier2 = new THREE.Group(); pier2.position.set(8.6, 0, 0); G.add(pier2);
+  for (let i = 0; i < 7; i++) SH(ADD(pier2, boxGeo(1.6, 0.09, 0.46), i % 2 ? plank : plank2, 0, 0.24, -3.4 - i * 0.5));
+  for (const sx of [-0.72, 0.72]) for (let i = 0; i < 4; i++) SH(ADD(pier2, cylGeo(0.07, 0.08, 0.85, 6), plank2, sx, 0.16, -3.4 - i * 1.0));
+  const boatY2 = swvRowboat(0xf2c14a, 0xd96a2e); boatY2.position.set(10.2, 0.1, -7.0); boatY2.rotation.y = 0.5; G.add(boatY2);
+  const boatW2 = swvRowboat(0xf4f0e6, 0x2f6a9a); boatW2.position.set(7.0, 0.1, -6.8); boatW2.rotation.y = -0.35; G.add(boatW2);
+  // the ride rowboat (parked at the dock end until the ride starts)
+  const boat = swRowboat(); boat.position.set(0, 0.09, -7.6); boat.rotation.y = Math.PI; G.add(boat);
+  env.swLake = { boat: boat, lakeY: 0.06, center: { x: SWL.cx, z: SWL.cz }, rx: SWL.rx, rz: SWL.rz, buoyGroup: [] };
+  env.anims.push(function (dt, t) {
+    boat.position.y = 0.09 + Math.sin(t * 1.5) * 0.035; boat.rotation.z = Math.sin(t * 1.1) * 0.03;
+    [boatY, boatW, boatY2, boatW2].forEach(function (b, i) { b.position.y = 0.1 + Math.sin(t * 1.3 + i * 1.7) * 0.03; b.rotation.z = Math.sin(t * 1.0 + i) * 0.04; });
+    spirits.forEach(function (q) { q.s.position.x = q.x0 + Math.sin(t * 0.5 + q.ph) * 0.45; q.s.position.y = q.y0 + Math.sin(t * 0.8 + q.ph) * 0.3; q.s.position.z = q.z0 + Math.cos(t * 0.4 + q.ph) * 0.3; q.s.material.opacity = 0.5 + Math.sin(t * 2.2 + q.ph) * 0.28; });
+    treeGlow.material.opacity = 0.2 + Math.sin(t * 1.2) * 0.06;
+  });
+
+  /* ---------- 8) dense spruce/pine forests framing the water ---------- */
+  const pinePts = [
+    // near-shore framing woods (left & right of the meadow)
+    [-20.4, 9.4, 1.15], [-18.2, 10.6, 1.05], [-16.4, 8.6, 1.1], [-21.6, 5.6, 1.0], [-15.4, 10.8, 0.95], [-22.6, 7.4, 1.0], [-11.4, 13.0, 0.95],
+    [21.8, 8.4, 1.15], [19.6, 10.4, 1.05], [17.2, 9.4, 1.0], [22.4, 5.0, 1.0], [15.0, 9.8, 0.95], [12.6, 11.2, 1.0], [10.6, 10.2, 0.9],
+    [-7.8, 7.4, 0.9], [8.2, 7.6, 0.88], [-2.8, 10.4, 0.82], [2.8, 10.6, 0.86], [-12.4, 11.6, 0.95], [-13.6, 12.4, 0.88],
+    // right-far forested slope
+    [19.4, -9.6, 1.05], [21.4, -12.0, 1.1], [18.2, -6.4, 0.95], [22.8, -7.4, 1.05], [20.4, -16.4, 1.1], [17.6, -13.6, 1.0], [23.4, -4.2, 0.95],
+    [15.4, -9.8, 0.9], [19.8, -20.4, 1.05], [21.8, -27.6, 1.05], [18.6, -31.4, 1.0], [24.6, -18.4, 1.05]
+  ];
+  pinePts.forEach(function (p, i) {
+    const tr = makeTree('pine', p[2]); tr.position.set(p[0], 0.0, p[1]); tr.rotation.y = i * 0.8; G.add(tr);
+  });
+  // near-shore pines the player can bump into
+  [[-7.8, 7.4], [8.2, 7.6], [12.6, 11.2], [10.6, 10.2], [-12.4, 11.6], [-13.6, 12.4]].forEach(function (p) { env.colliders.push({ x: p[0], z: p[1], r: 0.5 }); });
+  // pines along the top edge of the north cliffs
+  [[-12.0, -39.0, 1.0, 10.2], [-6.4, -40.4, 1.05, 12.8], [-0.6, -41.4, 1.1, 15.2], [5.4, -41.0, 1.0, 13.4], [11.0, -39.6, 0.95, 11.0], [16.4, -37.8, 0.9, 9.4], [23.6, -15.6, 1.0, 6.6], [-25.0, -18.2, 1.0, 12.2], [-24.4, -12.4, 0.95, 8.0]].forEach(function (t) {
+    const tr = makeTree('pine', t[2]); tr.position.set(t[0], t[3] - 0.6, t[1]); tr.rotation.y = t[0]; G.add(tr);
+  });
+  // clusters on the chapel hill
+  [[-19.4, 4.4], [-22.4, 2.0], [-15.8, 4.9]].forEach(function (p, i) { const tr = makeTree('pine', 0.8 + (i % 2) * 0.12); tr.position.set(p[0], lgY(p[0], p[1]) - 0.4, p[1]); tr.rotation.y = i; G.add(tr); });
+  [[-21.2, 1.2, 0.95], [-23.2, -0.6, 0.9], [-20.6, 4.9, 0.85]].forEach(function (p, i) { const tr = makeTree('pine', p[2]); tr.position.set(p[0], lgY(p[0], p[1]) - 0.4, p[1]); tr.rotation.y = i; G.add(tr); });
+
+  /* ---------- 9) hillside colliders (keep the player on the meadow & shore) ---------- */
+  env.obbs.push({ x: -18.4, z: 0.5, hw: 4.6, hd: 3.3, rot: 0 });
+  env.obbs.push({ x: 18.2, z: 0.6, hw: 4.8, hd: 3.2, rot: 0 });
+  env.obbs.push({ x: 8.6, z: -5.4, hw: 0.85, hd: 1.9, rot: 0 });
+  const shoreGlow = makeGlow(0xffe2b0, 20, 0.14); shoreGlow.position.set(0, 5.0, -34); G.add(shoreGlow);
+}
+
+/* =====================================================================
+   DEST DATA update — Alpine lake spots (village / chapel added)
+   ===================================================================== */
+(function () {
+  if (typeof DEST_INFO === 'undefined' || !DEST_INFO.swlake) return;
+  const info = DEST_INFO.swlake;
+  info.subKo = '에메랄드 호수 · 알프스 폭포 · 호숫가 마을 · 호수 보트';
+  info.subEn = 'Emerald lake · alpine waterfall · lakeside village · lake boat';
+  const S = [
+    { key: 'sl_boat', x: 0, z: 3.4, icon: '🚣', ko: '알파인 호수 보트', en: 'Alpine Lake Boat Ride', kind: 'swboat',
+      desc: { ko: '목조 선착장에 대어 둔 나무 로우보트. 에메랄드 호수 위를 조이스틱으로 자유롭게 360° 항해하며 설봉과 폭포, 호숫가 마을과 예배당을 둘러보세요. 드래그로 360° 둘러보고 🎥 버튼으로 카메라를 바꿀 수 있어요!', en: 'A wooden rowboat tied at the dock — row freely across the emerald lake with the joystick, steer 360° around the shore, drag to look around and switch cameras with the 🎥 button!' } },
+    { key: 'sl_tree', x: 5.6, z: 0.6, icon: '🌳', ko: '수호신 언덕 나무', en: 'Guardian Hill Tree', kind: 'view', reward: { c: 10, e: 3 },
+      scenic: { tx: -11.6, ty: 5.4, tz: 0.6, az: 0.28, dist: 13.0, pitch: 0.12 },
+      desc: { ko: '예배당 언덕 위에 우뚝 선 거대한 나무. 오랜 세월 호숫가 마을의 등불 같은 존재예요.', en: 'A giant tree standing on the chapel hill — long a lantern for the lakeside village.' } },
+    { key: 'sl_fall', x: -5.6, z: -2.2, icon: '💦', ko: '알프스 폭포 전망', en: 'Alpine Waterfall View', kind: 'view', reward: { c: 10, e: 3 },
+      scenic: { tx: -15.6, ty: 6.0, tz: -20.4, az: 0.68, dist: 16.5, pitch: 0.11 },
+      desc: { ko: '설봉에서 흘러내린 물이 층층 바위 절벽을 타고 청록빛 연못으로 쏟아지는 다단 폭포. 황금빛 수프라에 물보라가 무지개를 만들어요.', en: 'Snowmelt cascades down terraced limestone ledges into a turquoise plunge pool ringed by river stones — spray catching a little rainbow.' } },
+    { key: 'sl_photo', x: -4.8, z: 6.2, icon: '📸', ko: '에메랄드 호수 포토 스팟', en: 'Emerald Lake Photo Spot', kind: 'selfie',
+      desc: { ko: '청록빛 호수와 설봉, 빨간 지붕 샬레와 노란 보트가 한 프레임에 담겨요!', en: 'Turquoise lake, snow peaks and red-roofed chalets in one frame!' } },
+    { key: 'sl_chapel', x: -9.4, z: 4.6, icon: '⛪', ko: '호숫가 예배당', en: 'Lakeside Stone Chapel', kind: 'view', reward: { c: 10, e: 3 },
+      scenic: { tx: -12.8, ty: 4.2, tz: 5.0, az: 0.62, dist: 12.4, pitch: 0.11 },
+      desc: { ko: '초록 언덕 위, 호수 바로 곁에 자리한 작은 돌 예배당. 회색 슬레이트 지붕과 종탑 너머로 설봉이 솟아 있어요.', en: 'A small stone chapel nestled on the grassy hill right by the water — slate roof and bell turret against the snow peaks.' } },
+    { key: 'sl_village', x: 9.2, z: 5.6, icon: '🏘️', ko: '호숫가 스위스 마을', en: 'Lakeside Swiss Village', kind: 'view', reward: { c: 10, e: 3 },
+      scenic: { tx: 13.0, ty: 4.6, tz: 1.6, az: -0.5, dist: 17.5, pitch: 0.17 },
+      desc: { ko: '초록 비탈을 따라 늘어선 빨간 지붕 샬레와 양파 돔 시계탑 교회. 호수 산책로에서 마을 구경을 즐겨 보세요.', en: 'Red-roofed timber chalets and the onion-domed church clocktower climbing the green slope above the lake.' } },
+    { key: 'sl_back', x: 0, z: 11.4, icon: '⛴️', ko: '호수 선착장 귀환', en: 'Lake Landing', kind: 'back',
+      desc: { ko: '알프스 호수 선착장. 스위스 알프스 광장으로 돌아가거나 다른 명소로 이동해요.', en: 'The lake landing — back to Swiss Alps Plaza or on to another landmark.' } }
+  ];
+  // keep the shared spot objects that the rescue/de-overlap passes may have touched
+  const byKey = {};
+  (info.spots || []).forEach(function (s) { byKey[s.key] = s; });
+  S.forEach(function (s) { const o = byKey[s.key]; if (o) { Object.assign(o, s, { x: s.x, z: s.z }); } else info.spots.push(s); });
+  // make sure the original 5 keys stay in their original order at the front
+  const order = ['sl_boat', 'sl_tree', 'sl_fall', 'sl_photo', 'sl_back', 'sl_chapel', 'sl_village'];
+  info.spots.sort(function (a, b) { return order.indexOf(a.key) - order.indexOf(b.key); });
+  // refresh lake NPC positions for the rebuilt shore
+  (info.npcs || []).forEach(function (n) {
+    if (n.id === 'sl_n1') n.stand = [2.6, 1.6, 200];
+    if (n.id === 'sl_n2') n.path = [[-3.6, 5.0], [1.2, 5.8], [2.6, 7.6], [-2.0, 7.8]];
+  });
+})();
+DEST_BUILD.swlake = function (env, G) { swBuildLakeV2(env, G); };
+
+/* =====================================================================
+   BOAT MODE v2 — 360° joystick steering · free orbit camera · camera toggle
+   ===================================================================== */
+function swBoatCamLabel() {
+  const b = GD.swBoat; const m = b ? b.camMode : 0;
+  return m === 2 ? x1K('뱃머리 시점', 'Bow view') : m === 1 ? x1K('풍경', 'Scenic') : x1K('따라가기', 'Follow');
+}
+function swBoatRefreshHud() {
+  const b = GD.swBoat;
+  const camBtn = document.getElementById('swBoatCam');
+  if (camBtn) camBtn.textContent = '🎥 ' + swBoatCamLabel();
+  const sEl = document.getElementById('swBoatSub');
+  if (sEl && b && !b.done) sEl.textContent = x1K('조이스틱으로 호수 위를 자유롭게 항해하세요', 'Row freely with the joystick');
+  const sp = document.getElementById('swBoatSnap');
+  if (sp) sp.textContent = '📸 ' + x1K('호수 한 컷', 'Lake shot');
+  const lv = document.getElementById('swBoatLeave');
+  if (lv) lv.textContent = '✕ ' + x1K('내리기', 'Get off');
+}
+function swBoatCycleCam() {
+  const b = GD.swBoat; if (!b) return;
+  b.camMode = (b.camMode + 1) % 3;
+  b.camYaw = 0; b.camPitch = b.camMode === 1 ? 0.36 : 0.24;
+  swBoatRefreshHud();
+  try { spawnHearts(b.x, 1.6, b.z, 2); AU.sfx('ui'); } catch (e) { }
+  const msg = b.camMode === 2 ? x1K('🎥 뱃머리 1인칭 시점 — 드래그로 좌우를 둘러보세요', '🎥 Bow first-person view — drag to look around')
+    : b.camMode === 1 ? x1K('🎥 풍경 시점 — 넓게 둘러보기', '🎥 Scenic view — wide angle')
+      : x1K('🎥 따라가기 시점', '🎥 Follow camera');
+  toast(msg, 1900);
+}
+function swBoatStart() {
+  if (GD.swBoat) return;
+  if (!(GD.place === 'dest' && GD.dest && GD.dest.id === 'swlake')) return;
+  if (GD.mode !== 'explore') return;
+  closeSheet(true); AU.init(); try { AU.sfx('wave'); } catch (e) { }
+  const p = GD.player; GD.swBoatRestore = { x: p.x, z: p.z, yaw: p.yaw };
+  const env = GD.env; const boat = env && env.swLake ? env.swLake.boat : null;
+  GD.swBoat = {
+    x: SWL.start.x, z: SWL.start.z, heading: SWL.start.heading, speed: 0, turn: 0,
+    t: 0, dur: 24, hits: 0, total: SWL.jobs.length, hit: [false, false, false, false], done: false, snapped: false, boat: boat,
+    camMode: 0, camYaw: 0, camPitch: 0.24, camDist: 6.4, bumpT: 0
+  };
+  GD.mode = 'swboat'; GD.near = null; GD.nearKey = ''; GD.nearCat = null;
+  GD.skyT = clamp((GD.city ? GD.city.defaultSkyT : 0.14) + 0.16, 0.12, 0.4);
+  (function () { const tg = swBoatCam(0); GD.camVec.px = tg.px; GD.camVec.py = tg.py; GD.camVec.pz = tg.pz; GD.camVec.lx = tg.lx; GD.camVec.ly = tg.ly; GD.camVec.lz = tg.lz; camera.position.set(tg.px, tg.py, tg.pz); camera.lookAt(tg.lx, tg.ly, tg.lz); camera.fov = tg.fov; camera.updateProjectionMatrix(); })();
+  try { AU.setAmbient('ocean', false); } catch (e) { }
+  p.rig.setPose('sit'); p.rig.breathe = false;
+  const h = document.getElementById('swBoatHud'); if (h) h.hidden = false;
+  swBoatRefreshHud();
+  const tEl = document.getElementById('swBoatTitle');
+  if (tEl) tEl.textContent = x1K('에메랄드 호수 보트', 'Emerald Lake Boat');
+  const sEl = document.getElementById('swBoatSub');
+  if (sEl) sEl.textContent = x1K('조이스틱으로 호수 위를 자유롭게 항해하세요', 'Row freely with the joystick');
+  setBodyMode(); updateHUD(); updateInteractBtn(); hideBubble();
+  // remove the parked-boat idle wobble while riding: handled in step
+  toast('🚣 ' + x1K('알파인 보트 출항! 조이스틱으로 호수 위를 자유롭게 항해하고, 드래그로 360° 둘러보세요', 'Alpine boat casts off — row freely with the joystick and drag to look around'), 2900);
+}
+function swBoatCam(t) {
+  const b = GD.swBoat; if (!b) return { px: 0, py: 3, pz: 0, lx: 0, ly: 1, lz: -5, fov: 54 };
+  const h = b.heading;
+  if (b.camMode === 2) {
+    // first-person bow view
+    const cx0 = b.x + Math.sin(h) * 1.08, cz0 = b.z + Math.cos(h) * 1.08;
+    const bob = Math.sin(GD.time * 1.9) * 0.028;
+    const cyy = 1.46 + bob;
+    const a = h + b.camYaw;
+    const lookP = clamp(-0.08 - (b.camPitch - 0.24) * 0.95, -0.72, 0.55);
+    return { px: cx0, py: cyy, pz: cz0, lx: cx0 + Math.sin(a) * Math.cos(lookP) * 8, ly: cyy + Math.sin(lookP) * 8 + 0.12, lz: cz0 + Math.cos(a) * Math.cos(lookP) * 8, fov: (typeof selfieFov === 'function') ? selfieFov(64) : 64 };
+  }
+  const scenic = b.camMode === 1;
+  const dist = b.camDist * (scenic ? 1.55 : 1.0);
+  const a = h + Math.PI + b.camYaw + (scenic ? 0.85 : 0);
+  const pitch = scenic ? Math.max(b.camPitch, 0.36) : b.camPitch;
+  const cp = Math.cos(pitch), sp = Math.sin(pitch);
+  const px = b.x + Math.sin(a) * cp * dist;
+  const pz = b.z + Math.cos(a) * cp * dist;
+  const py = Math.max(0.85, 0.45 + sp * dist + 0.3 + Math.sin(GD.time * 1.1) * 0.04);
+  const ahead = scenic ? 1.8 : 0.7;
+  return { px: px, py: py, pz: pz, lx: b.x + Math.sin(h) * ahead, ly: 1.05, lz: b.z + Math.cos(h) * ahead, fov: (typeof selfieFov === 'function') ? selfieFov(scenic ? 58 : 54) : (scenic ? 58 : 54) };
+}
+function swBoatEnd(silent) {
+  if (!GD.swBoat) return;
+  const b = GD.swBoat; GD.swBoat = null;
+  const h = document.getElementById('swBoatHud'); if (h) h.hidden = true;
+  if (GD.mode === 'swboat') GD.mode = 'explore';
+  const p = GD.player; p.rig.setPose('stand'); p.rig.breathe = true;
+  const r = GD.swBoatRestore || { x: 0, z: 3.2, yaw: Math.PI };
+  p.x = r.x; p.z = r.z; p.yaw = r.yaw; p.root.position.set(p.x, 0, p.z); p.root.rotation.set(0, p.yaw, 0);
+  const env = GD.env; if (env && env.swLake && env.swLake.boat) { env.swLake.boat.position.set(0, 0.09, -7.6); env.swLake.boat.rotation.set(0, Math.PI, 0); }
+  GD.camVec.px = camera.position.x; GD.camVec.py = camera.position.y; GD.camVec.pz = camera.position.z;
+  GD.cam.yaw = 0; GD.cam.pitchOff = 0;
+  setBodyMode(); updateHUD(); updateInteractBtn();
+  if (!silent) { try { AU.sfx('close'); } catch (e) { } }
+}
+function swBoatClaim(b) {
+  const dk = 'swboat|' + today(); let c = 0, e = 0;
+  if (S.destDay[dk] !== today()) { S.destDay[dk] = today(); c = 12 + b.hits * 2; e = 5; addChill(c); addEnergy(e); }
+  else { c = 3 + b.hits; addChill(c); }
+  save(); return { c: c, e: e };
+}
+function swBoatSnap() {
+  if (!GD.swBoat || GD.swBoat.snapped) return; GD.swBoat.snapped = true;
+  const cap = '🚣 ' + x1K('알프스 에메랄드 호수 보트', 'Alpine Emerald Lake Boat');
+  const url = x1Snap(560, 420, 1.33, cap, 'sw', 'boat', 'gold', 'landscape');
+  if (url) { try { AU.sfx('chime'); } catch (e) { } toast('📸 ' + x1K('호수 보트 사진을 앨범에 저장했어요!', 'Lake boat photo saved to your album!'), 2200); }
+}
+function swBoatStep(dt, dtr) {
+  const b = GD.swBoat; if (!b) return;
+  b.t += dtr;
+  // ---- input: joystick (x = turn, y = forward/reverse) + keys + debug auto-row
+  let turnIn = 0, thrIn = 0;
+  if (GD.joy && GD.joy.id != null) { turnIn += GD.joy.x; thrIn += GD.joy.y; }
+  const k = GD.keys || {};
+  if (k['KeyA'] || k['ArrowLeft']) turnIn -= 1;
+  if (k['KeyD'] || k['ArrowRight']) turnIn += 1;
+  if (k['KeyW'] || k['ArrowUp']) thrIn += 1;
+  if (k['KeyS'] || k['ArrowDown']) thrIn -= 1;
+  if (GD.swDebugSteer) { turnIn += GD.swDebugSteer; thrIn += 0.9; }
+  if (GD.swDebugThrottle) thrIn += GD.swDebugThrottle;
+  turnIn = clamp(turnIn, -1, 1); thrIn = clamp(thrIn, -1, 1);
+  // ---- physics: forward / reverse / turn
+  const targetSpeed = thrIn > 0 ? thrIn * 5.4 : thrIn * 2.6;
+  b.speed = lerp(b.speed, targetSpeed, 1 - Math.exp(-dtr * 2.4));
+  b.turn = lerp(b.turn, turnIn, 1 - Math.exp(-dtr * 6));
+  const steerEff = 0.45 + 0.55 * Math.min(1, Math.abs(b.speed) / 2.2);
+  b.heading += b.turn * 1.9 * steerEff * dtr * (b.speed < -0.15 ? -1 : 1);
+  let nx = b.x + Math.sin(b.heading) * b.speed * dtr;
+  let nz = b.z + Math.cos(b.heading) * b.speed * dtr;
+  // ---- shoreline collision (ellipse) + dock collision
+  let bumped = false;
+  const ex = nx / SWL.rx, ez = (nz - SWL.cz) / SWL.rz; const ed = Math.hypot(ex, ez);
+  if (ed > 1) { nx = ex / ed * SWL.rx; nz = SWL.cz + ez / ed * SWL.rz; bumped = true; }
+  SWL.obst.forEach(function (o) {
+    const dx = nx - o.x, dz = nz - o.z, d = Math.hypot(dx, dz); const rr = o.r + 0.95;
+    if (d < rr) { if (d < 1e-3) { nx = o.x + rr; } else { nx = o.x + dx / d * rr; nz = o.z + dz / d * rr; } bumped = true; }
+  });
+  if (bumped) { b.speed *= 0.4; b.bumpT = 0.35; }
+  b.x = nx; b.z = nz;
+  if (b.bumpT > 0) b.bumpT -= dtr;
+  // ---- photo spots (4 buoys on the lake)
+  SWL.jobs.forEach(function (sp, i) {
+    if (b.hit[i]) return;
+    if (Math.hypot(b.x - sp[0], b.z - sp[1]) < 2.9) {
+      b.hit[i] = true; b.hits++;
+      try { spawnHearts(sp[0], 1.2, sp[1], 4); AU.sfx('chime'); } catch (e) { }
+      const env = GD.env; const bg = env && env.swLake && env.swLake.buoyGroup && env.swLake.buoyGroup[i];
+      if (bg) { bg.userData.gl.material.opacity = 0.05; bg.userData.ring.visible = false; bg.userData.flag.material = MAT(0x5fc06a, { rough: 0.7, emissive: 0x3faa4a, emissiveIntensity: 0.4 }); }
+      toast('📸 ' + x1K('호수 포토 스팟 발견! (' + b.hits + ' / ' + b.total + ')', 'Lake photo spot found! (' + b.hits + ' / ' + b.total + ')'), 1800);
+    }
+  });
+  // ---- boat & rower visuals
+  const boat = b.boat;
+  if (boat) {
+    boat.position.set(b.x, 0.07 + Math.sin(GD.time * 1.8) * 0.035, b.z);
+    boat.rotation.set(Math.sin(GD.time * 1.3) * 0.025, b.heading, clamp(-b.turn * Math.abs(b.speed) * 0.035, -0.24, 0.24));
+    if (boat.userData.oars) {
+      const rowAmp = clamp(Math.abs(b.speed) / 2.4, 0, 1);
+      const rowT = GD.time * (2.4 + Math.min(2.2, Math.abs(b.speed) * 0.5));
+      const sw = Math.sin(rowT) * 0.5 * rowAmp;
+      boat.userData.oars[0].rotation.x = sw; boat.userData.oars[1].rotation.x = -sw;
+      if (boat.userData.blades) { boat.userData.blades[0].position.z = 0.1 + Math.cos(rowT) * 0.2 * rowAmp; boat.userData.blades[1].position.z = 0.1 - Math.cos(rowT) * 0.2 * rowAmp; }
+    }
+  }
+  const p = GD.player;
+  p.root.visible = true;
+  p.root.position.set(b.x - Math.sin(b.heading) * 0.12, 0.4 + Math.sin(GD.time * 1.8) * 0.035, b.z - Math.cos(b.heading) * 0.12);
+  p.root.rotation.set(0, b.heading, 0);
+  if (p.rig) { p.rig.setPose('sit'); p.rig.update(dt, 0, GD.time); }
+  // ---- HUD
+  const k2 = Math.min(1, b.t / b.dur);
+  const bar = document.getElementById('swBoatBar'), pct = document.getElementById('swBoatPct');
+  if (bar) bar.style.width = (k2 * 100).toFixed(0) + '%';
+  if (pct) pct.textContent = b.hits + ' / ' + b.total;
+  if (b.t >= b.dur && !b.done) {
+    b.done = true;
+    const r = swBoatClaim(b);
+    const tEl = document.getElementById('swBoatTitle'), sEl = document.getElementById('swBoatSub');
+    if (tEl) tEl.textContent = '🚣 ' + x1K('호수 보트 나들이 완료!', 'Lake boat ride complete!');
+    if (sEl) sEl.textContent = x1K('포토 스팟 ' + b.hits + '곳 발견', b.hits + ' photo spots found') + (r.c ? ' · 🌤 +' + r.c + ' ⚡ +' + r.e : '');
+    try { AU.sfx('levelup'); } catch (e) { }
+  }
+}
+
+/* ---------- HUD rebuild: add Camera button & new subtitle ---------- */
+(function () {
+  const hb = document.getElementById('swBoatHud');
+  if (!hb) return;
+  hb.innerHTML =
+    '<div class="x1ribbon" style="pointer-events:none"><div class="k">🚣 ALPINE LAKE BOAT RIDE</div><div class="t" id="swBoatTitle">Emerald Lake Boat</div><div class="s" id="swBoatSub">Row freely with the joystick</div></div>' +
+    '<div class="x1bar"><i id="swBoatBar"></i></div>' +
+    '<div class="x1count" id="swBoatPct">0 / 4</div>' +
+    '<div class="x1row"><button class="x1btn" id="swBoatSnap">📸 Lake shot</button><button class="x1btn" id="swBoatCam">🎥 Follow</button><button class="x1btn ghost" id="swBoatLeave">✕ Get off</button></div>' +
+    '<div class="x1count" id="swBoatHint" style="font-size:10.5px;opacity:.85">🕹️ Joystick = row & turn · 👆 Drag anywhere = look around 360°</div>';
+})();
+
+/* =====================================================================
+   HOOKS — buoy markers, camera, input, state/debug API
+   ===================================================================== */
+(function () {
+  // post-build: buoy markers for the 4 lake photo spots + HUD hint text
+  const prevBuild = buildDestEnv;
+  buildDestEnv = function (destId, world) {
+    const env = prevBuild(destId, world);
+    try {
+      if (destId === 'swlake' && env.swLake) {
+        env.swLake.buoyGroup = SWL.jobs.map(function (j) { return swvBuoy(env.group, j[0], j[1]); });
+        env.anims.push(function (dt, t) {
+          env.swLake.buoyGroup.forEach(function (g, i) {
+            g.position.y = 0.06 + Math.sin(t * 1.6 + i * 1.4) * 0.05; g.rotation.y = Math.sin(t * 0.5 + i) * 0.25;
+            g.userData.ring.material.opacity = 0.3 + Math.sin(t * 2.2 + i) * 0.14; g.userData.ring.scale.setScalar(1 + Math.sin(t * 1.8 + i * 0.8) * 0.06);
+          });
+        });
+      }
+    } catch (e) { console.warn('swvPostBuild', e); }
+    return env;
+  };
+
+  // camera mode (called from the updateCamera hook inside extra_swiss.js via swBoatCam)
+  const swvRdt = x1MakeWallDt();
+
+  // free 360° drag look-around + wheel zoom while boating
+  let drag = null;
+  function bindBoatDrag() {
+    const cz = document.getElementById('camZone'); if (!cz) return;
+    cz.addEventListener('pointerdown', function (e) {
+      if (GD.mode !== 'swboat' || !GD.swBoat) return;
+      drag = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    });
+    cz.addEventListener('pointermove', function (e) {
+      const b = GD.swBoat; if (!drag || e.pointerId !== drag.id || GD.mode !== 'swboat' || !b) return;
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY;
+      b.camYaw -= dx * 0.0062;
+      b.camPitch = clamp(b.camPitch + dy * 0.004, 0.03, 0.95);
+    });
+    const end = function (e) { if (drag && (!e || e.pointerId === drag.id)) drag = null; };
+    window.addEventListener('pointerup', end); window.addEventListener('pointercancel', end);
+    cz.addEventListener('wheel', function (e) {
+      const b = GD.swBoat; if (GD.mode !== 'swboat' || !b) return;
+      e.preventDefault(); b.camDist = clamp(b.camDist + (e.deltaY > 0 ? 0.45 : -0.45), 3.4, 11.5);
+    }, { passive: false });
+  }
+
+  // keep HUD text in sync with the active language + show camera mode label
+  const prevLocalize = swLocalizeHud;
+  swLocalizeHud = function () {
+    try { prevLocalize(); } catch (e) { }
+    try { swBoatRefreshHud(); } catch (e) { }
+    const hint = document.getElementById('swBoatHint');
+    if (hint) hint.textContent = x1K('🕹️ 조이스틱 = 젓기 & 방향 · 👆 화면 드래그 = 360° 둘러보기 · 🎥 = 시점 전환', '🕹️ Joystick = row & steer · 👆 Drag anywhere = look around 360° · 🎥 = camera');
+    const b = GD.swBoat;
+    if (b && !b.done) { const sEl = document.getElementById('swBoatSub'); if (sEl) sEl.textContent = x1K('조이스틱으로 호수 위를 자유롭게 항해하세요', 'Row freely with the joystick'); }
+  };
+
+  const prevBoot = extraBoot;
+  extraBoot = function () {
+    prevBoot();
+    try {
+      const cb = document.getElementById('swBoatCam');
+      if (cb) cb.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); AU.init(); swBoatCycleCam(); });
+      bindBoatDrag();
+      if (window.__SUNSET) {
+        const s0 = window.__SUNSET.state;
+        window.__SUNSET.state = function () {
+          const o = s0();
+          try {
+            if (GD.swBoat) Object.assign(o.swBoat, {
+              heading: +GD.swBoat.heading.toFixed(3), speed: +GD.swBoat.speed.toFixed(2), camMode: GD.swBoat.camMode,
+              camYaw: +GD.swBoat.camYaw.toFixed(3), camPitch: +GD.swBoat.camPitch.toFixed(3), camDist: +GD.swBoat.camDist.toFixed(2)
+            });
+          } catch (e) { }
+          return o;
+        };
+        Object.assign(window.__SUNSET, {
+          swBoatCycleCam: function () { swBoatCycleCam(); },
+          swBoatSetCam: function (n) { const b = GD.swBoat; if (!b) return; b.camMode = clamp(n | 0, 0, 2); b.camYaw = 0; b.camPitch = b.camMode === 1 ? 0.36 : 0.24; swBoatRefreshHud(); },
+          swBoatLook: function (yaw, pitch) { const b = GD.swBoat; if (!b) return; if (yaw != null) b.camYaw = yaw; if (pitch != null) b.camPitch = clamp(pitch, 0.03, 0.95); },
+          swThrottle: function (v) { GD.swDebugThrottle = v; },
+          swLakeInfo: function () { return GD.env && GD.env.swLake ? { boat: true, buoys: GD.env.swLake.buoyGroup.length, rx: GD.env.swLake.rx, rz: GD.env.swLake.rz } : null; }
         });
       }
     } catch (e) { console.warn(e); }
