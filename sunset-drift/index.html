@@ -5108,7 +5108,7 @@ const CITY_LOOK = {
   la: { ground: 0x6a5a52, gStyle: 'slabs', plaza: 0xd9b98a, pStyle: 'plank', shopWall: 0xf2b48c, brick: false, trim: 0x3f8f92, roof: 0xc96a4a, roofStyle: 'flat', awn: [0x3f8f92, 0xf6ecd8], signBg: 'rgba(24,58,62,0.94)', tree: 'palm', lamp: 0xffdca0, cafeWall: 0xf6ecd9, konWall: 0x9fd8c4, dineWall: 0xf29a7a, dineAwn: [0xd94f4a, 0xf6ecd8] },
   chi: { ground: 0x5a4a44, gStyle: 'brick', plaza: 0x8f6a58, pStyle: 'brick', shopWall: 0x9c4a3a, brick: true, trim: 0x2f343a, roof: 0x34343c, roofStyle: 'flat', awn: [0x34343c, 0xd8c8a8], signBg: 'rgba(32,30,36,0.94)', tree: 'maple', lamp: 0xffd896, cafeWall: 0xd8b090, konWall: 0xa85a44, dineWall: 0x8a4436, dineAwn: [0x3a2a34, 0xe8d9c0] },
   tyo: { ground: 0x6a625c, gStyle: 'slabs', plaza: 0x9a8f84, pStyle: 'stone', shopWall: 0x6d4a34, brick: false, trim: 0x3a2c22, roof: 0x3a3a44, roofStyle: 'tile', awn: [0x8a3a2e, 0xf2e4cc], signBg: 'rgba(120,28,24,0.94)', tree: 'sakura', lamp: 0xffcf8a, cafeWall: 0x5a4234, konWall: 0xf2efe6, dineWall: 0x5a3e30, dineAwn: [0x2f3a5a, 0xf2e4cc] },
-  osa: { ground: 0x5e5652, gStyle: 'slabs', plaza: 0xa89078, pStyle: 'brick', shopWall: 0xe8c9a0, brick: false, trim: 0xc9452e, roof: 0x3c3440, roofStyle: 'flat', awn: [0xc9452e, 0xf6e6c8], signBg: 'rgba(150,32,24,0.95)', tree: 'sakura', lamp: 0xffc87a, cafeWall: 0x4a3a44, konWall: 0xf2f0e8, dineWall: 0x8a3a2e, dineAwn: [0xc9452e, 0xf6e6c8] },
+  osa: { ground: 0x4e4650, gStyle: 'slabs', plaza: 0xa48c7a, pStyle: 'brick', shopWall: 0xe8c9a0, brick: false, trim: 0xd9452e, roof: 0x3c3440, roofStyle: 'flat', awn: [0xd9382e, 0xf6e6c8], signBg: 'rgba(170,32,26,0.96)', tree: 'sakura', lamp: 0xffc87a, cafeWall: 0x4a3a44, konWall: 0xf2f0e8, dineWall: 0x8a3a2e, dineAwn: [0xd9382e, 0xf6e6c8] },
   sel: { ground: 0x6a6258, gStyle: 'stone', plaza: 0x9a8a76, pStyle: 'stone', shopWall: 0xe8dcc4, brick: false, trim: 0x5a3f2e, roof: 0x3c3d46, roofStyle: 'hanok', awn: [0x8a4a3a, 0xf2e6d0], signBg: 'rgba(66,42,30,0.94)', tree: 'zelkova', lamp: 0xffd894, cafeWall: 0xefe4cc, konWall: 0xf2ece0, dineWall: 0xe6d8be, dineAwn: [0x8a4a3a, 0xf2e6d0] },
   pus: { ground: 0x6a6058, gStyle: 'sand', plaza: 0xe2c492, pStyle: 'sand', shopWall: 0xf2d9b8, brick: false, trim: 0x2f7f9a, roof: 0x3f6f8a, roofStyle: 'gable', awn: [0x2f7f9a, 0xf6ecd8], signBg: 'rgba(20,58,74,0.94)', tree: 'palm', lamp: 0xffdca0, cafeWall: 0xf6f0e2, konWall: 0x9fd0e0, dineWall: 0xf2e6d2, dineAwn: [0x2f7f9a, 0xf6ecd8] }
 };
@@ -8186,13 +8186,18 @@ const DINE_TOOL = {
 };
 function dineItemById(cityId, id) {
   const city = CITY_BY_ID[cityId];
-  const it = city.dine.items.find(function (x) { return x.id === id; });
+  const it = (city && city.dine && city.dine.items) ? city.dine.items.find(function (x) { return x.id === id; }) : null;
   if (it) return it;
   const ex = EXTRA_DINE[id]; if (ex) return Object.assign({ id: id }, ex);
   return null;
 }
 function dineMenuOf(cityId) {
-  const m = DINE_MENU[cityId]; const out = { mains: [], drinks: [], desserts: [] };
+  const city = CITY_BY_ID[cityId]; const out = { mains: [], drinks: [], desserts: [] };
+  if (!city || !city.dine) return out;
+  /* Expansion cities (Paris · Santorini · Swiss Alps) register their own DINE_MENU in their module.
+     If a registry entry is ever missing, fall back to the city's own dine items as mains so the
+     sit-down flow still opens a menu instead of throwing inside sheetDineMenu() and freezing. */
+  const m = DINE_MENU[cityId] || { mains: (city.dine.items || []).map(function (x) { return x.id; }), drinks: [], desserts: [] };
   ['mains', 'drinks', 'desserts'].forEach(function (k) { (m[k] || []).forEach(function (id) { const it = dineItemById(cityId, id); if (it) out[k].push(Object.assign({ tool: DINE_TOOL[id] || 'forkknife', course: k }, it)); }); });
   return out;
 }
@@ -8219,7 +8224,7 @@ const DINE_THEMES = {
 function cityViewTex(cityId) {
   return canvasTex('dinerview_' + cityId, 512, 256, function (x, w, h) {
     const g = x.createLinearGradient(0, 0, 0, h);
-    const sk = { ny: ['#3a3a7a', '#f07a8e', '#ffc98a'], la: ['#4a5a9a', '#f2a05e', '#ffe0a8'], chi: ['#2a3a6a', '#e05a7e', '#ffb45e'], tyo: ['#3a2f6a', '#e8627a', '#ffc87a'], osa: ['#33286a', '#e0577e', '#ffbb6a'], sel: ['#3a306e', '#e07a86', '#ffcf8a'], pus: ['#342f72', '#e8737e', '#ffc890'] }[cityId] || ['#3a3a7a', '#f07a8e', '#ffc98a'];
+    const sk = { ny: ['#3a3a7a', '#f07a8e', '#ffc98a'], la: ['#4a5a9a', '#f2a05e', '#ffe0a8'], chi: ['#2a3a6a', '#e05a7e', '#ffb45e'], tyo: ['#3a2f6a', '#e8627a', '#ffc87a'], osa: ['#33286a', '#e0577e', '#ffbb6a'], sel: ['#3a306e', '#e07a86', '#ffcf8a'], pus: ['#342f72', '#e8737e', '#ffc890'], par: ['#2f2a66', '#c06a86', '#ffd29a'], san: ['#2f3a86', '#d07a86', '#ffd8a0'], sw: ['#3f7fd4', '#f2a878', '#ffe8c4'] }[cityId] || ['#3a3a7a', '#f07a8e', '#ffc98a'];
     g.addColorStop(0, sk[0]); g.addColorStop(0.55, sk[1]); g.addColorStop(1, sk[2]); x.fillStyle = g; x.fillRect(0, 0, w, h);
     x.fillStyle = '#fff0c0'; x.beginPath(); x.arc(w * (cityId === 'la' || cityId === 'pus' ? 0.68 : 0.5), h * 0.58, 34, 0, Math.PI * 2); x.fill();
     // skyline silhouette
@@ -8308,7 +8313,7 @@ function buildDiningEnv(city, world) {
   spawnNPC(baristaDef, env, G, city);
   /* #20 — other diners at the tables: seated couples, a family & a guest ordering */
   (function () {
-    const NAMES = { ny: ['부부 제임스 & 루시', 'James & Lucy'], la: ['친구 케이트 & 벤', 'Kate & Ben'], chi: ['가족 워커', 'The Walker Family'], tyo: ['커플 유토 & 아오이', 'Yuto & Aoi'], osa: ['친구 하루 & 켄', 'Haru & Ken'], sel: ['커플 도현 & 서아', 'Dohyun & Seoa'], pus: ['가족 박 씨', 'The Park Family'] }[id] || ['손님', 'Diners'];
+    const NAMES = { ny: ['부부 제임스 & 루시', 'James & Lucy'], la: ['친구 케이트 & 벤', 'Kate & Ben'], chi: ['가족 워커', 'The Walker Family'], tyo: ['커플 유토 & 아오이', 'Yuto & Aoi'], osa: ['친구 하루 & 켄', 'Haru & Ken'], sel: ['커플 도현 & 서아', 'Dohyun & Seoa'], pus: ['가족 박 씨', 'The Park Family'], par: ['친구 에밀 & 클레르', 'Émile & Claire'], san: ['친구 니코스 & 페트라', 'Nikos & Petra'], sw: ['가족 마이어', 'The Meyer Family'] }[id] || ['손님', 'Diners'];
     const TAB = [[-3.9, 0.9], [3.9, 0.4], [-3.7, -2.9], [3.6, -3.0]];
     const looks = [{ hair: 0x2a1c18, top: 0xd9554a, bottom: 0x2f3038 }, { hair: 0xd9b25c, top: 0x4f8a6a, bottom: 0x3a4a6a }, { hair: 0x6e4526, top: 0xf2c04a, bottom: 0x3f5f8a }, { hair: 0x1c1614, top: 0x8a5aa0, bottom: 0x2f3038 }];
     const diners = [];
@@ -12067,6 +12072,22 @@ function dineSkip() { const d = GD.dine; if (d && d.phase === 'wait') { d.t = d.
 function dishKindFor(it) {
   const nm = ((it.ko || '') + ' ' + (it.en || '')).toLowerCase();
   const has = function (arr) { for (let k = 0; k < arr.length; k++) if (nm.indexOf(arr[k]) >= 0) return true; return false; };
+  /* 10-city expansion dishes (Swiss Alps · Paris · Santorini) */
+  if (has(['퐁뒤', 'fondue'])) return 'fondue';
+  if (has(['라클렛', 'raclette'])) return 'raclette';
+  if (has(['뢰스티', 'rösti', 'rosti'])) return 'roesti';
+  if (has(['마카로니', 'macaroni', 'älplermagronen', 'alplermagronen'])) return 'pasta';
+  if (has(['슈트루델', 'strudel'])) return 'strudel';
+  if (has(['무스', 'mousse'])) return 'mousse';
+  if (has(['바게트', 'baguette'])) return 'baguette';
+  if (has(['부야베스', 'bouillabaisse'])) return 'soup';
+  if (has(['브륄레', 'brûlée', 'brulee'])) return 'custard';
+  if (has(['타르탱', 'tatin'])) return 'cake';
+  if (has(['수블라키', 'souvlaki', '꼬치', 'skewer'])) return 'skewer';
+  if (has(['문어', 'octopus', '오징어', 'squid'])) return 'fish';
+  if (has(['무사카', 'moussaka'])) return 'bowl';
+  if (has(['루쿠마데스', 'loukoumades'])) return 'donut';
+  if (has(['요거트', 'yogurt', 'yoghurt'])) return 'yogurt';
   if (has(['라멘', 'ramen', '우동', 'udon', '소바', 'soba'])) return 'ramen';
   if (has(['스테이크', 'steak', '바비큐', 'bbq', '립', 'ribs'])) return 'steak';
   if (has(['스시', 'sushi', '니기리', 'nigiri', '사시미', 'sashimi', '초밥'])) return 'sushi';
@@ -12090,8 +12111,8 @@ function makeDishModel(it) {
   const W = MAT(0xf6f2e8, { rough: 0.4 }), PL = MAT(0xf3efe6, { rough: 0.45 }), SOD = MAT(0xf2c04a, { rough: 0.5 });
   const kind = it.course === 'drinks' ? 'drink' : (it.course === 'desserts' ? dishKindFor(it) : dishKindFor(it));
   if (kind === 'drink') {
-    const nm = ((it.ko || '') + ' ' + (it.en || '')).toLowerCase(); const cold = /아이스|iced|cold|에이드|ade|스무디|smoothie|스파클|sparkl|소다|soda/.test(nm);
-    const liq = /말차|matcha/.test(nm) ? 0x8fb46a : /모카|mocha|초코|choc/.test(nm) ? 0x6a4632 : /차이|chai|라떼|latte|밀크|milk/.test(nm) ? 0xd9b48a : /에이드|ade|오렌지|orange/.test(nm) ? 0xf2a04a : /베리|berry/.test(nm) ? 0xd9607a : 0x4a2e1c;
+    const nm = ((it.ko || '') + ' ' + (it.en || '')).toLowerCase(); const cold = /아이스|iced|cold|에이드|ade|스무디|smoothie|스파클|sparkl|소다|soda|프레도|freddo|시트롱|citron|레몬|lemon|아펠|apfel|schorle|리모나드|limonade/.test(nm);
+    const liq = /말차|matcha/.test(nm) ? 0x8fb46a : /모카|mocha|초코|choc/.test(nm) ? 0x6a4632 : /카푸치노|cappuccino|프레도|freddo|크레마|crème|creme|차이|chai|라떼|latte|밀크|milk/.test(nm) ? 0xd9b48a : /에이드|ade|오렌지|orange|시트롱|citron|레몬|lemon|리모나드|limonade|아펠|apfel|사과|apple/.test(nm) ? 0xf2c04a : /베리|berry/.test(nm) ? 0xd9607a : 0x4a2e1c;
     if (cold) {
       SH(ADD(grp, cylGeo(0.072, 0.058, 0.2, 12), MAT(0xd8eef4, { rough: 0.15, transparent: true, opacity: 0.45 }), 0, 0.11, 0));
       ADD(grp, cylGeo(0.062, 0.055, 0.14, 12), MAT(liq, { rough: 0.4 }), 0, 0.09, 0);
@@ -12182,6 +12203,81 @@ function makeDishModel(it) {
     ADD(grp, boxGeo(0.06, 0.02, 0.12), MAT(0xd98a5a, { rough: 0.5 }), 0.19, 0.09, 0);
     for (let k = 0; k < 3; k++) ADD(grp, boxGeo(0.05, 0.015, 0.09), MAT(0xf2c04a, { rough: 0.5 }), -0.08 + k * 0.07, 0.115, 0.02).rotation.y = k * 0.4;
     ADD(grp, sphGeo(0.045, 8, 6), MAT(0xf2e07a, { rough: 0.5 }), -0.15, 0.09, -0.06);
+  } else if (kind === 'fondue') {
+    /* Swiss Alps — cast-iron caquelon on a warmer, melted cheese + bread cubes & baby potatoes */
+    SH(ADD(grp, cylGeo(0.12, 0.14, 0.03, 12), MAT(0x3a3632, { rough: 0.6 }), 0, 0.015, 0));
+    SH(ADD(grp, cylGeo(0.155, 0.115, 0.15, 16), MAT(0xc9442e, { rough: 0.5 }), 0, 0.1, 0));
+    top = SH(ADD(grp, cylGeo(0.135, 0.135, 0.02, 16), MAT(0xf2d27a, { rough: 0.35 }), 0, 0.18, 0));
+    ADD(grp, boxGeo(0.025, 0.22, 0.025), MAT(0x3a3632, { rough: 0.5 }), 0.03, 0.26, 0).rotation.z = -0.3;
+    SH(ADD(grp, cylGeo(0.09, 0.08, 0.025, 12), PL, 0, 0.035, 0.36));
+    for (let k = 0; k < 4; k++) ADD(grp, boxGeo(0.075, 0.075, 0.075), MAT(0xd9a05a, { rough: 0.8 }), -0.05 + (k % 2) * 0.1, 0.075, 0.3 + Math.floor(k / 2) * 0.1).rotation.y = k * 0.4;
+    ADD(grp, cylGeo(0.05, 0.055, 0.02, 12), MAT(0xf2d27a, { rough: 0.4 }), -0.26, 0.03, 0.3);
+  } else if (kind === 'raclette') {
+    /* Swiss Alps — table raclette grill: melted cheese over baby potatoes, pickles & onion */
+    SH(ADD(grp, boxGeo(0.34, 0.06, 0.24), MAT(0x3a3a40, { rough: 0.5, metal: 0.3 }), 0, 0.03, 0));
+    SH(ADD(grp, boxGeo(0.2, 0.045, 0.16), PL, 0, 0.085, 0));
+    top = SH(ADD(grp, boxGeo(0.19, 0.035, 0.15), MAT(0xf6d87a, { rough: 0.35 }), 0, 0.13, 0));
+    for (let k = 0; k < 4; k++) ADD(grp, sphGeo(0.05, 8, 6), MAT(0xe8c46a, { rough: 0.7 }), -0.12 + (k % 2) * 0.24 - 0.01, 0.09, -0.05 + Math.floor(k / 2) * 0.11).scale.set(1, 0.85, 1);
+    for (let k = 0; k < 2; k++) ADD(grp, cylGeo(0.022, 0.022, 0.11, 8), MAT(0x6a9a4a, { rough: 0.6 }), 0.14 + k * 0.03, 0.08, 0.12).rotation.x = Math.PI / 2;
+    ADD(grp, boxGeo(0.05, 0.02, 0.05), MAT(0xf2f2f2, { rough: 0.6 }), -0.16, 0.07, 0.15);
+  } else if (kind === 'roesti') {
+    /* Swiss Alps — golden shredded-potato rösti topped with a sunny-side-up egg */
+    SH(ADD(grp, cylGeo(0.21, 0.17, 0.03, 16), PL, 0, 0.025, 0));
+    SH(ADD(grp, cylGeo(0.165, 0.155, 0.05, 18), MAT(0xe0a84e, { rough: 0.75 }), 0, 0.065, 0));
+    for (let k = 0; k < 8; k++) ADD(grp, boxGeo(0.09, 0.02, 0.022), MAT(0xc98a3a, { rough: 0.8 }), Math.cos(k * 0.8) * 0.07, 0.095, Math.sin(k * 0.8) * 0.07).rotation.y = k * 0.8;
+    ADD(grp, sphGeo(0.085, 10, 8), MAT(0xfbf7ee, { rough: 0.45 }), -0.02, 0.1, 0.02).scale.set(1.15, 0.35, 1.0);
+    top = SH(ADD(grp, sphGeo(0.035, 8, 6), MAT(0xf2b23a, { rough: 0.4 }), -0.02, 0.115, 0.02));
+    for (let k = 0; k < 3; k++) ADD(grp, boxGeo(0.06, 0.012, 0.02), MAT(0x4f8a4a, { rough: 0.7 }), 0.09, 0.1, -0.06 + k * 0.06).rotation.y = k * 0.5;
+  } else if (kind === 'strudel') {
+    /* Swiss Alps — warm apple strudel slice, powdered sugar & vanilla sauce */
+    SH(ADD(grp, cylGeo(0.2, 0.16, 0.03, 16), PL, 0, 0.025, 0));
+    top = SH(ADD(grp, boxGeo(0.28, 0.09, 0.13), MAT(0xd9a05a, { rough: 0.65 }), 0, 0.08, 0)); top.rotation.y = 0.3;
+    for (let k = 0; k < 4; k++) ADD(grp, boxGeo(0.02, 0.095, 0.135), MAT(0xc98a44, { rough: 0.7 }), -0.09 + k * 0.06, 0.08, 0).rotation.y = 0.3;
+    for (let k = 0; k < 5; k++) ADD(grp, sphGeo(0.012, 6, 5), MAT(0xffffff, { rough: 0.5 }), -0.08 + k * 0.04, 0.13, -0.05 + (k % 2) * 0.09);
+    ADD(grp, sphGeo(0.055, 8, 6), MAT(0xf6ecd8, { rough: 0.45 }), 0.15, 0.07, 0.1);
+  } else if (kind === 'mousse') {
+    /* Swiss Alps — milk-chocolate mousse in a little glass with cream */
+    SH(ADD(grp, cylGeo(0.11, 0.085, 0.02, 14), PL, 0, 0.02, 0));
+    SH(ADD(grp, cylGeo(0.075, 0.055, 0.13, 14), MAT(0xd8eef4, { rough: 0.15, transparent: true, opacity: 0.4 }), 0, 0.1, 0));
+    ADD(grp, cylGeo(0.066, 0.05, 0.09, 14), MAT(0x5a3a26, { rough: 0.5 }), 0, 0.085, 0);
+    top = SH(ADD(grp, sphGeo(0.06, 10, 8), MAT(0x6a4632, { rough: 0.55 }), 0, 0.175, 0)); top.scale.set(1.1, 0.7, 1.1);
+    ADD(grp, sphGeo(0.022, 8, 6), MAT(0xf6f2e8, { rough: 0.5 }), 0.025, 0.22, 0.01);
+  } else if (kind === 'baguette') {
+    /* Paris — baguette on a board with a curl of Normandy butter */
+    SH(ADD(grp, boxGeo(0.44, 0.025, 0.2), MAT(0xa87a4a, { rough: 0.85 }), 0, 0.02, 0));
+    top = SH(ADD(grp, cylGeo(0.055, 0.055, 0.4, 10), MAT(0xd9a05a, { rough: 0.75 }), 0, 0.09, 0)); top.rotation.z = Math.PI / 2; top.rotation.y = 0.25;
+    for (let k = 0; k < 4; k++) ADD(grp, boxGeo(0.012, 0.02, 0.07), MAT(0xf2dcae, { rough: 0.7 }), -0.12 + k * 0.08, 0.14, -0.01).rotation.y = 0.25;
+    ADD(grp, boxGeo(0.09, 0.035, 0.07), MAT(0xf6e6a8, { rough: 0.45 }), 0.12, 0.05, 0.11).rotation.y = 0.3;
+    ADD(grp, sphGeo(0.045, 8, 6), MAT(0x8a5a34, { rough: 0.7 }), -0.17, 0.065, 0.12);
+  } else if (kind === 'custard') {
+    /* Paris — crème brûlée ramekin with a crackled caramel top & spoon */
+    SH(ADD(grp, cylGeo(0.13, 0.1, 0.025, 14), PL, 0, 0.022, 0));
+    SH(ADD(grp, cylGeo(0.115, 0.09, 0.075, 16), MAT(0xf6f2e8, { rough: 0.4 }), 0, 0.07, 0));
+    top = SH(ADD(grp, cylGeo(0.108, 0.108, 0.02, 16), MAT(0xc98a3a, { rough: 0.35 }), 0, 0.113, 0));
+    ADD(grp, sphGeo(0.025, 8, 6), MAT(0xd93a4a, { rough: 0.4 }), 0.04, 0.14, -0.02);
+    ADD(grp, boxGeo(0.015, 0.01, 0.12), MAT(0x3a3632, { rough: 0.6 }), 0.09, 0.16, 0.02).rotation.x = 0.7;
+  } else if (kind === 'skewer') {
+    /* Santorini — two char-grilled souvlaki skewers with lemon & chopped salad */
+    SH(ADD(grp, cylGeo(0.2, 0.16, 0.03, 16), PL, 0, 0.025, 0));
+    for (let k = 0; k < 2; k++) {
+      const sk = new THREE.Group(); sk.position.set(-0.03, 0.075, -0.09 + k * 0.16); sk.rotation.y = 0.32; grp.add(sk);
+      SH(ADD(sk, cylGeo(0.008, 0.008, 0.42, 5), MAT(0x8a6a4a, { rough: 0.7 }), 0, 0, 0)).rotation.z = Math.PI / 2;
+      for (let j = 0; j < 3; j++) top = SH(ADD(sk, boxGeo(0.08, 0.06, 0.085), MAT(j % 2 ? 0xd9a05a : 0xc98a4a, { rough: 0.65 }), -0.1 + j * 0.1, 0.02, 0));
+    }
+    for (let k = 0; k < 3; k++) ADD(grp, sphGeo(0.04, 8, 6), MAT([0xd9554a, 0x5fa05a, 0xf2c04a][k], { rough: 0.7 }), 0.08 + k * 0.06, 0.06, 0.11).scale.set(1, 0.7, 1);
+  } else if (kind === 'donut') {
+    /* Santorini — loukoumades: honey-drizzled golden doughnut bites */
+    SH(ADD(grp, cylGeo(0.19, 0.15, 0.025, 16), PL, 0, 0.02, 0));
+    for (let k = 0; k < 3; k++) { const b = SH(ADD(grp, sphGeo(0.07, 10, 8), MAT(0xd9a05a, { rough: 0.7 }), -0.08 + k * 0.08, 0.08 + (k % 2) * 0.015, -0.05 + (k % 2) * 0.07)); b.scale.set(1, 0.8, 1); if (k === 1) top = b; }
+    for (let k = 0; k < 3; k++) ADD(grp, sphGeo(0.03, 8, 6), MAT(0xf2c04a, { rough: 0.35, transparent: true, opacity: 0.85 }), -0.08 + k * 0.08, 0.13 + (k % 2) * 0.015, -0.05 + (k % 2) * 0.07).scale.set(1.3, 0.3, 1.3);
+    ADD(grp, sphGeo(0.03, 6, 5), MAT(0x8a5a34, { rough: 0.7 }), 0.09, 0.14, -0.02);
+  } else if (kind === 'yogurt') {
+    /* Santorini — Greek yogurt bowl with Santorini honey & walnuts */
+    SH(ADD(grp, cylGeo(0.2, 0.14, 0.09, 16), PL, 0, 0.055, 0));
+    top = SH(ADD(grp, sphGeo(0.15, 12, 8), MAT(0xfbf7ee, { rough: 0.35 }), 0, 0.115, 0)); top.scale.set(1.2, 0.42, 1.2);
+    ADD(grp, cylGeo(0.05, 0.06, 0.02, 12), MAT(0xf2b23a, { rough: 0.3, transparent: true, opacity: 0.9 }), 0.03, 0.165, 0.01);
+    for (let k = 0; k < 3; k++) ADD(grp, sphGeo(0.03, 6, 5), MAT(0x8a5a34, { rough: 0.7 }), -0.09 + k * 0.07, 0.155, 0.06 - k * 0.05).scale.set(1.3, 0.6, 1);
+    ADD(grp, boxGeo(0.012, 0.02, 0.1), MAT(0x4f8a4a, { rough: 0.7 }), -0.08, 0.175, -0.04);
   } else {
     SH(ADD(grp, cylGeo(0.21, 0.16, 0.03, 16), PL, 0, 0.03, 0));
     top = SH(ADD(grp, sphGeo(0.11, 10, 8), MAT(0xd98a4a, { rough: 0.6 }), 0, 0.085, 0)); top.scale.set(1.35, 0.55, 1.15);
@@ -20689,13 +20785,16 @@ function dbiEnrichPark(env, G, cityId) {
 
 /* =====================================================================
    extra_dining.js —
-   A) 7 city-unique 3D restaurant window views: replaces the identical
+   A) 10 city-unique 3D restaurant window views: replaces the identical
       painted skyline with real 3D scenery outside the dining-room window:
       Busan (walking sea + lit Gwangan Bridge arches), Seoul (Han River +
       Namsan Seoul Tower), Tokyo (Tokyo Tower + evening city glow), Osaka
       (Dotonbori neon canal + Ferris wheel), NYC (Empire State Building +
       Midtown), LA (Pacific sunset waves + palm silhouettes), Chicago
-      (Chicago River + Willis/Hancock skyline).
+      (Chicago River + Willis/Hancock skyline), Paris (iron lattice tower +
+      zinc mansard rooftops + Seine), Santorini (caldera cliffs + whitewashed
+      cubes + cobalt domes + windmill), Swiss Alps (snow peaks + emerald lake
+      + red-roofed chalets + frosted spruces).
    B) Cafe "Sit by the window" mode: 📷 Snap Photo button that saves the
       window-seat view to the Photo Album.
    ===================================================================== */
@@ -20949,8 +21048,120 @@ function xdBuildCityView(id, env, G) {
     // pier silhouettes
     SH(ADD(G, boxGeo(0.5, 0.3, 3.2), MAT(0x2a2434, { rough: 0.9 }), -1.2, 0.62, -8.4));
     for (const q of [[-1.2, -7.2], [-1.2, -9.4]]) SH(ADD(G, boxGeo(0.14, 0.6, 0.14), MAT(0x2a2434, { rough: 0.9 }), q[0], 0.66, q[1]));
+  } else if (id === 'sw') {
+    // Swiss Alps — Chalet Fondue House window: emerald lake, snow peaks, red-roofed chalets
+    // (the dining camera looks diagonally left-forward, so the diorama is centred along that view line:
+    //  x ≈ 1.75 − 0.418·(3.5 − z), visible height band ≈ y 0.5 … 5.2 at z −11 … −26)
+    xdSky(G, 'sw', ['#2f63be', '#6fa2e2', '#f2a878', '#ffd2a0', '#ffeed6'], 84, 26, 6, -32, 'rgba(255,214,150,0.95)', 0.38, 0.66);
+    const snow = ADD(G, new THREE.PlaneGeometry(70, 24), MAT(0xe9eff6, { rough: 0.92 }), 0, 0.35, -15); snow.rotation.x = -Math.PI / 2;
+    xdWaterPlane(G, env, 18, 8, -6.6, 0.44, -17.0, { deep: 0x1a6a62, shallow: 0x5fd0b0, sun: 0xffd09a, amp: 0.12, glitter: 0.9 });
+    xdGlow(G, 0xffd49a, 8, 0.26, -6.6, 0.9, -18).scale.set(4, 2.4, 1);
+    // snow-capped peaks behind the lake (slate rock cones + white caps, tops kept inside the window band)
+    [[-17.5, -23, 4.8, 3.4], [-12.5, -25, 6.0, 4.4], [-6.6, -26, 8.0, 5.5], [-1.6, -24.5, 5.2, 3.9]].forEach(function (m, i) {
+      const pk = SH(ADD(G, new THREE.ConeGeometry(m[2], m[3], 6), MAT([0x5f6f92, 0x6f7fa4, 0x56658a][i % 3], { rough: 0.9, flatShading: true }), m[0], 0.4 + m[3] / 2, m[1])); pk.rotation.y = i * 0.7;
+      const cap = SH(ADD(G, new THREE.ConeGeometry(m[2] * 0.5, m[3] * 0.42, 6), MAT(0xf4f9ff, { rough: 0.75, flatShading: true }), m[0], 0.4 + m[3] - m[3] * 0.21, m[1])); cap.rotation.y = pk.rotation.y;
+    });
+    // chalets: timber walls, glowing windows, red gabled roofs, chimneys
+    [[-12.0, -12.8, 2.0], [-8.6, -12.2, 2.4], [-4.6, -12.8, 2.1], [-1.4, -12.0, 1.8]].forEach(function (c, i) {
+      const w = c[2], hz = w * 0.82, h = w * 0.72;
+      xdWinBox(G, c[0], 0.35, c[1], w, h, hz, i % 2 ? 0x8a5a34 : 0x7a4e2e, 0xffc870, 3, 3, 0.62, 0.55);
+      const roof = SH(ADD(G, new THREE.ConeGeometry(w * 0.94, h * 0.78, 4), MAT(i % 2 ? 0xb8402e : 0xa83a2a, { rough: 0.8 }), c[0], 0.35 + h + h * 0.38, c[1])); roof.rotation.y = Math.PI / 4;
+      ADD(G, boxGeo(0.2, 0.6, 0.2), MAT(0x6a5a50, { rough: 0.9 }), c[0] + w * 0.28, 0.35 + h + h * 0.5, c[1] - 0.2);
+      xdGlow(G, 0xffc070, 2.6, 0.26, c[0], 0.35 + h * 0.55, c[1] + hz * 0.62);
+    });
+    // frosted spruces along the shore
+    for (let i = 0; i < 11; i++) {
+      const px2 = -14.5 + i * 1.3 + (i % 3) * 0.4, pz2 = -10.2 - (i % 3) * 0.9, sc2 = 0.75 + (i % 3) * 0.16;
+      SH(ADD(G, cylGeo(0.07 * sc2, 0.1 * sc2, 0.5 * sc2, 6), MAT(0x5a4030, { rough: 0.9 }), px2, 0.55, pz2));
+      for (let l = 0; l < 3; l++) SH(ADD(G, new THREE.ConeGeometry((0.52 - l * 0.11) * sc2, 0.78 * sc2, 6), MAT(l === 2 ? 0xe8f2f8 : 0x2f5a44, { rough: 0.85, flatShading: true }), px2, 0.9 + l * 0.45 * sc2, pz2));
+    }
+    // wooden dock + little red rowboat bobbing on the lake
+    SH(ADD(G, boxGeo(2.6, 0.12, 0.7), MAT(0x7a5434, { rough: 0.85 }), -5.2, 0.5, -13.2));
+    for (const q of [[-6.2, -13.0], [-4.2, -13.0]]) SH(ADD(G, cylGeo(0.06, 0.07, 0.7, 6), MAT(0x5a3e28, { rough: 0.85 }), q[0], 0.35, q[1]));
+    const boat = new THREE.Group(); boat.position.set(-8.6, 0.5, -16.4); G.add(boat);
+    SH(ADD(boat, boxGeo(1.5, 0.22, 0.62), MAT(0xa83a2a, { rough: 0.7 }), 0, 0.05, 0));
+    SH(ADD(boat, boxGeo(1.1, 0.16, 0.5), MAT(0xf3e7d0, { rough: 0.7 }), 0, 0.16, 0));
+    env.anims.push(function (dt2, t) { boat.position.y = 0.5 + Math.sin(t * 1.4) * 0.05; boat.rotation.z = Math.sin(t * 1.1) * 0.04; });
+    // warm village string lights across the foreground
+    for (let i = 0; i < 9; i++) { const lx = -12.6 + i * 1.3; xdGlow(G, i % 2 ? 0xffd27a : 0xffb86a, 0.8, 0.5 + Math.abs(Math.sin(i * 1.7)) * 0.2, lx, 2.1 - Math.abs(Math.sin(i * 0.9)) * 0.3, -8.6); }
+  } else if (id === 'par') {
+    // Paris — Bistro Lumière window: Seine in front, Haussmann rooftops across the river, iron lattice tower behind
+    xdSky(G, 'par', ['#1e1852', '#4a357e', '#b85c80', '#ef8f7e', '#ffd0a2'], 84, 26, 6, -32, 'rgba(255,206,146,0.95)', 0.40, 0.68);
+    xdWaterPlane(G, env, 32, 7, -5.4, 0.44, -12.9, { deep: 0x1c3e62, shallow: 0x6a9fc8, sun: 0xffc98a, amp: 0.1, glitter: 1.0 });
+    xdGlow(G, 0xffc98a, 9, 0.3, -8.8, 0.85, -16.4).scale.set(4, 2.4, 1);
+    // far-bank stone quay
+    SH(ADD(G, boxGeo(34, 0.5, 0.5), MAT(0x8a7a6a, { rough: 0.9 }), -5.4, 0.6, -16.7));
+    // generic iron lattice tower rising above the rooftops (left-forward along the view line)
+    const TW = new THREE.Group(); TW.position.set(-8.2, 0.6, -23.2); TW.scale.set(0.8, 0.42, 0.8); G.add(TW);
+    const iron = MAT(0x3f3144, { rough: 0.65, emissive: 0x6a3a4a, emissiveIntensity: 0.35 });
+    const ironLt = MAT(0x9a7278, { rough: 0.6, emissive: 0xd98a6a, emissiveIntensity: 0.32 });
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const leg = SH(ADD(TW, boxGeo(0.28, 5.4, 0.28), iron, sx * 1.25, 2.7, sz * 1.0)); leg.rotation.z = -sx * 0.24; leg.rotation.x = sz * 0.2; }
+    SH(ADD(TW, boxGeo(3.1, 0.36, 2.4), ironLt, 0, 2.7, 0));
+    for (const sx of [-1, 1]) { const leg2 = SH(ADD(TW, boxGeo(0.2, 4.6, 0.2), iron, sx * 0.46, 7.1, 0)); leg2.rotation.z = -sx * 0.09; }
+    SH(ADD(TW, boxGeo(2.0, 0.32, 1.7), ironLt, 0, 4.3, 0));
+    SH(ADD(TW, boxGeo(1.3, 0.28, 1.2), ironLt, 0, 6.0, 0));
+    SH(ADD(TW, boxGeo(0.85, 0.24, 0.85), ironLt, 0, 7.7, 0));
+    SH(ADD(TW, cylGeo(0.1, 0.2, 2.4, 8), iron, 0, 9.5, 0));
+    SH(ADD(TW, cylGeo(0.03, 0.06, 1.8, 6), iron, 0, 11.2, 0));
+    ADD(TW, sphGeo(0.13, 8, 6), BASIC(0xffe6a0, { toneMapped: false }), 0, 12.2, 0);
+    for (let l = 0; l < 2; l++) for (const s2 of [-1, 1]) { const br = ADD(TW, boxGeo(0.1, 2.0, 0.1), iron, s2 * 0.64, 1.25 + l * 1.5, 0.55); br.rotation.z = s2 * 0.5; }
+    const twg = xdGlow(G, 0xffb070, 7, 0.3, -8.2, 4.4, -22.6);
+    env.anims.push(function (dt2, t) { twg.material.opacity = 0.26 + Math.sin(t * 1.5) * 0.05; });
+    // Haussmann blocks across the river: cream fronts, glowing windows, zinc mansard roofs, chimneys
+    [[-11.4, 3.0], [-8.6, 3.3], [-5.8, 2.9], [-3.0, 3.1]].forEach(function (bl, i) {
+      const hx = bl[0], hh = bl[1], w = 2.5, zc = -18.3;
+      xdWinBox(G, hx, 0.7, zc, w, hh, 2.2, [0xcdb89a, 0xc2ac8e, 0xd6c2a4][i % 3], 0xffd27a, 4, 5, 0.55, 0.5);
+      const mr = SH(ADD(G, new THREE.CylinderGeometry(w * 0.34, w * 0.52, 0.8, 4), MAT(0x5a6478, { rough: 0.7, metal: 0.25 }), hx, 0.7 + hh + 0.38, zc)); mr.rotation.y = Math.PI / 4;
+      ADD(G, boxGeo(0.2, 0.6, 0.2), MAT(0x8a5a4a, { rough: 0.9 }), hx + w * 0.24, 0.7 + hh + 0.62, zc);
+      xdGlow(G, [0xffc070, 0xffd9a0][i % 2], 2.4, 0.18, hx, 0.7 + hh * 0.55, zc + 1.2);
+    });
+    // quay lamps along the far bank
+    for (let i = 0; i < 5; i++) { const lx = -11.6 + i * 1.9; SH(ADD(G, cylGeo(0.03, 0.045, 1.35, 6), MAT(0x2a2a34, { rough: 0.8 }), lx, 1.5, -16.3)); xdGlow(G, 0xffd08a, 1.5, 0.5, lx, 2.25, -16.3); }
+    // near-quay sidewalk café string lights
+    for (let i = 0; i < 8; i++) xdGlow(G, i % 2 ? 0xffd27a : 0xff9a8a, 0.7, 0.5, -11.0 + i * 1.15, 1.95 - Math.abs(Math.sin(i * 0.9)) * 0.28, -9.4);
+  } else if (id === 'san') {
+    // Santorini — Taverna Ilios window: caldera cliff village on the left, Aegean sun & reflection, windmill islet
+    xdSky(G, 'san', ['#1f2a72', '#5a3f8a', '#d0688a', '#f6a26e', '#ffdda8'], 84, 26, 6, -32, 'rgba(255,206,130,0.98)', 0.43, 0.68);
+    xdWaterPlane(G, env, 40, 26, -6.0, 0.46, -18.0, { deep: 0x1a4a7a, shallow: 0x5fa8d0, sun: 0xffc98a, amp: 0.22, glitter: 1.0 });
+    const sunGl = xdGlow(G, 0xfff0c0, 5.0, 0.85, -5.8, 1.45, -30);
+    env.anims.push(function (dt2, t) { sunGl.material.opacity = 0.78 + Math.sin(t * 1.2) * 0.08; });
+    const col = xdGlow(G, 0xffca80, 4.5, 0.34, -5.4, 0.68, -17.5); col.scale.set(1.8, 7, 1);
+    env.anims.push(function (dt2, t) { col.material.opacity = 0.26 + Math.abs(Math.sin(t * 1.6)) * 0.14; });
+    // caldera cliff on the left with whitewashed village stacked on top
+    const cliff = SH(ADD(G, new THREE.ConeGeometry(5.5, 2.5, 7), MAT(0x6a4f44, { rough: 0.95, flatShading: true }), -10.8, 1.55, -16.6)); cliff.scale.set(0.95, 1, 1.05);
+    const WH = [0xfbf7ee, 0xf4efe4, 0xfff9ee], DOOR = [0x2f6fb0, 0x3f8fb8, 0x2f5fa0];
+    [[-11.6, 2.35, -16.0, 1.35, 1.0, 1.2], [-10.0, 2.75, -16.4, 1.25, 0.95, 1.1], [-8.4, 2.45, -15.9, 1.2, 0.9, 1.1], [-7.0, 2.15, -16.2, 1.1, 0.85, 1.0], [-12.9, 2.0, -15.2, 1.1, 0.85, 1.0]].forEach(function (hc, i) {
+      xdWinBox(G, hc[0], hc[1], hc[2], hc[3], hc[4], hc[5], WH[i % 3], 0xffc870, 2, 2, 0.4, 0.35);
+      ADD(G, boxGeo(0.26, 0.4, 0.06), MAT(DOOR[i % 3], { rough: 0.6 }), hc[0] - hc[3] * 0.18, hc[1] + 0.2, hc[2] + hc[5] / 2 + 0.04);
+      xdGlow(G, 0xffd9a0, 1.5, 0.22, hc[0], hc[1] + hc[4] * 0.5, hc[2] + hc[5]);
+    });
+    // cobalt-blue domes (half spheres on white drums)
+    [[-10.0, 3.85, -16.4, 0.52], [-8.4, 3.45, -15.9, 0.42], [-12.9, 2.95, -15.2, 0.38]].forEach(function (dm) {
+      SH(ADD(G, cylGeo(dm[3], dm[3], 0.28, 12), MAT(0xfbf7ee, { rough: 0.7 }), dm[0], dm[1] - 0.14, dm[2]));
+      SH(ADD(G, new THREE.SphereGeometry(dm[3] * 1.04, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), MAT(0x2f6fb0, { rough: 0.35, metal: 0.15 }), dm[0], dm[1], dm[2]));
+      ADD(G, cylGeo(0.02, 0.026, 0.26, 6), MAT(0xfbf7ee, { rough: 0.6 }), dm[0], dm[1] + dm[3] * 0.75, dm[2]);
+    });
+    // whitewashed windmill with turning sails on a little islet to the right
+    SH(ADD(G, new THREE.ConeGeometry(1.05, 1.5, 7), MAT(0x6a4f44, { rough: 0.95, flatShading: true }), -2.4, 0.85, -17.0));
+    SH(ADD(G, cylGeo(0.4, 0.52, 1.1, 12), MAT(0xfbf7ee, { rough: 0.75 }), -2.4, 2.05, -17.0));
+    SH(ADD(G, new THREE.ConeGeometry(0.54, 0.48, 12), MAT(0x8a6a52, { rough: 0.8 }), -2.4, 2.84, -17.0));
+    const sails = new THREE.Group(); sails.position.set(-2.4, 2.7, -16.65); G.add(sails);
+    for (let i = 0; i < 4; i++) { const sp = ADD(sails, boxGeo(0.09, 0.9, 0.04), MAT(0xf6ecd8, { rough: 0.7 }), Math.cos(i * Math.PI / 2) * 0.4, Math.sin(i * Math.PI / 2) * 0.4, 0); sp.rotation.z = i * Math.PI / 2 - Math.PI / 2; }
+    env.anims.push(function (dt2, t) { sails.rotation.z = t * 0.5; });
+    // bougainvillea splashes on the cliff face + Aegean boat with lantern
+    for (let i = 0; i < 4; i++) ADD(G, sphGeo(0.22, 8, 6), MAT([0xe0508a, 0xd94a9a, 0xf06a9a][i % 3], { rough: 0.8 }), [-10.4, -8.6, -11.6, -7.6][i], 1.55 + (i % 2) * 0.25, -14.9 - (i % 2) * 0.3).scale.set(1.4, 0.9, 1);
+    const boat = new THREE.Group(); boat.position.set(-5.6, 0.52, -21.0); G.add(boat);
+    SH(ADD(boat, boxGeo(1.4, 0.22, 0.5), MAT(0xf6f2e8, { rough: 0.7 }), 0, 0.05, 0));
+    SH(ADD(boat, boxGeo(1.4, 0.07, 0.52), MAT(0x2f6fb0, { rough: 0.6 }), 0, 0.17, 0));
+    SH(ADD(boat, cylGeo(0.025, 0.025, 0.7, 6), MAT(0x8a6a4a, { rough: 0.7 }), 0.15, 0.5, 0));
+    xdGlow(G, 0xffd27a, 0.9, 0.6, -5.4, 1.0, -20.8);
+    env.anims.push(function (dt2, t) { boat.position.y = 0.52 + Math.sin(t * 1.3) * 0.05; boat.rotation.z = Math.sin(t * 1.0) * 0.05; });
+    // shoreline taverna lanterns
+    for (let i = 0; i < 7; i++) xdGlow(G, i % 2 ? 0xffd27a : 0xffb07a, 0.7, 0.5, -11.0 + i * 1.15, 1.95 - Math.abs(Math.sin(i * 1.1)) * 0.25, -9.4);
   }
 }
+
+
 
 /* replace the painted window backdrop with the 3D diorama */
 function xdApplyCityView(id, env) {
@@ -27179,6 +27390,28 @@ const XP_CITY = {
 };
 
 /* =====================================================================
+   A2) SIGNATURE DINING — 비스트로 루미에르 · Bistro Lumière
+   DINE_THEMES / DINE_MENU / EXTRA_DINE / DINE_TOOL (interiors.js) only
+   cover the original 7 cities — without these entries dineMenuOf('par')
+   threw on an undefined menu and froze the sit-down flow.
+   ===================================================================== */
+Object.assign(DINE_THEMES, {
+  par: { wall: 0xe6d6ba, trim: 0x7a2f38, floor: 0x8a5a3a, sfx: 'jazzSax', host: { ko: '웨이트리스 아멜리', en: 'Amélie' }, hostLook: { hair: 0x2a1c18, top: 0x2b2b3a, bottom: 0x2b2b3a, apron: 0xf6ecd8, hat: null },
+    amb: { ko: '촛불이 흔들리는 창가 너머로 센 강과 파리의 지붕들 위로 노을이 번집니다.', en: 'Candlelight flickers as sunset spreads over the Seine and the rooftops of Paris.' } }
+});
+Object.assign(EXTRA_DINE, {
+  par_x1: { ko: '카페 크레마', en: 'Café Crème', icon: '☕', price: 7, energy: 12, chill: 8, noteKo: '에스프레소 위에 부드러운 크림 거품을 올린 파리식 커피.', noteEn: 'Parisian espresso crowned with soft steamed cream.' },
+  par_x2: { ko: '리모나드', en: 'Limonade', icon: '🍋', price: 6, energy: 10, chill: 8, noteKo: '차갑게 식힌 수제 레모네이드.', noteEn: 'Chilled house lemonade.' },
+  par_x3: { ko: '타르트 타탱', en: 'Tarte Tatin', icon: '🥧', price: 10, energy: 16, chill: 12, noteKo: '캐러멜 사과가 반짝이는 따뜻한 타르트.', noteEn: 'Warm tart of caramelized apples.' }
+});
+Object.assign(DINE_MENU, {
+  par: { mains: ['par_d4', 'par_d3', 'par_d2', 'par_d1'], drinks: ['par_x1', 'par_x2'], desserts: ['par_d5', 'par_x3'] }
+});
+Object.assign(DINE_TOOL, {
+  par_d1: 'hands', par_d2: 'spoon', par_d3: 'spoon', par_d4: 'forkknife', par_d5: 'dessert', par_x1: 'cup', par_x2: 'cup', par_x3: 'dessert'
+});
+
+/* =====================================================================
    B) REGISTRIES — Paris
    ===================================================================== */
 LIBRARIES.par = { ko: '프랑스 국립도서관 · 리슐리외', en: 'Bibliothèque nationale de France · Richelieu', sign: 'BnF RICHELIEU', short: '프랑스 국립도서관', shortEn: 'BnF Richelieu', style: 'beaux', wall: 0xe9dfc8, trim: 0x8a6a52 };
@@ -29568,6 +29801,28 @@ const XS_CITY = {
       stand: [-4.0, -8.0, 150], lines: [{ ko: '페리만 타면 이아의 절벽 마을과 절벽 테라스에 한 번에 닿아요.', en: 'The ferry takes you right to Oia’s cliff village and the cliff terrace.' }, { ko: '저녁 노을에 배가 젖으면 금빛이 돼요.', en: 'At sunset the sea turns the color of gold.' }] }
   ]
 };
+
+/* =====================================================================
+   A2) SIGNATURE DINING — 타베르나 일리오스 · Taverna Ilios
+   DINE_THEMES / DINE_MENU / EXTRA_DINE / DINE_TOOL (interiors.js) only
+   cover the original 7 cities — without these entries dineMenuOf('san')
+   threw on an undefined menu and froze the sit-down flow.
+   ===================================================================== */
+Object.assign(DINE_THEMES, {
+  san: { wall: 0xf6f1e6, trim: 0x2f6fb0, floor: 0xd9c8a8, sfx: 'wave', host: { ko: '웨이트리스 마리아', en: 'Maria' }, hostLook: { hair: 0x2a1c18, top: 0xfbf7ee, bottom: 0x2f6fb0, apron: 0xfbf7ee, hat: null },
+    amb: { ko: '잔잔한 에게해 파도 소리와 함께 창밖 칼데라 절벽 위로 노을이 번집니다.', en: 'Gentle Aegean waves murmur as sunset glows over the caldera cliffs beyond the window.' } }
+});
+Object.assign(EXTRA_DINE, {
+  san_x1: { ko: '프레도 카푸치노', en: 'Freddo Cappuccino', icon: '🧊', price: 7, energy: 12, chill: 8, noteKo: '차갑게 내린 에스프레소에 크림 거품을 올린 그리스식 아이스커피.', noteEn: 'Iced espresso topped with chilled cream foam.' },
+  san_x2: { ko: '산토리니 레모네이드', en: 'Santorini Lemonade', icon: '🍋', price: 6, energy: 10, chill: 8, noteKo: '에게해 소금 한 꼬집을 넣은 상큼한 수제 레모네이드.', noteEn: 'Fresh lemonade with a pinch of Aegean sea salt.' },
+  san_x3: { ko: '그리스 요거트 & 허니', en: 'Greek Yogurt & Honey', icon: '🍯', price: 8, energy: 14, chill: 10, noteKo: '꾸덕한 그리스 요거트에 산토리니 벌꿀과 호두를 올린 디저트.', noteEn: 'Thick Greek yogurt with Santorini honey and walnuts.' }
+});
+Object.assign(DINE_MENU, {
+  san: { mains: ['san_d2', 'san_d3', 'san_d4', 'san_d1'], drinks: ['san_x1', 'san_x2'], desserts: ['san_d5', 'san_x3'] }
+});
+Object.assign(DINE_TOOL, {
+  san_d1: 'forkknife', san_d2: 'hands', san_d3: 'forkknife', san_d4: 'spoon', san_d5: 'dessert', san_x1: 'cup', san_x2: 'cup', san_x3: 'spoon'
+});
 
 /* =====================================================================
    B) REGISTRIES — Santorini
@@ -32387,7 +32642,8 @@ const SW_CITY = {
       { id: 'sw_d2', ko: '뢰스티 & 프리드 에그', en: 'Rösti & Fried Egg', icon: '🥔', price: 16, energy: 32, chill: 13, noteKo: '바삭하게 구운 감자 채와 노른자 터지는 달걀.', noteEn: 'Crisp shredded potato with a runny egg.' },
       { id: 'sw_d3', ko: '알펜 마카로니', en: 'Älplermagronen', icon: '🧀', price: 18, energy: 34, chill: 13, noteKo: '치즈와 감자, 크리스피 어니언이 어우러진 산장 파스타.', noteEn: 'Cheesy pasta, potatoes and crispy onions.' },
       { id: 'sw_d4', ko: '알프스 버섯 크림 수프', en: 'Alpine Mushroom Soup', icon: '🍲', price: 12, energy: 20, chill: 11, noteKo: '숲 버섯을 진하게 끓여낸 크림 수프.', noteEn: 'A creamy soup of forest mushrooms.' },
-      { id: 'sw_d5', ko: '아펠슈트루델 & 바닐라 소스', en: 'Apfelstrudel & Vanilla Sauce', icon: '🥧', price: 10, energy: 16, chill: 12, noteKo: '따끈한 사과 슈트루델에 바닐라 소스 한 줄.', noteEn: 'Warm strudel with a ribbon of vanilla sauce.' }
+      { id: 'sw_d5', ko: '아펠슈트루델 & 바닐라 소스', en: 'Apfelstrudel & Vanilla Sauce', icon: '🥧', price: 10, energy: 16, chill: 12, noteKo: '따끈한 사과 슈트루델에 바닐라 소스 한 줄.', noteEn: 'Warm strudel with a ribbon of vanilla sauce.' },
+      { id: 'sw_d6', ko: '라클렛 감자 & 피클', en: 'Raclette Potatoes & Pickles', icon: '🧀', price: 22, energy: 38, chill: 15, noteKo: '녹여 낸 라클렛 치즈를 삶은 감자와 아삭한 피클에 듬뿍.', noteEn: 'Melted raclette poured over boiled potatoes and crisp pickles.' }
     ]
   },
   rides: [
@@ -32412,6 +32668,28 @@ const SW_CITY = {
       stand: [-4.0, -8.0, 150], lines: [{ ko: '파노라마 특급 1등석은 글래스 돔 좌석이에요 — 예약 없이도 노을 시간엔 자리가 있어요.', en: 'First class on the Panorama Express has the glass dome — seats open at sunset.' }, { ko: '빨간 기차가 고가교를 건널 때가 오늘의 하이라이트죠.', en: 'The red train crossing the viaduct is today’s highlight.' }] }
   ]
 };
+
+/* =====================================================================
+   A2) SIGNATURE DINING — 샬레 퐁뒤 하우스 · Chalet Fondue House
+   DINE_THEMES / DINE_MENU / EXTRA_DINE / DINE_TOOL (interiors.js) only
+   cover the original 7 cities — without these entries dineMenuOf('sw')
+   threw on an undefined menu and froze the sit-down flow.
+   ===================================================================== */
+Object.assign(DINE_THEMES, {
+  sw: { wall: 0xd9b98a, trim: 0x8a2f28, floor: 0x9a6a44, sfx: 'chime', host: { ko: '산장지기 마르타', en: 'Marta' }, hostLook: { hair: 0xc98a3a, top: 0xf3e7d0, bottom: 0x8a2f28, apron: 0x3f6a4a, hat: null },
+    amb: { ko: '장작 난로 위에서 퐁뒤가 보글보글 끓고, 창밖으로 설봉과 샬레 지붕 위 노을이 내려앉습니다.', en: 'Fondue bubbles on the wood stove as sunset settles over the snow peaks and chalet roofs outside.' } }
+});
+Object.assign(EXTRA_DINE, {
+  sw_x1: { ko: '알프스 핫초코', en: 'Alpine Hot Cocoa', icon: '🍫', price: 8, energy: 14, chill: 9, noteKo: '진한 초콜릿에 휘핑크림 가득, 산장의 따뜻한 한 잔.', noteEn: 'Rich cocoa under whipped cream — the lodge’s warmest cup.' },
+  sw_x2: { ko: '아펠주스 샤움', en: 'Apfelschorle', icon: '🍎', price: 6, energy: 10, chill: 7, noteKo: '사과 주스에 톡 쏘는 탄산을 채운 알프스의 국민 음료.', noteEn: 'Sparkling apple juice — the Alps’ everyday refresher.' },
+  sw_x3: { ko: '스위스 밀크 초콜릿 무스', en: 'Swiss Chocolate Mousse', icon: '🍫', price: 9, energy: 14, chill: 11, noteKo: '부드러운 밀크 초콜릿 무스에 휘핑크림 한 숟갈.', noteEn: 'Silky milk-chocolate mousse with a spoon of cream.' }
+});
+Object.assign(DINE_MENU, {
+  sw: { mains: ['sw_d1', 'sw_d6', 'sw_d2', 'sw_d3', 'sw_d4'], drinks: ['sw_x1', 'sw_x2'], desserts: ['sw_d5', 'sw_x3'] }
+});
+Object.assign(DINE_TOOL, {
+  sw_d1: 'forkknife', sw_d6: 'forkknife', sw_d2: 'forkknife', sw_d3: 'forkknife', sw_d4: 'spoon', sw_d5: 'dessert', sw_x1: 'cup', sw_x2: 'cup', sw_x3: 'dessert'
+});
 
 /* =====================================================================
    B) REGISTRIES — Swiss Alps
@@ -35591,6 +35869,473 @@ function xpolPainterVignette(env, G, x, z, rot) {
       if (!window.__SUNSET) return;
       const s0 = window.__SUNSET.state;
       window.__SUNSET.state = function () { const o = s0(); try { o.polish = (GD.env && GD.env.polish) ? Object.assign({}, GD.env.polish) : null; o.polishSpirits = (GD.env && GD.env.polish && GD.env.polish.spirits) || 0; o.polishGulls = (GD.env && GD.env.polish && GD.env.polish.gulls) || 0; o.polishPainter = !!(GD.env && GD.env.polish && GD.env.polish.painter); o.polishCat = !!(GD.env && GD.env.polish && GD.env.polish.cat); } catch (e) { } return o; };
+    } catch (e) { }
+  };
+})();
+
+/* =====================================================================
+   extra_osaka.js — OSAKA PLAZA REDESIGN (Shinsekai × Dotonbori), 2026-12-25
+   Inspired by Elaine's two Shinsekai street reference photos (#19523):
+     1) Tsutenkaku Tower — tiered steel-truss tower at the far end of the
+        main plaza street (splayed legs, lattice shaft, glowing octagonal
+        observation deck with neon bands, upper deck, clock, spire & beacon,
+        vertical illuminated 新世界 sign).
+     2) Giant Zuboraya-style pufferfish (fugu) lantern — cream chochin with
+        speckles, spikes, fins, big eyes and red ふぐや lettering — hanging
+        on cables over the street.
+     3) Shinsekai street: two rows of narrow shopfronts lining the plaza
+        street toward the canal (red/yellow/cyan vertical Japanese food &
+        kushikatsu neon signs, blue wave-pattern murals, striped awnings,
+        warm glowing entrances, lit upper windows), chochin strings, sagging
+        overhead wires, a "新世界" street sign, a red-railed lantern bridge
+        over the canal and a golden Billiken lucky statue on a pedestal.
+     4) Glico-style Running Man billboard — sunburst / running-track neon
+        backdrop with the arms-raised runner silhouette (white + red), an
+        IP-safe parody sign glowing above the canal-side building.
+   Existing Osaka spots, NPCs, ring spacing and every interactive flow are
+   left untouched (the street only adds props; colliders are kept off rings).
+   ===================================================================== */
+
+/* ---------- canvas helpers ---------- */
+function osaVSignTex(text, bg, fg, border) {
+  const key = 'osa_vs|' + text + '|' + bg + '|' + fg + '|' + (border || '');
+  const chars = Array.from(String(text));
+  const ch = chars.length * 78 + 64;
+  return canvasTex(key, 96, ch, function (x, w, h) {
+    x.fillStyle = bg; x.fillRect(0, 0, w, h);
+    const g = x.createLinearGradient(0, 0, w, 0);
+    g.addColorStop(0, 'rgba(255,255,255,0.24)'); g.addColorStop(0.4, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(0,0,0,0.16)');
+    x.fillStyle = g; x.fillRect(0, 0, w, h);
+    if (border) { x.strokeStyle = border; x.lineWidth = 8; x.strokeRect(7, 7, w - 14, h - 14); }
+    x.fillStyle = fg; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.font = '800 70px "Jua","Pretendard","Noto Sans JP","Noto Sans KR",sans-serif';
+    chars.forEach(function (c2, i) { x.fillText(c2, w / 2, 64 + i * 78); });
+  }, 1, 1);
+}
+/* vertical neon lightbox sign (two-sided: front + back text), bracket arms point -Z */
+function osaVSignBox(text, bg, fg, border, hUnits, glowHex) {
+  const g = new THREE.Group();
+  const chars = Array.from(String(text));
+  const h = hUnits || Math.min(4.6, 0.72 + chars.length * 0.62);
+  const w = h * 96 / (chars.length * 78 + 64);
+  const tex = osaVSignTex(text, bg, fg, border);
+  const mat = new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, fog: false });
+  const f = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); f.position.z = 0.075; g.add(f);
+  const b = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); b.position.z = -0.075; b.rotation.y = Math.PI; g.add(b);
+  ADD(g, boxGeo(w + 0.1, h + 0.1, 0.12), MAT(0x241f2e, { rough: 0.7 }), 0, 0, 0);
+  ADD(g, boxGeo(0.06, 0.06, 0.56), MAT(0x241f2e, { rough: 0.7 }), 0, h * 0.32, -0.34);
+  ADD(g, boxGeo(0.06, 0.06, 0.56), MAT(0x241f2e, { rough: 0.7 }), 0, -h * 0.32, -0.34);
+  const gl = makeGlow(glowHex || 0xffc060, Math.max(2.4, w * 2.6), 0.3); gl.position.set(0, 0, 0.25); g.add(gl);
+  return g;
+}
+function osaWaveTex(key) {
+  return canvasTex('osa_wave_' + key, 256, 256, function (x, w, h) {
+    const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#2f7fd0'); g.addColorStop(0.55, '#1f5fb8'); g.addColorStop(1, '#0f3f86');
+    x.fillStyle = g; x.fillRect(0, 0, w, h);
+    for (let r = 0; r < 5; r++) {
+      for (let i = 0; i < 6; i++) {
+        const cx = i * 52 - 12 + (r % 2) * 26, cy = 20 + r * 52;
+        x.strokeStyle = 'rgba(255,255,255,0.94)'; x.lineWidth = 7; x.lineCap = 'round';
+        x.beginPath(); x.arc(cx, cy, 25, Math.PI * 1.05, Math.PI * 1.95); x.stroke();
+        x.beginPath(); x.arc(cx + 14, cy + 7, 15, Math.PI * 1.1, Math.PI * 1.85); x.stroke();
+        x.fillStyle = 'rgba(255,255,255,0.9)';
+        x.beginPath(); x.arc(cx, cy - 26, 4.5, 0, 6.3); x.fill();
+        x.beginPath(); x.arc(cx + 17, cy - 27, 3.4, 0, 6.3); x.fill();
+      }
+    }
+  }, 1, 1);
+}
+function osaRunnerTex() {
+  return canvasTex('osa_runner_billboard', 560, 512, function (x, w, h) {
+    const g = x.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, '#0a2a7a'); g.addColorStop(0.55, '#1560c8'); g.addColorStop(1, '#2fb0e8');
+    x.fillStyle = g; x.fillRect(0, 0, w, h);
+    const cx = w / 2, cy = h * 0.56;
+    // sunburst rays
+    x.save(); x.translate(cx, cy);
+    for (let i = 0; i < 20; i++) {
+      const a0 = i / 20 * Math.PI * 2, a1 = a0 + Math.PI / 20 * 0.9;
+      x.fillStyle = i % 2 ? 'rgba(120,230,255,0.30)' : 'rgba(255,255,255,0.15)';
+      x.beginPath(); x.moveTo(0, 0); x.lineTo(Math.cos(a0) * 720, Math.sin(a0) * 720); x.lineTo(Math.cos(a1) * 720, Math.sin(a1) * 720); x.closePath(); x.fill();
+    }
+    x.restore();
+    // running-track lane arcs across the bottom
+    x.save(); x.translate(cx, cy + 44);
+    x.strokeStyle = 'rgba(255,255,255,0.92)'; x.lineWidth = 8;
+    for (let k = 0; k < 4; k++) { x.beginPath(); x.arc(0, 22, 118 + k * 30, Math.PI * 1.06, Math.PI * 1.94); x.stroke(); }
+    x.strokeStyle = 'rgba(255,214,90,0.95)'; x.lineWidth = 4; x.setLineDash([10, 10]);
+    x.beginPath(); x.arc(0, 22, 133, Math.PI * 1.08, Math.PI * 1.92); x.stroke(); x.setLineDash([]);
+    x.restore();
+    // arms-raised runner silhouette (white body + red accents)
+    x.save(); x.lineCap = 'round'; x.lineJoin = 'round';
+    x.shadowColor = 'rgba(255,255,255,0.92)'; x.shadowBlur = 26;
+    x.strokeStyle = '#ffffff'; x.lineWidth = 46;
+    x.beginPath(); x.moveTo(cx - 6, cy + 46); x.lineTo(cx - 74, cy + 122); x.lineTo(cx - 70, cy + 186); x.stroke();
+    x.beginPath(); x.moveTo(cx + 10, cy + 46); x.lineTo(cx + 78, cy + 104); x.lineTo(cx + 104, cy + 72); x.stroke();
+    x.beginPath(); x.moveTo(cx, cy - 66); x.lineTo(cx + 2, cy + 52); x.stroke();
+    x.beginPath(); x.moveTo(cx - 2, cy - 52); x.lineTo(cx - 98, cy - 138); x.lineTo(cx - 140, cy - 196); x.stroke();
+    x.beginPath(); x.moveTo(cx + 2, cy - 52); x.lineTo(cx + 96, cy - 140); x.lineTo(cx + 134, cy - 198); x.stroke();
+    x.beginPath(); x.arc(cx - 2, cy - 108, 42, 0, Math.PI * 2); x.fillStyle = '#ffffff'; x.fill();
+    x.shadowBlur = 0;
+    x.fillStyle = '#e2332a';
+    x.fillRect(cx - 44, cy - 142, 84, 16);
+    x.beginPath(); x.arc(cx - 140, cy - 198, 20, 0, 6.3); x.fill();
+    x.beginPath(); x.arc(cx + 134, cy - 198, 20, 0, 6.3); x.fill();
+    x.beginPath(); x.ellipse(cx - 70, cy + 190, 36, 18, 0, 0, 6.3); x.fill();
+    x.beginPath(); x.ellipse(cx + 108, cy + 68, 32, 18, 0.4, 0, 6.3); x.fill();
+    x.fillRect(cx - 30, cy + 8, 60, 40);
+    x.fillStyle = '#fff6e0'; x.beginPath(); x.arc(cx - 16, cy - 114, 7, 0, 6.3); x.fill(); x.beginPath(); x.arc(cx + 16, cy - 114, 7, 0, 6.3); x.fill();
+    x.strokeStyle = '#e2332a'; x.lineWidth = 7; x.beginPath(); x.arc(cx - 1, cy - 102, 22, 0.25, Math.PI - 0.25); x.stroke();
+    x.restore();
+    // sparkles
+    x.fillStyle = 'rgba(255,246,210,0.95)';
+    [[70, 104, 12], [486, 118, 14], [110, 268, 8], [458, 264, 9], [320, 46, 8], [56, 420, 9], [510, 408, 10]].forEach(function (s) {
+      x.beginPath(); x.moveTo(s[0], s[1] - s[2]); x.lineTo(s[0] + s[2] * 0.32, s[1] - s[2] * 0.32); x.lineTo(s[0] + s[2], s[1]); x.lineTo(s[0] + s[2] * 0.32, s[1] + s[2] * 0.32); x.lineTo(s[0], s[1] + s[2]); x.lineTo(s[0] - s[2] * 0.32, s[1] + s[2] * 0.32); x.lineTo(s[0] - s[2], s[1]); x.lineTo(s[0] - s[2] * 0.32, s[1] - s[2] * 0.32); x.closePath(); x.fill();
+    });
+    // ribbon text
+    x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.font = '900 54px "Jua","Pretendard","Noto Sans KR",sans-serif';
+    x.lineWidth = 10; x.strokeStyle = '#0a2a6a'; x.strokeText('走れ！大阪', w / 2, 48);
+    x.fillStyle = '#ffe36a'; x.fillText('走れ！大阪', w / 2, 48);
+    x.font = '800 24px "Jua","Pretendard",sans-serif'; x.fillStyle = '#d8f4ff'; x.fillText('OSAKA RUNNER · DOTONBORI', w / 2, h - 24);
+  }, 1, 1);
+}
+function osaStreetTex() {
+  return canvasTex('osa_street_floor', 256, 512, function (x, w, h) {
+    x.fillStyle = '#3a3646'; x.fillRect(0, 0, w, h);
+    // Stone paving rows
+    for (let r = 0; r < 16; r++) {
+      const y = r * 32;
+      x.fillStyle = r % 2 ? '#423d52' : '#373344';
+      x.fillRect(0, y, w, 30);
+      x.strokeStyle = 'rgba(20,16,28,0.55)'; x.lineWidth = 2;
+      for (let c = 0; c <= 4; c++) { const xx = (c * 70 + (r % 2) * 35) % w; x.beginPath(); x.moveTo(xx, y); x.lineTo(xx, y + 30); x.stroke(); }
+    }
+    // sunset / neon sheen down the street centre
+    const g = x.createLinearGradient(0, 0, w, 0);
+    g.addColorStop(0, 'rgba(255,120,90,0)'); g.addColorStop(0.32, 'rgba(255,150,90,0.16)'); g.addColorStop(0.5, 'rgba(255,214,130,0.22)'); g.addColorStop(0.68, 'rgba(110,210,255,0.16)'); g.addColorStop(1, 'rgba(110,210,255,0)');
+    x.fillStyle = g; x.fillRect(0, 0, w, h);
+    // gold centre dash
+    x.fillStyle = 'rgba(255,214,120,0.55)';
+    for (let k = 0; k < 10; k++) x.fillRect(w / 2 - 4, k * 52 + 12, 8, 26);
+    // side gutters
+    x.fillStyle = 'rgba(18,14,24,0.75)'; x.fillRect(0, 0, 12, h); x.fillRect(w - 12, 0, 12, h);
+  }, 1, 1);
+}
+function osaClockTex() {
+  return canvasTex('osa_tsuten_clock', 128, 128, function (x, w, h) {
+    x.clearRect(0, 0, w, h);
+    x.fillStyle = '#fff6e0'; x.beginPath(); x.arc(64, 64, 58, 0, 6.3); x.fill();
+    x.lineWidth = 8; x.strokeStyle = '#2a2f4c'; x.stroke();
+    x.strokeStyle = '#2a2f4c';
+    for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283; x.lineWidth = 4; x.beginPath(); x.moveTo(64 + Math.cos(a) * 44, 64 + Math.sin(a) * 44); x.lineTo(64 + Math.cos(a) * 52, 64 + Math.sin(a) * 52); x.stroke(); }
+    x.lineWidth = 7; x.lineCap = 'round';
+    x.beginPath(); x.moveTo(64, 64); x.lineTo(64 + 24, 64 - 16); x.stroke();
+    x.beginPath(); x.moveTo(64, 64); x.lineTo(64 - 8, 64 - 40); x.stroke();
+    x.fillStyle = '#c9382e'; x.beginPath(); x.arc(64, 64, 5, 0, 6.3); x.fill();
+  }, 1, 1);
+}
+
+/* ---------- 1) Tsutenkaku Tower ---------- */
+function osaBuildTsutenkaku(G, env, x, worldY, z) {
+  const t = new THREE.Group(); t.position.set(x, worldY, z); G.add(t);
+  const steel = MAT(0x7c7c9c, { rough: 0.55 });
+  const steelDk = MAT(0x5a5a7c, { rough: 0.6 });
+  const lit = MAT(0xffe8b0, { emissive: 0xffc060, emissiveIntensity: 1.0 });
+  // splayed A-frame legs (0 .. 6)
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+    const leg = SH(ADD(t, cylGeo(0.24, 0.46, 6.4, 6), steel, sx * 2.25, 3.2, sz * 2.25)); leg.rotation.z = -sx * 0.17; leg.rotation.x = sz * 0.17;
+  }
+  for (let i = 0; i < 3; i++) {
+    const y = 1.7 + i * 1.55, hw = 3.95 - i * 0.48;
+    for (const s of [-1, 1]) { ADD(t, boxGeo(hw * 2, 0.16, 0.16), steelDk, 0, y, s * hw * 0.62); ADD(t, boxGeo(0.16, 0.16, hw * 1.3), steelDk, s * hw, y, 0); }
+  }
+  // main lattice shaft (tapered square pyramid, 6 .. 17)
+  const shaft = SH(ADD(t, cylGeo(1.55, 2.4, 11.4, 4), steel, 0, 11.7, 0)); shaft.rotation.y = Math.PI / 4;
+  for (let i = 0; i < 4; i++) {
+    const y = 7.2 + i * 2.35, faceZ = 0.7071 * (2.4 - 0.85 * (y - 6.0) / 11.4);
+    for (const s of [-1, 1]) { const br = ADD(t, boxGeo(0.13, 2.75, 0.13), steelDk, 0, y, faceZ + 0.05); br.rotation.z = s * 0.6; }
+  }
+  // main octagonal observation deck (17 .. 20.6) with lit window band + neon rings
+  const d1 = SH(ADD(t, cylGeo(3.0, 2.75, 3.3, 8), MAT(0x3f3f5c, { rough: 0.6 }), 0, 18.45, 0)); d1.rotation.y = Math.PI / 8;
+  ADD(t, cylGeo(3.2, 3.2, 0.5, 8), MAT(0x2f2f48, { rough: 0.5 }), 0, 20.35, 0).rotation.y = Math.PI / 8;
+  ADD(t, cylGeo(3.12, 3.02, 1.55, 8), lit, 0, 18.5, 0).rotation.y = Math.PI / 8;
+  [[0xff5a4a, 20.68], [0x4fd0e8, 19.36], [0x6fe08a, 17.62], [0xffd24a, 16.72]].forEach(function (b, i) {
+    ADD(t, cylGeo(3.26 - i * 0.03, 3.26 - i * 0.03, 0.22, 8), BASIC(b[0], { toneMapped: false }), 0, b[1], 0).rotation.y = Math.PI / 8;
+  });
+  // upper shaft, small deck, spire & beacon
+  const up = SH(ADD(t, cylGeo(1.05, 1.4, 2.2, 4), steel, 0, 21.75, 0)); up.rotation.y = Math.PI / 4;
+  ADD(t, cylGeo(1.78, 1.68, 1.35, 8), lit, 0, 23.4, 0).rotation.y = Math.PI / 8;
+  ADD(t, cylGeo(1.94, 1.94, 0.3, 8), MAT(0x2f2f48, { rough: 0.5 }), 0, 24.2, 0).rotation.y = Math.PI / 8;
+  ADD(t, cylGeo(0.9, 1.0, 0.4, 8), MAT(0x3f3f5c, { rough: 0.6 }), 0, 24.5, 0).rotation.y = Math.PI / 8;
+  SH(ADD(t, cylGeo(0.12, 0.5, 3.2, 6), steelDk, 0, 26.3, 0));
+  ADD(t, sphGeo(0.2, 8, 6), BASIC(0xff6a5a, { toneMapped: false }), 0, 28.0, 0);
+  const gl1 = makeGlow(0xffc070, 15, 0.32); gl1.position.set(0, 18.5, 0.8); t.add(gl1);
+  const gl2 = makeGlow(0x8fd8ff, 8, 0.28); gl2.position.set(0, 23.4, 0.5); t.add(gl2);
+  const beacon = makeGlow(0xff8a6a, 4.4, 0.85); beacon.position.set(0, 28.2, 0); t.add(beacon);
+  env.anims.push(function (dt2, tm) { beacon.material.opacity = 0.5 + Math.abs(Math.sin(tm * 2.2)) * 0.45; gl1.material.opacity = 0.28 + Math.sin(tm * 1.4) * 0.05; });
+  // vertical illuminated 新世界 sign on the shaft front (+Z faces the plaza)
+  const vs = osaVSignBox('新世界', 'rgba(18,36,110,0.97)', '#ffe9a8', '#ffd24a', 5.0, 0x8fb4ff); vs.position.set(0, 10.2, 1.86); t.add(vs);
+  // tower clock on the main deck front
+  const cm = new THREE.Mesh(new THREE.CircleGeometry(1.0, 24), new THREE.MeshBasicMaterial({ map: osaClockTex(), toneMapped: false, fog: false, transparent: true }));
+  cm.position.set(0, 18.45, 3.12); t.add(cm);
+  // compact silhouette so the deck & spire sit inside the default mobile view (below the top HUD)
+  t.scale.set(0.9, 0.6, 0.9);
+  return t;
+}
+
+/* ---------- 2) Zuboraya-style pufferfish lantern ---------- */
+function osaBuildFuguLantern(G, env, x, y, z) {
+  const g = new THREE.Group(); g.position.set(x, y, z); G.add(g);
+  const cream = MAT(0xffe8b8, { rough: 0.5, emissive: 0xffb45a, emissiveIntensity: 0.55 });
+  const dotM = MAT(0x3f3a44, { rough: 0.7 });
+  const body = SH(ADD(g, sphGeo(1.0, 22, 16), cream, 0, 0, 0)); body.scale.set(1.85, 1.28, 1.5);
+  // dark speckles across the front & top
+  [[-0.9, 0.45, 1.05], [-0.45, 0.78, 1.1], [0.15, 0.82, 1.12], [0.75, 0.5, 1.0], [1.08, 0.05, 0.88], [-1.18, 0.05, 0.78], [-0.6, -0.42, 1.22], [0.58, -0.45, 1.24], [0.05, 0.4, 1.3], [-0.28, 0.08, 1.36], [0.85, 0.72, 0.72], [-0.85, 0.72, 0.72], [0.32, -0.02, 1.35], [-0.72, -0.05, 1.22], [0.5, 0.3, 1.26], [-0.15, 0.62, 1.2], [1.0, 0.42, 0.78]].forEach(function (p, i) {
+    const d = ADD(g, sphGeo(0.09 + (i % 3) * 0.025, 8, 6), dotM, p[0] * 1.3, p[1], p[2] * 0.94); d.scale.set(1, 1, 0.5);
+  });
+  // puffer spikes along the top ridge
+  for (let i = 0; i < 11; i++) {
+    const a = (i / 10 - 0.5) * 2.2;
+    const sp = ADD(g, new THREE.ConeGeometry(0.1, 0.42, 5), cream, Math.sin(a) * 1.72, 0.3 + Math.cos(a) * 1.05, -0.15);
+    sp.rotation.z = -Math.sin(a) * 0.9; sp.rotation.x = Math.cos(a) * 0.35;
+  }
+  // fins: tail (back) & two side fins
+  const finM = MAT(0xffd890, { rough: 0.5, emissive: 0xffa040, emissiveIntensity: 0.45 });
+  const tail = ADD(g, new THREE.ConeGeometry(0.6, 0.95, 5), finM, -1.95, 0.1, -0.45); tail.rotation.z = Math.PI / 2;
+  for (const s of [-1, 1]) { const fin = ADD(g, new THREE.ConeGeometry(0.44, 0.85, 5), finM, s * 1.62, 0.05, 0.3); fin.rotation.z = s * 1.15; }
+  // big round lantern eyes
+  for (const s of [-1, 1]) {
+    ADD(g, sphGeo(0.35, 14, 10), MAT(0xfbfaf4, { rough: 0.4 }), s * 0.74, 0.36, 1.2).scale.set(1, 1, 0.62);
+    ADD(g, sphGeo(0.17, 12, 8), MAT(0x231f2a, { rough: 0.35 }), s * 0.74, 0.36, 1.43).scale.set(1, 1, 0.62);
+    ADD(g, sphGeo(0.055, 8, 6), MAT(0xffffff, { rough: 0.2 }), s * 0.70, 0.43, 1.5);
+  }
+  // red mouth + teeth
+  ADD(g, sphGeo(0.42, 14, 10), MAT(0xc9382e, { rough: 0.5, emissive: 0x8a1f18, emissiveIntensity: 0.4 }), 0, -0.26, 1.4).scale.set(1.25, 0.5, 0.3);
+  for (let i = 0; i < 5; i++) ADD(g, boxGeo(0.11, 0.09, 0.03), MAT(0xfff8e8, { rough: 0.4 }), -0.24 + i * 0.12, -0.22, 1.57);
+  // red ふぐや lettering on both cheeks (plain transparent text planes)
+  for (const s of [-1, 1]) {
+    const tex = osaVSignTex('ふぐや', 'rgba(255,232,184,0)', '#c9302a', null);
+    const hh = 1.55, ww = hh * 96 / (3 * 78 + 64);
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(ww, hh), new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false, fog: false, side: THREE.DoubleSide }));
+    m.position.set(s * 1.04, -0.02, 1.14); m.rotation.y = -s * 0.45; m.userData.isSign = true; g.add(m);
+  }
+  // hanger ropes to the overhead cables + warm glow
+  for (const s of [-0.9, 0.9]) ADD(g, cylGeo(0.02, 0.02, 1.5, 4), MAT(0x2a2a2a, { rough: 0.7 }), s, 1.85, 0);
+  const gl = makeGlow(0xffc070, 9, 0.42); gl.position.set(0, 0, 0.5); g.add(gl);
+  env.anims.push(function (dt2, tm) { g.rotation.z = Math.sin(tm * 0.85) * 0.028; g.position.y = y + Math.sin(tm * 1.25) * 0.05; gl.material.opacity = 0.38 + Math.sin(tm * 1.6) * 0.05; });
+  return g;
+}
+
+/* ---------- 3) Golden Billiken statue on a pedestal ---------- */
+function osaBuildBilliken(G, env, x, z) {
+  const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = -0.5; G.add(g);
+  const stone = MAT(0xd9d2c4, { rough: 0.85 }), stoneDk = MAT(0xb8b0a0, { rough: 0.9 });
+  // stepped pedestal
+  SH(ADD(g, boxGeo(1.15, 0.22, 1.15), stoneDk, 0, 0.11, 0));
+  SH(ADD(g, boxGeo(0.92, 0.62, 0.92), stone, 0, 0.53, 0));
+  SH(ADD(g, boxGeo(1.06, 0.12, 1.06), stoneDk, 0, 0.9, 0));
+  const pl = textPlane('BILLIKEN · 福の神', { bg: 'rgba(140,96,24,0.95)', fg: '#fff3c8', border: '#ffe08a', h: 0.2, maxW: 0.86 }); pl.position.set(0, 0.55, 0.475); g.add(pl);
+  // golden seated lucky god (pointed head, big smile, soles forward)
+  const gold = MAT(0xe0b048, { rough: 0.35, emissive: 0x8a6010, emissiveIntensity: 0.38 });
+  const goldDk = MAT(0xb8892e, { rough: 0.4, emissive: 0x6a4808, emissiveIntensity: 0.3 });
+  const y0 = 0.96;
+  // crossed legs + forward-facing soles
+  SH(ADD(g, boxGeo(0.56, 0.2, 0.42), goldDk, 0, y0 + 0.1, 0.08));
+  for (const s of [-1, 1]) { SH(ADD(g, boxGeo(0.24, 0.13, 0.36), gold, s * 0.16, y0 + 0.16, 0.28)); ADD(g, sphGeo(0.15, 10, 8), gold, s * 0.17, y0 + 0.17, 0.47).scale.set(0.95, 1.12, 0.42); }
+  // torso & belly
+  SH(ADD(g, cylGeo(0.24, 0.3, 0.46, 10), gold, 0, y0 + 0.42, -0.02));
+  ADD(g, sphGeo(0.25, 12, 8), gold, 0, y0 + 0.44, 0.14).scale.set(1, 0.95, 0.72);
+  // arms resting on knees
+  for (const s of [-1, 1]) {
+    const arm = SH(ADD(g, cylGeo(0.07, 0.085, 0.46, 8), gold, s * 0.31, y0 + 0.42, 0.08)); arm.rotation.x = 0.55; arm.rotation.z = s * 0.16;
+    ADD(g, sphGeo(0.085, 10, 8), gold, s * 0.3, y0 + 0.27, 0.27);
+  }
+  // big head with pointed top-knot
+  ADD(g, sphGeo(0.255, 16, 12), gold, 0, y0 + 0.9, 0.0).scale.set(1, 1.05, 0.95);
+  SH(ADD(g, new THREE.ConeGeometry(0.1, 0.24, 8), gold, 0, y0 + 1.21, 0.0));
+  // ears, eyes, brows, big smile
+  for (const s of [-1, 1]) { ADD(g, sphGeo(0.06, 8, 6), goldDk, s * 0.26, y0 + 0.92, 0.0).scale.set(0.55, 1, 0.8); ADD(g, sphGeo(0.035, 8, 6), MAT(0x3a2a14, { rough: 0.4 }), s * 0.09, y0 + 0.96, 0.225); }
+  const smile = ADD(g, new THREE.TorusGeometry(0.11, 0.022, 6, 14, Math.PI * 0.9), MAT(0x3a2a14, { rough: 0.45 }), 0, y0 + 0.83, 0.235); smile.rotation.z = Math.PI * 1.05;
+  const gl = makeGlow(0xffd27a, 3.6, 0.32); gl.position.set(0, y0 + 0.6, 0.4); g.add(gl);
+  env.colliders.push({ x: x, z: z, r: 0.62 });
+  env.osaBilliken = { x: x, z: z };
+  return g;
+}
+
+/* ---------- 4) Shinsekai shopfronts ---------- */
+function osaBuildStreetShop(G, env, o) {
+  // o: { cx, cz, face:'E'(front +X) | 'W'(front -X), depth, len, h, wall, wave, awn:[c1,c2], sign, sbg, sfg, vs:[text,bg,fg,border,glowHex,h], glowHex }
+  const g = new THREE.Group(); g.position.set(o.cx, 0, o.cz); g.rotation.y = o.face === 'E' ? Math.PI / 2 : -Math.PI / 2; G.add(g);
+  const w = o.len, d = o.depth, h = o.h, fz = d / 2;
+  const wallMat = o.wave ? TOONMAT({ map: osaWaveTex(o.cx + '_' + o.cz) }) : MAT(o.wall, { rough: 0.9 });
+  const trimM = MAT(0x2f2a38, { rough: 0.85 });
+  // body + plinth + parapet
+  SH(ADD(g, boxGeo(w, h, d), wallMat, 0, h / 2, 0));
+  SH(ADD(g, boxGeo(w + 0.08, 0.36, d + 0.08), MAT(0x39343f, { rough: 0.85 }), 0, 0.18, 0));
+  SH(ADD(g, boxGeo(w + 0.12, 0.28, d + 0.12), trimM, 0, h + 0.14, 0));
+  // upper-floor lit window + balcony rail
+  ADD(g, boxGeo(w * 0.62, 1.0, 0.08), MAT(0xffe2a8, { emissive: 0xffb050, emissiveIntensity: 0.62 }), -w * 0.12, h - 1.55, fz + 0.03);
+  for (let i = 0; i < 3; i++) ADD(g, boxGeo(0.06, 1.0, 0.1), trimM, -w * 0.12 - w * 0.2 + i * w * 0.2, h - 1.55, fz + 0.07);
+  ADD(g, boxGeo(w * 0.7, 0.08, 0.14), trimM, -w * 0.12, h - 2.12, fz + 0.08);
+  // warm glowing entrance + door mullions
+  ADD(g, boxGeo(w * 0.56, 1.95, 0.1), MAT(0xffe2a8, { emissive: 0xffb050, emissiveIntensity: 0.85 }), -w * 0.16, 1.15, fz + 0.04);
+  for (const mx of [-w * 0.16 - 0.16, -w * 0.16 + 0.16]) ADD(g, boxGeo(0.05, 1.95, 0.12), trimM, mx, 1.15, fz + 0.07);
+  // noren curtain strips over the door
+  for (let i = 0; i < 4; i++) ADD(g, boxGeo(w * 0.13, 0.42, 0.04), MAT(i % 2 ? o.awn[0] : o.awn[1], { rough: 0.85 }), -w * 0.16 - w * 0.2 + i * w * 0.135, 2.2, fz + 0.12);
+  // striped awning
+  for (let k = 0; k < 6; k++) { const st = ADD(g, boxGeo(w / 5.4, 0.05, 0.74), MAT(k % 2 ? o.awn[0] : o.awn[1], { rough: 0.85 }), -w / 2 + (k + 0.5) * w / 6, 2.74, fz + 0.34); st.rotation.x = 0.34; }
+  // horizontal shop sign
+  const sp = textPlane(o.sign, { bg: o.sbg, fg: o.sfg, border: '#fff0c8', h: 0.46, maxW: w * 0.9 }); sp.position.set(0, 3.42, fz + 0.12); g.add(sp);
+  // rooftop clutter (AC box / small water tank) for a lived-in skyline
+  ADD(g, boxGeo(w * 0.3, 0.5, d * 0.4), MAT(0x8a8a96, { rough: 0.7 }), -w * 0.22, h + 0.5, -d * 0.1);
+  if (o.tank) { SH(ADD(g, cylGeo(0.3, 0.3, 0.7, 8), MAT(0xb8c2c8, { rough: 0.5 }), w * 0.22, h + 0.62, -d * 0.1)); }
+  // vertical neon blade sign sticking out into the street (faces both ways along the street)
+  const vs = o.vs;
+  const vb = osaVSignBox(vs[0], vs[1], vs[2], vs[3], vs[5], vs[4]);
+  vb.position.set(w / 2 - 0.2, Math.min(h + 0.9, 4.55), fz + 0.44); vb.rotation.y = Math.PI / 2; g.add(vb);
+  // warm storefront glow
+  const gl = makeGlow(o.glowHex || 0xffb060, 5.2, 0.34); gl.position.set(0, 2.0, fz + 0.6); g.add(gl);
+  // axis-aligned collider box (rot 0)
+  env.obbs.push({ x: o.cx, z: o.cz, hw: o.depth / 2, hd: o.len / 2, rot: 0 });
+  return g;
+}
+
+/* ---------- master dressing ---------- */
+function osaDressCity(city, env, G) {
+  if (!env || env.osaDressed) return; env.osaDressed = true;
+  const kidsBefore = G.children.length;
+  // hide the old generic far-left skyline tower so the new street-end Tsutenkaku is the one hero tower
+  try { G.traverse(function (o) { if (o && o.isGroup && Math.abs(o.position.x + 22) < 0.6 && Math.abs(o.position.z + 54) < 0.6 && o.children.length <= 5) o.visible = false; }); } catch (e) { }
+  const C = { wall: 0xf0dfc2 };
+
+  /* --- street paving from the plaza edge to the canal railing --- */
+  const stTex = osaStreetTex();
+  const strip = ADD(G, new THREE.PlaneGeometry(6.6, 9.2), TOONMAT({ map: stTex }), 0.8, 0.032, -16.7); strip.rotation.x = -Math.PI / 2; strip.receiveShadow = true;
+  // low red curbs along the street strip
+  for (const s of [-1, 1]) ADD(G, boxGeo(0.16, 0.1, 9.2), MAT(0xc9382e, { rough: 0.7 }), 0.8 + s * 3.35, 0.05, -16.7);
+
+  /* --- west row: 4 narrow shopfronts (front faces +X) --- */
+  const W = [
+    { z: -6.32, h: 5.3, wall: 0xf0dfc2, sign: '串カツ', sbg: 'rgba(190,40,32,0.96)', sfg: '#fff4d8', vs: ['串カツ', 'rgba(198,36,28,0.97)', '#fff4d8', '#ffd24a', 0xff7a5a, 2.5], awn: [0xd9382e, 0xf6ecd8], glow: 0xff8a5a, tank: true },
+    { z: -8.27, h: 4.5, wall: 0x2f7fc0, wave: true, sign: 'たこ焼', sbg: 'rgba(255,210,74,0.96)', sfg: '#3a1c10', vs: ['たこ焼', 'rgba(255,210,74,0.97)', '#3a1c10', '#c92c24', 0xffd070, 2.0], awn: [0xf2c04a, 0xc9382e], glow: 0xffc060 },
+    { z: -10.22, h: 5.9, wall: 0xf2e4cc, sign: 'お好み焼', sbg: 'rgba(32,130,190,0.96)', sfg: '#fffbe8', vs: ['お好み焼', 'rgba(28,146,208,0.97)', '#fffbe8', '#ffd24a', 0x7fd8ff, 2.9], awn: [0x2f9ad0, 0xf6ecd8], glow: 0x7fd8ff, tank: true },
+    { z: -12.17, h: 4.9, wall: 0x8a3a30, sign: 'ラーメン', sbg: 'rgba(226,82,46,0.96)', sfg: '#fff4d8', vs: ['ラーメン', 'rgba(226,82,46,0.97)', '#fff4d8', '#ffe9a8', 0xff9a5a, 2.9], awn: [0xd94a34, 0xf6ecd8], glow: 0xff9a5a }
+  ];
+  W.forEach(function (o) { osaBuildStreetShop(G, env, Object.assign({ cx: -5.5, cz: o.z, face: 'E', depth: 1.6, len: 1.9 }, o)); });
+
+  /* --- east row: 3 narrow shopfronts (front faces -X), held clear of the sakura tree & shop clerk --- */
+  const E = [
+    { z: -8.62, h: 5.5, wall: 0x3f4a8a, wave: true, sign: '寿司', sbg: 'rgba(31,63,138,0.96)', sfg: '#fff4d8', vs: ['寿司', 'rgba(31,63,138,0.97)', '#fff4d8', '#8fd8ff', 0x8fc8ff, 1.9], awn: [0x1f3f8a, 0xf6ecd8], glow: 0x8fc8ff, tank: true },
+    { z: -10.47, h: 4.7, wall: 0xf0d8b8, sign: '居酒屋', sbg: 'rgba(201,48,90,0.96)', sfg: '#ffe9a8', vs: ['居酒屋', 'rgba(201,48,90,0.97)', '#ffe9a8', '#ffd24a', 0xff8aa8, 2.5], awn: [0xc9305a, 0xf6ecd8], glow: 0xff8aa8 },
+    { z: -12.32, h: 5.7, wall: 0x1f8a7a, wave: true, sign: '24時間', sbg: 'rgba(31,154,138,0.96)', sfg: '#fffbe8', vs: ['24時間', 'rgba(31,154,138,0.97)', '#fffbe8', '#ffd24a', 0x8fffe0, 2.5], awn: [0x1f9a8a, 0xf6ecd8], glow: 0x8fffe0 }
+  ];
+  E.forEach(function (o) { osaBuildStreetShop(G, env, Object.assign({ cx: 6.95, cz: o.z, face: 'W', depth: 1.3, len: 1.85 }, o)); });
+
+  /* --- big corner neon sign tower beside the sakura tree --- */
+  const pole = new THREE.Group(); pole.position.set(6.45, 0, -6.55); G.add(pole);
+  SH(ADD(pole, cylGeo(0.09, 0.12, 9.6, 8), MAT(0x2a2632, { rough: 0.7 }), 0, 4.8, 0));
+  const towerSigns = [['新世界', 'rgba(198,36,28,0.97)', '#fff4d8', '#ffd24a', 0xff7a5a, 2.3, 3.2], ['大阪名物', 'rgba(28,146,208,0.97)', '#fffbe8', '#ffd24a', 0x7fd8ff, 2.5, 5.55], ['串カツ', 'rgba(255,210,74,0.97)', '#3a1c10', '#c92c24', 0xffd070, 2.0, 7.65]];
+  towerSigns.forEach(function (s) { const b = osaVSignBox(s[0], s[1], s[2], s[3], s[5], s[4]); b.position.set(0, s[6], 0.16); pole.add(b); const b2 = osaVSignBox(s[0], s[1], s[2], s[3], s[5], s[4]); b2.position.set(0, s[6], -0.16); b2.rotation.y = Math.PI; pole.add(b2); });
+  env.colliders.push({ x: 6.45, z: -6.55, r: 0.34 });
+
+  /* --- overhead chochin strings, wires & the 新世界 street sign --- */
+  const strings = [
+    { z: -6.3, y: 6.7, cx: 0.8, len: 11.2, n: 9, cols: [0xffd24a, 0xd94a34, 0xf2a03a], ph: 0.3 },
+    { z: -11.3, y: 6.3, cx: 0.8, len: 11.6, n: 9, cols: [0xfff0d8, 0xd94a34, 0xffd24a], ph: 1.2 },
+    { z: -13.4, y: 5.8, cx: 0.8, len: 11.4, n: 8, cols: [0xffd24a, 0xff8a4a, 0xd94a34], ph: 2.1 }
+  ];
+  strings.forEach(function (s) {
+    const l = makeLanternString(s.len, s.n, s.cols); l.position.set(s.cx, s.y, s.z); G.add(l);
+    env.anims.push(function (dt2, tm) { l.userData.lanterns.forEach(function (q, i) { q.rotation.z = Math.sin(tm * 1.25 + i * 0.7 + s.ph) * 0.1; }); });
+  });
+  // street-name sign hung on the first string
+  const gateSign = textPlane('新世界 · SHINSEKAI', { bg: 'rgba(176,32,28,0.96)', fg: '#ffe9a8', border: '#ffd24a', h: 0.62, maxW: 4.6 });
+  gateSign.position.set(0.8, 7.35, -6.3); G.add(gateSign);
+  // sagging overhead utility wires between the two rows
+  [[-5.3, 8.6, 0, 0.9], [-7.2, 8.9, 6.4, 0.7], [-9.4, 9.0, 6.2, 0.85], [-11.8, 8.2, 0, 0.75], [-13.2, 7.2, 0, 0.6]].forEach(function (wz) {
+    G.add(makeWire(-4.6, wz[1], wz[0], 6.3, wz[1] + 0.2, wz[0] + wz[2], wz[3]));
+    G.add(makeWire(-4.6, wz[1] - 0.35, wz[0] + 0.15, 6.3, wz[1] - 0.15, wz[0] + wz[2] + 0.1, wz[3] + 0.15));
+  });
+  G.add(makeWire(-4.6, 9.0, -5.3, 6.3, 8.4, -13.4, 0.75));
+  G.add(makeWire(6.3, 8.8, -7.6, -4.6, 8.2, -13.2, 0.7));
+
+  /* --- giant pufferfish lantern on cables over the street --- */
+  const FUGU_X = -2.4, FUGU_Y = 6.0, FUGU_Z = -8.8;
+  osaBuildFuguLantern(G, env, FUGU_X, FUGU_Y, FUGU_Z);
+  // support cables from the rooftops to the lantern hangers
+  for (const s of [-0.9, 0.9]) {
+    G.add(makeWire(-4.6, 8.4, FUGU_Z, FUGU_X + s, FUGU_Y + 2.55, FUGU_Z, 0.12));
+    G.add(makeWire(6.3, 8.8, FUGU_Z, FUGU_X + s, FUGU_Y + 2.55, FUGU_Z, 0.2));
+  }
+
+  /* --- golden Billiken statue near the street mouth --- */
+  osaBuildBilliken(G, env, 2.75, -4.65);
+
+  /* --- canal bridge + far-bank plaza for Tsutenkaku & the runner billboard --- */
+  const deckM = MAT(0x6a6070, { rough: 0.8 }), railM = MAT(0xc9382e, { rough: 0.65 });
+  SH(ADD(G, boxGeo(5.6, 0.35, 28.4), deckM, 0.8, 0.32, -35.7));
+  SH(ADD(G, boxGeo(5.9, 0.12, 28.4), MAT(0x8a7f8c, { rough: 0.8 }), 0.8, 0.55, -35.7));
+  for (const s of [-1, 1]) {
+    const rx = 0.8 + s * 2.72;
+    SH(ADD(G, boxGeo(0.12, 0.12, 28.4), railM, rx, 1.5, -35.7));
+    SH(ADD(G, boxGeo(0.09, 0.09, 28.4), railM, rx, 1.05, -35.7));
+    for (let i = 0; i < 11; i++) {
+      const pz = -22.0 - i * 2.74;
+      SH(ADD(G, boxGeo(0.14, 1.05, 0.14), railM, rx, 1.0, pz));
+      if (i % 2 === 0) { ADD(G, sphGeo(0.13, 8, 6), BASIC(0xffd27a, { toneMapped: false }), rx, 1.72, pz); const g2 = makeGlow(0xffc070, 1.8, 0.5); g2.position.set(rx, 1.72, pz); G.add(g2); }
+    }
+  }
+  for (const pz of [-29.2, -42.2]) SH(ADD(G, boxGeo(4.8, 1.0, 1.2), MAT(0x5a5262, { rough: 0.85 }), 0.8, 0.05, pz));
+  // far-bank stone terrace
+  SH(ADD(G, boxGeo(30, 1.3, 9.0), MAT(0x7a6f80, { rough: 0.9 }), 3.0, 0.25, -53.2));
+  ADD(G, boxGeo(30.4, 0.16, 9.4), MAT(0x93889a, { rough: 0.85 }), 3.0, 0.92, -53.2);
+  // Tsutenkaku at the end of the street
+  osaBuildTsutenkaku(G, env, 1.6, 1.0, -55.6);
+
+  /* --- Glico-style running-man billboard above the canal-side building --- */
+  const BX = 8.9, BZ = -52.6;
+  SH(ADD(G, boxGeo(7.4, 6.4, 4.2), MAT(0x3f3a5c, { rough: 0.85 }), BX, 1.0 + 3.2, BZ));
+  // lit windows on the canal-side building front
+  for (let r = 0; r < 2; r++) for (let c2 = 0; c2 < 4; c2++) ADD(G, boxGeo(1.2, 0.95, 0.1), MAT(0xffe2a8, { emissive: 0xffb050, emissiveIntensity: 0.72 }), BX - 2.55 + c2 * 1.7, 3.1 + r * 2.1, BZ + 2.15);
+  // billboard frame + sunburst runner panel
+  SH(ADD(G, boxGeo(7.0, 6.3, 0.3), MAT(0x24203a, { rough: 0.7 }), BX, 10.4, BZ + 2.1));
+  const bb = new THREE.Mesh(new THREE.PlaneGeometry(6.6, 6.0), new THREE.MeshBasicMaterial({ map: osaRunnerTex(), toneMapped: false, fog: false }));
+  bb.position.set(BX, 10.4, BZ + 2.27); bb.userData.isSign = true; G.add(bb);
+  // neon tube frame + bulb row
+  const tubeM = BASIC(0x8fe8ff, { toneMapped: false });
+  [[0, 13.46, 6.9, 0.12], [0, 7.34, 6.9, 0.12]].forEach(function (b) { ADD(G, boxGeo(b[2], b[3], 0.12), tubeM, BX + b[0], b[1], BZ + 2.34); });
+  for (const s of [-1, 1]) ADD(G, boxGeo(0.12, 6.2, 0.12), tubeM, BX + s * 3.44, 10.4, BZ + 2.34);
+  for (let i = 0; i < 9; i++) { ADD(G, sphGeo(0.11, 6, 5), BASIC(i % 2 ? 0xffe08a : 0xff9a6a, { toneMapped: false }), BX - 3.2 + i * 0.8, 7.15, BZ + 2.38); }
+  // roof struts holding the billboard
+  for (const s of [-1, 1]) SH(ADD(G, boxGeo(0.22, 2.2, 0.22), MAT(0x2a2632, { rough: 0.7 }), BX + s * 2.6, 7.9, BZ + 1.6));
+  const bbGlow = makeGlow(0x6fc8ff, 16, 0.34); bbGlow.position.set(BX, 10.4, BZ + 2.8); G.add(bbGlow);
+  env.anims.push(function (dt2, tm) { bbGlow.material.opacity = 0.3 + Math.sin(tm * 1.7) * 0.06; });
+  env.osaScene = { tsutenkaku: { x: 1.6, y: 1.0, z: -55.6 }, fugu: { x: -2.4, y: 6.0, z: -8.8 }, billiken: { x: 2.75, z: -4.65 }, billboard: { x: BX, y: 10.4, z: BZ + 2.27 }, street: { x0: -4.7, x1: 6.3, z0: -5.3, z1: -13.4 }, kidsAdded: G.children.length - kidsBefore, shops: 7 };
+}
+
+/* ---------- hook into the city builder ---------- */
+(function () {
+  const prevBuildCityEnv = buildCityEnv;
+  buildCityEnv = function (city, world) {
+    const env = prevBuildCityEnv(city, world);
+    try { if (city && city.id === 'osa') osaDressCity(city, env, env.group); } catch (e) { console.warn('osaDressCity', e); }
+    return env;
+  };
+})();
+(function () {
+  const prevBoot = extraBoot;
+  extraBoot = function () {
+    prevBoot();
+    try {
+      if (window.__SUNSET && window.__SUNSET.state) {
+        const s0 = window.__SUNSET.state;
+        window.__SUNSET.state = function () {
+          const o = s0();
+          try { if (o && GD && GD.city && GD.city.id === 'osa' && GD.env) o.osaScene = GD.env.osaScene || null; } catch (e) { }
+          return o;
+        };
+      }
     } catch (e) { }
   };
 })();
