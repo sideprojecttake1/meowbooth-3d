@@ -36933,17 +36933,15 @@ function ocBuildCastlePark(env, G) {
   /* ---- moat collision: one big circle keeps the player on the promenade ---- */
   env.colliders.push({ x: CX, z: CZ, r: OCP.moatOut + 0.28, h: 2 });
 
-  /* ---- entrance gate & sign ---- */
+  /* ---- park entrance markers (two vermilion lantern posts — low & open so the trailing camera never gets blocked) ---- */
   (function () {
-    const wood = MAT(0x8a3a2c, { rough: 0.62 }), woodD = MAT(0x5f2a20, { rough: 0.7 }), tile = MAT(0x3a4a44, { rough: 0.7 });
-    const g = new THREE.Group(); g.position.set(0, 0, 12.9); G.add(g);
-    for (const sx of [-2.15, 2.15]) SH(ADD(g, cylGeo(0.2, 0.24, 3.6, 10), wood, sx, 1.8, 0));
-    ADD(g, boxGeo(5.0, 0.26, 0.34), wood, 0, 3.5, 0); ADD(g, boxGeo(5.6, 0.16, 0.6), woodD, 0, 3.74, 0);
-    const sg = textPlane('大阪城公園 · OSAKA CASTLE PARK', { bg: 'rgba(30,44,34,0.94)', fg: '#ffeccb', border: '#c9e0a8', h: 0.46, maxW: 4.2 });
-    sg.position.set(0, 3.06, 0.2); g.add(sg);
-    for (const sx of [-1.5, 1.5]) { const l = ADD(g, sphGeo(0.16, 10, 8), MAT(0xffe9c0, { rough: 0.4, emissive: 0xffb45e, emissiveIntensity: 0.95 }), sx, 2.86, 0).scale.set(1, 1.15, 1); }
-    const gl = makeGlow(0xffc070, 5.5, 0.32); gl.position.set(0, 3.1, 0.5); g.add(gl);
-    env.colliders.push({ x: -2.15, z: 12.9, r: 0.3 }, { x: 2.15, z: 12.9, r: 0.3 });
+    for (const sx of [-2.45, 2.45]) {
+      SH(ADD(G, cylGeo(0.13, 0.17, 2.35, 8), MAT(0xc63a2c, { rough: 0.55 }), sx, 1.17, 12.6));
+      ADD(G, boxGeo(0.5, 0.09, 0.5), MAT(0x9c2c22, { rough: 0.6 }), sx, 2.38, 12.6);
+      ADD(G, sphGeo(0.17, 10, 8), MAT(0xffe9c0, { rough: 0.4, emissive: 0xffb45e, emissiveIntensity: 0.95 }), sx, 2.58, 12.6).scale.set(1, 1.15, 1);
+      const gl = makeGlow(0xffc070, 2.2, 0.4); gl.position.set(sx, 2.58, 12.6); G.add(gl);
+      env.colliders.push({ x: sx, z: 12.6, r: 0.26, h: 2.6 });
+    }
   })();
 
   /* ---- stone lanterns (ishi-doro) ---- */
