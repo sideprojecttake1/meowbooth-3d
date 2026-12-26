@@ -21937,7 +21937,8 @@ function xrSetupSpots() {
     DEST_KIND_ACT.feed = { ko: '🕊️ 간식 던져 주기', en: '🕊️ Toss snack' };
     DEST_KIND_ACT.ridefun = { ko: '🚝 타고 달리기 · Hop on & ride', en: '🚝 Hop on & ride' };
   }
-  if (typeof STALL_BY_KEY !== 'undefined' && typeof STALL_DEFS !== 'undefined') { if (!STALL_BY_KEY.oc_matcha2) STALL_BY_KEY.oc_matcha2 = STALL_DEFS.gc_tea; }
+  // (oc_matcha2 now has its own Osaka Castle Matcha House stall in extra_osaka_castle.js —
+  //  the old Gamcheon Village Tea House fallback was the sikhye/yakgwa bug.)
 }
 xrSetupSpots();
 
@@ -36337,6 +36338,1696 @@ function osaDressCity(city, env, G) {
         };
       }
     } catch (e) { }
+  };
+})();
+
+/* =====================================================================
+   extra_osaka_castle.js — OSAKA CASTLE PARK REBUILD (2026-12-26)
+   Elaine #21003: "오사카에 왠 약과/식혜? 이거 고쳐. 명소에 알맞게.
+   그리고 공원이 너무 오사카 느낌 안 난다. 그리고 각 체험 또 그냥
+   클릭 버튼 누르기에서 끝나버리면 너무 재미 없잖아. 가이드 받기
+   누르면 가이드가 유구한 역사 바탕으로 실제 공원 가이드 하게 해주고.
+   Moat 도 더 interactive하게. 공원 갔을 때 제대로 좀 짜줘."
+
+   1) OSAKA CASTLE MATCHA HOUSE (oc_matcha2) — own Japanese tea house
+      (Kenji the Tea Master) with Uji matcha, hojicha, mitarashi dango,
+      sakura mochi & matcha warabimochi — no more Gamcheon sikhye/yakgwa
+      fallback!
+   2) OSAKA CASTLE PARK REBUILD — Nishinomaru lawns & stone paths,
+      ishigaki battered granite walls + the Octopus Stone, the white /
+      copper-green / gold Tenshukaku with shachihoko, vermilion
+      Gokurakubashi bridge, shimmering inner moat + outer moat arc,
+      stone lanterns (ishi-doro), Somei-Yoshino sakura grove.
+   3) CASTLE GUIDE (oc_guide) — 4-stop guided historical tour with the
+      camera gliding to each landmark, bilingual history & reward.
+   4) MOAT STROLL (oc_moat2) — board the golden Gozabune, steer around
+      the inner moat, toss fish food to koi, 3 cameras + photo.
+   5) CHERRY GARDEN (oc_sakura) — interactive hanami picnic (spread the
+      blanket, open the picnic set, catch falling petals).
+   ===================================================================== */
+
+/* ---------- constants ---------- */
+const OCP = {
+  cx: 0, cz: -14.0,
+  moatIn: 5.55, moatOut: 9.65, waterY: 0.035,
+  promIn: 10.2, promOut: 12.3,
+  ishTopY: 4.15, ishBotR: 6.05, ishTopR: 4.85
+};
+const OC_DOCK_ANG = 55 * Math.PI / 180;        // where the Gozabune pier sits (from south, toward east)
+const OC_BRIDGE_ANG = 35 * Math.PI / 180;      // Gokurakubashi
+const OC_OCTO_ANG = -19 * Math.PI / 180;       // Octopus Stone (front-left foot of the wall)
+const OC_MOAT_R = 7.6;                          // Gozabune cruising ring radius
+/* camera fov for the Osaka Castle tour/boat/hanami cams: portrait widens like scenicFov, and wide desktop screens get a little extra so the keep fits */
+function ocFov(base) { const a = (camera && camera.aspect) || 0.46; return base * (a < 0.7 ? 1.38 : a < 1.1 ? 1.2 : 1.3); }
+
+/* =====================================================================
+   1) TEXTURES
+   ===================================================================== */
+function ocIshigakiTex() {
+  return canvasTex('oc_ishigaki', 512, 256, function (x, w, h) {
+    let seed = 20261226;
+    function rnd() { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
+    x.fillStyle = '#3c362f'; x.fillRect(0, 0, w, h);
+    const rows = [{ y: 0, h: 64, sw: 116 }, { y: 64, h: 72, sw: 132 }, { y: 136, h: 58, sw: 104 }, { y: 194, h: 62, sw: 124 }];
+    const tones = ['#c9c1b2', '#bcb3a3', '#ada496', '#d4ccbb', '#b6ad9d', '#c3baa9', '#a39b8c', '#cfc7b6'];
+    rows.forEach(function (row) {
+      let acc = 0; const total = w + 140; let cx = -rnd() * 70;
+      while (acc < total) {
+        const sw = row.sw * (0.55 + rnd() * 0.9);
+        const col = tones[Math.floor(rnd() * tones.length)];
+        const jx = cx + acc, jw = sw - 5, jy = row.y + 2 + rnd() * 4, jh = row.h - 6 - rnd() * 4;
+        [-w, 0, w].forEach(function (off) {
+          const X = jx + off; if (X > w + 8 || X + jw < -8) return;
+          x.fillStyle = col; x.beginPath(); x.roundRect(X, jy, jw, jh, 8); x.fill();
+          const gr = x.createLinearGradient(X, jy, X, jy + jh);
+          gr.addColorStop(0, 'rgba(255,248,232,0.36)'); gr.addColorStop(0.34, 'rgba(255,248,232,0.04)');
+          gr.addColorStop(0.7, 'rgba(20,14,10,0.06)'); gr.addColorStop(1, 'rgba(20,14,10,0.38)');
+          x.fillStyle = gr; x.beginPath(); x.roundRect(X, jy, jw, jh, 8); x.fill();
+          for (let k = 0; k < 20; k++) { x.fillStyle = rnd() < 0.5 ? 'rgba(60,50,44,0.17)' : 'rgba(255,244,225,0.17)'; const s = 1 + rnd() * 2.4; x.fillRect(X + rnd() * jw, jy + rnd() * jh, s, s); }
+          if (rnd() < 0.42) { x.strokeStyle = 'rgba(70,58,48,0.34)'; x.lineWidth = 1.4; x.beginPath(); x.moveTo(X + jw * (0.2 + rnd() * 0.5), jy + 4); x.lineTo(X + jw * (0.3 + rnd() * 0.4), jy + jh - 5); x.stroke(); }
+        });
+        acc += sw;
+      }
+    });
+    for (let i = 0; i < 26; i++) { x.fillStyle = 'rgba(86,112,66,' + (0.05 + rnd() * 0.1).toFixed(3) + ')'; x.beginPath(); x.ellipse(rnd() * w, h - rnd() * 46, 12 + rnd() * 26, 5 + rnd() * 10, 0, 0, TAU); x.fill(); }
+  }, 9, 1);
+}
+function ocGraniteTex() {
+  return canvasTex('oc_granite', 128, 128, function (x, w, h) {
+    let seed = 77; function rnd() { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; }
+    x.fillStyle = '#d9d2c2'; x.fillRect(0, 0, w, h);
+    for (let i = 0; i < 420; i++) { x.fillStyle = rnd() < 0.5 ? 'rgba(70,60,52,0.26)' : 'rgba(255,250,240,0.36)'; const s = 1 + rnd() * 2.6; x.fillRect(rnd() * w, rnd() * h, s, s); }
+    for (let i = 0; i < 6; i++) { x.strokeStyle = 'rgba(90,78,66,0.28)'; x.lineWidth = 1.4; x.beginPath(); x.moveTo(rnd() * w, 0); x.lineTo(rnd() * w, h); x.stroke(); }
+  }, 1, 1);
+}
+function ocGravelTex(key, rx, ry) {
+  return canvasTex('oc_gravel_' + key, 256, 256, function (x, w, h) {
+    let seed = 11; function rnd() { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; }
+    x.fillStyle = '#dccfb0'; x.fillRect(0, 0, w, h);
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) { x.fillStyle = rnd() < 0.5 ? '#d5c7a6' : '#e2d6b8'; x.fillRect(c * 64 + 3 + (r % 2) * 0, r * 64 + 3, 58, 58); x.strokeStyle = 'rgba(110,94,72,0.3)'; x.lineWidth = 2; x.strokeRect(c * 64 + 3, r * 64 + 3, 58, 58); }
+    for (let i = 0; i < 300; i++) { const rr = 0.8 + rnd() * 2.2; x.fillStyle = ['#c9bda0', '#eee4cc', '#b8ad94', '#f2e9d4', '#a89e88'][i % 5]; x.beginPath(); x.ellipse(rnd() * w, rnd() * h, rr, rr * 0.7, rnd() * 3, 0, TAU); x.fill(); }
+  }, rx, ry);
+}
+
+/* =====================================================================
+   2) SMALL GEOMETRY HELPERS (flat-shaded pyramid roof, gable, lantern...)
+   ===================================================================== */
+const _ocRoofCache = {};
+function ocRoofGeo(tf) {
+  const k = Math.round(tf * 1000);
+  if (_ocRoofCache[k]) return _ocRoofCache[k];
+  let geo = new THREE.CylinderGeometry(Math.SQRT1_2 * tf, Math.SQRT1_2, 1, 4, 1, false);
+  geo = geo.toNonIndexed(); geo.computeVertexNormals(); geo._shared = true;
+  _ocRoofCache[k] = geo; return geo;
+}
+/* rectangular hip roof frustum: bottom (w+2*ov) × (d+2*ov), top scaled by topFrac, height h */
+function ocHipRoof(g, y, w, d, h, ov, col, topFrac) {
+  const tf = topFrac == null ? 0.3 : topFrac;
+  const m = new THREE.Mesh(ocRoofGeo(tf), MAT(col, { rough: 0.58 }));
+  m.rotation.y = Math.PI / 4;
+  m.scale.set(w + 2 * ov, h, d + 2 * ov);
+  m.position.set(0, y + h / 2, 0);
+  m.castShadow = true; g.add(m);
+  return m;
+}
+function ocTriPrismGeo(w, h, d) {
+  const hw = w / 2, hd = d / 2;
+  const v = [
+    -hw, 0, hd, hw, 0, hd, 0, h, hd,
+    hw, 0, -hd, -hw, 0, -hd, 0, h, -hd,
+    -hw, 0, hd, 0, h, hd, 0, h, -hd, -hw, 0, hd, 0, h, -hd, -hw, 0, -hd,
+    hw, 0, hd, 0, h, -hd, 0, h, hd, hw, 0, hd, hw, 0, -hd, 0, h, -hd,
+    -hw, 0, hd, -hw, 0, -hd, hw, 0, hd, hw, 0, hd, -hw, 0, -hd, hw, 0, -hd
+  ];
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
+  geo.computeVertexNormals();
+  geo._shared = true;
+  return geo;
+}
+const _ocTriCache = {};
+function ocTriGeo(w, h, d) { const k = w + '|' + h + '|' + d; if (!_ocTriCache[k]) _ocTriCache[k] = ocTriPrismGeo(w, h, d); return _ocTriCache[k]; }
+function ocGable(g, y, z, w, h, d, matRoof, matWall) {
+  const pr = new THREE.Mesh(ocTriGeo(w, h, d), MAT(matRoof, { rough: 0.58, side: THREE.DoubleSide }));
+  pr.position.set(0, y, z); pr.castShadow = true; g.add(pr);
+  const fw = new THREE.Mesh(ocTriGeo(w * 0.78, h * 0.74, d + 0.05), MAT(matWall, { rough: 0.8, side: THREE.DoubleSide }));
+  fw.position.set(0, y, z + 0.01); g.add(fw);
+  ADD(g, sphGeo(0.1, 8, 6), MAT(0xe3b24a, { rough: 0.32, emissive: 0x6a4810, emissiveIntensity: 0.4 }), 0, y + h * 0.78, z + d / 2 + 0.05);
+  return pr;
+}
+function ocShachihoko(g, x, y, z, dir, mat) {
+  const s = new THREE.Group(); s.position.set(x, y, z); s.rotation.y = dir > 0 ? 0 : Math.PI; g.add(s);
+  const body = SH(ADD(s, sphGeo(0.2, 10, 8), mat, 0, 0.3, 0)); body.scale.set(0.72, 1.35, 0.55); body.rotation.z = 0.22;
+  ADD(s, sphGeo(0.14, 10, 8), mat, 0.02, 0.05, 0).scale.set(0.95, 0.85, 0.72);
+  ADD(s, new THREE.ConeGeometry(0.12, 0.3, 6), mat, 0.03, 0.03, 0.12).rotation.x = 1.2;
+  const tail = ADD(s, new THREE.ConeGeometry(0.2, 0.44, 5), mat, -0.05, 0.68, 0); tail.rotation.z = 0.48; tail.scale.set(1, 1, 0.4);
+  const fin = ADD(s, new THREE.ConeGeometry(0.1, 0.2, 4), mat, 0.16, 0.34, 0); fin.rotation.z = -1.0; fin.scale.set(1, 1, 0.4);
+  const gl = makeGlow(0xffd98a, 1.5, 0.3); gl.position.set(0, 0.42, 0); s.add(gl);
+  return s;
+}
+/* ishi-doro (stone lantern) */
+function ocStoneLantern(G, env, x, z, s, rotY) {
+  s = s || 1;
+  const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = rotY || 0; G.add(g);
+  const st = MAT(0xc4bdae, { rough: 0.9 }), stD = MAT(0xa29b8c, { rough: 0.92 });
+  SH(ADD(g, cylGeo(0.42 * s, 0.52 * s, 0.2 * s, 6), stD, 0, 0.1 * s, 0));
+  SH(ADD(g, cylGeo(0.15 * s, 0.21 * s, 0.92 * s, 8), st, 0, 0.62 * s, 0));
+  SH(ADD(g, cylGeo(0.4 * s, 0.27 * s, 0.16 * s, 6), stD, 0, 1.15 * s, 0));
+  for (const q of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) SH(ADD(g, boxGeo(0.055 * s, 0.34 * s, 0.055 * s), st, q[0] * 0.15 * s, 1.4 * s, q[1] * 0.15 * s));
+  ADD(g, boxGeo(0.27 * s, 0.28 * s, 0.27 * s), MAT(0xfff0c8, { rough: 0.4, emissive: 0xffc070, emissiveIntensity: 0.95 }), 0, 1.4 * s, 0);
+  const gl = makeGlow(0xffd28a, 1.9 * s, 0.5); gl.position.set(0, 1.42 * s, 0); g.add(gl);
+  SH(ADD(g, cylGeo(0.05 * s, 0.48 * s, 0.36 * s, 6), st, 0, 1.8 * s, 0));
+  ADD(g, sphGeo(0.085 * s, 8, 6), st, 0, 2.03 * s, 0);
+  env.colliders.push({ x: x, z: z, r: 0.42 * s, h: 2.1 * s });
+  return g;
+}
+
+/* =====================================================================
+   3) TENSHUKAKU (castle keep) + ISHIGAKI + OCTOPUS STONE
+   ===================================================================== */
+function ocBuildKeep(G, env) {
+  const g = new THREE.Group(); g.position.set(OCP.cx, 0, OCP.cz); G.add(g);
+  const gold = MAT(0xe3b24a, { rough: 0.32, emissive: 0x6a4810, emissiveIntensity: 0.42 });
+  const white = MAT(0xf7f2e6, { rough: 0.78 });
+  const green = 0x3f7c64, greenDk = 0x2f6552;
+  const stoneD = MAT(0xb3ab9a, { rough: 0.92 }), stoneL = MAT(0xcfc8b8, { rough: 0.9 });
+
+  /* ---- ishigaki: three gently curving tiers of fitted granite ---- */
+  const ishM = new THREE.MeshStandardMaterial({ map: ocIshigakiTex(), roughness: 0.94 });
+  const tiers = [
+    { y0: -0.3, y1: 1.5, r0: OCP.ishBotR, r1: 5.64 },
+    { y0: 1.5, y1: 2.9, r0: 5.64, r1: 5.24 },
+    { y0: 2.9, y1: OCP.ishTopY, r0: 5.24, r1: OCP.ishTopR }
+  ];
+  tiers.forEach(function (t) {
+    const h = t.y1 - t.y0;
+    SH(ADD(g, new THREE.CylinderGeometry(t.r1, t.r0, h, 36, 1, true), ishM, 0, (t.y0 + t.y1) / 2, 0), true, false);
+  });
+  SH(ADD(g, new THREE.CylinderGeometry(OCP.ishTopR, OCP.ishTopR, 0.26, 36), stoneD, 0, OCP.ishTopY - 0.06, 0), false, true);
+  const rim = ADD(g, new THREE.TorusGeometry(OCP.ishTopR - 0.02, 0.17, 6, 40), stoneL, 0, OCP.ishTopY + 0.06, 0); rim.rotation.x = Math.PI / 2;
+  // mossy tufts at the waterline
+  for (let i = 0; i < 14; i++) { const a = i * 0.45 + 0.2; const rr = OCP.ishBotR - 0.12; ADD(g, sphGeo(0.22 + (i % 3) * 0.07, 8, 6), MAT(i % 2 ? 0x4f7f46 : 0x5f8f4a, { rough: 0.9 }), Math.cos(a) * rr, 0.3, Math.sin(a) * rr).scale.set(1.3, 0.55, 1.1); }
+
+  /* ---- the Octopus Stone (蛸石) — giant granite slab, front-left foot ---- */
+  const oR = 5.66;
+  const ox = Math.sin(OC_OCTO_ANG) * oR, oz = Math.cos(OC_OCTO_ANG) * oR;
+  const octoM = new THREE.MeshStandardMaterial({ map: ocGraniteTex(), color: 0xf2ece0, roughness: 0.9 });
+  const octo = SH(ADD(g, boxGeo(3.05, 2.2, 0.7), octoM, ox, 1.05, oz));
+  octo.rotation.y = OC_OCTO_ANG; octo.rotation.x = -0.09;
+  for (const s of [-1, 1]) { const sb = SH(ADD(g, boxGeo(0.85, 1.6, 0.55), octoM, ox + Math.cos(OC_OCTO_ANG) * s * 2.05, 0.82, oz - Math.sin(OC_OCTO_ANG) * s * 2.05)); sb.rotation.y = OC_OCTO_ANG + s * 0.12; sb.rotation.x = -0.09; }
+  // name plaque floating by the stone
+  const plaque = textPlane('蛸石 · Octopus Stone', { bg: 'rgba(46,32,24,0.88)', fg: '#ffe9c4', border: '#d9b25c', h: 0.36, maxW: 2.3 });
+  plaque.position.set(Math.sin(OC_OCTO_ANG) * 4.55, 2.0, Math.cos(OC_OCTO_ANG) * 4.55); plaque.rotation.y = OC_OCTO_ANG; g.add(plaque);
+  env.ocScene.octo = { x: OCP.cx + ox, y: 1.2, z: OCP.cz + oz };
+
+  /* ---- stone plinth + the five-storey keep ---- */
+  SH(ADD(g, boxGeo(5.0, 0.55, 4.4), MAT(0x9c9484, { rough: 0.95 }), 0, OCP.ishTopY + 0.27, 0), true, true);
+  let y = OCP.ishTopY + 0.55;
+  const spec = [
+    { w: 4.5, h: 1.42, tiger: false },
+    { w: 3.9, h: 1.28, tiger: true },
+    { w: 3.32, h: 1.16, tiger: true },
+    { w: 2.78, h: 1.06, tiger: false },
+    { w: 2.26, h: 1.0, tiger: false }
+  ];
+  const plasterM = new THREE.MeshStandardMaterial({ map: plasterTex(0xf8f3e8, 1, 1), roughness: 0.82 });
+  const lattice = MAT(0x2f4a3c, { rough: 0.5 });
+  const litWin = MAT(0xffe4b0, { rough: 0.3, emissive: 0xffb45e, emissiveIntensity: 0.8 });
+  let topBalconyY = 0;
+  spec.forEach(function (t, i) {
+    const d = t.w * 0.86;
+    SH(ADD(g, boxGeo(t.w, t.h, d), plasterM, 0, y + t.h / 2, 0), true, true);
+    // white corner posts
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) ADD(g, boxGeo(0.14, t.h + 0.02, 0.14), white, sx * (t.w / 2 - 0.02), y + t.h / 2, sz * (d / 2 - 0.02));
+    // window bands on all four faces
+    const winY = y + t.h * 0.56;
+    const n = Math.max(2, Math.round(t.w / 0.78));
+    for (let k = 0; k < n; k++) {
+      const wx = -t.w * 0.34 + k * (t.w * 0.68 / Math.max(1, n - 1));
+      ADD(g, boxGeo(0.3, t.h * 0.3, 0.05), lattice, wx, winY, d / 2 + 0.025);
+      if (i < 4) ADD(g, boxGeo(0.3, t.h * 0.3, 0.05), lattice, wx, winY, -d / 2 - 0.025);
+      if (k % 2 === 0) ADD(g, boxGeo(0.17, t.h * 0.2, 0.06), litWin, wx, winY, d / 2 + 0.032);
+    }
+    const ns = Math.max(2, Math.round(d / 0.78));
+    for (let k = 0; k < ns; k++) {
+      const wz = -d * 0.34 + k * (d * 0.68 / Math.max(1, ns - 1));
+      ADD(g, boxGeo(0.05, t.h * 0.3, 0.3), lattice, t.w / 2 + 0.025, winY, wz);
+      ADD(g, boxGeo(0.05, t.h * 0.3, 0.3), lattice, -t.w / 2 - 0.025, winY, wz);
+      if (k % 2 === 1) ADD(g, boxGeo(0.06, t.h * 0.2, 0.17), litWin, t.w / 2 + 0.032, winY, wz);
+    }
+    // golden tiger reliefs (虎) on the second & third storeys
+    if (t.tiger) for (const s of [-1, 1]) {
+      ADD(g, boxGeo(0.66, 0.56, 0.07), gold, 0, y + t.h * 0.40, s * (d / 2 + 0.03));
+      ADD(g, boxGeo(0.44, 0.13, 0.1), MAT(0x7a5210, { rough: 0.45 }), 0, y + t.h * 0.42, s * (d / 2 + 0.06));
+      ADD(g, sphGeo(0.07, 6, 5), MAT(0x7a5210, { rough: 0.45 }), 0.16, y + t.h * 0.52, s * (d / 2 + 0.075));
+      ADD(g, sphGeo(0.07, 6, 5), MAT(0x7a5210, { rough: 0.45 }), -0.16, y + t.h * 0.52, s * (d / 2 + 0.075));
+    }
+    // gold trim under each eave
+    ADD(g, boxGeo(t.w + 0.06, 0.07, d + 0.06), gold, 0, y + t.h - 0.02, 0);
+    y += t.h;
+    if (i < spec.length - 1) {
+      const eave = ADD(g, boxGeo(t.w + 1.72, 0.1, d + 1.72), MAT(0xf2ead8, { rough: 0.8 }), 0, y - 0.11, 0); SH(eave);
+      ocHipRoof(g, y - 0.08, t.w, d, 0.62, 0.82, i % 2 ? green : 0x3a7660, 0.5);
+      if (i < 3) {
+        ocGable(g, y + 0.12, d / 2 + 0.5, i === 0 ? 0.95 : 0.8, i === 0 ? 0.52 : 0.46, 0.56, greenDk, 0xfbf6ea);
+        ocGable(g, y + 0.12, -(d / 2 + 0.5), i === 0 ? 0.95 : 0.8, i === 0 ? 0.52 : 0.46, 0.56, greenDk, 0xfbf6ea);
+      }
+      y += 0.34;
+    }
+    if (i === 3) {
+      // 5th-storey observation balcony with golden railing (the keep's iconic top floor)
+      topBalconyY = y + 0.1;
+      SH(ADD(g, boxGeo(t.w + 0.06, 0.07, d + 0.06), MAT(0xe9dfc8, { rough: 0.8 }), 0, topBalconyY, 0), false, true);
+    }
+  });
+  // golden balcony rail around the top storey
+  (function () {
+    const w5 = spec[4].w, d5 = spec[4].w * 0.86, hw = w5 / 2 + 0.42, hd = d5 / 2 + 0.42, ry = topBalconyY + 0.5, fy = topBalconyY;
+    for (const s of [-1, 1]) {
+      ADD(g, boxGeo(hw * 2, 0.06, 0.06), gold, 0, ry, s * hd); ADD(g, boxGeo(0.06, 0.06, hd * 2), gold, s * hw, ry, 0);
+      ADD(g, boxGeo(hw * 2, 0.04, 0.04), gold, 0, ry - 0.22, s * hd); ADD(g, boxGeo(0.04, 0.04, hd * 2), gold, s * hw, ry - 0.22, 0);
+      for (let k = -2; k <= 2; k++) { ADD(g, boxGeo(0.05, 0.5, 0.05), gold, k * hw / 2.5, fy + 0.25, s * hd); ADD(g, boxGeo(0.05, 0.5, 0.05), gold, s * hw, fy + 0.25, k * hd / 2.5); }
+    }
+  })();
+  // top roof, ridge & golden shachihoko
+  ocHipRoof(g, y - 0.1, spec[4].w, spec[4].w * 0.86, 1.35, 0.86, green, 0.06);
+  const ry = y + 1.28;
+  ADD(g, boxGeo(0.56, 0.2, 0.34), gold, 0, ry, 0);
+  ocShachihoko(g, -0.36, ry + 0.04, 0, -1, gold);
+  ocShachihoko(g, 0.36, ry + 0.04, 0, 1, gold);
+  const keepTop = ry + 0.9;
+  // warm sunset glow on the keep
+  const kgl = makeGlow(0xffd9a0, 15, 0.26); kgl.position.set(0, 8.6, 2.4); g.add(kgl);
+  env.anims.push(function (dt, t) { kgl.material.opacity = 0.24 + Math.sin(t * 1.7) * 0.045; });
+
+  /* ---- white dobei walls + a small two-storey corner turret on the platform ---- */
+  function dobei(angDeg, len) {
+    const a = angDeg * Math.PI / 180, r = OCP.ishTopR - 0.45;
+    const w = new THREE.Group(); w.position.set(Math.sin(a) * r, OCP.ishTopY + 0.05, Math.cos(a) * r); w.rotation.y = a; g.add(w);
+    SH(ADD(w, boxGeo(len, 0.9, 0.22), white, 0, 0.45, 0), true, true);
+    ADD(w, boxGeo(len + 0.2, 0.14, 0.5), MAT(0x3a5f52, { rough: 0.7 }), 0, 0.96, 0);
+    for (let k = -1; k <= 1; k++) ADD(w, boxGeo(0.24, 0.22, 0.04), lattice, k * len * 0.28, 0.55, 0.12);
+    return w;
+  }
+  dobei(128, 2.6); dobei(-128, 2.6); dobei(168, 2.2); dobei(-168, 2.2);
+  // small sumi-yagura turret at the back-left corner
+  (function () {
+    const a = -146 * Math.PI / 180, r = OCP.ishTopR - 0.7;
+    const tg = new THREE.Group(); tg.position.set(Math.sin(a) * r, OCP.ishTopY + 0.05, Math.cos(a) * r); tg.rotation.y = a; g.add(tg);
+    SH(ADD(tg, boxGeo(1.5, 1.0, 1.3), white, 0, 0.72, 0), true, true);
+    ocHipRoof(tg, 1.12, 1.5, 1.3, 0.34, 0.34, greenDk, 0.55);
+    SH(ADD(tg, boxGeo(1.1, 0.72, 1.0), white, 0, 1.78, 0), true, true);
+    ocHipRoof(tg, 2.1, 1.1, 1.0, 0.5, 0.36, green, 0.1);
+    ADD(tg, boxGeo(0.24, 0.24, 0.04), lattice, 0, 0.7, 0.66); ADD(tg, boxGeo(0.24, 0.2, 0.05), litWin, 0, 1.78, 0.51);
+  })();
+
+  env.ocScene.keep = { x: OCP.cx, z: OCP.cz, topY: keepTop, baseY: OCP.ishTopY };
+  return g;
+}
+
+/* =====================================================================
+   4) GOKURAKUBASHI — vermilion arched bridge over the inner moat
+   ===================================================================== */
+function ocBuildBridge(G, env) {
+  const cx = OCP.cx, cz = OCP.cz;
+  const dx = Math.sin(OC_BRIDGE_ANG), dz = Math.cos(OC_BRIDGE_ANG);
+  const rA = 9.72, rB = 5.7;
+  const ax = cx + dx * rA, az = cz + dz * rA;   // outer (park side) end
+  const bx = cx + dx * rB, bz = cz + dz * rB;   // inner (castle side) end
+  const mx = (ax + bx) / 2, mz = (az + bz) / 2;
+  const L = Math.hypot(bx - ax, bz - az) + 0.7;
+  const g = new THREE.Group(); g.position.set(mx, 0, mz); g.rotation.y = Math.atan2(-dx, -dz); G.add(g);
+  const verm = MAT(0xc63a2c, { rough: 0.55 }), vermD = MAT(0x9c2c22, { rough: 0.6 });
+  const deckM = MAT(0x8a5a36, { rough: 0.85 }), gold = MAT(0xe3b24a, { rough: 0.32, emissive: 0x6a4810, emissiveIntensity: 0.4 });
+  const arch = 0.86, N = 12;
+  for (let i = 0; i < N; i++) {
+    const t0 = i / N, t1 = (i + 1) / N, tm = (t0 + t1) / 2;
+    const z = (tm - 0.5) * L;
+    const y = 0.28 + Math.sin(tm * Math.PI) * arch;
+    const slope = (Math.sin(t1 * Math.PI) - Math.sin(t0 * Math.PI)) * arch / (L / N);
+    const d = SH(ADD(g, boxGeo(1.72, 0.12, L / N + 0.03), deckM, 0, y, z));
+    d.rotation.x = -Math.atan2(slope, 1);
+    // red side beams under the deck edge
+    for (const s of [-1, 1]) { const bm = SH(ADD(g, boxGeo(0.16, 0.26, L / N + 0.04), vermD, s * 0.86, y - 0.12, z)); bm.rotation.x = d.rotation.x; }
+  }
+  // railings: posts + top rail following the arch
+  for (const s of [-1, 1]) {
+    for (let i = 0; i <= N; i += 2) {
+      const t = i / N, z = (t - 0.5) * L, y = 0.28 + Math.sin(t * Math.PI) * arch;
+      SH(ADD(g, boxGeo(0.1, 0.92, 0.1), verm, s * 0.82, y + 0.46, z));
+      if (i === 0 || i === N) {
+        ADD(g, sphGeo(0.115, 10, 8), gold, s * 0.82, y + 1.02, z);
+        ADD(g, new THREE.ConeGeometry(0.07, 0.16, 8), gold, s * 0.82, y + 1.15, z);
+      }
+    }
+    for (let i = 0; i < N; i++) {
+      const t0 = i / N, t1 = (i + 1) / N, tm = (t0 + t1) / 2;
+      const z = (tm - 0.5) * L, y = 0.28 + Math.sin(tm * Math.PI) * arch;
+      const slope = (Math.sin(t1 * Math.PI) - Math.sin(t0 * Math.PI)) * arch / (L / N);
+      const rl = SH(ADD(g, boxGeo(0.09, 0.09, L / N + 0.05), verm, s * 0.82, y + 0.9, z)); rl.rotation.x = -Math.atan2(slope, 1);
+      const rl2 = ADD(g, boxGeo(0.06, 0.06, L / N + 0.05), vermD, s * 0.82, y + 0.52, z); rl2.rotation.x = rl.rotation.x;
+    }
+  }
+  // stone piers standing in the moat
+  for (const t of [0.3, 0.7]) { const z = (t - 0.5) * L; SH(ADD(g, boxGeo(1.5, 1.0, 0.4), MAT(0xb3ab9a, { rough: 0.92 }), 0, -0.05, z)); }
+  const bgl = makeGlow(0xffb08a, 5, 0.22); bgl.position.set(0, 1.4, 0); g.add(bgl);
+  env.ocScene.bridge = { x: mx, y: 0.9, z: mz, ax: ax, az: az, bx: bx, bz: bz };
+  return g;
+}
+
+/* =====================================================================
+   5) MOAT WATER + KOI + OUTER MOAT ARC
+   ===================================================================== */
+function ocBuildWater(G, env) {
+  const cx = OCP.cx, cz = OCP.cz;
+  // shimmering inner moat ring around the ishigaki
+  const wm = trackWater(makeWaterMat({ deep: 0x1c4f6a, shallow: 0x4f93a8, sun: 0xffc27a, amp: 0.085, glitter: 1.0 }));
+  const ring = ADD(G, new THREE.RingGeometry(OCP.moatIn - 0.25, OCP.moatOut, 80, 4), wm, cx, OCP.waterY, cz);
+  ring.rotation.x = -Math.PI / 2;
+  // stone coping around the outer rim
+  const cop = ADD(G, new THREE.RingGeometry(OCP.moatOut - 0.02, OCP.promIn + 0.12, 80, 1), MAT(0xc9c2b0, { rough: 0.9 }), cx, 0.06, cz); cop.rotation.x = -Math.PI / 2;
+  // embankment shadow lip so the water reads as set into the ground
+  ADD(G, new THREE.RingGeometry(OCP.moatOut, OCP.moatOut + 0.16, 80, 1), MAT(0xa39c8c, { rough: 0.92 }), cx, 0.045, cz).rotation.x = -Math.PI / 2;
+
+  // outer moat (north arc) — Sotobori
+  const wm2 = trackWater(makeWaterMat({ deep: 0x1b4a66, shallow: 0x4a8ea4, sun: 0xffc27a, amp: 0.12, glitter: 0.95 }));
+  const om = ADD(G, new THREE.RingGeometry(15.5, 21.6, 60, 3, Math.PI * 0.1, Math.PI * 0.8), wm2, cx, OCP.waterY, cz);
+  om.rotation.x = -Math.PI / 2;
+  // outer moat far & near banks
+  ADD(G, new THREE.RingGeometry(15.35, 15.62, 60, 1, Math.PI * 0.1, Math.PI * 0.8), MAT(0xb8b0a0, { rough: 0.92 }), cx, 0.05, cz).rotation.x = -Math.PI / 2;
+  ADD(G, new THREE.RingGeometry(21.5, 21.85, 60, 1, Math.PI * 0.1, Math.PI * 0.8), MAT(0xb8b0a0, { rough: 0.92 }), cx, 0.05, cz).rotation.x = -Math.PI / 2;
+
+  // floating sakura petals on the inner moat
+  const petals = [];
+  for (let i = 0; i < 26; i++) {
+    const a = i * 0.83 + 0.3, rr = OCP.moatIn + 0.6 + (i % 5) * 0.62;
+    const p = ADD(G, boxGeo(0.17, 0.02, 0.12), MAT(i % 2 ? 0xf6c0ce : 0xfad6de, { rough: 0.7 }), cx + Math.sin(a) * rr, OCP.waterY + 0.035, cz + Math.cos(a) * rr);
+    p.rotation.y = a * 2; petals.push({ m: p, a: a, r: rr, sp: 0.012 + (i % 4) * 0.006 });
+  }
+  env.anims.push(function (dt, t) { petals.forEach(function (q) { const a = q.a + t * q.sp; q.m.position.set(cx + Math.sin(a) * q.r, OCP.waterY + 0.04 + Math.sin(t * 1.6 + q.a) * 0.012, cz + Math.cos(a) * q.r); q.m.rotation.y = a * 2 + Math.sin(t + q.a) * 0.4; }); });
+
+  // lily pads & rocks at the ishigaki foot
+  for (let i = 0; i < 10; i++) { const a = i * 0.66 + 0.8, rr = OCP.moatIn + 0.35 + (i % 3) * 0.22; ADD(G, cylGeo(0.24 + (i % 3) * 0.07, 0.24, 0.02, 9), MAT(i % 2 ? 0x5f9a5a : 0x4f8a52, { rough: 0.85 }), cx + Math.sin(a) * rr, OCP.waterY + 0.04, cz + Math.cos(a) * rr); }
+  for (let i = 0; i < 6; i++) { const a = i * 1.1 + 2.1, rr = OCP.moatOut - 0.55; SH(ADD(G, sphGeo(0.3 + (i % 2) * 0.12, 8, 6), MAT(0x9a9486, { rough: 0.95 }), cx + Math.sin(a) * rr, 0.12, cz + Math.cos(a) * rr)).scale.set(1.3, 0.7, 1); }
+
+  /* ---- koi in the inner moat ---- */
+  const koi = [];
+  const cols = [0xf2703a, 0xf6c04a, 0xfaf2e6, 0xe8602e, 0xf6a04a, 0xfaf0e0, 0xd94a2a, 0xf6d27a, 0xf2703a, 0xfaf2e6];
+  for (let i = 0; i < 10; i++) {
+    const k = new THREE.Group();
+    const km = MAT(cols[i % cols.length], { rough: 0.5 });
+    const b = ADD(k, sphGeo(0.17, 10, 8), km, 0, 0.03, 0); b.scale.set(0.62, 0.36, 1.55);
+    ADD(k, boxGeo(0.16, 0.02, 0.22), km, 0, 0.035, 0.32).rotation.y = 0.5;
+    ADD(k, boxGeo(0.06, 0.035, 0.2), MAT(0xfaf6ee, { rough: 0.5 }), 0, 0.055, -0.08);
+    ADD(k, boxGeo(0.21, 0.02, 0.09), km, 0, 0.04, 0.02).rotation.y = 0.35;
+    G.add(k);
+    koi.push({ g: k, r: 6.25 + (i % 4) * 0.78, sp: 0.15 + (i % 3) * 0.05, dir: i % 2 ? 1 : -1, ph: i * 1.15, mode: 'idle' });
+  }
+  env.anims.push(function (dt, t) {
+    if (GD.ocMoat) return;   // the moat activity drives the koi itself
+    koi.forEach(function (q, i) {
+      const a = q.ph + t * q.sp * q.dir;
+      q.g.position.set(cx + Math.sin(a) * q.r, OCP.waterY + 0.035 + Math.sin(t * 2 + i) * 0.008, cz + Math.cos(a) * q.r);
+      q.g.rotation.y = Math.atan2(Math.cos(a) * q.dir, -Math.sin(a) * q.dir);
+    });
+  });
+  env.ocScene.koi = koi;
+}
+
+/* =====================================================================
+   6) GOZABUNE — the golden Osaka Castle sightseeing boat
+   ===================================================================== */
+function ocMakeGozabune() {
+  const g = new THREE.Group();
+  const gold = MAT(0xe0ae3e, { rough: 0.3, emissive: 0x6a4810, emissiveIntensity: 0.45 });
+  const goldD = MAT(0xb98a2c, { rough: 0.36, emissive: 0x5a3c0a, emissiveIntensity: 0.3 });
+  const lac = MAT(0x5a2a20, { rough: 0.55 });
+  const red = MAT(0xc63a2c, { rough: 0.55 });
+  // hull
+  const hull = SH(ADD(g, boxGeo(1.36, 0.5, 3.5), lac, 0, 0.26, 0)); hull.scale.set(1, 1, 1);
+  ADD(g, boxGeo(1.46, 0.09, 3.6), goldD, 0, 0.52, 0);
+  // bow (swept up) and stern
+  const bow = SH(ADD(g, boxGeo(0.9, 0.46, 0.9), lac, 0, 0.42, 2.05)); bow.rotation.x = -0.42;
+  ADD(g, boxGeo(0.96, 0.08, 0.96), gold, 0, 0.68, 2.06).rotation.x = -0.42;
+  const stn = SH(ADD(g, boxGeo(1.1, 0.4, 0.7), lac, 0, 0.4, -2.0)); stn.rotation.x = 0.3;
+  ADD(g, boxGeo(1.16, 0.07, 0.74), gold, 0, 0.62, -2.0).rotation.x = 0.3;
+  // golden cabin with roof
+  SH(ADD(g, boxGeo(1.24, 0.82, 1.95), gold, 0, 0.98, -0.25));
+  ADD(g, boxGeo(1.28, 0.14, 2.0), goldD, 0, 0.62, -0.25);
+  for (const s of [-1, 1]) for (let k = -1; k <= 1; k++) ADD(g, boxGeo(0.05, 0.5, 0.42), MAT(0x3a2418, { rough: 0.5 }), s * 0.63, 1.05, -0.25 + k * 0.62);
+  ocHipRoof(g, 1.38, 1.34, 2.1, 0.42, 0.24, 0xe0ae3e, 0.5);
+  ADD(g, boxGeo(0.6, 0.1, 1.9), goldD, 0, 1.82, -0.25);
+  // golden phoenix (鳳凰) at the bow
+  ocShachihoko(g, 0, 0.72, 2.1, 1, gold);
+  // red railing + paper lanterns
+  for (const s of [-1, 1]) {
+    for (const z of [-1.72, -1.0, 1.1, 1.8]) SH(ADD(g, cylGeo(0.035, 0.04, 0.62, 6), red, s * 0.66, 0.86, z));
+    ADD(g, boxGeo(0.05, 0.05, 3.6), red, s * 0.66, 1.15, 0.02);
+  }
+  for (const q of [[-0.66, 1.8], [0.66, 1.8], [-0.66, -1.72], [0.66, -1.72]]) {
+    SH(ADD(g, cylGeo(0.03, 0.03, 0.4, 6), lac, q[0], 1.2, q[1]));
+    ADD(g, sphGeo(0.13, 8, 6), MAT(0xffe9c0, { rough: 0.4, emissive: 0xffb45e, emissiveIntensity: 0.9 }), q[0], 1.5, q[1]).scale.set(1, 1.15, 1);
+    const gl = makeGlow(0xffc070, 1.7, 0.5); gl.position.set(q[0], 1.5, q[1]); g.add(gl);
+  }
+  // oars at the stern
+  for (const s of [-1, 1]) { const o = SH(ADD(g, cylGeo(0.03, 0.03, 1.9, 6), MAT(0x8a6a44, { rough: 0.8 }), s * 0.55, 0.6, -2.3)); o.rotation.x = 1.1; o.rotation.z = s * 0.18; }
+  return g;
+}
+
+/* =====================================================================
+   7) TEA HOUSE / SOUVENIR SHOP / DOCK / HANAMI CORNER
+   ===================================================================== */
+function ocBuildMatchaHouse(G, env, x, z, yaw) {
+  // small wooden chaya (tea house) with green copper roof, noren & paper lantern
+  const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = yaw || 0; G.add(g);
+  const wood = new THREE.MeshStandardMaterial({ map: woodTex(0x7a4e32, 1, 1), roughness: 0.85 });
+  const plaster = MAT(0xf6efdc, { rough: 0.9 });
+  const green = 0x3f7c64;
+  SH(ADD(g, boxGeo(2.9, 2.0, 2.1), plaster, 0, 1.0, 0), true, true);
+  SH(ADD(g, boxGeo(3.02, 0.5, 2.2), wood, 0, 0.25, 0));
+  for (const sx of [-1.42, 1.42]) for (const sz of [-1.02, 1.02]) SH(ADD(g, boxGeo(0.14, 2.05, 0.14), wood, sx, 1.02, sz));
+  // shoji front (warm lit paper panels) + entrance
+  for (const sx of [-0.86, 0.86]) ADD(g, boxGeo(0.86, 1.1, 0.06), MAT(0xfff0d0, { rough: 0.4, emissive: 0xffb45e, emissiveIntensity: 0.62 }), sx, 1.12, 1.07);
+  for (const sx of [-0.86, 0.86]) for (let k = 0; k < 2; k++) ADD(g, boxGeo(0.86, 0.03, 0.07), wood, sx, 0.86 + k * 0.5, 1.085);
+  ADD(g, boxGeo(0.6, 1.15, 0.08), MAT(0x4a2c1c, { rough: 0.8 }), 0, 0.6, 1.07);
+  // noren curtain strips
+  for (let k = 0; k < 4; k++) ADD(g, boxGeo(0.17, 0.42, 0.04), MAT(k % 2 ? 0x2f5a46 : 0x3f7c64, { rough: 0.8 }), -0.27 + k * 0.18, 1.72, 1.1);
+  // copper-green roof with white eave
+  ADD(g, boxGeo(3.9, 0.12, 3.0), MAT(0xf2ead8, { rough: 0.8 }), 0, 2.1, 0);
+  ocHipRoof(g, 2.12, 2.9, 2.1, 0.8, 0.55, green, 0.22);
+  // sign
+  const sg = textPlane('大阪城 抹茶 · MATCHA', { bg: 'rgba(58,32,22,0.94)', fg: '#ffe9b8', border: '#d9b25c', h: 0.38, maxW: 2.5 });
+  sg.position.set(0, 2.36, 1.55); g.add(sg);
+  // hanging paper lantern + glow
+  ADD(g, cylGeo(0.02, 0.02, 0.35, 5), wood, 1.62, 1.86, 1.2);
+  ADD(g, sphGeo(0.19, 10, 8), MAT(0xffe9c0, { rough: 0.4, emissive: 0xffb45e, emissiveIntensity: 0.95 }), 1.62, 1.56, 1.2).scale.set(1, 1.2, 1);
+  const gl = makeGlow(0xffc070, 3.4, 0.42); gl.position.set(1.62, 1.56, 1.3); g.add(gl);
+  const gl2 = makeGlow(0xffd9a0, 6.2, 0.3); gl2.position.set(0, 1.4, 1.9); g.add(gl2);
+  // wooden bench + menu stand out front
+  const bn = makeBench(0x7a4e32, 0x3f7c64); bn.position.set(-1.9, 0, 1.4); bn.rotation.y = 0.5; g.add(bn);
+  const ms = new THREE.Group(); ms.position.set(1.55, 0, 1.55); g.add(ms);
+  SH(ADD(ms, boxGeo(0.62, 0.08, 0.42), wood, 0, 0.86, 0)).rotation.x = 0.5;
+  for (const sx of [-0.26, 0.26]) SH(ADD(ms, boxGeo(0.05, 0.86, 0.05), wood, sx, 0.43, 0));
+  ADD(ms, boxGeo(0.5, 0.3, 0.03), MAT(0xfff6e0, { rough: 0.6 }), 0, 0.88, 0.12).rotation.x = 0.5;
+  // obb collider (rotated with the house)
+  env.obbs.push({ x: x, z: z, hw: 1.55, hd: 1.15, rot: yaw || 0 });
+  return g;
+}
+function ocBuildCastleShop(G, env, x, z, yaw) {
+  const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = yaw || 0; G.add(g);
+  const wood = new THREE.MeshStandardMaterial({ map: woodTex(0x6a4028, 1, 1), roughness: 0.86 });
+  const plaster = MAT(0xf3ead6, { rough: 0.9 });
+  SH(ADD(g, boxGeo(2.7, 1.95, 1.9), plaster, 0, 0.98, 0), true, true);
+  SH(ADD(g, boxGeo(2.82, 0.5, 2.0), wood, 0, 0.25, 0));
+  ADD(g, boxGeo(2.1, 0.86, 0.06), MAT(0xfff0d0, { rough: 0.4, emissive: 0xffb45e, emissiveIntensity: 0.6 }), 0, 1.2, 0.97);
+  for (let k = 0; k < 4; k++) ADD(g, boxGeo(2.14, 0.05, 0.07), wood, 0, 0.86 + k * 0.24, 0.975);
+  // red noren
+  for (let k = 0; k < 5; k++) ADD(g, boxGeo(0.32, 0.38, 0.04), MAT(k % 2 ? 0xb3322a : 0xc63a2c, { rough: 0.8 }), -0.72 + k * 0.36, 1.78, 0.99);
+  ADD(g, boxGeo(3.5, 0.12, 2.7), MAT(0xf2ead8, { rough: 0.8 }), 0, 2.02, 0);
+  ocHipRoof(g, 2.04, 2.7, 1.9, 0.72, 0.5, 0x6a5a52, 0.24);
+  const sg = textPlane('城の記念品 · CASTLE SHOP', { bg: 'rgba(150,34,28,0.95)', fg: '#ffe9b8', border: '#d9b25c', h: 0.34, maxW: 2.4 });
+  sg.position.set(0, 2.42, 1.3); g.add(sg);
+  // golden kabuto (samurai helmet) on a stand beside the shop front
+  const hs = new THREE.Group(); hs.position.set(1.72, 0, 1.2); hs.rotation.y = -0.3; g.add(hs);
+  SH(ADD(hs, cylGeo(0.2, 0.26, 0.7, 8), MAT(0x3a2a24, { rough: 0.8 }), 0, 0.35, 0));
+  SH(ADD(hs, sphGeo(0.28, 14, 10, 0, TAU, 0, Math.PI * 0.55), MAT(0x2a2420, { rough: 0.5 }), 0, 0.94, 0));
+  ADD(hs, new THREE.TorusGeometry(0.3, 0.04, 6, 16), MAT(0xe3b24a, { rough: 0.32, emissive: 0x6a4810, emissiveIntensity: 0.42 }), 0, 0.86, 0).rotation.x = Math.PI / 2;
+  for (const s of [-1, 1]) { const h = SH(ADD(hs, boxGeo(0.42, 0.09, 0.03), MAT(0xe3b24a, { rough: 0.32, emissive: 0x6a4810, emissiveIntensity: 0.42 }), s * 0.3, 1.22, 0.06)); h.rotation.z = s * 1.0; }
+  ADD(hs, sphGeo(0.09, 8, 6), MAT(0xe3b24a, { rough: 0.32, emissive: 0x6a4810, emissiveIntensity: 0.42 }), 0, 1.18, 0.05);
+  const gl = makeGlow(0xffd08a, 3.2, 0.36); gl.position.set(0, 1.3, 1.2); g.add(gl);
+  env.obbs.push({ x: x, z: z, hw: 1.4, hd: 1.0, rot: yaw || 0 });
+  return g;
+}
+function ocBuildDock(G, env) {
+  const cx = OCP.cx, cz = OCP.cz, dx = Math.sin(OC_DOCK_ANG), dz = Math.cos(OC_DOCK_ANG);
+  const wood = MAT(0x9a6a42, { rough: 0.86 }), wood2 = MAT(0x7a4f30, { rough: 0.88 }), gold = MAT(0xe3b24a, { rough: 0.32, emissive: 0x6a4810, emissiveIntensity: 0.4 });
+  // pier from the promenade into the moat
+  const g = new THREE.Group(); g.position.set(cx + dx * 9.2, 0, cz + dz * 9.2); g.rotation.y = Math.atan2(dx, dz); G.add(g);
+  for (let i = 0; i < 5; i++) SH(ADD(g, boxGeo(1.6, 0.1, 0.46), i % 2 ? wood : wood2, 0, 0.16 - i * 0.008, -0.6 + i * 0.46));
+  for (const sx of [-0.74, 0.74]) for (const sz of [-0.5, 0.9]) SH(ADD(g, cylGeo(0.055, 0.065, 0.9, 6), wood2, sx, 0.3, sz));
+  for (const sx of [-0.74, 0.74]) ADD(g, boxGeo(0.07, 0.07, 1.7), wood2, sx, 0.62, 0.2);
+  // small red post-lanterns at the pier head
+  for (const sx of [-0.78, 0.78]) { SH(ADD(g, cylGeo(0.04, 0.05, 0.62, 6), MAT(0xc63a2c, { rough: 0.55 }), sx, 0.31, 1.32)); ADD(g, sphGeo(0.1, 8, 6), MAT(0xffe9c0, { rough: 0.4, emissive: 0xffb45e, emissiveIntensity: 0.9 }), sx, 0.7, 1.32); const lgl = makeGlow(0xffc070, 1.4, 0.45); lgl.position.set(sx, 0.7, 1.32); g.add(lgl); }
+  // moored golden Gozabune beside the pier
+  const boat = ocMakeGozabune();
+  const parkAt = { x: cx + Math.sin(OC_DOCK_ANG + 0.2) * 7.9, z: cz + Math.cos(OC_DOCK_ANG + 0.2) * 7.9 };
+  boat.position.set(parkAt.x, OCP.waterY + 0.02, parkAt.z);
+  boat.rotation.y = OC_DOCK_ANG + Math.PI / 2 + 0.35;
+  G.add(boat);
+  env.anims.push(function (dt, t) { if (GD.ocMoat) return; boat.position.y = OCP.waterY + 0.02 + Math.sin(t * 1.5) * 0.03; boat.rotation.z = Math.sin(t * 1.1) * 0.025; });
+  env.ocScene.boat = boat; env.ocScene.boatPark = parkAt;
+  // ticket booth hut by the promenade
+  const tb = new THREE.Group(); tb.position.set(cx + Math.sin(72 * Math.PI / 180) * 13.1, 0, cz + Math.cos(72 * Math.PI / 180) * 13.1); tb.rotation.y = -0.9; G.add(tb);
+  SH(ADD(tb, boxGeo(1.5, 1.25, 1.1), MAT(0xf3ead6, { rough: 0.9 }), 0, 0.63, 0));
+  ADD(tb, boxGeo(1.1, 0.6, 0.06), MAT(0xfff0d0, { rough: 0.4, emissive: 0xffb45e, emissiveIntensity: 0.6 }), 0, 0.92, 0.56);
+  ocHipRoof(tb, 1.26, 1.5, 1.1, 0.4, 0.24, 0x3f7c64, 0.3);
+  const tsg = textPlane('乗船券 · TICKETS', { bg: 'rgba(46,64,52,0.94)', fg: '#ffe9b8', border: '#c9e0a8', h: 0.26, maxW: 1.3 }); tsg.position.set(0, 1.5, 0.62); tb.add(tsg);
+  env.colliders.push({ x: tb.position.x, z: tb.position.z, r: 0.95 });
+  return g;
+}
+
+/* =====================================================================
+   8) MASTER PARK BUILDER — overrides DEST_BUILD.osakacastle
+   ===================================================================== */
+function ocBuildCastlePark(env, G) {
+  const CX = OCP.cx, CZ = OCP.cz;
+  env.ocScene = env.ocScene || {};
+  if (!env.ocScene.hanami) env.ocScene.hanami = { items: [], petals: [] };
+
+  /* ---- lawn ground ---- */
+  const lawnM = TOONMAT({ map: lawnTex('osac_lawn', 0x7fae58, 24, 24) });
+  const gnd = ADD(G, new THREE.CircleGeometry(46, 60), lawnM, 0, 0, 0); gnd.rotation.x = -Math.PI / 2; gnd.receiveShadow = true;
+
+  /* ---- Nishinomaru lawn patch (brighter mowed green on the east side) ---- */
+  const nmLawn = ADD(G, new THREE.CircleGeometry(6.6, 30), TOONMAT({ map: lawnTex('osac_lawn2', 0x92bd62, 5, 5) }), 8.6, 0.012, 3.6); nmLawn.rotation.x = -Math.PI / 2; nmLawn.receiveShadow = true;
+  const westLawn = ADD(G, new THREE.CircleGeometry(5.6, 26), TOONMAT({ map: lawnTex('osac_lawn3', 0x8ab85e, 4, 4) }), -8.4, 0.012, 3.0); westLawn.rotation.x = -Math.PI / 2; westLawn.receiveShadow = true;
+
+  /* ---- paths: main gravel approach, promenade ring, connectors ---- */
+  const mainP = ADD(G, new THREE.PlaneGeometry(3.3, 15.4), TOONMAT({ map: ocGravelTex('main', 2, 9) }), 0, 0.03, 5.5); mainP.rotation.x = -Math.PI / 2; mainP.receiveShadow = true;
+  // stone edging along the main path
+  for (const s of [-1, 1]) { ADD(G, boxGeo(0.16, 0.09, 15.4), MAT(0xbdb5a4, { rough: 0.9 }), s * 1.72, 0.045, 5.5); }
+  // promenade ring around the moat
+  const prom = ADD(G, new THREE.RingGeometry(OCP.promIn, OCP.promOut, 72, 2), TOONMAT({ map: ocGravelTex('prom', 8, 8) }), CX, 0.028, CZ); prom.rotation.x = -Math.PI / 2; prom.receiveShadow = true;
+  // stone curb on the promenade outer edge
+  const promCurb = ADD(G, new THREE.RingGeometry(OCP.promOut, OCP.promOut + 0.16, 72, 1), MAT(0xbdb5a4, { rough: 0.9 }), CX, 0.045, CZ); promCurb.rotation.x = -Math.PI / 2;
+  // connector paths (soft gravel colour ribbons)
+  const pathM = MAT(0xd9cdb0, { rough: 0.95 });
+  [
+    [[0.9, 4.9], [3.4, 4.9], [6.2, 4.4], [8.2, 3.4]],
+    [[-0.9, 5.0], [-3.6, 5.2], [-6.2, 5.4], [-7.6, 5.0]],
+    [[8.2, 3.4], [9.3, 1.0], [9.6, -2.6], [9.5, -5.2], [9.2, -7.2]],
+    [[-7.6, 5.0], [-9.6, 3.2], [-10.6, 0.2], [-9.4, -2.0], [-8.2, -4.2], [-7.6, -6.0]],
+    [[0, 10.2], [-2.6, 10.2], [-4.0, 10.0]],
+    [[0, 10.2], [2.8, 10.6], [5.6, 11.4]]
+  ].forEach(function (pts, i) { const rb = parkRibbon(pts, i < 3 ? 1.75 : 1.5, pathM, 0.04 + i * 0.002); G.add(rb.mesh); });
+
+  /* ---- inner & outer moat water, koi ---- */
+  ocBuildWater(G, env);
+
+  /* ---- ishigaki + Tenshukaku ---- */
+  ocBuildKeep(G, env);
+
+  /* ---- Gokurakubashi bridge ---- */
+  ocBuildBridge(G, env);
+
+  /* ---- moat collision: one big circle keeps the player on the promenade ---- */
+  env.colliders.push({ x: CX, z: CZ, r: OCP.moatOut + 0.28, h: 2 });
+
+  /* ---- entrance gate & sign ---- */
+  (function () {
+    const wood = MAT(0x8a3a2c, { rough: 0.62 }), woodD = MAT(0x5f2a20, { rough: 0.7 }), tile = MAT(0x3a4a44, { rough: 0.7 });
+    const g = new THREE.Group(); g.position.set(0, 0, 12.9); G.add(g);
+    for (const sx of [-2.15, 2.15]) SH(ADD(g, cylGeo(0.2, 0.24, 3.6, 10), wood, sx, 1.8, 0));
+    ADD(g, boxGeo(5.0, 0.26, 0.34), wood, 0, 3.5, 0); ADD(g, boxGeo(5.6, 0.16, 0.6), woodD, 0, 3.74, 0);
+    const sg = textPlane('大阪城公園 · OSAKA CASTLE PARK', { bg: 'rgba(30,44,34,0.94)', fg: '#ffeccb', border: '#c9e0a8', h: 0.46, maxW: 4.2 });
+    sg.position.set(0, 3.06, 0.2); g.add(sg);
+    for (const sx of [-1.5, 1.5]) { const l = ADD(g, sphGeo(0.16, 10, 8), MAT(0xffe9c0, { rough: 0.4, emissive: 0xffb45e, emissiveIntensity: 0.95 }), sx, 2.86, 0).scale.set(1, 1.15, 1); }
+    const gl = makeGlow(0xffc070, 5.5, 0.32); gl.position.set(0, 3.1, 0.5); g.add(gl);
+    env.colliders.push({ x: -2.15, z: 12.9, r: 0.3 }, { x: 2.15, z: 12.9, r: 0.3 });
+  })();
+
+  /* ---- stone lanterns (ishi-doro) ---- */
+  [
+    [-2.4, 12.0, 1.0], [2.4, 12.0, 1.0],
+    [-2.3, 7.3, 0.95], [2.3, 7.3, 0.95],
+    [2.05, 1.2, 0.9],
+    [2.6, -5.6, 0.95], [-2.6, -5.6, 0.95],
+    [10.4, 1.0, 1.0],
+    [-9.0, -1.4, 0.9],
+    [9.9, -12.6, 0.9],
+    [9.0, -17.6, 0.9],
+    [0, -23.9, 0.95]
+  ].forEach(function (q) { ocStoneLantern(G, env, q[0], q[1], q[2], q[0] * 0.4); });
+
+  /* ---- sakura (Somei-Yoshino) grove + park trees ---- */
+  const sakuraPos = [
+    // Nishinomaru grove (east) — leaves a clear viewing corridor to the keep for the tour
+    [14.8, 4.4, 1.1], [14.2, 1.2, 1.15], [13.6, -1.6, 1.05], [2.7, 6.2, 1.05], [4.8, 8.8, 1.05], [13.6, -4.6, 1.1], [-4.8, 4.2, 1.05], [12.4, -6.2, 1.0],
+    // west garden
+    [-12.2, 4.4, 1.15], [-12.8, 0.8, 1.05], [-5.6, 9.6, 1.05], [-9.6, 8.6, 1.15], [-11.4, 7.0, 1.05], [-7.6, 11.0, 1.0], [-6.6, 7.6, 1.05],
+    // far bank of the outer moat (north arc) — a ring of Somei-Yoshino beyond the water
+    [21.8, -21.9, 1.15], [17.8, -28.9, 1.2], [11.6, -34.1, 1.15], [4.0, -36.9, 1.2], [-4.0, -36.9, 1.15], [-11.6, -34.1, 1.2], [-17.8, -28.9, 1.15], [-21.8, -21.9, 1.2]
+  ];
+  sakuraPos.forEach(function (q, i) { const tr = makeTree('sakura', q[2]); tr.position.set(q[0], 0, q[1]); tr.rotation.y = i * 1.3; G.add(tr); env.colliders.push({ x: q[0], z: q[1], r: 0.5, tree: 1 }); });
+  // evergreens / pines near the entrance & west
+  [[-6.4, 12.8, 'pine', 1.05], [6.4, 12.9, 'pine', 1.05], [-11.6, 10.8, 'pine', 1.1], [-14.6, 5.6, 'pine', 1.0], [14.6, 3.2, 'pine', 1.05], [-14.2, -3.4, 'zelkova', 1.05], [15.2, -8.4, 'pine', 1.05]].forEach(function (q, i) { const tr = makeTree(q[2], q[3]); tr.position.set(q[0], 0, q[1]); tr.rotation.y = i * 1.1; G.add(tr); env.colliders.push({ x: q[0], z: q[1], r: 0.5, tree: 1 }); });
+
+  /* ---- azalea hedges & flower beds ---- */
+  for (const q of [[-5.2, 6.4, 1.0], [5.0, 6.2, 0.95], [-11.2, 2.6, 0.9], [12.4, 0.4, 0.9]]) {
+    parkFlowerBed(G, env, q[0], q[1], q[2]);
+  }
+  // trimmed azalea hedge arcs along the promenade (outside the ring)
+  for (let i = 0; i < 10; i++) {
+    const a = i * 0.63 + 0.35; const rr = OCP.promOut + 0.95;
+    if (Math.abs(a - OC_DOCK_ANG) < 0.28 || Math.abs(((a % TAU) - OC_BRIDGE_ANG)) < 0.3) continue;
+    const hx = CX + Math.sin(a) * rr, hz = CZ + Math.cos(a) * rr;
+    const h = SH(ADD(G, sphGeo(0.62, 10, 8), MAT(i % 2 ? 0x4f8a4a : 0x5f9a52, { rough: 0.9 }), hx, 0.42, hz)); h.scale.set(1.5, 0.72, 1.0); h.rotation.y = a;
+    for (let k = 0; k < 4; k++) ADD(G, sphGeo(0.08, 6, 5), MAT([0xf26a8a, 0xfff3e0, 0xf2a6c8, 0xffd24a][k], { rough: 0.6 }), hx + Math.cos(a) * (k - 1.5) * 0.3, 0.72, hz - Math.sin(a) * (k - 1.5) * 0.3);
+    env.colliders.push({ x: hx, z: hz, r: 0.62, h: 0.9 });
+  }
+
+  /* ---- benches & lamps ---- */
+  [[-7.4, 6.4, 0.9], [6.2, 5.4, -0.6], [-1.9, -1.0, 2.6], [1.9, -1.0, -2.6], [12.6, 3.0, -1.2], [-13.4, -1.6, 1.2]].forEach(function (q) { const bn = makeBench(0x8a5a38, 0xc63a2c); bn.position.set(q[0], 0, q[1]); bn.rotation.y = q[2]; G.add(bn); env.colliders.push({ x: q[0], z: q[1], r: 0.6 }); });
+  [[-8.6, 10.6], [4.6, 11.0], [-13.2, 3.2], [13.6, -2.6], [-6.4, -8.6], [7.4, -13.2], [-9.4, -15.8], [9.6, -20.4]].forEach(function (q) { const l = makeLamp(0xffe0a8); l.position.set(q[0], 0, q[1]); G.add(l); env.colliders.push({ x: q[0], z: q[1], r: 0.25 }); });
+
+  /* ---- the Castle Matcha House (west of the main path) ---- */
+  ocBuildMatchaHouse(G, env, -8.5, 3.5, 0.62);
+  /* ---- the castle souvenir shop (west garden) ---- */
+  ocBuildCastleShop(G, env, -12.3, -1.2, 1.05);
+  /* ---- Gozabune pier & ticket hut ---- */
+  ocBuildDock(G, env);
+
+  /* ---- Nishinomaru hanami blanket + picnic set (hidden until the hanami moment) ---- */
+  (function () {
+    const hg = new THREE.Group(); hg.position.set(9.2, 0.05, 2.4); hg.rotation.y = -0.5; G.add(hg);
+    const blanket = makePicnic(0xe8606a, 0xfbeede); blanket.scale.set(1.35, 1, 1.35); hg.add(blanket);
+    // extra hanami items (shown one by one when the picnic set opens)
+    const items = [];
+    function mk(draw) { const it = new THREE.Group(); draw(it); it.visible = false; hg.add(it); items.push(it); return it; }
+    mk(function (g) { // bento box
+      SH(ADD(g, boxGeo(0.5, 0.14, 0.36), MAT(0x3a2a24, { rough: 0.5 }), 0, 0.07, 0));
+      ADD(g, boxGeo(0.44, 0.05, 0.3), MAT(0xf6d98a, { rough: 0.6 }), 0, 0.15, 0);
+      for (let k = 0; k < 4; k++) ADD(g, sphGeo(0.05, 6, 5), MAT([0xe8602e, 0x5f9a4a, 0xf6c04a, 0xf27a8a][k], { rough: 0.6 }), -0.13 + k * 0.09, 0.17, 0.03);
+      ADD(g, sphGeo(0.06, 6, 5), MAT(0xfaf6ee, { rough: 0.5 }), 0.1, 0.18, -0.05);
+      g.position.set(-0.7, 0, 0.3);
+    });
+    mk(function (g) { // mitarashi dango skewer on a plate
+      SH(ADD(g, cylGeo(0.16, 0.14, 0.03, 12), MAT(0xfaf6ee, { rough: 0.5 }), 0, 0.02, 0));
+      SH(ADD(g, cylGeo(0.012, 0.012, 0.5, 5), MAT(0xd9b880, { rough: 0.8 }), 0, 0.06, 0)).rotation.z = Math.PI / 2;
+      for (let k = 0; k < 3; k++) ADD(g, sphGeo(0.075, 10, 8), MAT(k === 1 ? 0xf6e6c0 : 0xf2c690, { rough: 0.55 }), -0.11 + k * 0.11, 0.09, 0);
+      g.position.set(0.5, 0, 0.5); g.rotation.y = 0.5;
+    });
+    mk(function (g) { // matcha bowl + whisk
+      SH(ADD(g, cylGeo(0.14, 0.09, 0.1, 14), MAT(0x3f5a4a, { rough: 0.45 }), 0, 0.06, 0));
+      ADD(g, cylGeo(0.115, 0.115, 0.02, 14), MAT(0x7fa04a, { rough: 0.3, emissive: 0x4a6a20, emissiveIntensity: 0.3 }), 0, 0.1, 0);
+      SH(ADD(g, cylGeo(0.02, 0.03, 0.28, 6), MAT(0xe8d2a0, { rough: 0.7 }), 0.2, 0.14, 0.05)).rotation.z = -0.4;
+      g.position.set(0.62, 0, -0.28);
+    });
+    mk(function (g) { // sakura mochi on a leaf
+      SH(ADD(g, cylGeo(0.16, 0.14, 0.02, 10), MAT(0x3f6f44, { rough: 0.7 }), 0, 0.015, 0)).scale.set(1.25, 1, 0.8);
+      SH(ADD(g, sphGeo(0.1, 10, 8), MAT(0xf6b6c4, { rough: 0.55 }), 0, 0.08, 0)).scale.set(1.2, 0.6, 0.95);
+      g.position.set(-0.42, 0, -0.42); g.rotation.y = -0.4;
+    });
+    mk(function (g) { // sake-style lacquer tray
+      SH(ADD(g, boxGeo(0.36, 0.03, 0.36), MAT(0xb3322a, { rough: 0.45 }), 0, 0.02, 0));
+      SH(ADD(g, cylGeo(0.06, 0.075, 0.12, 10), MAT(0xfaf6ee, { rough: 0.5 }), 0, 0.09, 0));
+      g.position.set(-0.08, 0, -0.62);
+    });
+    env.ocScene.hanami = { group: hg, blanket: blanket, items: items, bx: 9.2, bz: 2.4 };
+  })();
+
+  /* ---- distant soft Osaka skyline & misty hills beyond the outer moat ---- */
+  (function () {
+    const sg = new THREE.Group(); sg.position.set(0, 0, -52); G.add(sg);
+    let seed = 4242; function rnd() { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
+    for (let i = 0; i < 26; i++) {
+      const x = -58 + i * 4.6 + rnd() * 2.2, h = 3.4 + rnd() * 6.2, w = 2.2 + rnd() * 2.2;
+      const b = ADD(sg, boxGeo(w, h, 2.4), MAT(i % 3 === 0 ? 0x8a6f96 : (i % 3 === 1 ? 0x9a7a9e : 0x7a6488), { rough: 0.95 }), x, h / 2, -rnd() * 6);
+      if (i % 4 === 0) ADD(sg, sphGeo(0.14, 6, 5), BASIC(0xffd98a, { toneMapped: false, fog: false }), x + 0.5, h * 0.3, 1.3);
+    }
+    // Tsutenkaku-like slender tower far off to the left
+    const tw = new THREE.Group(); tw.position.set(-26, 0, -54); sg.add(tw);
+    SH(ADD(tw, cylGeo(0.28, 0.85, 13, 6), MAT(0x8a6f96, { rough: 0.9 }), 0, 6.5, 0));
+    ADD(tw, boxGeo(1.9, 1.1, 1.9), MAT(0x9a7a9e, { rough: 0.9 }), 0, 10.4, 0);
+    ADD(tw, cylGeo(0.08, 0.2, 4.6, 6), MAT(0x8a6f96, { rough: 0.9 }), 0, 15.2, 0);
+    // hazy hills behind
+    for (const q of [[-44, -58, 34, 5], [4, -62, 44, 6.5], [48, -58, 30, 4.5]]) { const h = SH(ADD(sg, sphGeo(1, 18, 10), MAT(0xa48fa8, { rough: 0.98 }), q[0], 0, q[1])); h.scale.set(q[2], q[3], q[2] * 0.42); }
+    const sgl = makeGlow(0xffc27a, 34, 0.3); sgl.position.set(0, 6, -44); G.add(sgl);
+  })();
+
+  /* ---- sunny sunset glow over the keep & park ---- */
+  const parkGlow = makeGlow(0xffd9a0, 26, 0.2); parkGlow.position.set(0, 6.5, -14); G.add(parkGlow);
+}
+
+/* ---------- hook the builder ---------- */
+(function () {
+  if (typeof DEST_BUILD !== 'undefined') {
+    DEST_BUILD.osakacastle = function (env, G) { ocBuildCastlePark(env, G); };
+  }
+})();
+
+/* =====================================================================
+   9) SPOT DATA — reposition + rename the Osaka Castle spots for the new park
+   ===================================================================== */
+(function ocPatchSpots() {
+  const D = (typeof DEST_INFO !== 'undefined') && DEST_INFO.osakacastle; if (!D) return;
+  D.subKo = '천수각 · 이시가키 석벽 · 해자 · 니시노마루 벚꽃 정원';
+  D.subEn = 'Tenshukaku keep · ishigaki walls · moat · Nishinomaru cherry garden';
+  const by = {}; (D.spots || []).forEach(function (s) { by[s.key] = s; });
+  function up(k, o) { if (by[k]) Object.assign(by[k], o); }
+  up('oc_castle', {
+    x: 0, z: -2.2, icon: '🏯', ko: '천수각', en: 'Castle Keep', kind: 'view', reward: { c: 10, e: 3 },
+    scenic: { tx: 0, ty: 6.1, tz: -2.2, az: 0, dist: 12.6, pitch: 0.1 },
+    desc: { ko: '흰 회벽에 청록 구리 기와, 황금 호랑이와 샤치호코가 빛나는 오사카성 천수각. 해자 건너편에서 우뚝 솟은 다섯 층의 성을 올려다보세요.', en: 'White plaster, copper-green roofs, golden tigers and shachihoko — Osaka Castle’s five-storey Tenshukaku rising above the moat.' }
+  });
+  up('oc_moat', {
+    x: -6.0, z: -3.4, icon: '🌊', ko: '해자', en: 'Moat', kind: 'view', reward: { c: 8, e: 3 },
+    scenic: { tx: -4.0, ty: 1.6, tz: -3.6, az: 0.22, dist: 8.8, pitch: 0.16 },
+    desc: { ko: '이시가키 돌벽 아래 반짝이는 내해자. 노을에 물든 물결 위로 천수각이 거꾸로 비칩니다.', en: 'The shimmering inner moat below the ishigaki — the keep mirrored upside-down in sunset ripples.' }
+  });
+  up('oc_sakura', {
+    x: 8.2, z: 3.4, icon: '🌸', ko: '벚꽃 정원', en: 'Cherry Garden', kind: 'hanami', reward: { c: 10, e: 8 },
+    desc: { ko: '니시노마루 벚꽃밭 — 돗자리를 펴고 하나미 도시락을 열고, 흩날리는 꽃잎을 받아 보세요.', en: 'Nishinomaru’s Somei-Yoshino grove — spread the blanket, open the hanami box and catch falling petals.' }
+  });
+  up('oc_guide', {
+    x: -3.2, z: 2.2, icon: '🥷', ko: '성안내꾼', en: 'Castle Guide', kind: 'tour', reward: { c: 10, e: 3 },
+    desc: { ko: '안내꾼 하야토와 함께 1583년 도요토미 히데요시부터 오늘날의 천수각까지 — 네 곳의 명소를 직접 걸으며 오사카성의 400년 역사를 듣는 가이드 투어!', en: 'Join Hayato for a four-stop guided walk through 400 years of history — from Hideyoshi in 1583 to today’s Tenshukaku.' }
+  });
+  up('oc_photo', {
+    x: 5.0, z: -0.8, icon: '📸', ko: '포토 스팟', en: 'Photo Spot', kind: 'selfie',
+    desc: { ko: '천수각과 해자, 붉은 극락교, 벚꽃이 함께 담기는 오사카성 최고의 포토 스팟!', en: 'A photo spot framing the keep, the moat, the vermilion bridge and the cherry blossoms all at once!' }
+  });
+  up('oc_back', { x: 0, z: 13.2, icon: '🚇', ko: '모리노미야역', en: 'Morinomiya Station', kind: 'back' });
+  up('oc_moat2', {
+    x: 9.2, z: -7.2, icon: '⛵', ko: '해자 유람 · 고자부네', en: 'Moat Stroll · Gozabune', kind: 'moat', reward: { c: 12, e: 5 },
+    desc: { ko: '황금빛 고자부네를 타고 내해자를 누비며 천수각과 성벽을 물 위에서 올려다봐요. 조이스틱으로 뱃길을 정하고, 물 위를 누르면 잉어에게 먹이를 던져요!', en: 'Board the golden Gozabune, steer around the inner moat, look up at the keep from the water and tap the moat to toss fish food to the koi!' }
+  });
+  up('oc_samurai2', {
+    x: -10.6, z: 0.2, icon: '⛑️', ko: '사무라이 투구 포토존', en: 'Samurai Helmet Photo Zone', kind: 'selfie',
+    desc: { ko: '오사카성 기념품점 앞에서 황금 가부토 투구를 쓰고 기념 셀피를 찍어요!', en: 'Try on a golden kabuto helmet in front of the castle shop and snap a souvenir selfie!' }
+  });
+  up('oc_matcha2', {
+    x: -7.6, z: 5.0, icon: '🍵', ko: '오사카성 말차 찻집', en: 'Osaka Castle Matcha House', kind: 'snack', price: 8,
+    desc: { ko: '성 정원의 말차 찻집 — 우지 말차·호지차부터 미타라시 당고, 사쿠라 모치, 말차 와라비모찌까지. 찻집 주인 겐지가 한 그릇 내려 드려요.', en: 'The castle garden’s matcha house — Uji matcha, roasted hojicha, mitarashi dango, sakura mochi & matcha warabimochi, whisked by Kenji the Tea Master.' },
+    say: { ko: '우지 말차 향이 참 좋아요.', en: 'The Uji matcha aroma is wonderful.' }
+  });
+  up('oc_parkmap', { x: -4.0, z: 10.0 });
+  ['oc_castle', 'oc_moat', 'oc_sakura', 'oc_guide', 'oc_photo', 'oc_back', 'oc_moat2', 'oc_samurai2', 'oc_matcha2', 'oc_parkmap'].forEach(function (k) { if (by[k]) { delete by[k].labelKo; delete by[k].labelEn; } });
+})();
+
+/* =====================================================================
+   10) OSAKA CASTLE MATCHA HOUSE — own stall def & Japanese menu
+       (fixes: oc_matcha2 opened Gamcheon Village Tea House sikhye/yakgwa)
+   ===================================================================== */
+const STALL_MENU_OSAKA_MATCHA = [
+  { id: 'ujimatcha', icon: '🍵', ko: '우지 말차', en: 'Uji Matcha Whisked Tea', noteKo: '우지 찻잎을 차솥에 갈아 대나무 다센으로 거품 내린 진한 말차 한 그릇', noteEn: 'Stone-ground Uji matcha whisked to a frothy jade bowl with a bamboo chasen', price: 5, energy: 9, chill: 6, model: 'matchabowl', hot: false },
+  { id: 'hojicha', icon: '🫖', ko: '호지차', en: 'Roasted Hojicha', noteKo: '솔잎 향 가득하게 덖어 낸 고소한 따뜻한 호지차 한 잔', noteEn: 'Nutty, warmly roasted green tea with a toasty aroma', price: 4, energy: 8, chill: 5, model: 'teacup', tea: 0x9a5a2a, hot: true },
+  { id: 'dango', icon: '🍡', ko: '미타라시 당고', en: 'Mitarashi Dango', noteKo: '쫀득한 찹쌀 경단 세 알에 달콤짭짤 간장 미타라시 소스', noteEn: 'Three chewy rice dumplings glazed in sweet soy mitarashi sauce', price: 4, energy: 9, chill: 4, model: 'dango', hot: false },
+  { id: 'sakuramochi', icon: '🌸', ko: '사쿠라 모치', en: 'Sakura Mochi', noteKo: '소금 절인 벚잎에 싼 분홍 찹쌀떡 — 봄바람 같은 한 입', noteEn: 'Pink sweet rice cake wrapped in a salted cherry-blossom leaf', price: 4, energy: 8, chill: 5, model: 'sakuramochi', hot: false },
+  { id: 'warabimochi', icon: '🟢', ko: '말차 와라비모찌', en: 'Matcha Warabimochi', noteKo: '쫀득한 와라비모찌에 고소한 말차 가루와 흑설탕 시럽', noteEn: 'Jiggly warabi mochi dusted with matcha and a ribbon of kuromitsu syrup', price: 5, energy: 8, chill: 6, model: 'warabimochi', hot: false }
+];
+
+/* 3D models for the Japanese tea-house menu */
+STALL_MODELS.matchabowl = function (g) {
+  // wide chawan bowl with jade whisked matcha, a lacquer saucer & a bamboo chasen beside
+  SH(ADD(g, cylGeo(0.13, 0.105, 0.018, 14), MAT(0xb3322a, { rough: 0.45 }), 0, 0.01, 0));
+  SH(ADD(g, cylGeo(0.105, 0.07, 0.095, 16), MAT(0x3a4f44, { rough: 0.42 }), 0, 0.06, 0));
+  ADD(g, new THREE.TorusGeometry(0.103, 0.008, 5, 16), MAT(0xd9b25c, { rough: 0.4, emissive: 0x5a4410, emissiveIntensity: 0.3 }), 0, 0.106, 0).rotation.x = Math.PI / 2;
+  ADD(g, cylGeo(0.09, 0.09, 0.016, 16), MAT(0x7fae4a, { rough: 0.32, emissive: 0x3f6a20, emissiveIntensity: 0.32 }), 0, 0.1, 0);
+  ADD(g, sphGeo(0.045, 8, 6), MAT(0xbfe090, { rough: 0.4 }), -0.012, 0.112, 0.015).scale.set(1.2, 0.4, 1.2);
+  for (let i = 0; i < 5; i++) { const t = SH(ADD(g, cylGeo(0.004, 0.004, 0.2, 4), MAT(0xe8d2a0, { rough: 0.75 }), 0.17, 0.09, 0.03 + (i - 2) * 0.012)); t.rotation.z = -0.55; }
+  SH(ADD(g, cylGeo(0.014, 0.016, 0.09, 6), MAT(0xd9c08a, { rough: 0.7 }), 0.115, 0.05, 0.03)).rotation.z = -0.55;
+};
+STALL_MODELS.dango = function (g) {
+  SH(ADD(g, cylGeo(0.15, 0.12, 0.022, 12), MAT(0xfaf6ee, { rough: 0.45 }), 0, 0.012, 0));
+  SH(ADD(g, cylGeo(0.012, 0.012, 0.44, 5), MAT(0xd9b880, { rough: 0.8 }), 0, 0.07, 0)).rotation.z = Math.PI / 2;
+  for (let k = 0; k < 3; k++) {
+    const b = SH(ADD(g, sphGeo(0.068, 12, 10), MAT(k === 1 ? 0xf6ecd0 : 0xf0c690, { rough: 0.55 }), -0.095 + k * 0.095, 0.1, 0));
+    ADD(g, sphGeo(0.058, 10, 8), MAT(0x8a4a1e, { rough: 0.3, emissive: 0x4a2208, emissiveIntensity: 0.25 }), -0.095 + k * 0.095, 0.128, 0).scale.set(1, 0.5, 1);
+  }
+};
+STALL_MODELS.sakuramochi = function (g) {
+  SH(ADD(g, cylGeo(0.14, 0.12, 0.02, 12), MAT(0xfaf6ee, { rough: 0.45 }), 0, 0.012, 0));
+  const lf = SH(ADD(g, sphGeo(0.1, 10, 8), MAT(0x3f6f44, { rough: 0.7 }), 0, 0.06, 0)); lf.scale.set(1.45, 0.3, 0.95);
+  const mm = SH(ADD(g, sphGeo(0.085, 12, 10), MAT(0xf6b2c2, { rough: 0.5 }), 0, 0.085, 0)); mm.scale.set(1.25, 0.62, 0.95);
+  ADD(g, sphGeo(0.03, 8, 6), MAT(0xffd6e0, { rough: 0.5 }), 0.03, 0.128, 0.02).scale.set(1, 0.5, 1);
+  ADD(g, sphGeo(0.018, 6, 5), MAT(0xffe08a, { rough: 0.45 }), 0.03, 0.136, 0.02);
+};
+STALL_MODELS.warabimochi = function (g) {
+  SH(ADD(g, cylGeo(0.15, 0.12, 0.022, 12), MAT(0x3a3a44, { rough: 0.45 }), 0, 0.012, 0));
+  for (let i = 0; i < 5; i++) {
+    const a = i * 1.26 + 0.4, rr = i === 0 ? 0 : 0.075;
+    const cube = SH(ADD(g, boxGeo(0.095, 0.07, 0.085), MAT(0x7a5a3a, { rough: 0.32, emissive: 0x2a1c0c, emissiveIntensity: 0.3 }), Math.cos(a) * rr, 0.06 + (i % 2) * 0.008, Math.sin(a) * rr));
+    cube.rotation.y = a; cube.rotation.x = 0.2;
+    ADD(g, boxGeo(0.098, 0.016, 0.088), MAT(0x8fae52, { rough: 0.85 }), Math.cos(a) * rr, 0.1 + (i % 2) * 0.008, Math.sin(a) * rr).rotation.y = a;
+  }
+  ADD(g, sphGeo(0.03, 6, 5), MAT(0x6a3a18, { rough: 0.3, emissive: 0x3a1a08, emissiveIntensity: 0.3 }), 0.04, 0.115, -0.03).scale.set(1.4, 0.4, 1);
+  SH(ADD(g, cylGeo(0.006, 0.006, 0.2, 4), MAT(0xd9b880, { rough: 0.8 }), 0.095, 0.06, 0.1)).rotation.z = -0.7;
+};
+STALL_DEFS.oc_matcha2 = {
+  key: 'oc_matcha2', icon: '🍵', ko: '오사카성 말차 찻집', en: 'Osaka Castle Matcha House',
+  subKo: '오사카성 공원 · 다도 장인 겐지', subEn: 'Osaka Castle Park · Kenji the Tea Master',
+  vendorIcon: '🧑‍🍳', vendorKo: '다도 장인 겐지', vendorEn: 'Kenji the Tea Master',
+  greetKo: 'いらっしゃいませ〜 우지 말차 한 그릇 올릴게요.', greetEn: 'Welcome — one bowl of Uji matcha, coming right up.',
+  descKo: '성 정원 찻집의 일본 다도 메뉴 — 우지 말차, 호지차, 미타라시 당고, 사쿠라 모치, 말차 와라비모찌!',
+  descEn: 'The castle garden’s Japanese tea house — Uji matcha, roasted hojicha, mitarashi dango, sakura mochi & matcha warabimochi!',
+  menu: STALL_MENU_OSAKA_MATCHA
+};
+(function () {
+  if (typeof STALL_BY_KEY !== 'undefined' && typeof STALL_DEFS !== 'undefined') {
+    STALL_BY_KEY.oc_matcha2 = STALL_DEFS.oc_matcha2;   // replaces the old Gamcheon fallback
+  }
+})();
+
+/* ---------- post-build: hide the generic grey city skyline behind the park ---------- */
+(function () {
+  const prevBuild = buildDestEnv;
+  buildDestEnv = function (destId, world) {
+    const env = prevBuild(destId, world);
+    try {
+      if (destId === 'osakacastle' && env && env.group) {
+        env.group.children.forEach(function (c) { if (c && c.isGroup && Math.abs(c.position.x) < 0.01 && Math.abs(c.position.z + 30) < 0.01) c.visible = false; });
+      }
+    } catch (e) { console.warn('ocPostBuild', e); }
+    return env;
+  };
+})();
+
+/* ---------- kind labels for the dest sheet ---------- */
+(function () {
+  if (typeof DEST_KIND_ACT !== 'undefined') {
+    DEST_KIND_ACT.tour = { ko: '🥷 역사 가이드 투어 시작', en: '🥷 Start the Guided History Tour' };
+    DEST_KIND_ACT.moat = { ko: '⛵ 고자부네 타고 해자 유람', en: '⛵ Board the Gozabune' };
+    DEST_KIND_ACT.hanami = { ko: '🌸 하나미 피크닉 시작', en: '🌸 Start the Hanami Picnic' };
+  }
+})();
+
+/* =====================================================================
+   11) TOURIST NPC — move the generic tourist off the moat
+   ===================================================================== */
+(function () {
+  if (typeof extraDestEnv !== 'function') return;
+  const prev = extraDestEnv;
+  extraDestEnv = function (destId, env, G) {
+    prev(destId, env, G);
+    try {
+      if (destId === 'osakacastle' && env.tourists && env.tourists.length) {
+        const t = env.tourists[env.tourists.length - 1];
+        if (t && t.person) {
+          const tx = 2.55, tz = -1.35, yaw = Math.atan2(0 - tx, -14 - tz);
+          t.x = tx; t.z = tz; t.yaw = yaw;
+          t.person.group.position.set(tx, 0, tz); t.person.group.rotation.y = yaw;
+        }
+      }
+    } catch (e) { console.warn('ocTouristFix', e); }
+  };
+})();
+
+/* =====================================================================
+   12) STYLES for the three new experiences
+   ===================================================================== */
+(function ocInjectStyle() {
+  if (document.getElementById('ocStyle')) return;
+  const css = [
+    'body.mode-octour #hud, body.mode-ocmoat #hud, body.mode-ochanami #hud { display: none !important; }',
+    'body.mode-octour #driftHud, body.mode-ocmoat #driftHud, body.mode-ochanami #driftHud { display: none !important; }',
+    'body.mode-octour #joyZone, body.mode-ocmoat #joyZone, body.mode-ochanami #joyZone { display: none !important; }',
+    'body.mode-octour #camZone, body.mode-ocmoat #camZone { cursor: grab; }',
+    '#ocTourHud, #ocMoatHud, #ocHanamiHud { z-index: 76; }',
+    '.ocCard{width:min(430px,94vw);box-sizing:border-box;background:linear-gradient(180deg,rgba(34,20,22,.9),rgba(22,12,16,.92));border:1px solid rgba(255,214,150,.5);border-radius:18px;padding:11px 14px 12px;color:#fff0d8;box-shadow:0 10px 30px rgba(0,0,0,.45);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}',
+    '.ocTopRow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:3px}',
+    '.ocStep{font-size:10.5px;font-weight:900;letter-spacing:.16em;color:#ffd88a}',
+    '.ocDots{font-size:11px;letter-spacing:.18em;color:#ffd88a}',
+    '.ocTitle{font-family:Hahmlet,Georgia,serif;font-size:16.5px;font-weight:900;line-height:1.28;color:#fff4de;margin:1px 0 1px}',
+    '.ocSub{font-size:11px;color:#ffcf9a;font-weight:700;margin-bottom:5px}',
+    '.ocBody{font-size:12.5px;line-height:1.6;color:#f6e7cf;max-height:31vh;overflow-y:auto;padding-right:3px}',
+    '.ocBody b{color:#ffe1a4}',
+    '.ocBtns{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin-top:9px}',
+    '.ocBtn{border:none;border-radius:999px;padding:10px 15px;font-weight:900;font-size:13.5px;color:#3a2414;background:linear-gradient(180deg,#ffe6a8,#f2c26a);box-shadow:0 5px 14px rgba(0,0,0,.32);cursor:pointer;font-family:inherit;white-space:nowrap}',
+    '.ocBtn:active{transform:scale(.97)}',
+    '.ocBtn.ghost{background:rgba(24,14,24,.66);color:#ffeed2;border:1px solid rgba(255,220,160,.42)}',
+    '.ocBtn.wide{min-width:150px}',
+    '.ocBtn[disabled]{opacity:.4}',
+    '.ocRibbon{pointer-events:none;background:rgba(24,14,24,.74);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,220,160,.45);border-radius:16px;color:#ffeed2;padding:7px 15px;text-align:center;max-width:94vw;box-shadow:0 8px 22px rgba(0,0,0,.35)}',
+    '.ocRibbon .k{font-size:10px;letter-spacing:.16em;opacity:.85;font-weight:800}',
+    '.ocRibbon .t{font-size:15.5px;font-weight:900;font-family:Hahmlet,Georgia,serif}',
+    '.ocRibbon .s{font-size:11.5px;opacity:.9;margin-top:1px}',
+    '.ocSteerRow{display:flex;gap:22px;justify-content:center;align-items:center}',
+    '.ocSteerBtn{width:66px;height:66px;border-radius:50%;border:2px solid rgba(255,220,160,.6);background:radial-gradient(circle at 35% 30%,rgba(255,226,168,.96),rgba(226,160,80,.95));color:#3a2210;font-size:26px;font-weight:900;box-shadow:0 6px 16px rgba(0,0,0,.4);touch-action:none;user-select:none;-webkit-user-select:none}',
+    '.ocSteerBtn:active,.ocSteerBtn.on{transform:scale(.94);background:radial-gradient(circle at 35% 30%,#fff3c8,#ffb45e)}',
+    '.ocCount{font-size:12px;color:#ffedcf;text-shadow:0 1px 6px rgba(0,0,0,.7);font-weight:700}',
+    '.ocTopRibbon{position:fixed;left:50%;transform:translateX(-50%);top:calc(8px + env(safe-area-inset-top,0px));z-index:76;pointer-events:none}',
+    '@media (max-height:700px){ .ocBody{max-height:24vh;font-size:12px} .ocSteerBtn{width:56px;height:56px;font-size:22px} }'
+  ].join('\n');
+  const st = document.createElement('style'); st.id = 'ocStyle'; st.textContent = css; document.head.appendChild(st);
+})();
+
+/* =====================================================================
+   13) CASTLE GUIDE — 4-stop guided historical tour
+   ===================================================================== */
+const OC_TOUR = [
+  {
+    ko: '1 · 도요토미 히데요시와 황금의 천수각', en: '1 · Toyotomi Hideyoshi & the Golden Keep',
+    subKo: '1583 ~ 1597 · 그리고 1931년의 천수각', subEn: '1583–1597 · and the 1931 Tenshukaku',
+    bodyKo: '<b>1583년</b>, 일본을 통일한 <b>도요토미 히데요시</b>가 이시야마 혼간지 옛 터에 오사카성을 짓기 시작했습니다. 1585년에 완성된 첫 천수각은 검은 판자벽에 금박 기와를 얹은 다섯 층 누각으로, 노을이 비치면 성 전체가 황금빛으로 빛나 <b>‘금성(錦城)’</b>이라 불렸어요. 하지만 1615년 오사카 여름 전투에서 불에 타 사라졌고, 도쿠가와 막부가 1626년에 다시 세운 두 번째 천수각도 1665년 벼락을 맞아 타버렸습니다. 그 뒤 무려 265년 동안 오사카에는 천수각이 없었지요. 지금 보이는 세 번째 천수각은 1931년, 시민들이 모은 150만 엔으로 철근 콘크리트로 다시 세운 것입니다. 밖에서 보면 5층, 안으로는 지하 1층까지 8층이며, 오늘날에는 오사카의 역사를 보여 주는 박물관으로 쓰여요. 처마 끝의 황금 <b>샤치호코(鯱)</b>와 벽면의 황금 호랑이는 히데요시 시대의 화려함을 되살린 장식이랍니다.',
+    bodyEn: 'In <b>1583</b> <b>Toyotomi Hideyoshi</b>, who had just unified Japan, began building his castle on the old site of the Ishiyama Hongan-ji temple. The first keep, finished in 1585, was a five-storey tower of black boards and gold-leaf tiles that turned the whole castle to gold at sunset — it was nicknamed <b>Kinsho, the Gilded Keep</b>. It burned in the summer siege of Osaka in 1615, and the second keep, rebuilt by the Tokugawa shogunate in 1626, burned down after a lightning strike in 1665. For 265 years Osaka had no keep at all. The tower you see is the third: rebuilt in reinforced concrete in 1931 with 1.5 million yen donated by Osaka’s citizens. It shows five storeys outside and eight floors inside, and today it is a museum of Osaka’s history. The golden <b>shachihoko</b> on the roof ridge and the golden tigers on the walls echo Hideyoshi’s gilded age.',
+    cam: { px: 0, py: 4.6, pz: 0.25, tx: 0, ty: 8.2, tz: -14.0, fov: 58, shift: 0.3 }
+  },
+  {
+    ko: '2 · 이시가키와 거대한 ‘문어바위’', en: '2 · The Ishigaki Walls & the Octopus Stone',
+    subKo: '도쿠가와의 대공사 · 1620 ~ 1629', subEn: 'The Tokugawa rebuild · 1620–1629',
+    bodyKo: '지금 보이는 돌벽은 도쿠가와 막부가 <b>1620년부터 1629년</b>까지 다시 쌓은 것입니다. 서쪽의 <b>64개 다이묘</b>에게 구역을 나눠 돌을 캐고 옮기고 쌓게 하는 ‘천하보청(天下普請)’으로 지어졌고, 돌마다 다이묘 가문의 문장이 새겨져 있어요. 그 수는 <b>약 100만 개</b>, 전체 돌벽 길이는 <b>약 12km</b>에 이릅니다. 돌은 롯코 산지와 세토 내해의 섬들, 멀게는 규슈(약 420km)에서 배로 실어 왔습니다. 모르타르 없이 서로 맞물리게 쌓는 방식이며, 본마루 동쪽 벽은 해자 수면에서 <b>약 24m</b>로 일본 성벽 중 가장 높습니다. 앞에 우뚝 선 <b>문어바위(蛸石)</b>는 높이 5.5m, 너비 11.7m, 넓이 59㎡(약 36조죠)에 무게는 <b>약 108톤</b> — 일본에서 가장 큰 성 돌이에요. 1624년 이케다 다다오가 오카야마(비젠)에서 100km 넘게 옮겨 왔고, 젖었을 때 왼쪽 아래 무늬가 문어를 닮았다 하여 이름이 붙었습니다.',
+    bodyEn: 'The stone walls you see were built by the Tokugawa shogunate between <b>1620 and 1629</b>. It was a “tenka-bushin” — a national corvée in which <b>64 daimyo</b> of western Japan were each given a section to quarry, ship and set. Many stones still carry the crests of the lords who brought them. In all there are <b>about one million granite stones</b> in walls stretching some <b>12 km</b>, hauled by boat from the Rokko mountains, the islands of the Seto Inland Sea and as far as Kyushu (about 420 km). They are fitted together without mortar, and the east wall of the Honmaru rises <b>about 24 m above the moat water</b> — the tallest castle wall in Japan. The giant slab in front is the <b>Octopus Stone (Tako-ishi)</b>: 5.5 m tall, 11.7 m wide, 59 m² — 36 tatami mats — and <b>about 108 tons</b>, the largest castle stone in the country. Ikeda Tadao brought it from Bizen (Okayama), more than 100 km away, in 1624. Its lower-left mottling once looked like an octopus when wet — hence the name.',
+    cam: { px: -7.6, py: 2.4, pz: -1.0, tx: -1.7, ty: 1.8, tz: -8.6, fov: 52, shift: 0.5 }
+  },
+  {
+    ko: '3 · 내해자와 외해자, 그리고 극락교', en: '3 · Inner & Outer Moats and Gokurakubashi',
+    subKo: '물로 지킨 성 · 極楽橋', subEn: 'A fortress of water · the Bridge to Paradise',
+    bodyKo: '오사카성은 <b>내해자(内堀)</b>와 <b>외해자(外堀)</b>의 두 겹 물길로 지켜졌습니다. 천수각을 감싼 내해자는 총 길이 약 2.7km — 실제로는 동·북·서쪽이 물이고 남쪽은 물이 없는 마른 해자(空堀)인데, 이 미니어처에서는 사방이 물로 둘러져 있어요. 바깥을 두른 외해자는 너비가 <b>최대 90m</b>(동쪽), 보통 40~75m로, 당시 화승총 사거리를 넘기는 폭이었습니다. 이 물길을 지키던 수많은 망루는 지금도 13동의 중요문화재가 남아 있지요. 오른쪽의 붉은 <b>극락교(極楽橋)</b>는 ‘극락정토로 가는 다리’라는 뜻으로, 그 이름은 성보다 먼저 이 터에 있던 이시야마 혼간지 때부터 전해집니다. 히데요시는 1596년 명나라 사신을 맞으려 지붕 덮인 다리를 놓았고, 에도 시대의 나무다리는 1868년 전란으로 불탔으며, 지금의 다리는 1965년에 길이 54m·너비 5.4m로 다시 놓은 것입니다. 해자 수면에 비친 천수각은 오사카성 최고의 사진 명소예요.',
+    bodyEn: 'Osaka Castle was guarded by two rings of water: the <b>inner moat (Uchibori)</b> and the <b>outer moat (Sotobori)</b>. The inner moat winds about 2.7 km around the Honmaru — in real life it is water on the east, north and west and a dry moat on the south, while in this miniature it circles all the way around. The outer moat is up to <b>90 m wide</b> on the east and typically 40–75 m, wider than a matchlock musket could fire; the many watchtowers that guarded it include 13 Important Cultural Properties still standing. The vermilion <b>Gokurakubashi</b> — “Bridge to Paradise” — takes its name from the Buddhist Pure Land, and from the Ishiyama Hongan-ji temple that stood here before the castle. Hideyoshi built a roofed bridge here in 1596 to receive envoys from Ming China; the Edo-period wooden bridge burned in 1868, and today’s bridge, 54 m long and 5.4 m wide, was rebuilt in 1965. The keep mirrored in the moat is Osaka Castle’s most photographed view.',
+    cam: { px: 12.4, py: 6.4, pz: 1.2, tx: 1.0, ty: 5.0, tz: -10.2, fov: 54, shift: 0.26 }
+  },
+  {
+    ko: '4 · 니시노마루 벚꽃 정원', en: '4 · Nishinomaru Garden & the Somei-Yoshino',
+    subKo: '약 300그루의 벚나무 · 봄의 하나미', subEn: 'About 300 cherry trees · spring hanami',
+    bodyKo: '서쪽의 <b>니시노마루 정원</b>은 약 6.5헥타르에 펼쳐진 잔디 정원으로, 히데요시의 아내 <b>기타노만도코로</b>의 저택이 있던 터라고 전해집니다. 1965년 공원으로 문을 열었고, 봄이면 <b>약 300그루의 벚나무</b> — 대부분 <b>소메이요시노(染井吉野)</b> — 가 만개해 오사카 최고의 하나미 명소가 됩니다. 이 정원의 소메이요시노 한 그루는 일본 기상청이 오사카의 벚꽃 개화를 선포할 때 기준으로 삼는 <b>표본 나무</b>이기도 해요. 해 진 뒤에도 조명을 켜는 밤벚꽃(夜桜)으로 유명하고, 잔디 너머로 성벽과 해자, 그리고 천수각이 한눈에 들어옵니다. 성 전체로는 약 3,000그루의 벚나무가 있고, 정원 북동쪽에는 1969년 마쓰시타 고노스케가 기증한 <b>호쇼안(豊松庵) 다실</b>이 말차를 대접한답니다. 자, 이제 벚꽃 아래에서 하나미 피크닉을 즐길 시간이에요!',
+    bodyEn: 'The <b>Nishinomaru Garden</b> on the west side is a 6.5-hectare lawn garden said to sit on the site of <b>Kita no Mandokoro</b>’s residence, the wife of Hideyoshi. Opened as a park in 1965, each spring it fills with <b>about 300 cherry trees</b> — mostly <b>Somei-Yoshino</b> — making it Osaka’s favourite hanami spot. One Somei-Yoshino inside the garden is the Japan Meteorological Agency’s <b>reference tree</b> for declaring the start of cherry season in Osaka. It is famous for evening illuminations (yozakura), and from the lawn you see the keep rising over the stone walls and moat in one frame. Across the whole park there are about 3,000 cherry trees, and in the garden’s northeast corner the <b>Hoshoan teahouse</b>, donated by Konosuke Matsushita in 1969, serves matcha. Now — time for a hanami picnic under the blossoms!',
+    cam: { px: 13.8, py: 2.6, pz: 12.6, tx: 5.0, ty: 2.4, tz: -1.6, fov: 52, shift: 0.3 }
+  }
+];
+
+function ocTourEl(id) { return document.getElementById(id); }
+function ocTourRender() {
+  const T = GD.ocTour; if (!T) return;
+  const s = OC_TOUR[T.idx]; const en = S.lang === 'en';
+  const step = ocTourEl('ocTourStep'), dots = ocTourEl('ocTourDots'), title = ocTourEl('ocTourTitle'), sub = ocTourEl('ocTourSub'), body = ocTourEl('ocTourBody'), next = ocTourEl('ocTourNext'), prev = ocTourEl('ocTourPrev');
+  if (step) step.textContent = en ? ('STOP ' + (T.idx + 1) + ' / ' + OC_TOUR.length) : ('정거장 ' + (T.idx + 1) + ' / ' + OC_TOUR.length);
+  if (dots) { let d = ''; for (let i = 0; i < OC_TOUR.length; i++) d += i === T.idx ? '● ' : '○ '; dots.textContent = d.trim(); }
+  if (title) title.textContent = en ? s.en : s.ko;
+  if (sub) sub.textContent = en ? s.subEn : s.subKo;
+  if (body) { body.innerHTML = en ? s.bodyEn : s.bodyKo; body.scrollTop = 0; }
+  if (next) next.textContent = T.idx < OC_TOUR.length - 1 ? (en ? 'Next stop →' : '다음 정거장 →') : (en ? '✨ Finish tour' : '✨ 투어 마치기');
+  if (prev) { prev.disabled = T.idx === 0; prev.textContent = en ? '← Back' : '← 이전'; }
+  const snap = ocTourEl('ocTourSnap'); if (snap) snap.textContent = en ? '📸 Photo' : '📸 사진';
+  const end = ocTourEl('ocTourEnd'); if (end) end.textContent = en ? '✕ Leave' : '✕ 나가기';
+}
+function ocTourStart() {
+  if (GD.mode !== 'explore') return;
+  if (!(GD.place === 'dest' && GD.dest && GD.dest.id === 'osakacastle')) return;
+  closeSheet(true); try { AU.init(); AU.sfx('open'); } catch (e) { }
+  const p = GD.player; GD.ocTourRestore = { x: p.x, z: p.z, yaw: p.yaw };
+  GD.ocTour = { idx: 0, t: 0, done: false, snapped: false };
+  GD.mode = 'octour'; GD.near = null; GD.nearKey = ''; GD.nearCat = null;
+  // start the glide from the current camera position
+  GD.camVec.px = camera.position.x; GD.camVec.py = camera.position.y; GD.camVec.pz = camera.position.z;
+  GD.camVec.lx = camera.position.x + Math.sin(p.yaw + Math.PI) * 8; GD.camVec.ly = 1.6; GD.camVec.lz = camera.position.z + Math.cos(p.yaw + Math.PI) * 8;
+  const hud = ocTourEl('ocTourHud'); if (hud) hud.hidden = false;
+  ocTourRender();
+  hideBubble(); setBodyMode(); updateHUD(); updateInteractBtn();
+  try { spawnHearts(p.x, 1.7, p.z, 3); } catch (e) { }
+  toast(S.lang === 'en' ? '🥷 Welcome aboard — Hayato’s Osaka Castle history tour starts now!' : '🥷 안내꾼 하야토의 오사카성 역사 가이드를 시작합니다!', 2600);
+}
+function ocTourGo(idx) {
+  const T = GD.ocTour; if (!T) return;
+  T.idx = clamp(idx | 0, 0, OC_TOUR.length - 1); T.t = 0; T.snapped = false;
+  ocTourRender();
+  try { AU.sfx('ui'); } catch (e) { }
+}
+function ocTourNext() {
+  const T = GD.ocTour; if (!T) return;
+  if (T.idx < OC_TOUR.length - 1) { ocTourGo(T.idx + 1); }
+  else ocTourFinish();
+}
+function ocTourPrev() { const T = GD.ocTour; if (!T || T.idx <= 0) return; ocTourGo(T.idx - 1); }
+function ocTourFinish() {
+  const T = GD.ocTour; if (!T || T.done) return; T.done = true;
+  const en = S.lang === 'en'; const key = 'osakacastle|oc_guide|' + today(); const first = S.destDay[key] !== today(); S.destDay[key] = today();
+  let c, e, coins = 0;
+  if (first) { c = 12; e = 6; coins = 20; addCoins(coins); addChill(c); addEnergy(e); }
+  else { c = 3; e = 0; addChill(c); }
+  try { AU.sfx('levelup'); spawnHearts(GD.player.x, 1.6, GD.player.z, 6); } catch (er) { }
+  toast((en ? '🥷 Osaka Castle history tour complete! ' : '🥷 오사카성 역사 가이드 투어 완주! ') + (coins ? '🪙 +' + coins + ' · ' : '') + '🌤 +' + c + (e ? ' · ⚡ +' + e : ''), 3200);
+  save(); updateHUD();
+  ocTourEnd(true);
+}
+function ocTourEnd(silent) {
+  if (!GD.ocTour) return;
+  GD.ocTour = null;
+  const hud = ocTourEl('ocTourHud'); if (hud) hud.hidden = true;
+  if (GD.mode === 'octour') GD.mode = 'explore';
+  const p = GD.player; if (p && p.rig) { p.rig.setPose('stand'); }
+  GD.camVec.px = camera.position.x; GD.camVec.py = camera.position.y; GD.camVec.pz = camera.position.z;
+  GD.cam.yaw = 0; GD.cam.pitchOff = 0;
+  setBodyMode(); updateHUD(); updateInteractBtn();
+  if (!silent) { try { AU.sfx('close'); } catch (e) { } }
+}
+function ocTourCamTarget() {
+  const T = GD.ocTour; if (!T) return null;
+  const s = OC_TOUR[T.idx]; const c = s.cam;
+  const fv = ocFov(c.fov);
+  // gentle orbiting sway around the landmark
+  const sway = Math.sin(GD.time * 0.32) * 0.05 + Math.sin(GD.time * 0.19 + 1) * 0.022;
+  const dx = c.px - c.tx, dz = c.pz - c.tz; const ca = Math.cos(sway), sa = Math.sin(sway);
+  const px = c.tx + dx * ca - dz * sa;
+  const pz = c.tz + dx * sa + dz * ca;
+  const py = c.py + Math.sin(GD.time * 0.55) * 0.09;
+  // the tour card covers the bottom of the screen → aim below the landmark so it sits in the upper frame
+  const hd = Math.hypot(c.px - c.tx, c.pz - c.tz);
+  const lookY = c.ty - Math.tan((c.shift != null ? c.shift : 0.32) * (fv * Math.PI / 360)) * hd;
+  return { px: px, py: py, pz: pz, lx: c.tx, ly: lookY, lz: c.tz, fov: fv };
+}
+function ocTourCamSnap() {
+  const tg = ocTourCamTarget(); if (!tg) return;
+  GD.camVec.px = tg.px; GD.camVec.py = tg.py; GD.camVec.pz = tg.pz; GD.camVec.lx = tg.lx; GD.camVec.ly = tg.ly; GD.camVec.lz = tg.lz;
+  camera.position.set(tg.px, tg.py, tg.pz); camera.lookAt(tg.lx, tg.ly, tg.lz); camera.fov = tg.fov; camera.updateProjectionMatrix();
+}
+function ocTourCam(dt) {
+  const T = GD.ocTour; if (!T) return;
+  const tg = ocTourCamTarget(); if (!tg) return;
+  const k = 1 - Math.exp(-dt * 2.7);
+  GD.camVec.px = lerp(GD.camVec.px, tg.px, k); GD.camVec.py = lerp(GD.camVec.py, tg.py, k); GD.camVec.pz = lerp(GD.camVec.pz, tg.pz, k);
+  GD.camVec.lx = lerp(GD.camVec.lx, tg.lx, k); GD.camVec.ly = lerp(GD.camVec.ly, tg.ly, k); GD.camVec.lz = lerp(GD.camVec.lz, tg.lz, k);
+  camera.position.set(GD.camVec.px, GD.camVec.py, GD.camVec.pz);
+  camera.lookAt(GD.camVec.lx, GD.camVec.ly, GD.camVec.lz);
+  camera.fov = lerp(camera.fov, tg.fov, k); camera.updateProjectionMatrix();
+}
+function ocTourSnap() {
+  const T = GD.ocTour; if (!T) return;
+  const s = OC_TOUR[T.idx]; const en = S.lang === 'en';
+  const title = (en ? s.en : s.ko).replace(/^\d+ · /, '');
+  const url = x1Snap(560, 420, 1.33, '📷 ' + title + ' · Osaka Castle', 'osa', 'tour', 'gold', 'landscape');
+  if (url) {
+    T.snapped = true; try { AU.sfx('chime'); } catch (e) { }
+    const fl = ocTourEl('ocTourFlash'); if (fl) { fl.classList.remove('on'); void fl.offsetWidth; fl.classList.add('on'); setTimeout(function () { if (fl) fl.classList.remove('on'); }, 340); }
+    toast(en ? '📸 Tour photo saved to your album!' : '📸 투어 사진을 앨범에 저장했어요!', 2200);
+  }
+}
+
+/* =====================================================================
+   14) MOAT STROLL — golden Gozabune cruise + koi feeding (mode ocmoat)
+   ===================================================================== */
+function ocMoatLabel(kind) {
+  const M = GD.ocMoat; const en = S.lang === 'en'; const m = M ? M.camMode : 0;
+  if (kind === 'cam') return m === 2 ? (en ? '🎥 Bow view' : '🎥 뱃머리 시점') : m === 1 ? (en ? '🎥 Scenic' : '🎥 풍경 시점') : (en ? '🎥 Follow' : '🎥 따라가기');
+  return '';
+}
+function ocMoatRefreshHud() {
+  const M = GD.ocMoat; if (!M) return; const en = S.lang === 'en';
+  const cam = ocTourEl('ocMoatCamBtn'); if (cam) cam.textContent = ocMoatLabel('cam');
+  const food = ocTourEl('ocMoatFood'); if (food) food.textContent = '🍥 ' + (en ? 'Toss fish food' : '먹이 던지기') + ' (' + Math.min(M.fed, 3) + '/3)';
+  const snap = ocTourEl('ocMoatSnap'); if (snap) snap.textContent = en ? '📸 Photo' : '📸 사진';
+  const lv = ocTourEl('ocMoatLeave'); if (lv) lv.textContent = en ? '✕ Get off' : '✕ 내리기';
+  const hint = ocTourEl('ocMoatHint'); if (hint) hint.textContent = en ? '◀ ▶ steer · drag = look around · tap the water to toss food' : '◀ ▶ 방향 · 화면 드래그 = 둘러보기 · 물 위를 누르면 먹이를 던져요';
+  const sub = ocTourEl('ocMoatSub'); if (sub) sub.textContent = en ? 'Steer with ◀ ▶ — tap the moat to feed the koi!' : '◀ ▶ 로 뱃길을 정하고, 해자를 누르면 잉어에게 먹이를!';
+}
+function ocMoatStart() {
+  if (GD.mode !== 'explore') return;
+  if (!(GD.place === 'dest' && GD.dest && GD.dest.id === 'osakacastle')) return;
+  const env = GD.env; if (!env || !env.ocScene || !env.ocScene.boat) return;
+  closeSheet(true); try { AU.init(); AU.sfx('wave'); } catch (e) { }
+  const p = GD.player; GD.ocMoatRestore = { x: p.x, z: p.z, yaw: p.yaw };
+  const koi = env.ocScene.koi || [];
+  koi.forEach(function (k) { k.target = null; k.gulp = 0; k.a = k.curA != null ? k.curA : k.ph; k.rr = k.r; k.jumpT = 0; });
+  GD.ocMoat = {
+    ang: OC_DOCK_ANG + 0.38, r: OC_MOAT_R, angVel: 0.16, steer: 0, btnSteer: 0, t: 0,
+    camMode: 0, camYaw: 0, camPitch: 0.30, camDist: 7.4,
+    fed: 0, thrown: 0, claimed: false, done: false, snapped: false,
+    foods: [], rings: [], koi: koi, boat: env.ocScene.boat, ptr: null, dragMoved: 0,
+    x: 0, z: 0, heading: 0, lap: 0
+  };
+  GD.mode = 'ocmoat'; GD.near = null; GD.nearKey = ''; GD.nearCat = null;
+  try { if (env.spots && env.spots.oc_moat2 && env.spots.oc_moat2.sprite) env.spots.oc_moat2.sprite.visible = false; } catch (e) { }
+  GD.skyT = clamp((GD.city ? GD.city.defaultSkyT : 0.14) + 0.16, 0.12, 0.42);
+  try { AU.setAmbient('ocean', false); } catch (e) { }
+  p.root.visible = true; p.rig.setPose('sit'); p.rig.breathe = false;
+  ocMoatApplyBoat(0);
+  ocMoatCamSnap();
+  const hud = ocTourEl('ocMoatHud'); if (hud) hud.hidden = false;
+  const title = ocTourEl('ocMoatTitle'); if (title) title.textContent = S.lang === 'en' ? 'Osaka Castle Gozabune' : '황금의 해자 유람선 · 고자부네';
+  ocMoatRefreshHud();
+  hideBubble(); setBodyMode(); updateHUD(); updateInteractBtn();
+  toast(S.lang === 'en' ? '⛵ All aboard the golden Gozabune! Steer with ◀ ▶ and tap the moat to feed the koi.' : '⛵ 황금빛 고자부네 출항! ◀ ▶ 로 방향을 잡고, 해자를 누르면 잉어에게 먹이를 던져요.', 3000);
+}
+function ocMoatApplyBoat(dt) {
+  const M = GD.ocMoat; if (!M) return;
+  const cx = OCP.cx, cz = OCP.cz, a = M.ang;
+  const x = cx + Math.sin(a) * M.r, z = cz + Math.cos(a) * M.r;
+  const dirS = M.angVel >= -0.01 ? 1 : -1;
+  const hx = Math.cos(a) * dirS, hz = -Math.sin(a) * dirS;
+  const heading = Math.atan2(hx, hz);
+  M.x = x; M.z = z; M.heading = heading;
+  const bob = Math.sin(GD.time * 1.6) * 0.03;
+  const b = M.boat;
+  if (b) {
+    b.position.set(x, OCP.waterY + 0.03 + bob, z);
+    b.rotation.set(Math.sin(GD.time * 1.3) * 0.02, heading, clamp(-M.steer * 0.1 * Math.min(1, Math.abs(M.angVel) * 2.5), -0.12, 0.12));
+  }
+  const p = GD.player; const sy = Math.sin(heading), cy = Math.cos(heading);
+  p.x = x + sy * 1.08; p.z = z + cy * 1.08; p.yaw = heading;
+  p.root.visible = true;
+  p.root.position.set(p.x, 0.64 + bob, p.z);
+  p.root.rotation.set(0, heading, 0);
+  if (p.rig) { p.rig.setPose('sit'); p.rig.update(dt || 0.016, 0, GD.time); }
+}
+function ocMoatCam() {
+  const M = GD.ocMoat; const cx = OCP.cx, cz = OCP.cz;
+  const bob = Math.sin(GD.time * 1.5) * 0.03;
+  const h = M.heading;
+  if (M.camMode === 2) {
+    // bow first-person view
+    const fx = Math.sin(h), fz = Math.cos(h);
+    const px = M.x + fx * 2.86, pz = M.z + fz * 2.86, py = 1.3 + bob;
+    const dirS = M.angVel >= -0.01 ? 1 : -1;
+    const yaw = h + M.camYaw + dirS * 0.62;   // biased toward the castle so the keep & ishigaki are in frame by default
+    const lp = clamp(-0.05 - (M.camPitch - 0.30) * 0.9, -0.62, 0.55);
+    return { px: px, py: py, pz: pz, lx: px + Math.sin(yaw) * Math.cos(lp) * 8, ly: py + Math.sin(lp) * 8 + 0.1, lz: pz + Math.cos(yaw) * Math.cos(lp) * 8, fov: ocFov(64) };
+  }
+  const scenic = M.camMode === 1;
+  const rel = (scenic ? 1.15 : 0.62) + M.camYaw;
+  const Rc = scenic ? 16.4 : 12.4;
+  const ca = M.ang - rel;
+  const px = cx + Math.sin(ca) * Rc, pz = cz + Math.cos(ca) * Rc;
+  const py = Math.max(1.3, (scenic ? 3.4 : 1.0) + 5.4 * Math.sin(clamp(M.camPitch, 0.08, 0.9)) + Math.sin(GD.time * 0.9) * 0.05);
+  // look at the boat, leaning a little toward the keep so it rises behind
+  const lx = lerp(M.x, cx, scenic ? 0.30 : 0.18), lz = lerp(M.z, cz, scenic ? 0.30 : 0.18);
+  return { px: px, py: py, pz: pz, lx: lx, ly: scenic ? 2.2 : 1.05, lz: lz, fov: ocFov(scenic ? 60 : 56) };
+}
+function ocMoatCamSnap() {
+  const t = ocMoatCam();
+  GD.camVec.px = t.px; GD.camVec.py = t.py; GD.camVec.pz = t.pz; GD.camVec.lx = t.lx; GD.camVec.ly = t.ly; GD.camVec.lz = t.lz;
+  camera.position.set(t.px, t.py, t.pz); camera.lookAt(t.lx, t.ly, t.lz); camera.fov = t.fov; camera.updateProjectionMatrix();
+}
+function ocMoatCycleCam() {
+  const M = GD.ocMoat; if (!M) return;
+  M.camMode = (M.camMode + 1) % 3; M.camYaw = 0; M.camPitch = M.camMode === 1 ? 0.52 : 0.30;
+  ocMoatRefreshHud();
+  try { AU.sfx('ui'); spawnHearts(M.x, 1.4, M.z, 2); } catch (e) { }
+  const en = S.lang === 'en';
+  toast(M.camMode === 2 ? (en ? '🎥 Bow view — drag to look around from the boat' : '🎥 뱃머리 시점 — 드래그로 배 위에서 둘러보세요')
+    : M.camMode === 1 ? (en ? '🎥 Scenic view — the golden boat, the moat and the keep' : '🎥 풍경 시점 — 황금 배와 해자, 천수각을 한눈에')
+      : (en ? '🎥 Follow view' : '🎥 따라가기 시점'), 1900);
+}
+function ocMoatKoi(dtr) {
+  const M = GD.ocMoat; if (!M) return;
+  const cx = OCP.cx, cz = OCP.cz; const t = GD.time;
+  M.koi.forEach(function (k, i) {
+    if (k.gulp > 0) {
+      // nibbling at the surface, then a little happy hop
+      k.gulp -= dtr;
+      const jp = Math.max(0, Math.sin(clamp(1 - k.gulp / 1.2, 0, 1) * Math.PI * 0.5));
+      k.g.position.y = OCP.waterY + 0.035 + jp * 0.1 + Math.sin(t * 11 + i) * 0.012;
+      k.g.rotation.x = -Math.sin(clamp(1 - k.gulp / 1.2, 0, 1) * Math.PI) * 0.5;
+      if (k.gulp <= 0) { k.g.rotation.x = 0; k.target = null; const ang = Math.atan2(k.g.position.x - cx, k.g.position.z - cz); k.a = ang; k.rr = clamp(Math.hypot(k.g.position.x - cx, k.g.position.z - cz), 6.25, 9.05); }
+      return;
+    }
+    if (k.target) {
+      const dx = k.target.x - k.g.position.x, dz = k.target.z - k.g.position.z; const d = Math.hypot(dx, dz);
+      if (d < 0.22) {
+        k.gulp = 1.2; k.target = null;
+        try { AU.sfx('splash'); spawnHearts(k.g.position.x, 0.3, k.g.position.z, 2); } catch (e) { }
+      } else {
+        const st = Math.min(d, 2.9 * dtr);
+        k.g.position.x += dx / d * st; k.g.position.z += dz / d * st;
+        k.g.rotation.y = Math.atan2(dx, dz);
+        k.g.position.y = OCP.waterY + 0.035 + Math.sin(t * 9 + i) * 0.01;
+        k.g.rotation.x = Math.sin(t * 10 + i) * 0.08;
+      }
+      return;
+    }
+    k.a += k.sp * k.dir * dtr * 1.7;
+    k.g.position.set(cx + Math.sin(k.a) * k.rr, OCP.waterY + 0.035 + Math.sin(t * 2 + i) * 0.008, cz + Math.cos(k.a) * k.rr);
+    k.g.rotation.x = 0;
+    k.g.rotation.y = Math.atan2(Math.cos(k.a) * k.dir, -Math.sin(k.a) * k.dir);
+  });
+}
+function ocMoatTossAt(fx, fz) {
+  const M = GD.ocMoat; if (!M) return false;
+  const cx = OCP.cx, cz = OCP.cz;
+  let dx = fx - cx, dz = fz - cz; let rr = Math.hypot(dx, dz);
+  if (rr < 6.4 || rr > 9.15) { if (rr < 1e-3) { dx = 0; dz = 1; rr = 1; } const nr = clamp(rr, 6.5, 9.0); fx = cx + dx / rr * nr; fz = cz + dz / rr * nr; rr = nr; }
+  const env = GD.env, G = env && env.group; if (!G) return false;
+  // pellet group flying from the boat bow to the water
+  const grp = new THREE.Group(); G.add(grp);
+  const pm = new THREE.MeshStandardMaterial({ color: 0xd9a04a, roughness: 0.7 });
+  for (let i = 0; i < 5; i++) { const s = new THREE.Mesh(new THREE.SphereGeometry(0.055 + (i % 2) * 0.015, 7, 5), pm); s.position.set((i - 2) * 0.09, (i % 2) * 0.05, (i % 3 - 1) * 0.07); grp.add(s); }
+  const fx0 = Math.sin(M.heading), fz0 = Math.cos(M.heading);
+  const sx = M.x + fx0 * 1.2, sy = 1.05, sz = M.z + fz0 * 1.2;
+  grp.position.set(sx, sy, sz);
+  M.foods.push({ g: grp, t: 0, dur: 0.62, sx: sx, sy: sy, sz: sz, tx: fx, ty: OCP.waterY + 0.05, tz: fz, mat: pm });
+  M.thrown++;
+  try { AU.sfx('jump'); } catch (e) { }
+  return true;
+}
+function ocMoatTossNear() {
+  const M = GD.ocMoat; if (!M) return;
+  const a = M.ang + (Math.random() - 0.5) * 0.5;
+  const r = clamp(M.r + (Math.random() - 0.5) * 1.6, 6.5, 9.0);
+  ocMoatTossAt(OCP.cx + Math.sin(a) * r, OCP.cz + Math.cos(a) * r);
+}
+function ocMoatFood(dtr) {
+  const M = GD.ocMoat; if (!M) return;
+  const env = GD.env, G = env && env.group; if (!G) return;
+  for (let i = M.foods.length - 1; i >= 0; i--) {
+    const f = M.foods[i]; f.t += dtr; const k = clamp(f.t / f.dur, 0, 1);
+    f.g.position.set(lerp(f.sx, f.tx, k), lerp(f.sy, f.ty, k) + 1.45 * 4 * k * (1 - k), lerp(f.sz, f.tz, k));
+    f.g.rotation.x += dtr * 6; f.g.rotation.y += dtr * 4;
+    if (k >= 1) {
+      G.remove(f.g); M.foods.splice(i, 1);
+      // splash ripple ring on the water
+      const rm = new THREE.MeshBasicMaterial({ color: 0xfff3e0, transparent: true, opacity: 0.75, side: THREE.DoubleSide, toneMapped: false });
+      const ring = new THREE.Mesh(new THREE.RingGeometry(0.16, 0.3, 22), rm); ring.rotation.x = -Math.PI / 2; ring.position.set(f.tx, OCP.waterY + 0.045, f.tz); G.add(ring);
+      M.rings.push({ m: ring, t: 0, mat: rm });
+      // nearby koi rush to the food
+      let sent = 0;
+      M.koi.map(function (q) { return { q: q, d: Math.hypot(q.g.position.x - f.tx, q.g.position.z - f.tz) }; }).sort(function (a, b) { return a.d - b.d; }).forEach(function (o) {
+        if (sent < 3 && o.d < 6.5 && !o.q.target && o.q.gulp <= 0) { o.q.target = { x: f.tx + (Math.random() - 0.5) * 0.35, z: f.tz + (Math.random() - 0.5) * 0.35 }; sent++; }
+      });
+      M.fed++;
+      try { AU.sfx('splash'); } catch (e) { }
+      ocMoatRefreshHud();
+      if (M.fed === 1) toast(S.lang === 'en' ? '🍥 Plip! The koi dart over to the pellets.' : '🍥 퐁당! 잉어들이 먹이를 향해 우르르 몰려와요.', 2000);
+      if (M.fed >= 3 && !M.claimed) { M.claimed = true; ocMoatClaim(true); }
+    }
+  }
+  for (let i = M.rings.length - 1; i >= 0; i--) {
+    const r = M.rings[i]; r.t += dtr; const k = r.t / 1.2;
+    r.m.scale.setScalar(1 + k * 4.5); r.mat.opacity = Math.max(0, 0.75 * (1 - k));
+    if (k >= 1) { G.remove(r.m); try { r.m.geometry.dispose(); r.mat.dispose(); } catch (e) { } M.rings.splice(i, 1); }
+  }
+}
+function ocMoatClaim(atThree) {
+  const M = GD.ocMoat; if (!M) return;
+  const en = S.lang === 'en'; const key = 'osakacastle|oc_moat2|' + today(); const first = S.destDay[key] !== today(); S.destDay[key] = today();
+  let c, e, coins = 0;
+  if (first) { c = 12; e = 5; coins = 15; addCoins(coins); addChill(c); addEnergy(e); } else { c = 3; addChill(c); }
+  M.done = true;
+  try { AU.sfx('levelup'); spawnHearts(M.x, 1.6, M.z, 6); } catch (er) { }
+  toast((atThree ? (en ? '⛵ The koi are delighted — ' : '⛵ 잉어들이 신났어요 — ') : '⛵ ') + (en ? 'Gozabune cruise! ' : '고자부네 유람 완료! ') + (coins ? '🪙 +' + coins + ' · ' : '') + '🌤 +' + c + (e ? ' · ⚡ +' + e : ''), 3000);
+  save(); updateHUD();
+}
+function ocMoatEnd(silent) {
+  const M = GD.ocMoat; if (!M) return;
+  const env = GD.env, G = env && env.group;
+  try {
+    M.foods.forEach(function (f) { if (f.g.parent) f.g.parent.remove(f.g); });
+    M.rings.forEach(function (r) { if (r.m.parent) r.m.parent.remove(r.m); });
+    if (M.boat) { M.boat.position.set(env.ocScene.boatPark.x, OCP.waterY + 0.02, env.ocScene.boatPark.z); M.boat.rotation.set(0, OC_DOCK_ANG + Math.PI / 2 + 0.35, 0); }
+    (env.ocScene.koi || []).forEach(function (k) { k.target = null; k.gulp = 0; k.g.rotation.x = 0; });
+  } catch (e) { }
+  if (!M.done && !silent && M.fed > 0) ocMoatClaim(false);
+  GD.ocMoat = null;
+  try { if (env && env.spots && env.spots.oc_moat2 && env.spots.oc_moat2.sprite) env.spots.oc_moat2.sprite.visible = true; } catch (e) { }
+  const hud = ocTourEl('ocMoatHud'); if (hud) hud.hidden = true;
+  if (GD.mode === 'ocmoat') GD.mode = 'explore';
+  const p = GD.player; p.rig.setPose('stand'); p.rig.breathe = true;
+  const r = GD.ocMoatRestore || { x: 9.2, z: -7.2, yaw: Math.PI };
+  p.x = r.x; p.z = r.z; p.yaw = r.yaw; p.root.position.set(p.x, 0, p.z); p.root.rotation.set(0, p.yaw, 0);
+  GD.camVec.px = camera.position.x; GD.camVec.py = camera.position.y; GD.camVec.pz = camera.position.z;
+  GD.cam.yaw = 0; GD.cam.pitchOff = 0;
+  setBodyMode(); updateHUD(); updateInteractBtn();
+  if (!silent) { try { AU.sfx('close'); } catch (e) { } }
+}
+function ocMoatStep(dt, dtr) {
+  const M = GD.ocMoat; if (!M) return;
+  M.t += dtr;
+  let steer = 0;
+  const k = GD.keys || {};
+  if (k['KeyA'] || k['ArrowLeft']) steer -= 1;
+  if (k['KeyD'] || k['ArrowRight']) steer += 1;
+  steer += (M.btnSteer || 0);
+  steer = clamp(steer, -1, 1);
+  M.steer = lerp(M.steer, steer, 1 - Math.exp(-dtr * 5));
+  const targetVel = 0.17 + M.steer * 0.52;
+  M.angVel = lerp(M.angVel, targetVel, 1 - Math.exp(-dtr * 2.4));
+  const prev = M.ang;
+  M.ang += M.angVel * dtr;
+  // lap counter
+  if (Math.floor(prev / (Math.PI * 2)) !== Math.floor(M.ang / (Math.PI * 2))) { M.lap++; if (M.lap === 1) toast(S.lang === 'en' ? '⛵ One full loop of the moat — the keep looks different from every side!' : '⛵ 해자를 한 바퀴 돌았어요 — 방향마다 천수각이 다르게 보여요!', 2400); }
+  ocMoatApplyBoat(dtr);
+  ocMoatKoi(dtr);
+  ocMoatFood(dtr);
+}
+function ocMoatSnap() {
+  const M = GD.ocMoat; if (!M || M.snapped) return; M.snapped = true;
+  const cap = '⛵ ' + (S.lang === 'en' ? 'Osaka Castle Gozabune · Moat Stroll' : '오사카성 고자부네 · 해자 유람');
+  const url = x1Snap(560, 420, 1.33, cap, 'osa', 'moat', 'gold', 'landscape');
+  if (url) { try { AU.sfx('chime'); } catch (e) { } toast('📸 ' + (S.lang === 'en' ? 'Gozabune photo saved to your album!' : '고자부네 사진을 앨범에 저장했어요!'), 2200); }
+}
+
+/* =====================================================================
+   15) CHERRY GARDEN — interactive hanami picnic (mode ochanami)
+   ===================================================================== */
+function ocHanamiEl(id) { return document.getElementById(id); }
+function ocHanamiRefresh() {
+  const H = GD.ocHanami; if (!H) return; const en = S.lang === 'en';
+  const main = ocHanamiEl('ocHanamiMain'), sub = ocHanamiEl('ocHanamiSub'), step = ocHanamiEl('ocHanamiStep'), dots = ocHanamiEl('ocHanamiDots');
+  if (step) step.textContent = en ? ('HANAMI ' + Math.min(H.step + 1, 4) + ' / 4') : ('하나미 ' + Math.min(H.step + 1, 4) + ' / 4');
+  if (dots) dots.textContent = ['①', '②', '③', '④'].map(function (d, i) { return i <= H.step ? d : '·'; }).join(' ');
+  if (main) {
+    main.textContent = H.step === 0 ? (en ? '🧺 Spread the picnic blanket' : '🧺 돗자리 펴기')
+      : H.step === 1 ? (en ? '🍱 Open the hanami box' : '🍱 하나미 도시락 펼치기')
+        : H.step === 2 ? (en ? '🌸 Catch falling petals (' + H.caught + '/' + H.need + ')' : '🌸 꽃잎 받기 (' + H.caught + '/' + H.need + ')')
+          : (en ? '✨ Finish the hanami' : '✨ 하나미 완료');
+  }
+  if (sub) sub.textContent = H.step === 0 ? (en ? 'Sit under the Somei-Yoshino in Nishinomaru Garden' : '니시노마루 소메이요시노 벚꽃 아래에 앉아요')
+    : H.step === 1 ? (en ? 'Bento, mitarashi dango, sakura mochi, matcha…' : '도시락, 미타라시 당고, 사쿠라 모치, 말차 한 그릇…')
+      : H.step === 2 ? (en ? 'Tap the button as the petals drift down' : '흩날리는 꽃잎을 받아 보세요')
+        : (en ? 'A perfect hanami — claim your reward' : '완벽한 하나미 — 보상을 받아요');
+  const snap = ocHanamiEl('ocHanamiSnap'); if (snap) snap.textContent = en ? '📸 Photo' : '📸 사진';
+  const lv = ocHanamiEl('ocHanamiLeave'); if (lv) lv.textContent = en ? '✕ Leave' : '✕ 그만두기';
+}
+function ocHanamiStart() {
+  if (GD.mode !== 'explore') return;
+  if (!(GD.place === 'dest' && GD.dest && GD.dest.id === 'osakacastle')) return;
+  const env = GD.env; if (!env || !env.ocScene || !env.ocScene.hanami) return;
+  const H = env.ocScene.hanami;
+  closeSheet(true); try { AU.init(); AU.sfx('chime'); } catch (e) { }
+  const p = GD.player; GD.ocHanamiRestore = { x: p.x, z: p.z, yaw: p.yaw };
+  GD.ocHanami = { step: 0, t: 0, caught: 0, need: 5, petals: [], catching: [], itemShown: 0, blanketK: 0, claimed: false, snapped: false, sx: H.bx + 0.35, sz: H.bz + 0.5 };
+  H.group.visible = true; H.blanket.scale.set(0.06, 1, 0.06); H.items.forEach(function (it) { it.visible = false; it.scale.setScalar(0.01); });
+  GD.mode = 'ochanami'; GD.near = null; GD.nearKey = ''; GD.nearCat = null;
+  const st = GD.ocHanami;
+  p.x = st.sx; p.z = st.sz; p.yaw = Math.atan2(OCP.cx - p.x, OCP.cz - p.z);
+  p.root.visible = true; p.root.position.set(p.x, 0.06, p.z); p.root.rotation.set(0, p.yaw, 0);
+  p.rig.setPose('sit'); p.rig.breathe = false;
+  GD.camVec.px = camera.position.x; GD.camVec.py = camera.position.y; GD.camVec.pz = camera.position.z;
+  const hud = ocHanamiEl('ocHanamiHud'); if (hud) hud.hidden = false;
+  const title = ocHanamiEl('ocHanamiTitle'); if (title) title.textContent = S.lang === 'en' ? 'Hanami Picnic · Cherry Garden' : '벚꽃 정원 하나미 피크닉';
+  ocHanamiRefresh();
+  hideBubble(); setBodyMode(); updateHUD(); updateInteractBtn();
+  toast(S.lang === 'en' ? '🌸 Hanami under the cherry blossoms — start by spreading the blanket!' : '🌸 벚꽃 아래 하나미 피크닉 — 돗자리부터 펴 볼까요!', 2600);
+}
+function ocHanamiStepAction() {
+  const H = GD.ocHanami; if (!H) return;
+  const env = GD.env, S_h = env.ocScene.hanami; const p = GD.player;
+  if (H.step === 0) { H.step = 1; try { AU.sfx('ui'); spawnHearts(p.x, 1.2, p.z, 3); } catch (e) { } }
+  else if (H.step === 1) { H.step = 2; try { AU.sfx('coin'); } catch (e) { } }
+  else if (H.step === 2) {
+    if (H.caught >= H.need) { H.step = 3; try { AU.sfx('chime'); } catch (e) { } }
+    else {
+      H.caught++;
+      // a petal drifts down into the player's hand
+      const g = new THREE.Group();
+      const pm = MAT(H.caught % 2 ? 0xf6b6c8 : 0xfad0dc, { rough: 0.7, side: THREE.DoubleSide });
+      ADD(g, boxGeo(0.2, 0.02, 0.14), pm, 0, 0, 0).rotation.z = 0.5; ADD(g, boxGeo(0.16, 0.02, 0.11), pm, 0.07, 0.01, 0.03).rotation.z = -0.4;
+      env.group.add(g);
+      const fx = Math.sin(p.yaw), fz = Math.cos(p.yaw);
+      const hx = p.x + fx * 0.42, hz = p.z + fz * 0.42, hy = 1.02;
+      g.position.set(p.x + fx * 1.8 + (Math.random() - 0.5) * 1.6, 4.0, p.z + fz * 1.8 + (Math.random() - 0.5) * 1.6);
+      H.catching.push({ g: g, t: 0, dur: 0.85, sx: g.position.x, sy: g.position.y, sz: g.position.z, tx: hx, ty: hy, tz: hz });
+      try { AU.sfx('ui'); } catch (e) { }
+      if (H.caught >= H.need) { H.step = 3; try { AU.sfx('chime'); spawnHearts(p.x, 1.4, p.z, 5); } catch (e) { } }
+    }
+  }
+  else { ocHanamiFinish(); return; }
+  ocHanamiRefresh();
+}
+function ocHanamiFinish() {
+  const H = GD.ocHanami; if (!H || H.claimed) return; H.claimed = true;
+  const en = S.lang === 'en'; const key = 'osakacastle|oc_sakura|' + today(); const first = S.destDay[key] !== today(); S.destDay[key] = today();
+  let c, e, coins = 0;
+  if (first) { c = 12; e = 8; coins = 12; addCoins(coins); addChill(c); addEnergy(e); } else { c = 3; addChill(c); }
+  try { AU.sfx('levelup'); spawnHearts(GD.player.x, 1.4, GD.player.z, 6); } catch (er) { }
+  toast((en ? '🌸 Hanami picnic complete! ' : '🌸 하나미 피크닉 완료! ') + (coins ? '🪙 +' + coins + ' · ' : '') + '🌤 +' + c + ' · ⚡ +' + e, 3000);
+  save(); updateHUD();
+  ocHanamiEnd(true);
+}
+function ocHanamiEnd(silent) {
+  const H = GD.ocHanami; if (!H) return;
+  const env = GD.env;
+  try {
+    if (env && env.ocScene && env.ocScene.hanami) {
+      const S_h = env.ocScene.hanami;
+      S_h.petals.forEach(function (m) { if (m.parent) m.parent.remove(m); }); S_h.petals.length = 0;
+    }
+    H.catching.forEach(function (c) { if (c.g.parent) c.g.parent.remove(c.g); });
+    H.petals.forEach(function (q) { if (q.g && q.g.parent) q.g.parent.remove(q.g); });
+  } catch (e) { }
+  GD.ocHanami = null;
+  const hud = ocHanamiEl('ocHanamiHud'); if (hud) hud.hidden = true;
+  if (GD.mode === 'ochanami') GD.mode = 'explore';
+  const p = GD.player; p.rig.setPose('stand'); p.rig.breathe = true;
+  const r = GD.ocHanamiRestore || { x: 8.2, z: 3.4, yaw: Math.PI };
+  p.x = r.x; p.z = r.z; p.yaw = r.yaw; p.root.position.set(p.x, 0, p.z); p.root.rotation.set(0, p.yaw, 0);
+  GD.camVec.px = camera.position.x; GD.camVec.py = camera.position.y; GD.camVec.pz = camera.position.z;
+  GD.cam.yaw = 0; GD.cam.pitchOff = 0;
+  setBodyMode(); updateHUD(); updateInteractBtn();
+  if (!silent) { try { AU.sfx('close'); } catch (e) { } }
+}
+function ocHanamiCam() {
+  const H = GD.ocHanami; if (!H) return { px: 14, py: 2.4, pz: 6.6, lx: 8.0, ly: 1.4, lz: 0.2, fov: 54 };
+  const sway = Math.sin(GD.time * 0.3) * 0.05;
+  const bx = 11.6, by = 2.1, bz = 8.8, tx = 8.6, ty = 1.3, tz = 2.0;
+  const dx = bx - tx, dz = bz - tz; const ca = Math.cos(sway), sa = Math.sin(sway);
+  return { px: tx + dx * ca - dz * sa, py: by + Math.sin(GD.time * 0.5) * 0.06, pz: tz + dx * sa + dz * ca, lx: tx, ly: ty, lz: tz, fov: ocFov(54) };
+}
+function ocHanamiCamSnap() {
+  const tg = ocHanamiCam(); if (!tg) return;
+  GD.camVec.px = tg.px; GD.camVec.py = tg.py; GD.camVec.pz = tg.pz; GD.camVec.lx = tg.lx; GD.camVec.ly = tg.ly; GD.camVec.lz = tg.lz;
+  camera.position.set(tg.px, tg.py, tg.pz); camera.lookAt(tg.lx, tg.ly, tg.lz); camera.fov = tg.fov; camera.updateProjectionMatrix();
+}
+function ocHanamiStep(dt, dtr) {
+  const H = GD.ocHanami; if (!H) return;
+  const env = GD.env; if (!env || !env.ocScene || !env.ocScene.hanami) return;
+  const S_h = env.ocScene.hanami;
+  H.t += dtr;
+  // blanket unfolds
+  if (H.step >= 1) { H.blanketK = Math.min(1, H.blanketK + dtr * 1.6); const k = smooth(H.blanketK); S_h.blanket.scale.set(1.35 * lerp(0.06, 1, k), 1, 1.35 * lerp(0.06, 1, k)); }
+  // picnic items pop in one by one
+  if (H.step >= 2) {
+    H.itemShow = Math.min(S_h.items.length, (H.itemShow || 0) + dtr * 2.4);
+    S_h.items.forEach(function (it, i) { const k = clamp((H.itemShow || 0) - i, 0, 1); it.visible = k > 0.01; it.scale.setScalar(Math.max(0.01, smooth(k))); });
+  }
+  // catching petals fly to the hand
+  for (let i = H.catching.length - 1; i >= 0; i--) {
+    const c = H.catching[i]; c.t += dtr; const k = clamp(c.t / c.dur, 0, 1);
+    c.g.position.set(lerp(c.sx, c.tx, smooth(k)), lerp(c.sy, c.ty, k * k) + Math.sin(k * Math.PI) * 0.25, lerp(c.sz, c.tz, smooth(k)));
+    c.g.rotation.y += dtr * 5; c.g.rotation.x += dtr * 3;
+    if (k >= 1) { if (c.g.parent) c.g.parent.remove(c.g); H.catching.splice(i, 1); try { spawnHearts(c.tx, c.ty + 0.2, c.tz, 2); } catch (e) { } }
+  }
+  // ambient drifting petals around the blanket
+  if (H.petals.length < 22 && Math.random() < dtr * 6) {
+    const g = new THREE.Group();
+    const pm = MAT(Math.random() < 0.5 ? 0xf6b6c8 : 0xfad4de, { rough: 0.7, side: THREE.DoubleSide });
+    ADD(g, boxGeo(0.13, 0.016, 0.09), pm, 0, 0, 0).rotation.z = 0.4;
+    g.position.set(S_h.bx + (Math.random() - 0.5) * 7, 3.4 + Math.random() * 1.6, S_h.bz + (Math.random() - 0.5) * 7);
+    env.group.add(g); H.petals.push({ g: g, vy: 0.55 + Math.random() * 0.5, ph: Math.random() * 6, sp: 0.8 + Math.random() * 1.2 });
+  }
+  for (let i = H.petals.length - 1; i >= 0; i--) {
+    const q = H.petals[i];
+    q.g.position.y -= q.vy * dtr; q.g.position.x += Math.sin(GD.time * q.sp + q.ph) * 0.28 * dtr; q.g.position.z += Math.cos(GD.time * q.sp * 0.8 + q.ph) * 0.2 * dtr;
+    q.g.rotation.x += dtr * 1.6; q.g.rotation.y += dtr * 1.1;
+    if (q.g.position.y < 0.12) { if (q.g.parent) q.g.parent.remove(q.g); H.petals.splice(i, 1); }
+  }
+  const p = GD.player; if (p && p.rig) p.rig.update(dt, 0, GD.time);
+}
+function ocHanamiSnap() {
+  const H = GD.ocHanami; if (!H || H.snapped) return; H.snapped = true;
+  const cap = '🌸 ' + (S.lang === 'en' ? 'Hanami picnic · Nishinomaru cherry garden' : '하나미 피크닉 · 니시노마루 벚꽃 정원');
+  const url = x1Snap(560, 420, 1.33, cap, 'osa', 'hanami', 'gold', 'landscape');
+  if (url) { try { AU.sfx('chime'); } catch (e) { } toast('📸 ' + (S.lang === 'en' ? 'Hanami photo saved to your album!' : '하나미 사진을 앨범에 저장했어요!'), 2200); }
+}
+
+/* =====================================================================
+   16) HUD DOM (created once)
+   ===================================================================== */
+(function ocBuildHuds() {
+  if (!document.getElementById('ocTourHud')) {
+    const el = x1El('div', 'x1hud', '', document.body); el.id = 'ocTourHud'; el.hidden = true;
+    el.innerHTML =
+      '<div class="ocCard">' +
+        '<div class="ocTopRow"><span class="ocStep" id="ocTourStep">STOP 1 / 4</span><span class="ocDots" id="ocTourDots">● ○ ○ ○</span></div>' +
+        '<div class="ocTitle" id="ocTourTitle"></div>' +
+        '<div class="ocSub" id="ocTourSub"></div>' +
+        '<div class="ocBody" id="ocTourBody"></div>' +
+        '<div class="ocBtns">' +
+          '<button class="ocBtn ghost" id="ocTourPrev" type="button">← 이전</button>' +
+          '<button class="ocBtn wide" id="ocTourNext" type="button">다음 정거장 →</button>' +
+          '<button class="ocBtn ghost" id="ocTourSnap" type="button">📸 사진</button>' +
+          '<button class="ocBtn ghost" id="ocTourEnd" type="button">✕ 나가기</button>' +
+        '</div>' +
+      '</div>';
+  }
+  if (!document.getElementById('ocMoatHud')) {
+    const el = x1El('div', 'x1hud', '', document.body); el.id = 'ocMoatHud'; el.hidden = true;
+    el.innerHTML =
+      '<div class="ocRibbon"><div class="k">⛵ MOAT STROLL · GOZABUNE</div><div class="t" id="ocMoatTitle">황금의 해자 유람선 · 고자부네</div><div class="s" id="ocMoatSub"></div></div>' +
+      '<div class="ocSteerRow">' +
+        '<button class="ocSteerBtn" id="ocMoatLeft" type="button" aria-label="left">◀</button>' +
+        '<button class="ocSteerBtn" id="ocMoatRight" type="button" aria-label="right">▶</button>' +
+      '</div>' +
+      '<div class="ocBtns" style="margin-top:0">' +
+        '<button class="ocBtn" id="ocMoatFood" type="button">🍥 먹이 던지기 (0/3)</button>' +
+        '<button class="ocBtn ghost" id="ocMoatCamBtn" type="button">🎥 따라가기</button>' +
+      '</div>' +
+      '<div class="ocBtns" style="margin-top:0">' +
+        '<button class="ocBtn ghost" id="ocMoatSnap" type="button">📸 사진</button>' +
+        '<button class="ocBtn ghost" id="ocMoatLeave" type="button">✕ 내리기</button>' +
+      '</div>' +
+      '<div class="ocCount" id="ocMoatHint"></div>';
+  }
+  if (!document.getElementById('ocHanamiHud')) {
+    const el = x1El('div', 'x1hud', '', document.body); el.id = 'ocHanamiHud'; el.hidden = true;
+    el.innerHTML =
+      '<div class="ocRibbon"><div class="k">🌸 HANAMI PICNIC · CHERRY GARDEN</div><div class="t" id="ocHanamiTitle">벚꽃 정원 하나미 피크닉</div><div class="s" id="ocHanamiSub"></div></div>' +
+      '<div class="ocCount" id="ocHanamiStep">하나미 1 / 4</div><div class="ocDots" id="ocHanamiDots" style="color:#ffd88a;letter-spacing:.3em">① · · ·</div>' +
+      '<div class="ocBtns" style="margin-top:0">' +
+        '<button class="ocBtn wide" id="ocHanamiMain" type="button">🧺 돗자리 펴기</button>' +
+      '</div>' +
+      '<div class="ocBtns" style="margin-top:0">' +
+        '<button class="ocBtn ghost" id="ocHanamiSnap" type="button">📸 사진</button>' +
+        '<button class="ocBtn ghost" id="ocHanamiLeave" type="button">✕ 그만두기</button>' +
+      '</div>';
+  }
+})();
+
+/* =====================================================================
+   17) HOOKS — destAct, camera, step, body mode, leaveInterior, boot
+   ===================================================================== */
+(function () {
+  /* ---- destAct: start the three Osaka Castle experiences ---- */
+  const prevDestAct = destAct;
+  destAct = function (key) {
+    try {
+      const destId = GD.dest && GD.dest.id;
+      if (GD.place === 'dest' && destId === 'osakacastle') {
+        if (key === 'oc_guide') { ocTourStart(); return; }
+        if (key === 'oc_moat2') { ocMoatStart(); return; }
+        if (key === 'oc_sakura') { ocHanamiStart(); return; }
+      }
+    } catch (e) { console.warn('ocDestAct', e); }
+    return prevDestAct(key);
+  };
+
+  /* ---- camera ---- */
+  const prevUpdateCamera = updateCamera;
+  updateCamera = function (dt) {
+    if (GD.mode === 'octour' && GD.ocTour) { ocTourCam(dt); return; }
+    if (GD.mode === 'ocmoat' && GD.ocMoat) {
+      const tg = ocMoatCam(); const k = 1 - Math.exp(-dt * 6.5);
+      GD.camVec.px = lerp(GD.camVec.px, tg.px, k); GD.camVec.py = lerp(GD.camVec.py, tg.py, k); GD.camVec.pz = lerp(GD.camVec.pz, tg.pz, k);
+      GD.camVec.lx = lerp(GD.camVec.lx, tg.lx, k); GD.camVec.ly = lerp(GD.camVec.ly, tg.ly, k); GD.camVec.lz = lerp(GD.camVec.lz, tg.lz, k);
+      camera.position.set(GD.camVec.px, GD.camVec.py, GD.camVec.pz); camera.lookAt(GD.camVec.lx, GD.camVec.ly, GD.camVec.lz);
+      camera.fov = lerp(camera.fov, tg.fov, k); camera.updateProjectionMatrix(); return;
+    }
+    if (GD.mode === 'ochanami' && GD.ocHanami) {
+      const tg = ocHanamiCam(); const k = 1 - Math.exp(-dt * 3.6);
+      GD.camVec.px = lerp(GD.camVec.px, tg.px, k); GD.camVec.py = lerp(GD.camVec.py, tg.py, k); GD.camVec.pz = lerp(GD.camVec.pz, tg.pz, k);
+      GD.camVec.lx = lerp(GD.camVec.lx, tg.lx, k); GD.camVec.ly = lerp(GD.camVec.ly, tg.ly, k); GD.camVec.lz = lerp(GD.camVec.lz, tg.lz, k);
+      camera.position.set(GD.camVec.px, GD.camVec.py, GD.camVec.pz); camera.lookAt(GD.camVec.lx, GD.camVec.ly, GD.camVec.lz);
+      camera.fov = lerp(camera.fov, tg.fov, k); camera.updateProjectionMatrix(); return;
+    }
+    return prevUpdateCamera(dt);
+  };
+
+  /* ---- step ---- */
+  const ocRdt = (typeof x1MakeWallDt === 'function') ? x1MakeWallDt() : function () { return 0.016; };
+  const prevExtraStep = extraStep;
+  extraStep = function (dt) {
+    prevExtraStep(dt);
+    try {
+      const dtr = Math.min(0.05, ocRdt());
+      if (GD.mode === 'octour' && GD.ocTour) { GD.ocTour.t += dtr; }
+      else if (GD.mode === 'ocmoat' && GD.ocMoat) { if (typeof x1EnvAnimsTick === 'function') x1EnvAnimsTick(dtr, GD.time); ocMoatStep(dt, dtr); }
+      else if (GD.mode === 'ochanami' && GD.ocHanami) { if (typeof x1EnvAnimsTick === 'function') x1EnvAnimsTick(dtr, GD.time); ocHanamiStep(dt, dtr); }
+    } catch (e) { console.warn('ocStep', e); }
+  };
+
+  /* ---- body classes ---- */
+  const prevSBM = setBodyMode;
+  setBodyMode = function () {
+    prevSBM();
+    try {
+      const b = document.body.classList;
+      b.toggle('mode-octour', GD.mode === 'octour');
+      b.toggle('mode-ocmoat', GD.mode === 'ocmoat');
+      b.toggle('mode-ochanami', GD.mode === 'ochanami');
+    } catch (e) { }
+  };
+
+  /* ---- leaving the destination cleans up ---- */
+  const prevLeave = leaveInterior;
+  leaveInterior = function (silent) {
+    try { if (GD.ocTour) ocTourEnd(true); if (GD.ocMoat) ocMoatEnd(true); if (GD.ocHanami) ocHanamiEnd(true); } catch (e) { }
+    return prevLeave(silent);
+  };
+
+  /* ---- boot: bind buttons, pointer controls, debug API ---- */
+  const prevBoot = extraBoot;
+  extraBoot = function () {
+    prevBoot();
+    try {
+      function bind(id, fn, ev) {
+        const el = document.getElementById(id); if (!el) return;
+        el.addEventListener(ev || 'click', function (e) { e.preventDefault(); e.stopPropagation(); try { AU.init(); } catch (er) { } fn(e); });
+      }
+      bind('ocTourNext', function () { ocTourNext(); });
+      bind('ocTourPrev', function () { ocTourPrev(); });
+      bind('ocTourSnap', function () { ocTourSnap(); });
+      bind('ocTourEnd', function () { ocTourEnd(false); });
+      bind('ocMoatFood', function () { ocMoatTossNear(); });
+      bind('ocMoatCamBtn', function () { ocMoatCycleCam(); });
+      bind('ocMoatSnap', function () { ocMoatSnap(); });
+      bind('ocMoatLeave', function () { ocMoatEnd(false); });
+      bind('ocHanamiMain', function () { ocHanamiStepAction(); });
+      bind('ocHanamiSnap', function () { ocHanamiSnap(); });
+      bind('ocHanamiLeave', function () { ocHanamiEnd(false); });
+      // steering buttons (press & hold)
+      [['ocMoatLeft', -1], ['ocMoatRight', 1]].forEach(function (q) {
+        const el = document.getElementById(q[0]); if (!el) return;
+        const down = function (e) { e.preventDefault(); e.stopPropagation(); if (!GD.ocMoat) return; GD.ocMoat.btnSteer = q[1]; el.classList.add('on'); try { AU.init(); } catch (er) { } };
+        const up = function (e) { if (GD.ocMoat && GD.ocMoat.btnSteer === q[1]) GD.ocMoat.btnSteer = 0; el.classList.remove('on'); };
+        el.addEventListener('pointerdown', down); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('pointerleave', up);
+      });
+      // ---- drag look / tap-to-feed / wheel zoom in the moat ----
+      const cz = document.getElementById('camZone');
+      if (cz) {
+        cz.addEventListener('pointerdown', function (e) {
+          if (GD.mode !== 'ocmoat' || !GD.ocMoat) return;
+          GD.ocMoat.ptr = { id: e.pointerId, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, moved: 0 };
+        });
+        cz.addEventListener('pointermove', function (e) {
+          const M = GD.ocMoat; if (!M || !M.ptr || e.pointerId !== M.ptr.id || GD.mode !== 'ocmoat') return;
+          const dx = e.clientX - M.ptr.x, dy = e.clientY - M.ptr.y; M.ptr.x = e.clientX; M.ptr.y = e.clientY;
+          M.ptr.moved += Math.abs(dx) + Math.abs(dy);
+          M.camYaw -= dx * 0.0062;
+          M.camPitch = clamp(M.camPitch + dy * 0.004, 0.0, 0.9);
+        });
+        const endPtr = function (e) {
+          const M = GD.ocMoat; if (!M || !M.ptr || (e && e.pointerId != null && e.pointerId !== M.ptr.id)) return;
+          const ptr = M.ptr; M.ptr = null;
+          if (GD.mode === 'ocmoat' && ptr.moved < 9) {
+            // tap on the moat → toss fish food at that water point
+            try {
+              const nx = (ptr.x / window.innerWidth) * 2 - 1, ny = -(ptr.y / window.innerHeight) * 2 + 1;
+              const rc = new THREE.Raycaster(); rc.setFromCamera({ x: nx, y: ny }, camera);
+              const dy = rc.ray.direction.y;
+              if (dy < -0.01) {
+                const tt = (OCP.waterY - camera.position.y) / dy;
+                if (tt > 0) { const hx = camera.position.x + rc.ray.direction.x * tt, hz = camera.position.z + rc.ray.direction.z * tt; const rr = Math.hypot(hx - OCP.cx, hz - OCP.cz); if (rr > 5.4 && rr < 12.5) ocMoatTossAt(hx, hz); }
+              }
+            } catch (er) { }
+          }
+        };
+        window.addEventListener('pointerup', endPtr); window.addEventListener('pointercancel', function (e) { const M = GD.ocMoat; if (M) M.ptr = null; });
+        cz.addEventListener('wheel', function (e) {
+          const M = GD.ocMoat; if (GD.mode !== 'ocmoat' || !M) return; if (e.cancelable) e.preventDefault();
+          M.camPitch = clamp(M.camPitch + (e.deltaY > 0 ? 0.05 : -0.05), 0.0, 0.9);
+        }, { passive: false });
+      }
+      window.addEventListener('keydown', function (e) {
+        if (e.code !== 'Escape') return;
+        if (GD.mode === 'octour') ocTourEnd(false);
+        else if (GD.mode === 'ocmoat') ocMoatEnd(false);
+        else if (GD.mode === 'ochanami') ocHanamiEnd(false);
+      });
+      // ---- debug API ----
+      if (window.__SUNSET) {
+        const s0 = window.__SUNSET.state;
+        window.__SUNSET.state = function () {
+          const o = s0();
+          try {
+            o.ocTour = GD.ocTour ? { active: true, idx: GD.ocTour.idx, total: OC_TOUR.length, title: document.getElementById('ocTourTitle') ? document.getElementById('ocTourTitle').textContent : '', next: document.getElementById('ocTourNext') ? document.getElementById('ocTourNext').textContent : '' } : null;
+            o.ocMoat = GD.ocMoat ? { active: true, ang: +GD.ocMoat.ang.toFixed(3), angVel: +GD.ocMoat.angVel.toFixed(3), camMode: GD.ocMoat.camMode, fed: GD.ocMoat.fed, thrown: GD.ocMoat.thrown, x: +GD.ocMoat.x.toFixed(2), z: +GD.ocMoat.z.toFixed(2), lap: GD.ocMoat.lap, claimed: !!GD.ocMoat.claimed, snapped: !!GD.ocMoat.snapped } : null;
+            o.ocHanami = GD.ocHanami ? { active: true, step: GD.ocHanami.step, caught: GD.ocHanami.caught, need: GD.ocHanami.need, itemShow: GD.ocHanami.itemShow || 0, snapped: !!GD.ocHanami.snapped } : null;
+          } catch (e) { }
+          return o;
+        };
+        Object.assign(window.__SUNSET, {
+          ocTourStart: ocTourStart, ocTourNext: ocTourNext, ocTourPrev: ocTourPrev, ocTourGo: ocTourGo, ocTourFinish: ocTourFinish, ocTourEnd: function () { ocTourEnd(true); }, ocTourSnap: ocTourSnap, ocTourCamSnap: ocTourCamSnap,
+          ocMoatStart: ocMoatStart, ocMoatEnd: function () { ocMoatEnd(true); }, ocMoatToss: function (x, z) { return ocMoatTossAt(x, z); }, ocMoatTossNear: ocMoatTossNear, ocMoatCycleCam: ocMoatCycleCam, ocMoatSnap: ocMoatSnap, ocMoatSteer: function (v) { if (GD.ocMoat) GD.ocMoat.btnSteer = v || 0; }, ocMoatCamSnap: ocMoatCamSnap,
+          ocHanamiStart: ocHanamiStart, ocHanamiStep: ocHanamiStepAction, ocHanamiEnd: function () { ocHanamiEnd(true); }, ocHanamiSnap: ocHanamiSnap, ocHanamiCamSnap: ocHanamiCamSnap,
+          ocInfo: function () {
+            const d = DEST_INFO.osakacastle || { spots: [] }; const out = { subKo: d.subKo, subEn: d.subEn, spots: {} };
+            (d.spots || []).forEach(function (s) { if (s.key.indexOf('oc_') === 0) out.spots[s.key] = { kind: s.kind, ko: s.ko, en: s.en, x: s.x, z: s.z, icon: s.icon }; });
+            const sd = STALL_DEFS.oc_matcha2 || STALL_BY_KEY.oc_matcha2;
+            out.stall = sd ? { ko: sd.ko, en: sd.en, subKo: sd.subKo, subEn: sd.subEn, vendorKo: sd.vendorKo, vendorEn: sd.vendorEn, menu: sd.menu.map(function (m) { return { id: m.id, ko: m.ko, en: m.en, price: m.price }; }) } : null;
+            out.tour = OC_TOUR.map(function (t) { return { ko: t.ko, en: t.en }; });
+            return out;
+          }
+        });
+      }
+    } catch (e) { console.warn('ocBoot', e); }
   };
 })();
 
