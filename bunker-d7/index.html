@@ -110,7 +110,7 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
 .hchip.amber b { color: #9a6412; }
 .hchip.green b { color: #3f7a52; }
 
-#hintPill { max-width: 100%; padding: 6px 13px; border-radius: 20px; background: rgba(253, 245, 227, .93); border: 1.5px solid var(--line);
+#hintPill { max-width: 100%; padding: 6px 13px; border-radius: 20px; word-break: keep-all; background: rgba(253, 245, 227, .93); border: 1.5px solid var(--line);
   font-size: 11px; font-weight: 700; color: var(--ink2); text-align: center; box-shadow: 0 2px 6px rgba(60, 34, 12, .2); line-height: 1.35; }
 #hintPill b { color: #a9661a; }
 
@@ -139,8 +139,8 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
 .vrp-info { flex: 1; min-width: 0; display: flex; align-items: center; gap: 7px; }
 .vrp-ico { font-size: 21px; line-height: 1; }
 .vrp-txt { min-width: 0; }
-.vrp-name { display: block; font-family: var(--font-round); font-size: 13.5px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.vrp-state { display: block; font-size: 10px; color: var(--ink2); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vrp-name { display: block; word-break: keep-all; font-family: var(--font-round); font-size: 13.5px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vrp-state { display: block; word-break: keep-all; font-size: 10px; color: var(--ink2); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .vrp-actions { display: flex; align-items: center; gap: 5px; flex: 0 0 auto; }
 .vrp-btn { height: 40px; min-width: 40px; padding: 0 11px; border-radius: 14px; font-family: var(--font-round); font-size: 12.5px; font-weight: 700;
   background: linear-gradient(180deg, #fff7e6, #eedcb6); border: 2px solid var(--line); color: var(--ink); display: inline-flex; align-items: center; justify-content: center; gap: 3px; white-space: nowrap; box-shadow: 0 2px 5px rgba(60, 34, 12, .25); }
@@ -167,7 +167,7 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
 /* ---------- TOASTS / REPORT ---------- */
 #toastWrap { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; pointer-events: none !important; width: 100%; z-index: 12; }
 #toastWrap .toast { max-width: min(100%, 460px); }
-.toast { padding: 7px 14px; border-radius: 16px; background: rgba(253, 245, 227, .97); border: 2px solid var(--line); color: var(--ink);
+.toast { padding: 7px 14px; border-radius: 16px; word-break: keep-all; background: rgba(253, 245, 227, .97); border: 2px solid var(--line); color: var(--ink);
   font-family: var(--font-round); font-size: 12.5px; box-shadow: 0 4px 12px rgba(40, 22, 6, .35); text-align: center; animation: toastIn .22s ease-out; }
 .toast.good { border-color: #6fa06a; color: #2f5d3a; }
 .toast.bad { border-color: #cf6a58; color: #9c3424; }
