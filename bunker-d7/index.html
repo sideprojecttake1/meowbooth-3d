@@ -134,8 +134,9 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
 
 /* ---------- INTERACT PROMPT ---------- */
 #vrPrompt { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(88px + var(--sab)); width: min(calc(100% - 20px), 470px); z-index: 10;
-  display: flex; align-items: center; gap: 7px; padding: 7px 8px 7px 11px; border-radius: 20px;
+  display: flex; flex-direction: column; align-items: stretch; gap: 6px; padding: 7px 8px 7px 11px; border-radius: 20px;
   background: linear-gradient(180deg, #fff9ea, #f6e7c8); border: 2px solid var(--line); box-shadow: 0 6px 18px rgba(40, 22, 6, .4); }
+.vrp-main { display: flex; align-items: center; gap: 7px; }
 .vrp-info { flex: 1; min-width: 0; display: flex; align-items: center; gap: 7px; }
 .vrp-ico { font-size: 21px; line-height: 1; }
 .vrp-txt { min-width: 0; }
@@ -150,6 +151,34 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
 .vrp-btn.seal { background: linear-gradient(180deg, #ffb08a, #d8593a); border-color: #a83a22; color: #fff6ee; }
 .vrp-btn:disabled { opacity: .55; filter: saturate(.5); }
 .vrp-btn.icon { padding: 0; width: 40px; font-size: 15px; }
+
+/* Sims-style prop interaction chips (inside the prompt card, scrolls sideways if many) */
+.vrp-props { display: flex; align-items: stretch; gap: 5px; overflow-x: auto; padding: 6px 2px 1px 0; border-top: 1px dashed var(--line2); scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.vrp-props::-webkit-scrollbar { display: none; }
+.vprop { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 11px 0 8px; border-radius: 14px; border: 2px solid #94c2a2;
+  background: linear-gradient(180deg, #f4fcf5, #dcefe2); color: #2c5a3a; box-shadow: 0 2px 5px rgba(40, 60, 30, .22); font-family: var(--font-round); transition: transform .08s; }
+.vprop:active { transform: scale(.95); }
+.vprop .vp-ico { font-size: 18px; line-height: 1; }
+.vprop .vp-txt { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.12; }
+.vprop .vp-txt b { font-weight: 400; font-size: 12px; color: #274d33; white-space: nowrap; }
+.vprop .vp-txt small { font-family: var(--font-ui); font-size: 8.5px; font-weight: 700; color: #56775f; white-space: nowrap; }
+.vprop.gold { border-color: #cc8f24; background: linear-gradient(180deg, #ffe9a8, #f2c05a); color: #4a3008; }
+.vprop.gold .vp-txt b { color: #4a3008; } .vprop.gold .vp-txt small { color: #7a5410; }
+.vprop:disabled { opacity: .5; filter: saturate(.45); }
+.vprop.done { background: linear-gradient(180deg, #f1ead9, #e2d6bc); border-color: #c3b592; }
+.vprop.done .vp-txt b { color: #6d553c; }
+.vprop.done .vp-txt small { color: #7d6a4d; }
+
+/* ---------- SIMS-LIKE MOODLET BUBBLES ---------- */
+#moodlets { position: absolute; left: 0; right: 0; top: 31%; z-index: 13; display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; padding: 0 14px; }
+.moodlet { display: inline-flex; align-items: center; gap: 8px; padding: 7px 15px 7px 10px; border-radius: 999px; max-width: 100%;
+  background: linear-gradient(180deg, #fffdf4, #ffeccd); border: 2px solid #e4b561; box-shadow: 0 8px 20px rgba(60, 34, 12, .38);
+  font-family: var(--font-round); font-size: 13.5px; color: #5a3a10; white-space: nowrap; }
+.moodlet .mo-ico { font-size: 19px; line-height: 1; }
+.moodlet.green { border-color: #7fb38a; background: linear-gradient(180deg, #f8fff6, #dff1e4); color: #2c5a3a; }
+.moodlet { animation: moodIn .3s cubic-bezier(.2, 1.5, .4, 1) both, moodOut .55s ease-in 2.25s both; }
+@keyframes moodIn { from { opacity: 0; transform: translateY(16px) scale(.65); } to { opacity: 1; transform: none; } }
+@keyframes moodOut { to { opacity: 0; transform: translateY(-24px) scale(.92); } }
 
 /* ---------- JOYSTICK ---------- */
 #joyBase { position: absolute; left: 20px; bottom: calc(96px + var(--sab)); width: 96px; height: 96px; border-radius: 50%; z-index: 5; pointer-events: none;
@@ -388,7 +417,7 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
     </div>
     <div id="topRight">
       <div id="budgetChip"><span class="bc-ico">💰</span><span id="budgetVal">$120,000</span></div>
-      <button class="tbtn" id="btnView" aria-label="1인칭 / 3인칭 전환">🧍</button>
+      <button class="tbtn" id="btnView" aria-label="1인칭 카메라 / 3인칭 전환">📷</button>
       <button class="tbtn" id="btnOver" aria-label="전체 뷰">📐</button>
       <button class="tbtn" id="btnLang" aria-label="Language">EN</button>
       <button class="tbtn" id="btnSound" aria-label="Sound">🔊</button>
@@ -429,22 +458,27 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
       <span class="hchip amber">⚡ <span data-i18n="chip_power">배전</span> <b id="chipPower">보통</b></span>
       <span class="hchip green">🛰 <span data-i18n="chip_rescue">구조 신호</span> <b id="chipRescue">0%</b></span>
       <span class="hchip">🛡 <span data-i18n="chip_armor">해치 장갑</span> <b id="chipArmor">Lv.0</b></span>
-      <span class="hchip">🧱 <span data-i18n="chip_built">가동 모듈</span> <b id="chipBuilt">0/8</b></span>
+      <span class="hchip">🧱 <span data-i18n="chip_built">가동 모듈</span> <b id="chipBuilt">0/9</b></span>
     </div>
     <div id="hintPill" data-i18n="hint_p1">숲속 공터를 걷고, 해치로 내려가 방을 지어 보세요</div>
     <div id="report" aria-live="polite"></div>
     <div id="toastWrap" aria-live="polite"></div>
   </div>
 
+  <div id="moodlets" aria-live="polite"></div>
+
   <div id="vrPrompt" hidden>
-    <div class="vrp-info">
-      <span class="vrp-ico" id="vrpIco">⚡</span>
-      <div class="vrp-txt">
-        <span class="vrp-name" id="vrpName"></span>
-        <span class="vrp-state" id="vrpState"></span>
+    <div class="vrp-main">
+      <div class="vrp-info">
+        <span class="vrp-ico" id="vrpIco">⚡</span>
+        <div class="vrp-txt">
+          <span class="vrp-name" id="vrpName"></span>
+          <span class="vrp-state" id="vrpState"></span>
+        </div>
       </div>
+      <div class="vrp-actions" id="vrpActions"></div>
     </div>
-    <div class="vrp-actions" id="vrpActions"></div>
+    <div class="vrp-props" id="vrpProps" hidden></div>
   </div>
 
   <div id="joyBase" aria-hidden="true"><i></i></div>
@@ -584,7 +618,7 @@ var I18N = {
     dk_next_sub_p1: '{d}', dk_next_sub_p2: 'DAY {d}',
     day_p1: '충돌까지 {n}일', day_p1_d0: '충돌 당일 · 봉인하라', day_p2: '생존 {n}일차',
     day_p2_short: 'DAY {n}',
-    cam_to_vr: '👁 1인칭', cam_to_cut: '🧍 3인칭',
+    cam_to_vr: '📷 1인칭', cam_to_cut: '🧍 3인칭',
     pm_eco: '절전', pm_normal: '보통', pm_over: '과부하',
     pm_eco_d: '소비 −35% · 생산 −15%', pm_normal_d: '표준 소비·생산', pm_over_d: '소비 +50% · 생산 +18% · 마모 +35%',
     st_build: '모듈 건설', st_market: '오늘의 시장', st_status: '벙커 현황', st_log: '상황 로그', st_power: '배전 모드',
@@ -639,17 +673,17 @@ var I18N = {
     start_kicker: 'D-7 COUNTDOWN · SHELTER 07',
     start_sub: '지브리풍 힐링 지하벙커 생존 시뮬레이션',
     start_premise: '소행성 ‘D-7’이 7일 뒤 지구와 충돌한다. 햇살 좋은 숲속 공터에서 시작해, 해치로 내려가 흙벽과 나무 들보로 따뜻한 지하 벙커를 직접 짓는다. $120,000과 7일의 준비 기간, D-0에 해치를 봉인하고 얼마나 오래 버틸 수 있을지 지켜보자.',
-    st_f1k: '⏳ D-7 → D-0', st_f1v: '7일', st_f2k: '💰 시작 자금', st_f2v: '$120,000', st_f3k: '🧱 건설 모듈', st_f3v: '8종 + 해치',
+    st_f1k: '⏳ D-7 → D-0', st_f1v: '7일', st_f2k: '💰 시작 자금', st_f2v: '$120,000', st_f3k: '🧱 건설 모듈', st_f3v: '9종 + 해치',
     st_best: '최고 생존 기록', st_best_none: '아직 기록 없음',
     st_btn_new: '▶ 생존 시작', st_btn_new_sub: 'D-7 카운트다운 시작',
     st_btn_cont: '↻ 이어하기', st_btn_cont_sub: '저장된 벙커 · {d}',
-    st_note: '🧍 캐릭터를 따라 걷기 · 왼쪽 조이스틱/드래그 이동 · 화면 드래그 시선  |  📐 전체 뷰로 배치 확인 · 👁 1인칭 전환',
-    start_note: '🧍 3인칭 걷기가 기본 · 조이스틱/WASD 이동 · 드래그로 둘러보기  |  📐 전체 뷰 · 👁 1인칭 전환 버튼',
+    st_note: '🧍 캐릭터를 따라 걷기 · 왼쪽 조이스틱/드래그 이동 · 화면 드래그 시선  |  📐 전체 뷰로 배치 확인 · 📷 1인칭 전환',
+    start_note: '🧍 3인칭 걷기가 기본 · 조이스틱/WASD 이동 · 드래그로 둘러보기  |  📐 전체 뷰 · 📷 1인칭 전환 버튼',
     vr_hint_move: '왼쪽 아래 조이스틱: 이동 · 화면 드래그: 둘러보기',
     vr_open: '상세 보기', vr_fix: '수리',
     vr_hint_inspect: '가까운 모듈을 눌러 상세 보기 · 고장 난 설비는 여기서 수리',
     vr_need_repair: '수리 필요', vr_ok: '정상', vr_broken: '고장',
-    toast_vr_on: '👁 1인칭 시점 — 화면을 드래그해 둘러보고 다가가서 수리하세요',
+    toast_vr_on: '📷 1인칭 시점 — 화면을 드래그해 둘러보고 다가가서 수리하세요',
     toast_vr_off: '🧍 3인칭 시점 — 캐릭터를 따라가는 카메라',
     toast_sealed: '🔒 해치가 봉인되었습니다. 따뜻한 지하 생활이 시작됩니다',
     toast_milestone30: '🏅 30일 생존! 보급품과 지원금이 도착했습니다',
@@ -669,7 +703,7 @@ var I18N = {
     // ---- v2 cozy walking edition ----
     hint_p1b: '해치로 내려가려면 <b>해치 입구</b>로 걸어가세요 · D-0에 봉인합니다',
     view_to_1st: '1인칭', view_to_3rd: '3인칭', over_on: '전체', over_off: '걷기',
-    toast_view_1st: '👁 1인칭 시점 — 화면을 드래그해 둘러보세요',
+    toast_view_1st: '📷 1인칭 시점 — 화면을 드래그해 둘러보세요',
     toast_view_3rd: '🧍 3인칭 시점 — 캐릭터를 따라가는 카메라',
     toast_over_on: '📐 전체 뷰 — 벙커 배치를 한눈에! 베이를 눌러 보세요',
     toast_over_off: '🧍 걷기 모드로 복귀',
@@ -687,6 +721,52 @@ var I18N = {
     toast_mail_none: '📭 오늘은 새 소식이 없어요',
     zone_surface: '지상 · 숲속 공터', zone_bunker: '지하 · 벙커',
     st_empty: '빈 터', st_sealed_locked: '봉인됨',
+    // ---- v3 cozy living: props, moodlets, stray cat ----
+    prop_done: '오늘 몫 완료 ✓',
+    prop_hint: '다가가서 소품과 상호작용',
+    toast_need_water: '💧 물이 부족해요', toast_need_food: '🥫 식량이 부족해요',
+    stat_bath: '기분 전환',
+    pr_catsurf_name: '길고양이', pr_catsurf_sub: '친밀도 {h} · {n}/3', pr_catsurf_max: '친밀도 {h} · 벙커로 데려올 수 있어요!',
+    pr_catbunk_name: '벙커 고양이', pr_catbunk_sub: '친밀도 🧡🧡🧡 · 난로 옆에서 낮잠 중',
+    cat_pet: '쓰다듬기', cat_pet_sub: '🧠+2 · 친밀도 +1 (하루 1번)',
+    cat_feed: '간식 주기', cat_feed_sub: '🥫−1 · 친밀도 +1 (하루 1번)',
+    cat_adopt: '벙커로 데려오기', cat_adopt_sub: '이제 평생 함께 🧡',
+    cat_bunk_pet: '쓰다듬기', cat_bunk_pet_sub: '🧠+3 (하루 1번) · 언제든 골골송',
+    cat_bunk_pet_done: '골골골 🐾 (오늘 보너스 완료)',
+    mood_cat_pet: '+2 멘탈 · 기분 좋은 골골송 🐾', mood_cat_feed: '+2 멘탈 · 냠냠! 간식 최고 🐟',
+    mood_cat_adopt: '🏠 새 가족! 벙커로 함께 이사 🧡', mood_cat_bunk: '+3 멘탈 · 골골골 💛', mood_cat_purr: '골골골… 🐾',
+    mood_cat_greet: '야옹! 🐱',
+    toast_cat_adopted: '고양이가 벙커로 이사 왔어요! 난로 옆에서 골골송을 부릅니다',
+    log_cat_pet: '🐱 길고양이 쓰다듬기 — 친밀도 {h}', log_cat_feed: '🐟 길고양이에게 간식 — 친밀도 {h}',
+    log_cat_adopt: '🏠 길고양이를 벙커로 데려왔다!', log_cat_bunk_pet: '🐱 벙커 고양이 쓰다듬기',
+    // ---- prop interactions (Sims-style living) ----
+    p_bath_shower: '샤워하기', p_bath_shower_sub: '💧−2 · ❤️+4 · 🧠+8',
+    p_bath_shower_mood: '+4 체력 · +8 멘탈 · 개운해요! ✨',
+    p_bath_shower_log: '🚿 따뜻한 샤워 — 체력 +4, 멘탈 +8',
+    p_bath_toilet: '화장실 쓰기', p_bath_toilet_sub: '🧠+5 · 홀가분해요',
+    p_bath_toilet_mood: '+5 멘탈 · 홀가분해요 😌',
+    p_bath_toilet_log: '🚽 화장실 사용 — 멘탈 +5',
+    p_lounge_nap: '잠깐 쉬기', p_lounge_nap_sub: '❤️+5 · 🧠+6',
+    p_lounge_nap_mood: '+5 체력 · +6 멘탈 · 포근한 낮잠 💤',
+    p_lounge_nap_log: '🛏️ 휴게실에서 잠깐 낮잠 — 체력 +5, 멘탈 +6',
+    p_lounge_guitar: '기타 치기', p_lounge_guitar_sub: '🧠+6 · 잔잔한 선율',
+    p_lounge_guitar_mood: '+6 멘탈 · 잔잔한 기타 선율 🎶',
+    p_lounge_guitar_log: '🎸 기타 연주 — 멘탈 +6',
+    p_lounge_tea: '차 마시기', p_lounge_tea_sub: '🧠+5 · 따뜻한 한 모금',
+    p_lounge_tea_mood: '+5 멘탈 · 따뜻한 차 한 모금 🍵',
+    p_lounge_tea_log: '🫖 휴게실에서 차 마시기 — 멘탈 +5',
+    p_ration_meal: '따뜻한 식사', p_ration_meal_sub: '🥫−2 · ❤️+5 · 🧠+5',
+    p_ration_meal_mood: '+5 체력 · +5 멘탈 · 든든해요 🍲',
+    p_ration_meal_log: '🍲 따뜻한 식사 — 식량 −2, 체력 +5, 멘탈 +5',
+    p_farm_tend: '식물 돌보기', p_farm_tend_sub: '🧠+4 · 🥫+1',
+    p_farm_tend_mood: '+4 멘탈 · +1 식량 · 새싹이 자라요 🌱',
+    p_farm_tend_log: '🌱 수경재배실 식물 돌보기 — 멘탈 +4, 식량 +1',
+    p_med_recover: '컨디션 회복', p_med_recover_sub: '❤️+8 · 몸이 가벼워요',
+    p_med_recover_mood: '+8 체력 · 몸이 한결 가벼워요 🩹',
+    p_med_recover_log: '🩹 의무실에서 컨디션 회복 — 체력 +8',
+    p_comms_radio: '라디오 듣기', p_comms_radio_sub: '🧠+4 · 🛰+1',
+    p_comms_radio_mood: '+4 멘탈 · +1 구조 신호 · 음악이 흘러요 📻',
+    p_comms_radio_log: '📻 라디오 듣기 — 멘탈 +4, 구조 신호 +1',
 
   },
   en: {
@@ -701,7 +781,7 @@ var I18N = {
     dk_next_sub_p1: '{d}', dk_next_sub_p2: 'DAY {d}',
     day_p1: '{n} days to impact', day_p1_d0: 'Impact day · Seal now', day_p2: 'Day {n} underground',
     day_p2_short: 'DAY {n}',
-    cam_to_vr: '👁 1st', cam_to_cut: '🧍 3rd',
+    cam_to_vr: '📷 1st', cam_to_cut: '🧍 3rd',
     pm_eco: 'Eco', pm_normal: 'Normal', pm_over: 'Overdrive',
     pm_eco_d: 'Use −35% · Output −15%', pm_normal_d: 'Standard use & output', pm_over_d: 'Use +50% · Output +18% · Wear +35%',
     st_build: 'Build Modules', st_market: 'Today’s Market', st_status: 'Bunker Status', st_log: 'Situation Log', st_power: 'Power Allocation',
@@ -756,17 +836,17 @@ var I18N = {
     start_kicker: 'D-7 COUNTDOWN · SHELTER 07',
     start_sub: 'A cozy Ghibli-style underground bunker survival sim',
     start_premise: 'Asteroid D-7 strikes Earth in 7 days. You begin in a sunlit forest clearing, walk down the hatch, and build a warm earthen bunker room by room. $120,000 and 7 days to prepare. Seal the hatch on D-0 — then see how long you can last.',
-    st_f1k: '⏳ D-7 → D-0', st_f1v: '7 days', st_f2k: '💰 Starting budget', st_f2v: '$120,000', st_f3k: '🧱 Modules', st_f3v: '8 + hatch',
+    st_f1k: '⏳ D-7 → D-0', st_f1v: '7 days', st_f2k: '💰 Starting budget', st_f2v: '$120,000', st_f3k: '🧱 Modules', st_f3v: '9 + hatch',
     st_best: 'Best survival', st_best_none: 'No record yet',
     st_btn_new: '▶ Start Surviving', st_btn_new_sub: 'Begin the D-7 countdown',
     st_btn_cont: '↻ Continue', st_btn_cont_sub: 'Saved bunker · {d}',
-    st_note: '🧍 Walk with the left joystick / drag · drag the view to look   |   📐 overview toggle · 👁 1st-person toggle',
-    start_note: '🧍 3rd-person walking by default · joystick/WASD to move · drag to look   |   📐 overview · 👁 1st-person buttons',
+    st_note: '🧍 Walk with the left joystick / drag · drag the view to look   |   📐 overview toggle · 📷 1st-person toggle',
+    start_note: '🧍 3rd-person walking by default · joystick/WASD to move · drag to look   |   📐 overview · 📷 1st-person buttons',
     vr_hint_move: 'Left joystick: walk · Right drag: look around',
     vr_open: 'Details', vr_fix: 'Repair',
     vr_hint_inspect: 'Tap a nearby module for details · Repair broken gear right here',
     vr_need_repair: 'Needs repair', vr_ok: 'OK', vr_broken: 'FAILED',
-    toast_vr_on: '👁 First-person view — drag to look around, walk up to repair',
+    toast_vr_on: '📷 First-person view — drag to look around, walk up to repair',
     toast_vr_off: '🧍 Third-person view — camera follows your character',
     toast_sealed: '🔒 Hatch sealed. Cozy underground life begins',
     toast_milestone30: '🏅 30 days survived! Supplies and funds arrived',
@@ -785,7 +865,7 @@ var I18N = {
     rescue_stay: '🏚️ Stay and keep surviving', rescue_stay_sub: 'Sanity +15 · push for Day 100',
     hint_p1b: 'Walk to the <b>hatch entrance</b> to go underground · seal it on D-0',
     view_to_1st: '1st', view_to_3rd: '3rd', over_on: 'Overview', over_off: 'Walk',
-    toast_view_1st: '👁 First-person view — drag to look around',
+    toast_view_1st: '📷 First-person view — drag to look around',
     toast_view_3rd: '🧍 Third-person view — camera follows your character',
     toast_over_on: '📐 Overview — the whole bunker layout. Tap a bay to inspect',
     toast_over_off: '🧍 Back to walking',
@@ -803,6 +883,50 @@ var I18N = {
     toast_mail_none: '📭 No new news today',
     zone_surface: 'Surface · forest clearing', zone_bunker: 'Underground · bunker',
     st_empty: 'Empty', st_sealed_locked: 'Sealed',
+    prop_done: 'Done today ✓',
+    prop_hint: 'Walk up to props to interact',
+    toast_need_water: '💧 Not enough water', toast_need_food: '🥫 Not enough food',
+    stat_bath: 'Cozy boost',
+    pr_catsurf_name: 'Stray Cat', pr_catsurf_sub: 'Bond {h} · {n}/3', pr_catsurf_max: 'Bond {h} · you can bring it home!',
+    pr_catbunk_name: 'Bunker Cat', pr_catbunk_sub: 'Bond 🧡🧡🧡 · napping by the stove',
+    cat_pet: 'Pet', cat_pet_sub: '🧠+2 · bond +1 (once a day)',
+    cat_feed: 'Give snack', cat_feed_sub: '🥫−1 · bond +1 (once a day)',
+    cat_adopt: 'Bring to bunker', cat_adopt_sub: 'Together from now on 🧡',
+    cat_bunk_pet: 'Pet', cat_bunk_pet_sub: '🧠+3 (once a day) · purrs anytime',
+    cat_bunk_pet_done: 'Purrr 🐾 (bonus done today)',
+    mood_cat_pet: '+2 Sanity · happy purrs 🐾', mood_cat_feed: '+2 Sanity · yum! best snack 🐟',
+    mood_cat_adopt: '🏠 New family! Moving into the bunker 🧡', mood_cat_bunk: '+3 Sanity · purrr 💛', mood_cat_purr: 'Purrrr… 🐾',
+    mood_cat_greet: 'Meow! 🐱',
+    toast_cat_adopted: 'The cat moved into the bunker! Purring by the stove',
+    log_cat_pet: '🐱 Petted the stray cat — bond {h}', log_cat_feed: '🐟 Gave the stray cat a snack — bond {h}',
+    log_cat_adopt: '🏠 Brought the stray cat home to the bunker!', log_cat_bunk_pet: '🐱 Petted the bunker cat',
+    p_bath_shower: 'Shower', p_bath_shower_sub: '💧−2 · ❤️+4 · 🧠+8',
+    p_bath_shower_mood: '+4 HP · +8 Sanity · Fresh & clean! ✨',
+    p_bath_shower_log: '🚿 Warm shower — HP +4, sanity +8',
+    p_bath_toilet: 'Use toilet', p_bath_toilet_sub: '🧠+5 · relieved',
+    p_bath_toilet_mood: '+5 Sanity · much better 😌',
+    p_bath_toilet_log: '🚽 Used the toilet — sanity +5',
+    p_lounge_nap: 'Take a nap', p_lounge_nap_sub: '❤️+5 · 🧠+6',
+    p_lounge_nap_mood: '+5 HP · +6 Sanity · cozy nap 💤',
+    p_lounge_nap_log: '🛏️ Cozy nap in the lounge — HP +5, sanity +6',
+    p_lounge_guitar: 'Play guitar', p_lounge_guitar_sub: '🧠+6 · gentle tune',
+    p_lounge_guitar_mood: '+6 Sanity · gentle guitar tune 🎶',
+    p_lounge_guitar_log: '🎸 Played the guitar — sanity +6',
+    p_lounge_tea: 'Sip tea', p_lounge_tea_sub: '🧠+5 · warm sip',
+    p_lounge_tea_mood: '+5 Sanity · a warm cup of tea 🍵',
+    p_lounge_tea_log: '🫖 Sipped tea in the lounge — sanity +5',
+    p_ration_meal: 'Warm meal', p_ration_meal_sub: '🥫−2 · ❤️+5 · 🧠+5',
+    p_ration_meal_mood: '+5 HP · +5 Sanity · hearty & warm 🍲',
+    p_ration_meal_log: '🍲 Warm meal — food −2, HP +5, sanity +5',
+    p_farm_tend: 'Tend plants', p_farm_tend_sub: '🧠+4 · 🥫+1',
+    p_farm_tend_mood: '+4 Sanity · +1 Food · sprouts are growing 🌱',
+    p_farm_tend_log: '🌱 Tended the hydroponic plants — sanity +4, food +1',
+    p_med_recover: 'Recuperate', p_med_recover_sub: '❤️+8 · feeling lighter',
+    p_med_recover_mood: '+8 HP · feeling much lighter 🩹',
+    p_med_recover_log: '🩹 Recuperated in the medbay — HP +8',
+    p_comms_radio: 'Listen to radio', p_comms_radio_sub: '🧠+4 · 🛰+1',
+    p_comms_radio_mood: '+4 Sanity · +1 Rescue signal · music drifts in 📻',
+    p_comms_radio_log: '📻 Listened to the radio — sanity +4, rescue signal +1',
 
   }
 };
@@ -819,7 +943,7 @@ function tf(key, vars) {
 }
 
 /* ---------------- Modules & bays ---------------- */
-var MODULE_ORDER = ['gen', 'water', 'farm', 'ration', 'air', 'med', 'comms', 'lounge'];
+var MODULE_ORDER = ['gen', 'water', 'farm', 'ration', 'air', 'med', 'comms', 'lounge', 'bath'];
 var MODULES = {
   gen: {
     icon: '⚡', accent: '#ffb340', name: { ko: '발전실', en: 'Generator & Battery' }, short: { ko: '발전실', en: 'Generator' },
@@ -868,6 +992,12 @@ var MODULES = {
     desc: { ko: '패치워크 이불 침대, 책장, 김 나는 찻주전자, 축음기와 책력. 폐쇄 공포 속에서 멘탈을 지켜 줍니다.',
       en: 'A worn sofa, a bookshelf and a warm lamp. Keeps sanity alive under the confinement.' },
     base: 12000, up: [9000, 13000], sanity: [5, 10, 16], use: [3, 4, 5], wear: 0.03
+  },
+  bath: {
+    icon: '🚿', accent: '#5fb7c9', name: { ko: '화장실·샤워실', en: 'Bathroom & Shower' }, short: { ko: '화장실', en: 'Bath' },
+    desc: { ko: '민트빛 타일 바닥과 유리 파티션 샤워 부스, 하얀 세면대와 타원 거울, 나뭇결 변기 커버, 알록달록 수건이 걸린 타월 랙. 따뜻한 샤워와 함께 하루의 피로와 멘탈을 씻어 냅니다. 다가가서 샤워·화장실을 이용해 보세요.',
+      en: 'Mint tiles, a glass shower stall with warm steam, a porcelain sink and oval mirror, a wooden-lid toilet and a rail of colorful towels. A warm shower washes the day away — walk up to it to take a shower or use the toilet.' },
+    base: 9000, up: [7000, 10000], sanity: [2, 4, 6], use: [2, 3, 4], wear: 0.03
   }
 };
 var DOOR = {
@@ -877,8 +1007,37 @@ var DOOR = {
 // Bays around the central corridor: north row (z<0) and south row (z>0), west → east.
 var BAYS = [
   { id: 'gen', cx: -6.2, cz: -7.2, side: -1 }, { id: 'water', cx: -6.2, cz: -2.4, side: -1 }, { id: 'farm', cx: -6.2, cz: 2.4, side: -1 }, { id: 'lounge', cx: -6.2, cz: 7.2, side: -1 },
-  { id: 'air', cx: 6.2, cz: -7.2, side: 1 }, { id: 'ration', cx: 6.2, cz: -2.4, side: 1 }, { id: 'med', cx: 6.2, cz: 2.4, side: 1 }, { id: 'comms', cx: 6.2, cz: 7.2, side: 1 }
+  { id: 'air', cx: 6.2, cz: -7.2, side: 1 }, { id: 'ration', cx: 6.2, cz: -2.4, side: 1 }, { id: 'med', cx: 6.2, cz: 2.4, side: 1 }, { id: 'comms', cx: 6.2, cz: 7.2, side: 1 },
+  { id: 'bath', cx: -6.2, cz: 12.2, side: -1 }
 ];
+// South utility nook across the corridor from the bath (boiler + firewood, no bay/label)
+var NOOK = { cz: 12.2, side: 1 };
+
+/* ---------------- Sims-style prop interactions (one bonus per prop per day) ----------------
+   need: { res: min } required before use · fx: fx(S, fx) deltas · i18n keys: p_<room>_<key>[_sub|_mood|_log] */
+var PROPS = {
+  bath: [
+    { key: 'shower', icon: '🚿', fx: { water: -2, hp: 4, sanity: 8 }, need: { water: 2 }, snd: 'shower', anim: 'shower' },
+    { key: 'toilet', icon: '🚽', fx: { sanity: 5 }, snd: 'flush', anim: 'flush' }
+  ],
+  lounge: [
+    { key: 'nap', icon: '🛏️', fx: { hp: 5, sanity: 6 }, snd: 'rest', anim: 'rest' },
+    { key: 'guitar', icon: '🎸', fx: { sanity: 6 }, snd: 'guitar', anim: 'guitar' },
+    { key: 'tea', icon: '🫖', fx: { sanity: 5 }, snd: 'sip', anim: 'tea' }
+  ],
+  ration: [
+    { key: 'meal', icon: '🍲', fx: { food: -2, hp: 5, sanity: 5 }, need: { food: 2 }, snd: 'eat', anim: 'eat' }
+  ],
+  farm: [
+    { key: 'tend', icon: '🌱', fx: { sanity: 4, food: 1 }, snd: 'plant', anim: 'tend' }
+  ],
+  med: [
+    { key: 'recover', icon: '🩹', fx: { hp: 8 }, snd: 'bandage', anim: 'recover' }
+  ],
+  comms: [
+    { key: 'radio', icon: '📻', fx: { sanity: 4, rescue: 1 }, snd: 'radio', anim: 'radio' }
+  ]
+};
 var BAY_BY_ID = {};
 for (var _bi = 0; _bi < BAYS.length; _bi++) BAY_BY_ID[BAYS[_bi].id] = BAYS[_bi];
 
@@ -929,8 +1088,8 @@ var NEWS = {
   },
   '0': {
     head: { ko: '충돌까지 6시간 — 방폭문을 봉인하라', en: 'Six hours to impact — seal the blast door' },
-    body: { ko: '하늘은 이미 붉게 타오릅니다. 방폭문을 봉인하면 시장은 닫히고 지상과의 연결이 끊깁니다. 이제 벙커 안의 8개 모듈과 방폭문 장갑만이 당신을 지킵니다. 아래 빨간 버튼을 눌러 봉인하세요.',
-      en: 'The sky is already burning red. Sealing the blast door closes the market and cuts you off from the surface. From here on, only your eight modules and door armor stand between you and D-7. Press the red button below to seal.' },
+    body: { ko: '하늘은 이미 붉게 타오릅니다. 방폭문을 봉인하면 시장은 닫히고 지상과의 연결이 끊깁니다. 이제 벙커 안의 9개 모듈과 방폭문 장갑만이 당신을 지킵니다. 아래 빨간 버튼을 눌러 봉인하세요.',
+      en: 'The sky is already burning red. Sealing the blast door closes the market and cuts you off from the surface. From here on, only your nine modules and door armor stand between you and D-7. Press the red button below to seal.' },
     mods: {}
   }
 };
@@ -1168,6 +1327,10 @@ function loadRun() {
   if (!s.log) s.log = [];
   if (!s.modPrices) s.modPrices = {};
   if (!s.flags) s.flags = {};
+  if (!s.flags.props) s.flags.props = {};
+  // a save from before the bathroom bay (v3) has 8 modules: heal the new one
+  for (var i = 0; i < MODULE_ORDER.length; i++) { if (!s.mods[MODULE_ORDER[i]]) s.mods[MODULE_ORDER[i]] = { lv: 0, cond: 1 }; }
+  if (typeof s.flags.catHearts !== 'number') s.flags.catHearts = 0;
   return s;
 }
 function clearRun() { lsDel(SAVE.run); }
@@ -1194,7 +1357,7 @@ function newState() {
     powerMode: 'normal', rescue: 0,
     miles: { m30: false, m60: false, m100: false, rescue: false },
     modPrices: {}, crisisToday: false, lastCrises: [], seenCrises: [],
-    log: [], ended: null, auto: false, hintDays: 0, flags: {}
+    log: [], ended: null, auto: false, hintDays: 0, flags: { props: {}, catHearts: 0 }
   };
   S.modPrices = computePrices(S, S.day);
   return S;
@@ -1259,6 +1422,9 @@ function statLines(id, lv) {
     L.push({ k: t('stat_use'), v: m.use[lv - 1] + t('unit_day') });
   } else if (id === 'lounge') {
     L.push({ k: t('stat_sanity'), v: '+' + m.sanity[lv - 1] + t('unit_day') });
+    L.push({ k: t('stat_use'), v: m.use[lv - 1] + t('unit_day') });
+  } else if (id === 'bath') {
+    L.push({ k: t('stat_bath'), v: '+' + m.sanity[lv - 1] + t('unit_day') });
     L.push({ k: t('stat_use'), v: m.use[lv - 1] + t('unit_day') });
   } else if (id === 'door') {
     L.push({ k: t('stat_armor'), v: Math.round(DOOR.armor[lv - 1] * 100) + t('unit_pct') });
@@ -1476,7 +1642,9 @@ function simDay(S) {
   var san0 = S.res.sanity;
   var sanDelta = -5;
   if (M.lounge.lv) sanDelta += MODULES.lounge.sanity[M.lounge.lv - 1] * mFac('lounge');
+  if (M.bath.lv) sanDelta += MODULES.bath.sanity[M.bath.lv - 1] * mFac('bath');
   if (M.comms.lv && condFactor(M.comms.cond) > 0) sanDelta += MODULES.comms.morale[M.comms.lv - 1];
+  if (S.flags && S.flags.cat === 'bunker') sanDelta += 2;   // adopted bunker cat comfort bonus
   if (foodShort) sanDelta -= 4;
   if (waterShort) sanDelta -= 4;
   if (shortage) sanDelta -= 6;
@@ -1708,7 +1876,44 @@ var Snd = (function () {
     step: function (kind) {
       if (kind === 'wood') { noise(0.05, 0.08, 0, 480, 'bandpass', 1.2); tone(120, 0.05, 'sine', 0.05); }
       else noise(0.07, 0.07, 0, 1400, 'highpass');
-    }
+    },
+    /* ---- v3 cozy living: prop SFX + cat ---- */
+    shower: function () {
+      // warm shower hiss with a mellow fade, then a clean little chime
+      noise(2.4, 0.2, 0, 4600, 'bandpass', 0.7); noise(2.2, 0.1, 0.05, 1400, 'lowpass');
+      for (var i = 0; i < 5; i++) noise(0.12, 0.06, 0.25 + i * 0.42, 2600 + i * 180, 'bandpass', 1.6);
+      tone(660, 0.14, 'sine', 0.08, 2.1); tone(880, 0.24, 'sine', 0.08, 2.24);
+    },
+    flush: function () {
+      noise(1.25, 0.22, 0, 900, 'bandpass', 1.4); tone(520, 1.1, 'sine', 0.08, 0, 170);
+      for (var i = 0; i < 4; i++) tone(240 + i * 30, 0.1, 'sine', 0.05, 0.5 + i * 0.16, 180);
+    },
+    rest: function () { tone(440, 0.5, 'sine', 0.07, 0, 318); tone(349, 0.6, 'sine', 0.055, 0.38, 262); noise(0.9, 0.06, 0.1, 320, 'lowpass'); },
+    guitar: function () {
+      var notes = [392, 494, 587, 784, 659, 587, 523];
+      for (var i = 0; i < notes.length; i++) {
+        var w = i * 0.19 + 0.02;
+        tone(notes[i], 0.55, 'triangle', 0.12, w); tone(notes[i] * 2, 0.34, 'sine', 0.035, w);
+      }
+      tone(196, 0.6, 'sine', 0.06, 0.02); noise(0.05, 0.08, 0.02, 2200, 'bandpass', 1.4);
+    },
+    sip: function () { noise(0.3, 0.08, 0, 2600, 'bandpass', 2.0); tone(620, 0.1, 'sine', 0.06, 0.2); tone(830, 0.18, 'sine', 0.06, 0.32); },
+    eat: function () {
+      for (var i = 0; i < 3; i++) noise(0.06, 0.24, 0.02 + i * 0.2, 1300, 'bandpass', 1.4);
+      tone(300, 0.14, 'sine', 0.07, 0.62); tone(587, 0.2, 'triangle', 0.08, 0.66);
+    },
+    plant: function () { noise(0.2, 0.12, 0, 3400, 'highpass'); noise(0.16, 0.1, 0.2, 2800, 'highpass'); tone(880, 0.14, 'sine', 0.07, 0.36); tone(1174, 0.22, 'sine', 0.06, 0.48); },
+    bandage: function () { noise(0.12, 0.2, 0, 2100, 'bandpass', 1.2); noise(0.1, 0.16, 0.26, 2400, 'bandpass', 1.2); tone(523, 0.12, 'triangle', 0.1, 0.4); tone(784, 0.24, 'triangle', 0.1, 0.52); },
+    radio: function () { noise(0.5, 0.1, 0, 1700, 'bandpass', 0.7); tone(320, 0.5, 'sine', 0.05, 0, 900); tone(523, 0.22, 'triangle', 0.09, 0.66); tone(659, 0.22, 'triangle', 0.09, 0.84); tone(784, 0.34, 'triangle', 0.09, 1.02); },
+    meow: function (vol) {
+      var v = vol == null ? 1 : vol;
+      tone(520, 0.18, 'triangle', 0.11 * v, 0, 780); tone(780, 0.28, 'triangle', 0.1 * v, 0.16, 470);
+      tone(1040, 0.18, 'sine', 0.045 * v, 0, 1560); tone(1560, 0.28, 'sine', 0.04 * v, 0.16, 940);
+    },
+    purr: function () {
+      for (var i = 0; i < 6; i++) { noise(0.12, 0.06, i * 0.13, 190, 'lowpass'); tone(48 + (i % 2) * 4, 0.11, 'sine', 0.06, i * 0.13); }
+    },
+    happy: function () { tone(659, 0.1, 'triangle', 0.12); tone(880, 0.22, 'triangle', 0.12, 0.1); }
   };
   return api;
 })();
@@ -1893,6 +2098,31 @@ var Tex = (function () {
     return c;
   }
 
+  /* ---------- mint bathroom tiles (floor & wall wainscot) ---------- */
+  function bathTileCanvas(seed) {
+    var S = 512, c = cv(S, S), x = c.getContext('2d'), R = rng(seed || 211);
+    x.fillStyle = '#d9ece6'; x.fillRect(0, 0, S, S);
+    var n = 4, t = S / n;
+    for (var r = 0; r < n; r++) for (var g = 0; g < n; g++) {
+      var light = (r + g) % 2 === 0;
+      x.fillStyle = light ? '#f4faf6' : '#bfe0d6';
+      rr(x, g * t + 4, r * t + 4, t - 8, t - 8, 12); x.fill();
+      x.fillStyle = 'rgba(255,255,255,.45)'; rr(x, g * t + 12, r * t + 12, t - 44, 10, 5); x.fill();
+      if (light && R() > 0.72) { x.fillStyle = 'rgba(127,181,170,.35)'; x.beginPath(); x.arc(g * t + t / 2, r * t + t / 2, 10, 0, 6.283); x.fill(); }
+    }
+    return c;
+  }
+
+  /* ---------- colorful striped shower curtain / towels ---------- */
+  function stripeCanvas() {
+    var c = cv(128, 128), x = c.getContext('2d');
+    var cols = ['#f2b7c6', '#fbf6ea', '#9fd0d8', '#fbf6ea', '#f2cd5c', '#fbf6ea', '#b9c98a', '#fbf6ea'];
+    var w = 128 / cols.length;
+    for (var i = 0; i < cols.length; i++) { x.fillStyle = cols[i]; x.fillRect(i * w, 0, w + 1, 128); }
+    x.fillStyle = 'rgba(120,90,60,.12)'; for (var k = 0; k < 6; k++) x.fillRect(0, k * 22 + 4, 128, 3);
+    return c;
+  }
+
   /* ---------- woven corridor runner ---------- */
   function rugCanvas() {
     var c = cv(256, 512), x = c.getContext('2d');
@@ -2066,6 +2296,17 @@ var Tex = (function () {
       rr(x, -34, -4, 68, 44, 12); x.fill();
       x.beginPath(); x.arc(42, 14, 14, 1.4, 4.9); x.lineWidth = 10; x.stroke();
       for (var s2 = -1; s2 <= 1; s2++) { x.beginPath(); x.moveTo(s2 * 14, -14); x.bezierCurveTo(s2 * 14 + 8, -24, s2 * 14 - 8, -32, s2 * 14, -44); x.lineWidth = 5; x.stroke(); }
+    } else if (icon === 'bath') {
+      // shower arm + big head with warm drops
+      x.beginPath(); x.moveTo(-44, -48); x.lineTo(-44, -30); x.lineTo(-14, -30); x.stroke();
+      rr(x, -26, -38, 60, 18, 8); x.fill();
+      for (var d = 0; d < 4; d++) {
+        var dx = -16 + d * 16;
+        x.beginPath(); x.moveTo(dx, -8); x.lineTo(dx - 4, 8 + (d % 2) * 6); x.lineWidth = 7; x.stroke();
+        x.beginPath(); x.arc(dx - 6, 26 + (d % 2) * 12, 6, 0, 6.283); x.fill();
+      }
+      // steam curl
+      x.beginPath(); x.moveTo(34, 20); x.bezierCurveTo(48, 6, 20, -4, 36, -22); x.lineWidth = 6; x.stroke();
     }
     x.restore();
   }
@@ -2113,7 +2354,8 @@ var Tex = (function () {
     skyCanvas: skyCanvas, grassCanvas: grassCanvas, earthCanvas: earthCanvas, planksCanvas: planksCanvas, woodCanvas: woodCanvas,
     stoneCanvas: stoneCanvas, brickCanvas: brickCanvas, tileCanvas: tileCanvas, rugCanvas: rugCanvas, quiltCanvas: quiltCanvas,
     checkCanvas: checkCanvas, booksCanvas: booksCanvas, calendarCanvas: calendarCanvas, chalkCanvas: chalkCanvas, mapCanvas: mapCanvas,
-    dialCanvas: dialCanvas, gaugeCanvas: gaugeCanvas, signCanvas: signCanvas, blueprintCanvas: blueprintCanvas, crateCanvas: crateCanvas
+    dialCanvas: dialCanvas, gaugeCanvas: gaugeCanvas, signCanvas: signCanvas, blueprintCanvas: blueprintCanvas, crateCanvas: crateCanvas,
+    bathTileCanvas: bathTileCanvas, stripeCanvas: stripeCanvas
   };
 })();
 
@@ -2250,9 +2492,11 @@ var World = (function () {
     pl(0, -4.35, -6.6, 0xffb46b, 13, 12);
     pl(0, -4.35, 0, 0xffb46b, 15, 13);
     pl(0, -4.35, 6.8, 0xffb46b, 13, 12);
+    pl(0, -4.35, 12.4, 0xffb46b, 13, 12);
+    pl(6.5, -5.2, 12.2, 0xffb46b, 8, 8);       // boiler nook
     pl(0, 0.2, -12.6, 0xffc07a, 9, 8);
     pl(0, -4.9, -9.0, 0xffb46b, 9, 8);
-    pl(0, -5.0, 9.4, 0xff9d4a, 11, 7);       // hearth stove
+    pl(0, -5.0, 14.45, 0xff9d4a, 11, 7);       // hearth stove (south end)
     alertLight = new THREE.PointLight(0xff3a24, 0, 20, 1.4);
     alertLight.position.set(0, -4.4, 0); scene.add(alertLight);
     sealLight = new THREE.PointLight(0xffb060, 0, 9, 1.5);
@@ -2659,7 +2903,7 @@ var World = (function () {
 
   /* ---------------- bunker shell ---------------- */
   function buildBunker() {
-    var BY = BUNKER_Y;
+    var BY = BUNKER_Y, ZC = 2.5, ZLEN = 26.2;            // extended south: 5 room rows (bath + boiler nook in row 5)
     bunkFloor = new THREE.Group(); scene.add(bunkFloor);
     baysGroup = new THREE.Group(); scene.add(baysGroup);
     corridorDecor = new THREE.Group(); scene.add(corridorDecor);
@@ -2667,40 +2911,44 @@ var World = (function () {
     bunkCut = new THREE.Group(); scene.add(bunkCut); bunkCut.visible = false;
 
     // --- floors (always visible) ---
-    var cf = new THREE.Mesh(new THREE.PlaneGeometry(4.5, 20.6), texMat(Tex.make(Tex.planksCanvas(33, '#c89252', null, 6, false), 1.2, 5.4)));
-    cf.rotation.x = -Math.PI / 2; cf.position.set(0, BY + 0.01, 0); bunkFloor.add(cf);
-    var rug = new THREE.Mesh(new THREE.PlaneGeometry(1.55, 11.5), texMat(TX.rug));
-    rug.rotation.x = -Math.PI / 2; rug.position.set(0, BY + 0.025, -0.4); bunkFloor.add(rug);
+    var cf = new THREE.Mesh(new THREE.PlaneGeometry(4.5, 25.6), texMat(Tex.make(Tex.planksCanvas(33, '#c89252', null, 6, false), 1.2, 6.7)));
+    cf.rotation.x = -Math.PI / 2; cf.position.set(0, BY + 0.01, ZC); bunkFloor.add(cf);
+    var rug = new THREE.Mesh(new THREE.PlaneGeometry(1.55, 15.4), texMat(TX.rug));
+    rug.rotation.x = -Math.PI / 2; rug.position.set(0, BY + 0.025, 2.1); bunkFloor.add(rug);
     BAYS.forEach(function (b) {
       var f = new THREE.Mesh(new THREE.PlaneGeometry(7.0, 3.72), texMat(Tex.make(Tex.tileCanvas(103 + (b.cz > 0 ? 1 : 0)), 1.6, 0.9)));
       f.rotation.x = -Math.PI / 2; f.position.set(b.side * 6.05, BY + 0.012, b.cz); bunkFloor.add(f);
     });
+    // boiler nook floor (east side of the south row, across the corridor from the bath)
+    var nf = new THREE.Mesh(new THREE.PlaneGeometry(7.0, 3.72), texMat(Tex.make(Tex.tileCanvas(105), 1.6, 0.9)));
+    nf.rotation.x = -Math.PI / 2; nf.position.set(NOOK.side * 6.05, BY + 0.012, NOOK.cz); bunkFloor.add(nf);
     // under-slab + soil block
-    add(bunkFloor, box(22.5, 0.5, 22.5, MT.woodDark, 0, BY - 0.32, 0));
+    add(bunkFloor, box(22.5, 0.5, 28.2, MT.woodDark, 0, BY - 0.32, ZC));
 
     // --- full-height shell (hidden in overview) ---
     var F = bunkFull, H = CEIL_L, wallT = 0.4;
     // outer walls
     add(F, box(20.6, H, wallT, MT.earth, 0, BY + H / 2, -10.4));
-    add(F, box(20.8, H, wallT, MT.earth, 0, BY + H / 2, 10.4));
-    add(F, box(wallT, H, 21.2, MT.earth, -9.7, BY + H / 2, 0));
-    add(F, box(wallT, H, 21.2, MT.earth, 9.7, BY + H / 2, 0));
+    add(F, box(20.8, H, wallT, MT.earth, 0, BY + H / 2, 15.4));
+    add(F, box(wallT, H, ZLEN, MT.earth, -9.7, BY + H / 2, ZC));
+    add(F, box(wallT, H, ZLEN, MT.earth, 9.7, BY + H / 2, ZC));
     // ceiling + beams
-    var ceilTex = texMat(Tex.make(Tex.planksCanvas(37, '#b07f48', null, 8, false), 4, 4));
-    var ceil = new THREE.Mesh(new THREE.PlaneGeometry(20.4, 20.8), ceilTex); ceil.rotation.x = Math.PI / 2; ceil.position.set(0, BY + H, 0); F.add(ceil);
-    [-9.6, -7.2, -4.8, -2.4, 0, 2.4, 4.8, 7.2, 9.6].forEach(function (bz) {
+    var ceilTex = texMat(Tex.make(Tex.planksCanvas(37, '#b07f48', null, 8, false), 4, 5));
+    var ceil = new THREE.Mesh(new THREE.PlaneGeometry(20.4, 25.8), ceilTex); ceil.rotation.x = Math.PI / 2; ceil.position.set(0, BY + H, ZC); F.add(ceil);
+    [-9.6, -7.2, -4.8, -2.4, 0, 2.4, 4.8, 7.2, 9.6, 12.0, 14.4].forEach(function (bz) {
       add(F, box(20.4, 0.26, 0.26, MT.beam, 0, BY + H - 0.13, bz));
     });
-    [-1, 1].forEach(function (sx) { add(F, box(0.24, 0.22, 20.6, MT.beam, sx * 2.3, BY + H - 0.3, 0)); });
-    // corridor pillars with brick arches over each bay opening
-    var zSegs = [[-9.525, 0.95], [-4.8, 1.1], [0, 1.1], [4.8, 1.1], [9.525, 0.95]];
+    [-1, 1].forEach(function (sx) { add(F, box(0.24, 0.22, 26.0, MT.beam, sx * 2.3, BY + H - 0.3, ZC)); });
+    // corridor pillars with brick arches over each bay opening (5 rows: z centres -7.2, -2.4, 2.4, 7.2, 12.2)
+    var zSegs = [[-9.525, 0.95], [-4.8, 1.1], [0, 1.1], [4.8, 1.1], [9.7, 1.3], [14.525, 0.95]];
+    var archBays = BAYS.concat([{ side: NOOK.side, cz: NOOK.cz }]);
     [-1, 1].forEach(function (sx) {
       zSegs.forEach(function (sg) {
         add(F, box(0.36, H, sg[1], MT.earth, sx * 2.42, BY + H / 2, sg[0]));
         add(F, box(0.46, 0.18, sg[1] + 0.04, MT.beam, sx * 2.42, BY + 0.09, sg[0]));
         add(F, box(0.46, 0.2, sg[1] + 0.04, MT.beam, sx * 2.42, BY + H - 0.1, sg[0]));
       });
-      BAYS.filter(function (b) { return b.side === sx; }).forEach(function (b) {
+      archBays.filter(function (b) { return b.side === sx; }).forEach(function (b) {
         // brick arch panel above the bay opening + timber lintel
         add(F, box(0.38, H - 2.42, 3.72, MT.earth, sx * 2.42, BY + 2.42 + (H - 2.42) / 2, b.cz));
         add(F, box(0.5, 0.2, 3.9, MT.beam, sx * 2.42, BY + 2.34, b.cz));
@@ -2709,36 +2957,36 @@ var World = (function () {
         arch.rotation.y = Math.PI / 2; arch.rotation.z = 0; arch.scale.set(1, 0.55, 1); F.add(arch);
       });
       // bay dividers
-      [-4.8, 0, 4.8].forEach(function (dz) { add(F, box(7.1, H, 0.34, MT.earth, sx * 6.1, BY + H / 2, dz)); });
+      [-4.8, 0, 4.8, 9.7].forEach(function (dz) { add(F, box(7.1, H, 0.34, MT.earth, sx * 6.1, BY + H / 2, dz)); });
       // timber posts on divider ends + along bay back wall
-      [-4.8, 0, 4.8].forEach(function (dz) { add(F, box(0.3, H, 0.42, MT.beam, sx * 2.72, BY + H / 2, dz)); add(F, box(0.36, H, 0.4, MT.beam, sx * 9.45, BY + H / 2, dz)); });
+      [-4.8, 0, 4.8, 9.7].forEach(function (dz) { add(F, box(0.3, H, 0.42, MT.beam, sx * 2.72, BY + H / 2, dz)); add(F, box(0.36, H, 0.4, MT.beam, sx * 9.45, BY + H / 2, dz)); });
     });
     // back-wall wainscot (wood planks strip along outer walls inside bays)
     [-1, 1].forEach(function (sx) {
-      add(F, box(0.12, 1.1, 20.4, MT.plankV, sx * 9.42, BY + 0.57, 0));
+      add(F, box(0.12, 1.1, 25.8, MT.plankV, sx * 9.42, BY + 0.57, ZC));
     });
     // floor-level wall trim along corridor (wood skirting)
-    [-1, 1].forEach(function (sx) { add(F, box(0.08, 0.22, 20.2, MT.beam, sx * 2.21, BY + 0.11, 0)); });
+    [-1, 1].forEach(function (sx) { add(F, box(0.08, 0.22, 25.6, MT.beam, sx * 2.21, BY + 0.11, ZC)); });
 
     // --- cutaway shell for overview ---
     var C = bunkCut;
     function stub(w, h, d, x, z) { add(C, box(w, h, d, MT.earth, x, BY + h / 2, z)); add(C, box(w + 0.06, 0.08, d + 0.06, MT.beam, x, BY + h + 0.04, z)); }
     [-1, 1].forEach(function (sx) {
       zSegs.forEach(function (sg) { stub(0.36, 0.62, sg[1], sx * 2.42, sg[0]); });
-      [-4.8, 0, 4.8].forEach(function (dz) { stub(7.1, 0.62, 0.34, sx * 6.1, dz); });
-      stub(0.4, 0.62, 21.2, sx * 9.7, 0);
+      [-4.8, 0, 4.8, 9.7].forEach(function (dz) { stub(7.1, 0.62, 0.34, sx * 6.1, dz); });
+      stub(0.4, 0.62, ZLEN, sx * 9.7, ZC);
     });
     stub(8.4, 0.62, 0.4, -5.75, -10.4); stub(8.4, 0.62, 0.4, 5.75, -10.4);
-    stub(20.8, 0.62, 0.4, 0, 10.4);
+    stub(20.8, 0.62, 0.4, 0, 15.4);
     // soil rim around the diorama
     var soilMat = col(0x8a6a48);
-    [[0, -12.1, 29, 3.0], [0, 12.1, 29, 3.0], [-12.1, 0, 3.0, 21.2], [12.1, 0, 3.0, 21.2]].forEach(function (p) {
+    [[0, -12.1, 29, 3.0], [0, 17.1, 29, 3.0], [-12.1, ZC, 3.0, ZLEN], [12.1, ZC, 3.0, ZLEN]].forEach(function (p) {
       var s = box(p[2], 1.5, p[3], soilMat, p[0], BY + 0.6, p[1]); C.add(s);
     });
     var rr = Tex.rng(777);
-    for (var i = 0; i < 14; i++) {
-      var a = rr() * 6.283, rad = 11.4 + rr() * 1.6;
-      var rk = mesh(new THREE.DodecahedronGeometry(0.2 + rr() * 0.25, 0), col(0x6d5540, { flatShading: true }), Math.cos(a) * rad * 1.15, BY + 1.42, Math.sin(a) * rad * 1.05);
+    for (var i = 0; i < 16; i++) {
+      var a = rr() * 6.283, rad = 11.6 + rr() * 1.5;
+      var rk = mesh(new THREE.DodecahedronGeometry(0.2 + rr() * 0.25, 0), col(0x6d5540, { flatShading: true }), Math.cos(a) * rad * 1.15, BY + 1.42, ZC + Math.sin(a) * rad * 1.18);
       rk.rotation.set(rr() * 3, rr() * 3, rr() * 3); rk.scale.y = 0.6; C.add(rk);
     }
 
@@ -2749,15 +2997,15 @@ var World = (function () {
   function buildCorridorDecor() {
     var BY = BUNKER_Y, D = corridorDecor;
     // hanging lanterns along the corridor
-    [-6.6, 0, 6.6].forEach(function (lz) {
+    [-6.6, 0, 6.6, 12.4].forEach(function (lz) {
       add(D, cyl(0.014, 0.014, 0.5, MT.iron, 0, BY + CEIL_L - 0.42, lz, 5));
       add(D, cyl(0.13, 0.15, 0.07, MT.iron, 0, BY + 2.86, lz, 10));
       add(D, sph(0.115, glowOwn(0xffc46a), 0, BY + 2.68, lz, 10, 8));
       add(D, cyl(0.1, 0.11, 0.05, MT.iron, 0, BY + 2.53, lz, 10));
     });
-    // string lights: two sagging catenaries of Edison bulbs across the corridor
-    for (var s = 0; s < 2; s++) {
-      var z0 = s ? 3.3 : -3.3, n = 7;
+    // string lights: three sagging catenaries of Edison bulbs across the corridor
+    for (var s = 0; s < 3; s++) {
+      var z0 = s === 0 ? -3.3 : s === 1 ? 3.3 : 10.1, n = 7;
       for (var i = 0; i < n; i++) {
         var t = i / (n - 1), x = 2.1 - 4.2 * t, y = BY + 3.02 - Math.sin(t * Math.PI) * 0.32;
         add(D, sph(0.055, glowOwn(0xffd98a), x, y - 0.07, z0, 8, 6));
@@ -2772,14 +3020,14 @@ var World = (function () {
       }
     }
     // copper water pipe along the east wall
-    var pipe = cyl(0.065, 0.065, 20.2, MT.copper, 2.14, BY + 2.78, 0, 10); pipe.rotation.x = Math.PI / 2; D.add(pipe);
-    [-5.5, 1.5, 7.5].forEach(function (vz) {
+    var pipe = cyl(0.065, 0.065, 25.4, MT.copper, 2.14, BY + 2.78, 2.5, 10); pipe.rotation.x = Math.PI / 2; D.add(pipe);
+    [-5.5, 1.5, 7.5, 13.4].forEach(function (vz) {
       var vt = torus(0.11, 0.03, MT.brass, 2.14, BY + 2.78, vz, 6, 12); vt.rotation.y = Math.PI / 2; D.add(vt);
       var vh = box(0.05, 0.22, 0.05, MT.red, 2.14, BY + 2.62, vz); D.add(vh);
     });
-    [ -8.5, -3.2, 4.6, 9.2 ].forEach(function (bz) { add(D, box(0.12, 0.34, 0.08, MT.iron, 2.16, BY + 2.78, bz)); });
-    // potted plants at corridor ends
-    [[-1.75, 9.3], [1.75, -9.2], [1.8, 9.3]].forEach(function (p, i) {
+    [-8.5, -3.2, 4.6, 9.2, 13.6].forEach(function (bz) { add(D, box(0.12, 0.34, 0.08, MT.iron, 2.16, BY + 2.78, bz)); });
+    // potted plants framing the south stove
+    [[-1.72, 14.55], [1.75, -9.2], [1.72, 14.55]].forEach(function (p, i) {
       add(D, cyl(0.22, 0.17, 0.34, MT.terracotta, p[0], BY + 0.17, p[1], 12));
       add(D, sph(0.3, col([0x6ea152, 0x84b35f, 0x5f8f4a][i]), p[0], BY + 0.56, p[1], 9, 7));
       add(D, sph(0.19, col(0x84b35f), p[0] + 0.16, BY + 0.72, p[1] - 0.08, 8, 6));
@@ -2794,7 +3042,7 @@ var World = (function () {
     add(D, box(1.1, 0.36, 0.07, MT.woodLight, -1.86, BY + 0.66, -7.58));
     add(D, box(0.09, 0.44, 0.3, MT.beam, -2.36, BY + 0.22, -7.4)); add(D, box(0.09, 0.44, 0.3, MT.beam, -1.36, BY + 0.22, -7.4));
     // potbelly hearth stove at the south end
-    var stove = new THREE.Group(); stove.position.set(0, BY, 9.55); D.add(stove);
+    var stove = new THREE.Group(); stove.position.set(0, BY, 14.55); D.add(stove);
     add(stove, cyl(0.42, 0.48, 0.16, MT.iron, 0, 0.08, 0, 14));
     add(stove, cyl(0.3, 0.4, 0.8, MT.iron, 0, 0.56, 0, 14));
     add(stove, sph(0.34, MT.iron, 0, 0.98, 0, 12, 8)).scale.y = 0.55;
@@ -2803,18 +3051,58 @@ var World = (function () {
     add(stove, box(0.46, 0.08, 0.1, MT.iron, 0, 0.71, 0.36));
     add(stove, cyl(0.2, 0.22, 0.12, MT.copper, 0.0, 1.12, 0, 12));
     // wall picture + shelves at the south wall
-    add(D, box(1.0, 0.8, 0.06, MT.trim, -1.55, BY + 2.1, 10.16));
-    add(D, plane(0.84, 0.64, col(0x8fb5a3), -1.55, BY + 2.1, 10.12, Math.PI));
-    add(D, box(0.95, 0.06, 0.26, MT.woodLight, 1.55, BY + 1.9, 10.13));
-    add(D, cyl(0.08, 0.08, 0.2, MT.terracotta, 1.3, BY + 2.03, 10.13, 9));
-    add(D, cyl(0.06, 0.06, 0.18, MT.sage, 1.56, BY + 2.02, 10.13, 9));
-    add(D, sph(0.09, MT.rose, 1.8, BY + 2.02, 10.13, 8, 6));
+    add(D, box(1.0, 0.8, 0.06, MT.trim, -1.55, BY + 2.1, 15.16));
+    add(D, plane(0.84, 0.64, col(0x8fb5a3), -1.55, BY + 2.1, 15.12, Math.PI));
+    add(D, box(0.95, 0.06, 0.26, MT.woodLight, 1.55, BY + 1.9, 15.13));
+    add(D, cyl(0.08, 0.08, 0.2, MT.terracotta, 1.3, BY + 2.03, 15.13, 9));
+    add(D, cyl(0.06, 0.06, 0.18, MT.sage, 1.56, BY + 2.02, 15.13, 9));
+    add(D, sph(0.09, MT.rose, 1.8, BY + 2.02, 15.13, 8, 6));
     // ladder flush against the north wall + trapdoor in the ceiling above (leads up to the hatch)
     [-0.3, 0.3].forEach(function (lx) { add(D, box(0.07, CEIL_L, 0.07, MT.woodDark, lx, BY + CEIL_L / 2, -10.12)); });
     for (var lr = 0; lr < 11; lr++) { var rg = cyl(0.026, 0.026, 0.6, MT.woodLight, 0, BY + 0.32 + lr * 0.3, -10.12, 6); rg.rotation.z = Math.PI / 2; D.add(rg); }
     add(D, box(1.9, 0.1, 1.3, MT.beam, 0, BY + CEIL_L - 0.05, -9.7));
     add(D, box(1.5, 0.05, 0.95, col(0x1a100a), 0, BY + CEIL_L - 0.12, -9.7));
     add(D, sph(0.09, glowOwn(0xffc46a), 0, BY + CEIL_L - 0.32, -9.7, 9, 7));
+
+    // --- boiler nook (east side of the south row): copper water heater feeding the bath ---
+    var tk = new THREE.Group(); tk.position.set(8.5, BY, 12.3); D.add(tk);
+    tk.add(cyl(0.46, 0.5, 0.16, MT.iron, 0, 0.08, 0, 16));
+    tk.add(cyl(0.44, 0.44, 1.85, MT.copper, 0, 1.08, 0, 18));
+    add(tk, sph(0.44, MT.copper, 0, 2.0, 0, 16, 10)).scale.y = 0.5;
+    [0.45, 1.25, 1.95].forEach(function (by) { tk.add(cyl(0.455, 0.455, 0.07, MT.brass, 0, by, 0, 18)); });
+    tk.add(plane(0.28, 0.28, new THREE.MeshLambertMaterial({ map: TX.gauge, transparent: true }), -0.445, 1.45, 0.12, -Math.PI / 2));
+    // firebox door with warm glow on the corridor-facing side
+    tk.add(box(0.05, 0.42, 0.46, MT.iron, -0.44, 0.66, 0));
+    tk.add(box(0.04, 0.24, 0.28, glowOwn(0xffa246), -0.465, 0.66, 0));
+    tk.add(box(0.07, 0.07, 0.07, MT.brass, -0.48, 0.66, 0.2));
+    // flue to the ceiling + hot-water pipe running along the ceiling toward the bath
+    tk.add(cyl(0.075, 0.075, 1.2, MT.iron, 0, 2.66, 0, 8));
+    var hp1 = cyl(0.05, 0.05, 5.9, MT.copper, -2.95, 2.62, 0, 8); hp1.rotation.z = Math.PI / 2; tk.add(hp1);
+    tk.add(cyl(0.055, 0.055, 0.62, MT.copper, -0.05, 2.36, 0, 8));
+    var valve = torus(0.13, 0.032, MT.brass, -3.4, 2.62, 0.02, 6, 14); tk.add(valve);
+    D.add(box(0.16, 0.1, 0.5, MT.iron, 2.56, BY + 2.62, 12.3));
+    // insulation wrap on the tank
+    tk.add(cyl(0.47, 0.47, 0.5, col(0xe9dcc0), 0, 0.86, 0, 18));
+    tk.add(box(0.03, 0.2, 0.24, col(0xc4583a), -0.47, 0.86, 0));
+    // firewood stack against the north divider
+    for (var r = 0; r < 3; r++) for (var kk = 0; kk < 4 - r; kk++) {
+      var lg = cyl(0.09, 0.09, 0.62, (r + kk) % 2 ? MT.woodLight : MT.woodDark, 6.75 + kk * 0.2 + r * 0.1, BY + 0.09 + r * 0.165, 10.55, 8);
+      lg.rotation.x = Math.PI / 2; D.add(lg);
+    }
+    D.add(box(0.9, 0.06, 0.7, MT.woodDark, 7.0, BY + 0.03, 10.55));
+    // shelf with folded towels on the back wall + a little bucket and mop
+    D.add(box(0.3, 0.06, 1.25, MT.woodLight, 9.2, BY + 1.72, 12.9));
+    [[0xf2b7c6, 12.5], [0x9fd0d8, 12.95], [0xf2cd5c, 13.35]].forEach(function (tw) {
+      D.add(box(0.24, 0.1, 0.3, col(tw[0]), 9.2, BY + 1.8, tw[1]));
+      D.add(box(0.22, 0.08, 0.28, col(0xfbf6ea), 9.2, BY + 1.89, tw[1]));
+    });
+    D.add(cyl(0.19, 0.15, 0.3, MT.woodLight, 4.3, BY + 0.15, 13.55, 12));
+    D.add(torus(0.19, 0.022, MT.iron, 4.3, BY + 0.3, 13.55, 5, 12).rotateX(Math.PI / 2));
+    var mop = cyl(0.025, 0.025, 1.35, MT.woodDark, 4.55, BY + 0.66, 13.95, 6); mop.rotation.z = -0.22; mop.rotation.x = 0.12; D.add(mop);
+    for (var mf = 0; mf < 5; mf++) D.add(cyl(0.035, 0.02, 0.28, col(0xe9e2d0), 4.4 + mf * 0.055, BY + 0.14, 13.9 + (mf % 2) * 0.05, 5));
+    // cozy rug at the nook entrance
+    var nr = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 0.9), texMat(Tex.make(Tex.rugCanvas(), 1, 0.7, { clamp: true })));
+    nr.rotation.x = -Math.PI / 2; nr.position.set(4.6, BY + 0.03, 12.2); D.add(nr);
   }
 
   /* ---------------- character ---------------- */
@@ -2885,6 +3173,176 @@ var World = (function () {
     if (charParts.armL) { charParts.armL.rotation.x = -sw * 0.6; charParts.armR.rotation.x = sw * 0.6; }
     if (charParts.body) charParts.body.position.y = 0.44 + Math.abs(Math.sin(charPhase)) * 0.035 * charMoving + Math.sin(time * 2.1) * 0.006;
     if (charParts.head) charParts.head.rotation.z = Math.sin(charPhase * 0.5) * 0.04 * charMoving;
+    // short happy action (arms up + little bounce) when using a prop / petting the cat
+    if (charActT > 0) {
+      charActT = Math.max(0, charActT - dt);
+      var ak = Math.sin((1 - charActT / charActDur) * Math.PI);
+      if (charParts.armL) { charParts.armL.rotation.x = -1.45 * ak; charParts.armR.rotation.x = -1.45 * ak; charParts.armL.rotation.z = 0.18 - 0.45 * ak; charParts.armR.rotation.z = -0.18 + 0.45 * ak; }
+      if (charParts.body) charParts.body.position.y += ak * 0.09;
+      if (charParts.head) charParts.head.rotation.x = -0.16 * ak;
+    } else if (charParts.armL) {
+      charParts.armL.rotation.z = 0.18; charParts.armR.rotation.z = -0.18;
+      if (charParts.head) charParts.head.rotation.x = 0;
+    }
+  }
+  var charActT = 0, charActDur = 0.85;
+  function charAct() { charActT = charActDur; }
+
+  /* ---------------- stray cat (surface) & bunker cat ---------------- */
+  var CAT_S = { x: 4.6, z: -4.6 }, CAT_B = { x: 1.35, z: 13.5 };
+  var catSurf = null, catBunk = null, catGear = null, catMode = 'surface', catGreetT = -99;
+  function makeCat(o) {
+    o = o || {};
+    var fur = col(o.fur || 0xf1c690), furD = col(o.furDark || 0xd9985a), wht = col(0xfbf6ea), pink = col(0xf2a8b8), drk = col(0x2e2318);
+    var g = new THREE.Group(), body = new THREE.Group(); g.add(body);
+    // sitting haunches + white chest
+    add(body, sph(0.21, fur, 0, 0.2, -0.03, 12, 9)).scale.set(1.0, 1.02, 1.15);
+    add(body, sph(0.15, wht, 0, 0.22, 0.1, 10, 8)).scale.set(0.85, 0.95, 0.72);
+    // front legs + paws
+    [-0.075, 0.075].forEach(function (px) {
+      body.add(cyl(0.042, 0.05, 0.2, wht, px, 0.11, 0.16, 8));
+      add(body, sph(0.052, wht, px, 0.03, 0.19, 8, 6)).scale.set(1, 0.62, 1.2);
+    });
+    // back paws
+    [-0.19, 0.19].forEach(function (px) { add(body, sph(0.06, wht, px, 0.04, 0.06, 8, 6)).scale.set(0.8, 0.6, 1.3); });
+    // tabby stripes on the back
+    [0, 1, 2].forEach(function (i) { add(body, sph(0.05, furD, 0, 0.4 - i * 0.015, -0.1 - i * 0.07, 8, 6)).scale.set(1.5, 0.32, 0.6); });
+    // head
+    var head = new THREE.Group(); head.position.set(0, 0.43, 0.06); body.add(head);
+    add(head, sph(0.175, fur, 0, 0, 0, 14, 11)).scale.set(1.1, 0.94, 1.0);
+    add(head, sph(0.1, wht, 0, -0.06, 0.1, 10, 8)).scale.set(1.25, 0.78, 0.72);
+    // pointy ears with pink inner
+    var ears = [];
+    [-1, 1].forEach(function (sx) {
+      var e = new THREE.Group(); e.position.set(sx * 0.1, 0.13, -0.01); e.rotation.z = -sx * 0.26;
+      e.add(cone(0.072, 0.15, fur, 0, 0.065, 0, 8));
+      var inn = cone(0.042, 0.095, pink, 0, 0.055, 0.026, 6); inn.scale.z = 0.55; e.add(inn);
+      head.add(e); ears.push(e);
+    });
+    // big shiny eyes
+    var eyes = [];
+    [-0.07, 0.07].forEach(function (ex) {
+      var ey = sph(0.033, drk, ex, 0.02, 0.15, 8, 6); head.add(ey); eyes.push(ey);
+      head.add(sph(0.011, wht, ex + 0.012, 0.035, 0.178, 5, 4));
+    });
+    head.add(sph(0.021, pink, 0, -0.03, 0.19, 7, 5));
+    head.add(box(0.05, 0.012, 0.02, col(0x8a4a3a), 0, -0.062, 0.183));
+    [-0.045, 0, 0.045].forEach(function (sx) { head.add(box(0.022, 0.07, 0.02, furD, sx, 0.115, 0.135)); });
+    // whiskers
+    [-1, 1].forEach(function (sx) {
+      [0.0, 0.03].forEach(function (wy, i) {
+        var wk = cyl(0.004, 0.004, 0.17, col(0xf7ecd4), sx * 0.17, -0.045 + wy, 0.135, 4); wk.rotation.z = sx * (1.35 + i * 0.18); head.add(wk);
+      });
+    });
+    // fluffy tail (wag base)
+    var tail = new THREE.Group(); tail.position.set(0, 0.1, -0.2); body.add(tail);
+    for (var i = 0; i < 5; i++) tail.add(sph(0.058 - i * 0.007, i % 2 ? furD : fur, 0, 0.045 * i, -0.085 * i, 8, 6));
+    // red collar + little bell once adopted
+    var collar = new THREE.Group();
+    var band = torus(0.1, 0.022, MT.red, 0, 0.36, 0.06, 6, 14); band.rotation.x = 1.25; collar.add(band);
+    collar.add(sph(0.032, MT.brass, 0, 0.32, 0.165, 8, 6));
+    body.add(collar); collar.visible = !!o.collar;
+    g.scale.setScalar(1.15);
+    return { g: g, body: body, head: head, ears: ears, eyes: eyes, tail: tail, collar: collar, ph: o.ph || 0, hop: 0, happy: 0, baseY: 0 };
+  }
+  function catUpdate(c, dt, t, lookAt, near) {
+    c.body.scale.y = 1 + Math.sin(t * 2.1 + c.ph) * 0.022;
+    c.tail.rotation.z = Math.sin(t * 2.6 + c.ph) * 0.4;
+    c.tail.rotation.x = 0.18 + Math.sin(t * 1.9 + c.ph) * 0.16;
+    var tw = Math.max(0, Math.sin(t * 0.83 + c.ph * 3) - 0.965) * 22;
+    c.ears[0].rotation.z = 0.26 + tw * 0.06; c.ears[1].rotation.z = -0.26 - tw * 0.05;
+    var want = 0;
+    if (lookAt) {
+      var dx = lookAt.x - c.g.position.x, dz = lookAt.z - c.g.position.z;
+      if (Math.hypot(dx, dz) < 3.2) {
+        want = Math.atan2(dx, dz) - c.g.rotation.y;
+        while (want > Math.PI) want -= Math.PI * 2; while (want < -Math.PI) want += Math.PI * 2;
+        want = Math.max(-0.95, Math.min(0.95, want));
+      }
+    }
+    c.head.rotation.y += (want - c.head.rotation.y) * Math.min(1, dt * 5);
+    c.head.rotation.z = Math.sin(t * 1.1 + c.ph) * 0.05 + (near ? 0.09 : 0);
+    c.head.rotation.x = (c.happy > 0 ? -0.16 : 0) + Math.sin(t * 0.9 + c.ph) * 0.03;
+    var bl = (Math.sin(t * 1.7 + c.ph * 2) > 0.985) ? 0.15 : 1;
+    for (var i = 0; i < c.eyes.length; i++) c.eyes[i].scale.y = bl;
+    if (c.hop > 0) c.hop = Math.max(0, c.hop - dt);
+    if (c.happy > 0) c.happy = Math.max(0, c.happy - dt);
+    var hopY = c.hop > 0 ? Math.abs(Math.sin(c.hop * 9)) * 0.16 * Math.min(1, c.hop * 3) : 0;
+    c.g.position.y = c.baseY + hopY;
+  }
+  function buildCats() {
+    // --- surface stray cat on a woven cushion near the campfire ---
+    catSurf = makeCat({ ph: 0.4 });
+    catSurf.g.position.set(CAT_S.x, 0, CAT_S.z);
+    catSurf.g.rotation.y = -2.4;
+    catSurf.baseY = 0;
+    surfaceGroup.add(catSurf.g);
+    var cs = new THREE.Group(); cs.position.set(CAT_S.x, 0, CAT_S.z); surfaceGroup.add(cs);
+    cs.add(cyl(0.52, 0.54, 0.08, col(0xcf9a7a), 0, 0.04, 0, 18));
+    var cring = torus(0.48, 0.06, col(0xf1d9b0), 0, 0.085, 0, 7, 20); cring.rotation.x = Math.PI / 2; cs.add(cring);
+    cs.add(cyl(0.38, 0.38, 0.04, col(0xf1d9b0), 0, 0.09, 0, 16));
+    // snack dish with a little fish
+    var dish = new THREE.Group(); dish.position.set(CAT_S.x + 0.78, 0, CAT_S.z + 0.34); cs.add(dish);
+    dish.add(cyl(0.15, 0.11, 0.05, col(0x7fb6c9), 0, 0.05, 0, 14));
+    add(dish, sph(0.06, col(0xd9c9a8), 0, 0.085, 0, 10, 7)).scale.set(1.6, 0.5, 0.8);
+    dish.add(cone(0.04, 0.08, col(0xc9b898), 0.11, 0.085, 0, 6).rotateZ(-Math.PI / 2));
+    // --- bunker cat on a cushion by the stove (shown once adopted) ---
+    catBunk = makeCat({ ph: 1.9, collar: true });
+    catBunk.g.position.set(CAT_B.x, BUNKER_Y, CAT_B.z);
+    catBunk.g.rotation.y = -2.6;
+    catBunk.baseY = BUNKER_Y;
+    corridorDecor.add(catBunk.g);
+    var cb = new THREE.Group(); cb.position.set(CAT_B.x, BUNKER_Y, CAT_B.z); corridorDecor.add(cb);
+    cb.add(cyl(0.42, 0.44, 0.08, MT.rose, 0, 0.04, 0, 16));
+    var cbr = torus(0.39, 0.05, MT.cream, 0, 0.08, 0, 6, 18); cbr.rotation.x = Math.PI / 2; cb.add(cbr);
+    catGear = { surf: cs, bunk: cb };
+    setCat('surface');
+  }
+  function setCat(st) {
+    catMode = st || 'surface';
+    if (catSurf) catSurf.g.visible = catMode === 'surface';
+    if (catBunk) catBunk.g.visible = catMode === 'bunker';
+    if (catGear) { catGear.surf.visible = catMode === 'surface'; catGear.bunk.visible = catMode === 'bunker'; }
+  }
+  function catReact(kind) {
+    var c = catMode === 'bunker' ? catBunk : catSurf; if (!c) return;
+    c.hop = 0.7; c.happy = 1.5;
+    var p = c.g.position;
+    var n = (kind === 'adopt' || kind === 'feed') ? 5 : 3;
+    for (var i = 0; i < n; i++) popIcon(p.x, p.y + 0.95 + i * 0.1, p.z, i % 3 === 2 ? 'star' : 'heart');
+  }
+  /* ---------- little floating heart / star sprites (3D) ---------- */
+  var _heartTex = null, _starTex = null, popIcons = [];
+  function heartTex() {
+    if (_heartTex) return _heartTex;
+    var c = Tex.cv(64, 64), x = c.getContext('2d'); x.lineJoin = 'round';
+    x.strokeStyle = '#fff6ee'; x.lineWidth = 5; x.fillStyle = '#ff6b7a';
+    x.beginPath(); x.moveTo(32, 56); x.bezierCurveTo(4, 36, 6, 12, 22, 12); x.bezierCurveTo(28, 12, 32, 16, 32, 22); x.bezierCurveTo(32, 16, 36, 12, 42, 12); x.bezierCurveTo(58, 12, 60, 36, 32, 56); x.closePath(); x.fill(); x.stroke();
+    _heartTex = Tex.make(c, 1, 1, { clamp: true }); return _heartTex;
+  }
+  function starTex() {
+    if (_starTex) return _starTex;
+    var c = Tex.cv(64, 64), x = c.getContext('2d'); x.fillStyle = '#ffe27a'; x.strokeStyle = '#fff6ee'; x.lineWidth = 4;
+    x.beginPath(); x.moveTo(32, 3); x.quadraticCurveTo(36, 26, 61, 32); x.quadraticCurveTo(36, 38, 32, 61); x.quadraticCurveTo(28, 38, 3, 32); x.quadraticCurveTo(28, 26, 32, 3); x.closePath(); x.fill(); x.stroke();
+    _starTex = Tex.make(c, 1, 1, { clamp: true }); return _starTex;
+  }
+  function popIcon(x, y, z, kind) {
+    var mat = new THREE.SpriteMaterial({ map: kind === 'star' ? starTex() : heartTex(), transparent: true, depthWrite: false, opacity: 1 });
+    var sp = new THREE.Sprite(mat);
+    sp.position.set(x + (Math.random() - 0.5) * 0.4, y, z + (Math.random() - 0.5) * 0.25);
+    sp.scale.setScalar(0.3);
+    scene.add(sp); popIcons.push({ s: sp, t: 0, vy: 0.5 + Math.random() * 0.35, ph: Math.random() * 6 });
+    if (popIcons.length > 24) { var old = popIcons.shift(); scene.remove(old.s); old.s.material.dispose(); }
+  }
+  function updatePopIcons(dt, t) {
+    for (var i = popIcons.length - 1; i >= 0; i--) {
+      var p = popIcons[i]; p.t += dt;
+      p.s.position.y += p.vy * dt; p.s.position.x += Math.sin(t * 6 + p.ph) * 0.15 * dt;
+      var k = Math.min(1, p.t / 0.16);
+      p.s.scale.setScalar(0.32 * (0.4 + 0.6 * k) * (1 + 0.08 * Math.sin(t * 14 + p.ph)));
+      p.s.material.opacity = p.t > 0.85 ? Math.max(0, 1 - (p.t - 0.85) / 0.45) : 1;
+      if (p.t > 1.3) { scene.remove(p.s); p.s.material.dispose(); popIcons.splice(i, 1); }
+    }
   }
 
   /* ---------------- particles ---------------- */
@@ -3093,6 +3551,7 @@ var World = (function () {
     buildHatch();
     buildBunker();
     buildCharacter();
+    buildCats();
     buildBayAnchors();
     particlePools = [makePool(90, 0xd9c39a, 0.13), makePool(70, 0xffe08a, 0.12)];
     applyFog();
@@ -3162,6 +3621,19 @@ var World = (function () {
       bd2.wl.rotation.z = Math.sin(time * 5 + k) * 0.5; bd2.wr.rotation.z = -Math.sin(time * 5 + k) * 0.5;
     }
     updateParticles(dt);
+    updatePopIcons(dt, time);
+    // cats: idle wiggle, look toward the player when close + a soft greeting meow now and then
+    var plr = (typeof Ctl !== 'undefined' && Ctl.player) ? Ctl.player : null;
+    if (catSurf && catSurf.g.visible) {
+      var sNear = !!(plr && plr.y > -0.6 && Math.hypot(plr.x - CAT_S.x, plr.z - CAT_S.z) < 2.4);
+      catUpdate(catSurf, dt, time, plr && plr.y > -0.6 ? plr : null, sNear);
+      if (sNear && !sealed && time - catGreetT > 18) { catGreetT = time; Snd.meow(0.3); popIcon(CAT_S.x, 1.0, CAT_S.z, 'heart'); }
+    }
+    if (catBunk && catBunk.g.visible) {
+      var bNear = !!(plr && plr.y < -5 && Math.hypot(plr.x - CAT_B.x, plr.z - CAT_B.z) < 2.2);
+      catUpdate(catBunk, dt, time, plr && plr.y < -5 ? plr : null, bNear);
+      if (bNear && time - catGreetT > 14) { catGreetT = time; Snd.meow(0.26); popIcon(CAT_B.x, BUNKER_Y + 1.0, CAT_B.z, 'heart'); }
+    }
     applyZoneLights(dt);
     if (typeof Modules3D !== 'undefined' && Modules3D.update) Modules3D.update(time, dt, S);
     if (typeof Ctl !== 'undefined' && Ctl.update) Ctl.update(dt);
@@ -3184,6 +3656,8 @@ var World = (function () {
     setSealed: setSealed, setDoom: setDoom, setDoorArmor: setDoorArmor, setViewMode: setViewMode,
     startSealCine: startSealCine, updateSealCine: updateSealCine, endSealCine: endSealCine,
     pickAt: pickAt, projectPoint: projectPoint, burstAt: burstAt, addShake: addShake,
+    setCat: setCat, catReact: catReact, charAct: charAct, popIcon: popIcon,
+    CAT_S: CAT_S, CAT_B: CAT_B, get catMode() { return catMode; },
     setPower: function (frac, dark) { powerFrac = clamp(frac == null ? 1 : frac, 0.15, 1); },
     setAlert: function (v) { alertOn = !!v; },
     HATCH_Z: HATCH_Z, HATCH_HALF: HATCH_HALF, treeColliders: function () { return treeColliders; },
@@ -3214,9 +3688,9 @@ var Modules3D = (function () {
   var H = World.helpers;
   var col = H.col, shine = H.shine, glow = H.glow, box = H.box, cyl = H.cyl, sph = H.sph, cone = H.cone, torus = H.torus, plane = H.plane, mesh = H.mesh, MT = H.MT, TX = H.TX;
   var fxs = {}, keys = {}, curLv = {}, status = {};
-  var SIGN_COL = { gen: '#c98a1e', water: '#3f86b8', farm: '#5d9a3e', air: '#4d9a86', ration: '#c4583a', med: '#c4483a', comms: '#7a5ab0', lounge: '#c06a8a' };
-  var SHORT_EN = { gen: 'POWER', water: 'WATER', farm: 'FARM', air: 'AIR', ration: 'PANTRY', med: 'MED', comms: 'RADIO', lounge: 'LOUNGE' };
-  var ICON = { gen: 'gen', water: 'water', farm: 'farm', air: 'air', ration: 'ration', med: 'med', comms: 'comms', lounge: 'lounge' };
+  var SIGN_COL = { gen: '#c98a1e', water: '#3f86b8', farm: '#5d9a3e', air: '#4d9a86', ration: '#c4583a', med: '#c4483a', comms: '#7a5ab0', lounge: '#c06a8a', bath: '#3f8ea8' };
+  var SHORT_EN = { gen: 'POWER', water: 'WATER', farm: 'FARM', air: 'AIR', ration: 'PANTRY', med: 'MED', comms: 'RADIO', lounge: 'LOUNGE', bath: 'BATH' };
+  var ICON = { gen: 'gen', water: 'water', farm: 'farm', air: 'air', ration: 'ration', med: 'med', comms: 'comms', lounge: 'lounge', bath: 'bath' };
   var dayLabel = 7;
 
   /* ---------- small prop factories (local coords, floor y=0) ---------- */
@@ -3886,21 +4360,21 @@ var Modules3D = (function () {
     calTex = Tex.make(calCanvas, 1, 1, { clamp: true });
     drawCalendar(dayLabel);
     g.add(plane(0.6, 0.75, new THREE.MeshLambertMaterial({ map: calTex }), -1.25, 2.05, -3.26));
-    // rug
+    // cozy rug
     var rug = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 1.25), new THREE.MeshLambertMaterial({ map: Tex.make(Tex.rugCanvas(), 1, 0.62, { clamp: true }) }));
     rug.rotation.x = -Math.PI / 2; rug.position.set(0.15, 0.03, -0.9); g.add(rug);
     // floor cushion
     var fcs = cyl(0.28, 0.3, 0.14, MT.rose, -1.35, 0.07, -0.9, 14); fcs.scale.y = 0.9; g.add(fcs);
     g.add(sph(0.12, MT.cream, -1.35, 0.17, -0.9, 10, 6)).scale.y = 0.5;
+    // acoustic guitar leaning by the day-bed (always there — walk up and play it)
+    var gt = grp(-1.5, 0, -1.78); gt.rotation.z = -0.18; gt.rotation.y = 0.3;
+    var gb = sph(0.3, col(0xc98a4a), 0, 0.42, 0, 12, 9); gb.scale.set(1, 1.25, 0.42); gt.add(gb);
+    gt.add(sph(0.12, col(0x3a2a1c), 0, 0.46, 0.1, 9, 6)).scale.z = 0.5;
+    gt.add(box(0.09, 0.95, 0.06, MT.woodDark, 0, 1.28, 0)); gt.add(box(0.16, 0.2, 0.06, col(0x6b4a2e), 0, 1.82, 0));
+    for (var s = 0; s < 3; s++) gt.add(box(0.012, 1.5, 0.012, MT.cream, -0.025 + s * 0.025, 1.3, 0.04));
+    g.add(gt);
     if (lv >= 2) {
-      // guitar leaning on the wall + board game + gramophone
-      var gt = grp(-1.5, 0, -2.95); gt.rotation.z = -0.22; gt.rotation.y = 0.3;
-      var gb = sph(0.3, col(0xc98a4a), 0, 0.42, 0, 12, 9); gb.scale.set(1, 1.25, 0.42); gt.add(gb);
-      gt.add(sph(0.12, col(0x3a2a1c), 0, 0.46, 0.1, 9, 6)).scale.z = 0.5;
-      gt.add(box(0.09, 0.95, 0.06, MT.woodDark, 0, 1.28, 0)); gt.add(box(0.16, 0.2, 0.06, col(0x6b4a2e), 0, 1.82, 0));
-      for (var s = 0; s < 3; s++) gt.add(box(0.012, 1.5, 0.012, MT.cream, -0.025 + s * 0.025, 1.3, 0.04));
-      g.add(gt);
-      // board game box
+      // board game + gramophone on a crate
       var bg = grp(1.55, 0, -1.55); bg.add(box(0.5, 0.08, 0.5, MT.red, 0, 0.04, 0)); bg.add(box(0.52, 0.025, 0.26, MT.cream, 0, 0.09, 0)); g.add(bg);
       // gramophone on a crate
       var gm = grp(0.05, 0, -1.5);
@@ -3934,8 +4408,169 @@ var Modules3D = (function () {
     return { group: g, anim: anim, setStatus: null, drawCalendar: drawCalendar, calTex: calTex };
   }
 
+  /* ================= 9. BATHROOM & SHOWER (화장실·샤워실) ================= */
+  function buildBath(lv) {
+    var g = new THREE.Group();
+    var spray = [], steams = [], glows = [], showerT = 0, flushT = 0, curtain = null, ducky = null, swirl = null;
+    // mint tiled floor + back-wall tile wainscot (stands just in front of the corridor wood wainscot)
+    var ft = new THREE.Mesh(new THREE.PlaneGeometry(3.42, 2.72), H.texMat(Tex.make(Tex.bathTileCanvas(11), 1.7, 1.35)));
+    ft.rotation.x = -Math.PI / 2; ft.position.set(0, 0.026, -1.93); g.add(ft);
+    var wt = new THREE.Mesh(new THREE.PlaneGeometry(3.58, 1.86), H.texMat(Tex.make(Tex.bathTileCanvas(12), 1.8, 0.94)));
+    wt.position.set(0, 0.93, -3.12); g.add(wt);
+    g.add(box(3.58, 0.07, 0.06, MT.brass, 0, 1.88, -3.08));
+    // striped bath mat in front of the shower
+    var mat = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 0.62), H.texMat(Tex.make(Tex.stripeCanvas(), 1, 1)));
+    mat.rotation.x = -Math.PI / 2; mat.position.set(-1.12, 0.034, -1.42); g.add(mat);
+
+    // ---- shower stall (left corner): tray, brass pipe, shower head, glass partitions, curtain ----
+    g.add(box(1.24, 0.1, 1.24, MT.white, -1.12, 0.05, -2.52));
+    g.add(box(1.1, 0.025, 1.1, col(0xd8ece8), -1.12, 0.105, -2.52));
+    g.add(cyl(0.05, 0.05, 0.02, MT.brass, -1.12, 0.12, -2.52, 12));
+    g.add(cyl(0.028, 0.028, 1.8, MT.copper, -1.66, 1.0, -3.02, 8));
+    var mix = cyl(0.035, 0.035, 0.1, MT.brass, -1.66, 1.04, -3.0, 8); mix.rotation.x = Math.PI / 2; g.add(mix);
+    g.add(sph(0.04, MT.red, -1.57, 1.04, -2.94, 7, 5)); g.add(sph(0.04, col(0x6fc0e0), -1.72, 1.04, -2.94, 7, 5));
+    var arm = cyl(0.024, 0.024, 0.5, MT.copper, -1.66, 1.93, -2.84, 8); arm.rotation.x = Math.PI / 2; g.add(arm);
+    var head = grp(-1.66, 1.84, -2.58); head.rotation.x = 0.28; g.add(head);
+    head.add(cyl(0.05, 0.15, 0.1, MT.brass, 0, 0.05, 0, 14));
+    head.add(cyl(0.15, 0.15, 0.02, col(0xd9eef2), 0, -0.01, 0, 14));
+    if (lv >= 3) head.add(cyl(0.2, 0.2, 0.025, MT.brass, 0, -0.03, 0, 16));
+    // glass partitions (front + corridor side) with brass rails
+    var glass = glassMat(0.3, 0xd8f0f8);
+    g.add(plane(1.24, 1.98, glass, -1.12, 1.07, -1.92));
+    g.add(plane(1.24, 1.98, glass, -0.51, 1.07, -2.52, Math.PI / 2));
+    g.add(box(1.3, 0.06, 0.06, MT.brass, -1.12, 2.06, -1.92));
+    g.add(box(0.06, 2.08, 0.06, MT.brass, -0.51, 1.08, -1.92));
+    g.add(box(1.3, 0.05, 0.05, MT.brass, -1.12, 0.12, -1.92));
+    g.add(box(0.06, 2.08, 0.06, MT.brass, -0.51, 1.08, -3.12));
+    if (lv >= 2) g.add(box(0.05, 0.34, 0.05, MT.brass, -0.78, 1.25, -1.9));   // glass door handle
+    // striped curtain on a brass rod at the stall front
+    var rod = cyl(0.025, 0.025, 1.36, MT.brass, -1.12, 2.12, -1.85, 8); rod.rotation.z = Math.PI / 2; g.add(rod);
+    curtain = plane(0.6, 1.92, new THREE.MeshLambertMaterial({ map: Tex.make(Tex.stripeCanvas(), 1, 1), side: THREE.DoubleSide }), -1.42, 1.12, -1.83);
+    g.add(curtain);
+    // spray drops + steam (shown while showering)
+    for (var i = 0; i < 12; i++) { var sp = sph(0.022, new THREE.MeshBasicMaterial({ color: 0xbfe8f5, transparent: true, opacity: 0.75, depthWrite: false }), -1.66, 1.8, -2.58, 6, 4); sp.visible = false; g.add(sp); spray.push(sp); }
+    for (var s = 0; s < 6; s++) { var st = sph(0.1 + s * 0.03, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.4, depthWrite: false }), -1.15, 0.4, -2.52, 8, 6); st.visible = false; g.add(st); steams.push(st); }
+
+    // ---- porcelain toilet with wooden lid + tissue roll (middle) ----
+    var tl = grp(0.16, 0, -2.8); g.add(tl);
+    tl.add(box(0.42, 0.5, 0.2, MT.white, 0, 0.36, -0.3));
+    tl.add(box(0.46, 0.06, 0.24, MT.white, 0, 0.63, -0.3));
+    tl.add(cyl(0.035, 0.035, 0.05, MT.brass, 0.11, 0.68, -0.3, 8));
+    tl.add(cyl(0.15, 0.12, 0.3, MT.white, 0, 0.15, 0.02, 14));
+    var bwl = sph(0.2, MT.white, 0, 0.34, 0.04, 14, 9); bwl.scale.set(1, 0.58, 1.25); tl.add(bwl);
+    var seat = torus(0.155, 0.032, MT.woodLight, 0, 0.43, 0.07, 7, 16); seat.rotation.x = Math.PI / 2; tl.add(seat);
+    var tw = sph(0.125, col(0x9fd0d8), 0, 0.43, 0.07, 12, 6); tw.scale.set(1, 0.16, 1.15); tl.add(tw);
+    var lid = cyl(0.165, 0.165, 0.025, MT.woodLight, 0, 0.5, -0.2, 14); lid.rotation.x = 1.35; tl.add(lid);
+    swirl = grp(0, 0.452, 0.07); tl.add(swirl); swirl.visible = false;
+    swirl.add(sph(0.03, col(0xe8f6f8), 0.07, 0, 0, 6, 4)); swirl.add(sph(0.026, col(0xe8f6f8), -0.07, 0, 0, 6, 4)); swirl.add(sph(0.022, col(0xe8f6f8), 0, 0, 0.07, 6, 4));
+    var tbar = cyl(0.014, 0.014, 0.16, MT.brass, 0.52, 0.88, -3.1, 6); tbar.rotation.z = Math.PI / 2; g.add(tbar);
+    var troll = cyl(0.055, 0.055, 0.11, MT.white, 0.52, 0.84, -3.07, 10); troll.rotation.z = Math.PI / 2; g.add(troll);
+
+    // ---- pedestal sink, brass faucet, soap, toothbrushes, rubber ducky, oval mirror (right corner) ----
+    var sk = grp(1.2, 0, -2.86); g.add(sk);
+    sk.add(cyl(0.09, 0.13, 0.62, MT.white, 0, 0.31, 0, 12));
+    var basin = sph(0.27, MT.white, 0, 0.7, 0.05, 14, 9); basin.scale.set(1.05, 0.4, 0.9); sk.add(basin);
+    var bin = sph(0.2, col(0xcdebe4), 0, 0.755, 0.06, 12, 6); bin.scale.set(1.05, 0.22, 0.8); sk.add(bin);
+    sk.add(cyl(0.026, 0.032, 0.17, MT.brass, 0, 0.84, -0.15, 8));
+    var spout = cyl(0.02, 0.02, 0.17, MT.brass, 0, 0.92, -0.08, 8); spout.rotation.x = Math.PI / 2 - 0.45; sk.add(spout);
+    sk.add(sph(0.03, MT.red, -0.07, 0.88, -0.17, 6, 5)); sk.add(sph(0.03, col(0x6fc0e0), 0.07, 0.88, -0.17, 6, 5));
+    sk.add(cyl(0.035, 0.045, 0.15, MT.pink, 0.21, 0.83, -0.05, 8));
+    sk.add(cyl(0.022, 0.022, 0.03, MT.white, 0.21, 0.92, -0.05, 6));
+    sk.add(cyl(0.045, 0.04, 0.09, MT.cream, -0.21, 0.8, -0.03, 8));
+    sk.add(box(0.016, 0.2, 0.016, col(0x6fc0e0), -0.225, 0.93, -0.03)); sk.add(box(0.016, 0.2, 0.016, col(0xf2b7c6), -0.19, 0.93, -0.03));
+    ducky = grp(0.05, 0.79, 0.15); sk.add(ducky);
+    ducky.add(sph(0.05, MT.yellow, 0, 0.04, 0, 8, 6)); ducky.add(sph(0.036, MT.yellow, 0, 0.1, 0.01, 8, 6));
+    ducky.add(cone(0.018, 0.04, MT.orange, 0, 0.095, 0.05, 6).rotateX(Math.PI / 2));
+    ducky.add(sph(0.008, col(0x2e2318), -0.02, 0.11, 0.03, 5, 4)); ducky.add(sph(0.008, col(0x2e2318), 0.02, 0.11, 0.03, 5, 4));
+    var mir = grp(1.2, 1.8, -3.09); g.add(mir);
+    var mg = cyl(0.3, 0.3, 0.035, new THREE.MeshPhongMaterial({ color: 0xcfe6ee, shininess: 110, specular: 0xffffff, emissive: 0x25363c }), 0, 0, 0, 24); mg.rotation.x = Math.PI / 2; mg.scale.z = 1.2; mir.add(mg);
+    var frame = torus(0.3, 0.035, MT.brass, 0, 0, 0.02, 7, 24); frame.scale.set(1, 1.2, 1); mir.add(frame);
+    var shine = plane(0.07, 0.36, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.4 }), -0.08, 0.03, 0.035); shine.rotation.z = 0.5; mir.add(shine);
+    // wooden towel rail with colorful towels
+    var rail = cyl(0.022, 0.022, 0.62, MT.brass, 0.66, 1.5, -3.08, 8); rail.rotation.z = Math.PI / 2; g.add(rail);
+    [[0.47, 0xf2b7c6], [0.65, 0x9fd0d8], [0.83, 0xf2cd5c]].forEach(function (tw2) {
+      g.add(box(0.17, 0.44, 0.045, col(tw2[1]), tw2[0], 1.27, -3.05));
+      g.add(box(0.17, 0.05, 0.06, col(0xfbf6ea), tw2[0], 1.5, -3.05));
+    });
+    // warm wall sconce over the mirror + ceiling pendant lamp
+    var sc = grp(1.2, 2.34, -3.26); g.add(sc);
+    sc.add(box(0.06, 0.16, 0.06, MT.brass, 0, 0, 0));
+    sc.add(box(0.05, 0.05, 0.24, MT.brass, 0, 0.04, 0.1));
+    sc.add(cyl(0.2, 0.13, 0.05, MT.brass, 0, 0.05, 0.2, 12));
+    var shade = cyl(0.1, 0.14, 0.17, glow(0xffe2a8), 0, -0.06, 0.21, 12); sc.add(shade); glows.push(shade);
+    g.add(cyl(0.014, 0.014, 0.5, MT.iron, -0.2, 3.08, -2.0, 5));
+    g.add(cyl(0.2, 0.12, 0.18, MT.sage, -0.2, 2.78, -2.0, 14));
+    var pb = sph(0.085, glow(0xffd98a), -0.2, 2.7, -2.0, 10, 8); g.add(pb); glows.push(pb);
+    // woven laundry basket
+    var lb = grp(-0.18, 0, -1.32); g.add(lb);
+    lb.add(cyl(0.2, 0.17, 0.36, col(0xc9a36a), 0, 0.18, 0, 14));
+    var lbr = torus(0.2, 0.025, col(0xa9834a), 0, 0.36, 0, 5, 14); lbr.rotation.x = Math.PI / 2; lb.add(lbr);
+    lb.add(sph(0.1, MT.pink, 0.02, 0.39, 0, 8, 6)).scale.y = 0.5;
+    lb.add(sph(0.09, MT.white, -0.05, 0.41, 0.03, 8, 6)).scale.y = 0.5;
+
+    if (lv >= 2) {
+      // wall shelf with bath jars & shampoo, wooden stool with folded towels
+      g.add(box(0.82, 0.05, 0.22, MT.woodLight, 0.66, 2.0, -3.2));
+      g.add(jar(0.4, 2.03, -3.2, 0xf2b7c6, MT.cream)); g.add(jar(0.61, 2.03, -3.2, 0x9fd0d8, MT.cream));
+      g.add(jar(0.82, 2.03, -3.2, 0xf2cd5c, MT.brass)); g.add(bottle(0.96, 2.03, -3.19, 0x9bc27a));
+      g.add(cyl(0.17, 0.17, 0.06, MT.woodLight, 0.56, 0.4, -1.72, 14));
+      [[-0.1, 0], [0.1, 0], [0, -0.1], [0, 0.1]].forEach(function (lp) { g.add(box(0.04, 0.38, 0.04, MT.beam, 0.56 + lp[0], 0.19, -1.72 + lp[1])); });
+      g.add(box(0.24, 0.07, 0.2, MT.white, 0.56, 0.47, -1.72)); g.add(box(0.22, 0.06, 0.18, MT.sky, 0.56, 0.53, -1.72));
+      g.add(sph(0.05, MT.yellow, 0.6, 0.6, -1.7, 8, 6)).scale.y = 0.6;   // soap bar
+    }
+    if (lv >= 3) {
+      // hinoki soaking tub, candle trio, potted fern
+      var tub = grp(1.38, 0, -1.5); g.add(tub);
+      tub.add(cyl(0.3, 0.27, 0.34, H.texMat(TX.woodLight), 0, 0.17, 0, 16));
+      tub.add(cyl(0.27, 0.27, 0.02, new THREE.MeshPhongMaterial({ color: 0x8fd0dc, transparent: true, opacity: 0.85, shininess: 90 }), 0, 0.33, 0, 16));
+      var tr = torus(0.3, 0.028, MT.brass, 0, 0.34, 0, 6, 18); tr.rotation.x = Math.PI / 2; tub.add(tr);
+      tub.add(cyl(0.05, 0.05, 0.05, MT.woodLight, 0.36, 0.03, 0.1, 8));  // ladle
+      var pl2 = grp(1.56, 0, -0.92); g.add(pl2); pl2.add(pot(0, 0, 0, 0.8));
+      for (var lf = 0; lf < 5; lf++) { var l3 = sph(0.11, col([0x5f9a46, 0x6fae52, 0x4f8a3e][lf % 3], { flatShading: true }), Math.cos(lf * 1.26) * 0.1, 0.3 + (lf % 2) * 0.06, Math.sin(lf * 1.26) * 0.1, 7, 5); l3.scale.set(1, 0.5, 1); pl2.add(l3); }
+      [[0.2, 2.03, -3.17], [0.28, 2.03, -3.17], [0.24, 2.03, -3.24]].forEach(function (cnd) {
+        var cg = grp(cnd[0], cnd[1], cnd[2]); cg.add(cyl(0.025, 0.03, 0.1, MT.cream, 0, 0.05, 0, 7)); cg.add(sph(0.018, glow(0xffd27a), 0, 0.115, 0, 6, 5)); glows.push(cg.children[1]); g.add(cg);
+      });
+    }
+
+    function anim(time, dt) {
+      if (ducky) { ducky.position.y = 0.79 + Math.sin(time * 2.4) * 0.007; ducky.rotation.z = Math.sin(time * 1.8) * 0.07; }
+      if (showerT > 0) {
+        showerT = Math.max(0, showerT - (dt || 0.016));
+        var k = Math.min(1, showerT / 0.5);
+        for (var i = 0; i < spray.length; i++) {
+          var sp = spray[i]; sp.visible = true;
+          var t = ((time * 2.6 + i / spray.length) % 1), a = i * 2.4;
+          sp.position.set(-1.66 + Math.cos(a) * t * 0.42, 1.78 - t * 1.62, -2.58 + Math.sin(a) * t * 0.42);
+          sp.material.opacity = 0.7 * (1 - t * 0.5) * k; sp.scale.setScalar(0.8 + t * 0.6);
+        }
+        for (var s = 0; s < steams.length; s++) {
+          var st = steams[s]; st.visible = true;
+          var tt = ((time * 0.42 + s / steams.length) % 1);
+          st.position.set(-1.15 + Math.sin(tt * 5 + s) * 0.18, 0.25 + tt * 1.7, -2.52 + Math.cos(tt * 4 + s) * 0.16);
+          st.scale.setScalar(0.7 + tt * 1.5); st.material.opacity = 0.42 * Math.sin(tt * Math.PI) * k;
+        }
+        if (curtain) curtain.rotation.y = Math.sin(time * 2.2) * 0.06;
+      } else if (spray.length && spray[0].visible) {
+        for (var j = 0; j < spray.length; j++) spray[j].visible = false;
+        for (var m = 0; m < steams.length; m++) steams[m].visible = false;
+        if (curtain) curtain.rotation.y *= 0.9;
+      }
+      if (swirl) {
+        if (flushT > 0) { flushT = Math.max(0, flushT - (dt || 0.016)); swirl.visible = true; swirl.rotation.y += dt * 16; }
+        else swirl.visible = false;
+      }
+    }
+    function setStatus(code) {
+      for (var i = 0; i < glows.length; i++) glows[i].visible = code < 3 ? (code === 2 ? i % 2 === 0 : true) : false;
+      if (code >= 3) showerT = 0;
+    }
+    function shower(t) { showerT = t || 3.4; }
+    function flush() { flushT = 2.4; }
+    return { group: g, anim: anim, setStatus: setStatus, shower: shower, flush: flush };
+  }
+
   /* ================= build / sync ================= */
-  var BUILDERS = { gen: buildGen, water: buildWater, farm: buildFarm, air: buildAir, ration: buildRation, med: buildMed, comms: buildComms, lounge: buildLounge };
+  var BUILDERS = { gen: buildGen, water: buildWater, farm: buildFarm, air: buildAir, ration: buildRation, med: buildMed, comms: buildComms, lounge: buildLounge, bath: buildBath };
 
   function clearSlot(id) {
     var slot = World.baySlots()[id]; if (!slot) return;
@@ -4016,7 +4651,10 @@ var Ctl = (function () {
   var cam3 = { pitch: 0.3, dist: 4.5 };
   var cam1 = { pitch: 0.0 };
   var view = '3rd';
-  var over = { th: 0.0, ph: 0.74, r: 31, tx: 0, ty: -5.6, tz: 0, thT: 0.0, phT: 0.74, rT: 31 };
+  var over = { th: 0.0, ph: 0.74, r: 31, tx: 0, ty: -5.6, tz: 2.0, thT: 0.0, phT: 0.74, rT: 31 };
+  var CORR_Z1 = 14.72;             // corridor south limit (stove at z=14.55 sits beyond)
+  var CAT_S = (typeof World !== 'undefined' && World.CAT_S) ? World.CAT_S : { x: 4.6, z: -4.6 };
+  var CAT_B = (typeof World !== 'undefined' && World.CAT_B) ? World.CAT_B : { x: 1.35, z: 13.5 };
   var keys = {};
   var pointers = {};
   var joy = { active: false, id: null, ox: 0, oy: 0, x: 0, y: 0 };
@@ -4050,9 +4688,14 @@ var Ctl = (function () {
       if (Math.abs(x + 4.1) < 1.25 && Math.abs(z + 7.0) < 0.62) return false;
       if (Math.hypot(x - 2.9, z + 11.5) < 0.45) return false;
       if (Math.hypot(x - 4.9, z + 10.4) < 0.9) return false;
+      if (Math.hypot(x - CAT_S.x, z - CAT_S.z) < 0.5) return false;              // stray cat cushion
       return true;
     }
-    if (Math.abs(x) <= 2.02 && z >= -10.05 && z <= 10.05) return true;            // corridor
+    if (Math.abs(x) <= 2.02 && z >= -10.05 && z <= CORR_Z1) {                   // corridor
+      if (Math.hypot(x, z - 14.55) < 0.6) return false;                          // potbelly stove
+      if (Math.hypot(x - CAT_B.x, z - CAT_B.z) < 0.4) return false;              // bunker cat cushion
+      return true;
+    }
     for (var b = 0; b < BAYS.length; b++) {
       var bay = BAYS[b];
       if (x * bay.side >= 2.02 && x * bay.side <= 4.75 && Math.abs(z - bay.cz) <= 1.55) return true;
@@ -4062,7 +4705,7 @@ var Ctl = (function () {
   function camAllowed(x, y, z, onSurface) {
     var BY = World.BUNKER_Y;
     if (onSurface) return y > 0.35 && Math.abs(x) < 30 && z > -30 && z < 14;
-    if (Math.abs(x) <= 2.05 && z >= -10.1 && z <= 10.1) return y > BY + 0.3 && y < BY + 3.2;
+    if (Math.abs(x) <= 2.05 && z >= -10.1 && z <= 15.05) return y > BY + 0.3 && y < BY + 3.2;
     for (var b = 0; b < BAYS.length; b++) { var bay = BAYS[b]; if (x * bay.side >= 2.0 && x * bay.side <= 9.2 && Math.abs(z - bay.cz) <= 1.85) return y > BY + 0.3 && y < BY + 3.2; }
     return false;
   }
@@ -4121,7 +4764,8 @@ var Ctl = (function () {
   }
   function resetOver() {
     var mob = mobile();
-    over.thT = 0.0; over.phT = mob ? 0.62 : 0.78; over.rT = mob ? 55 : 27; over.tx = 0; over.ty = -5.6; over.tz = -0.5;
+    over.thT = 0.0; over.phT = mob ? 0.62 : 0.78; over.rT = mob ? 60 : 39; over.tx = 0; over.ty = -5.6; over.tz = 2.5;
+    over.r = over.rT; over.ph = over.phT;
   }
   api.resetOver = resetOver;
 
@@ -4201,12 +4845,14 @@ var Ctl = (function () {
       consider({ kind: 'camp', id: 'camp' }, Math.hypot(pl.x - 3.2, pl.z + 7.6), 2.5);
       consider({ kind: 'bench', id: 'bench' }, Math.hypot(pl.x + 4.1, pl.z + 7.0), 2.6);
       consider({ kind: 'mail', id: 'mail' }, Math.hypot(pl.x - 2.9, pl.z + 11.5), 2.1);
+      if (S.phase === 1 && (!S.flags || S.flags.cat !== 'bunker')) consider({ kind: 'cat', id: 'surf' }, Math.hypot(pl.x - CAT_S.x, pl.z - CAT_S.z), 2.45);
     } else if (pl.y < -5.0) {
       if (Math.abs(pl.x) < 1.6 && pl.z < -7.7) consider({ kind: 'stair', id: 'stair' }, 0.5 + Math.abs(pl.z + 8.7) * 0.2, 1.6);
       for (var i = 0; i < BAYS.length; i++) {
         var b = BAYS[i], d = Math.hypot(pl.x - b.side * 4.4, pl.z - b.cz);
         consider({ kind: 'bay', id: b.id }, d, 2.25);
       }
+      if (S.flags && S.flags.cat === 'bunker') consider({ kind: 'cat', id: 'bunker' }, Math.hypot(pl.x - CAT_B.x, pl.z - CAT_B.z), 2.15);
     }
     target = best;
   }
@@ -4443,7 +5089,7 @@ var Game = (function () {
   /* ---------- start screen ---------- */
   function makeDemo() {
     var d = newState();
-    ['gen', 'water', 'farm', 'ration', 'air', 'med', 'comms', 'lounge'].forEach(function (k) { d.mods[k].lv = 2; d.mods[k].cond = 1; });
+    ['gen', 'water', 'farm', 'ration', 'air', 'med', 'comms', 'lounge', 'bath'].forEach(function (k) { d.mods[k].lv = 2; d.mods[k].cond = 1; });
     d.door.lv = 1;
     return d;
   }
@@ -4470,6 +5116,7 @@ var Game = (function () {
     el.app.classList.add('title'); el.app.classList.remove('alert');
     el.app.dataset.phase = '1';
     World.setAlert(false); World.setPower(1, false); World.setSealed(false); World.setDoom(0); World.setDoorArmor(1);
+    World.setCat('surface');
     Ctl.endSealCine(); Ctl.setTitle(true);
     Ctl.setView('3rd', true);
     Ctl.place(2.4, -5.6, 2.0, -1.0);          // character idles by the campfire
@@ -4498,6 +5145,7 @@ var Game = (function () {
     Ctl.place(1.4, -4.2, 0, Math.PI);
     Modules3D.syncModules(S, true);
     Modules3D.setDay(S.day, S.phase);
+    syncCat();
     Snd.setAmbience('surface');
     logAdd(S, 'D-7 — 소행성 ‘D-7’ 발견, 숲속 공터에서 7일의 준비 시작', 'D-7 — Asteroid D-7 found; seven days to prepare in the forest clearing');
     refreshUI();
@@ -4525,6 +5173,7 @@ var Game = (function () {
     World.setAlert(false);
     Modules3D.syncModules(S, true);
     Modules3D.setDay(S.day, S.phase);
+    syncCat();
     refreshUI();
   }
 
@@ -4541,6 +5190,11 @@ var Game = (function () {
     Modules3D.syncModules(S);
     World.setDoorArmor(S.door.lv);
     World.setPower(powerFrac(), S.phase === 2 && S.res.power <= 0.5);
+    syncCat();
+  }
+  function syncCat() {
+    if (!S || !S.flags) return;
+    World.setCat(S.flags.cat === 'bunker' ? 'bunker' : 'surface');
   }
   function refreshUI() {
     if (!S) return;
@@ -4573,7 +5227,7 @@ var Game = (function () {
     $('chipPower').textContent = t('pm_' + S.powerMode);
     $('chipRescue').textContent = Math.round(S.rescue) + '%';
     $('chipArmor').textContent = 'Lv.' + S.door.lv;
-    $('chipBuilt').textContent = builtCount(S) + '/8';
+    $('chipBuilt').textContent = builtCount(S) + '/' + MODULE_ORDER.length;
     $('dkListLab').textContent = S.phase === 1 ? t('dk_build') : t('dk_status');
     $('dkMarket').classList.toggle('hide', S.phase !== 1);
     $('dkMarketSub').textContent = S.day < 0 ? ('D' + S.day) : 'D-0';
@@ -4601,7 +5255,7 @@ var Game = (function () {
   }
   function updateViewButtons() {
     var v = Ctl.view;
-    $('btnView').textContent = v === '1st' ? '🧍' : '👁';
+    $('btnView').textContent = v === '1st' ? '🧍' : '📷';
     $('btnView').classList.toggle('on', v === '1st');
     $('btnOver').classList.toggle('on', v === 'over');
     el.app.dataset.view = v;
@@ -4726,7 +5380,7 @@ var Game = (function () {
       }
     } else if (kind === 'list') {
       title = plan ? t('st_build') : t('st_status');
-      body += '<div class="statgrid" style="grid-template-columns:repeat(3,1fr)"><div class="stat"><div class="st-k">' + t('market_cash') + '</div><div class="st-v" style="color:#a9661a">' + fmtMoney(S.credits) + '</div></div><div class="stat"><div class="st-k">' + t('chip_built') + '</div><div class="st-v">' + builtCount(S) + '/8</div></div><div class="stat"><div class="st-k">' + t('chip_armor') + '</div><div class="st-v">Lv.' + S.door.lv + '</div></div></div>';
+      body += '<div class="statgrid" style="grid-template-columns:repeat(3,1fr)"><div class="stat"><div class="st-k">' + t('market_cash') + '</div><div class="st-v" style="color:#a9661a">' + fmtMoney(S.credits) + '</div></div><div class="stat"><div class="st-k">' + t('chip_built') + '</div><div class="st-v">' + builtCount(S) + '/' + MODULE_ORDER.length + '</div></div><div class="stat"><div class="st-k">' + t('chip_armor') + '</div><div class="st-v">Lv.' + S.door.lv + '</div></div></div>';
       for (var i = 0; i < MODULE_ORDER.length; i++) {
         var mid = MODULE_ORDER[i], mm = MODULES[mid], mlv = S.mods[mid].lv, mc = S.mods[mid].cond;
         var sub = '', right = '', cls = 'mrow' + (mlv === 0 ? ' empty' : (mc < 0.3 ? ' alert' : ''));
@@ -4864,7 +5518,7 @@ var Game = (function () {
   function promptModel() {
     if (!S || flags.onTitle || flags.cine || flags.crisis || flags.news != null || flags.ending || flags.sheetOpen || Ctl.view === 'over') return null;
     var tg = Ctl.target; if (!tg) return null;
-    var lv, cond, m, ico, name, sub, acts = [];
+    var lv, cond, m, ico, name, sub, acts = [], props = [];
     if (tg.kind === 'bay') {
       m = MODULES[tg.id]; var st = S.mods[tg.id]; lv = st.lv; cond = st.cond;
       ico = m.icon; name = pick(m.short);
@@ -4877,6 +5531,14 @@ var Game = (function () {
         if (S.phase === 1 && lv < 3) { var c1 = priceOf(S, tg.id, lv); acts.push({ a: 'upgrade:' + tg.id, cls: 'go', label: t('pr_upgrade') + ' ' + fmtMoney(c1), dis: S.credits < c1 }); }
         if (cond < 0.995) { var rc = repairCost(S, tg.id); acts.push({ a: 'repair:' + tg.id, cls: 'fix', label: t('pr_repair') + ' ' + fmtMoney(rc), dis: S.credits < rc }); }
         acts.push({ a: 'detail:' + tg.id, cls: 'icon', label: '📋' });
+        // Sims-style prop interactions available in this built room (one bonus per prop per day)
+        if (!S.flags.props) S.flags.props = {};
+        var plist = PROPS[tg.id] || [];
+        for (var pi = 0; pi < plist.length; pi++) {
+          var pd = plist[pi], pk = tg.id + '.' + pd.key, pdis = false, pneed = '';
+          if (pd.need) for (var rk in pd.need) { if (S.res[rk] < pd.need[rk]) { pdis = true; pneed = t('toast_need_' + rk); } }
+          props.push({ a: 'prop:' + tg.id + ':' + pd.key, ico: pd.icon, label: t('p_' + tg.id + '_' + pd.key), sub: pneed || t('p_' + tg.id + '_' + pd.key + '_sub'), done: S.flags.props[pk] === S.day, dis: pdis, cls: '' });
+        }
       }
     } else if (tg.kind === 'hatch') {
       ico = '🚪'; name = t('pr_hatch_name');
@@ -4898,8 +5560,20 @@ var Game = (function () {
     } else if (tg.kind === 'mail') {
       ico = '📬'; name = t('pr_mail_name'); sub = t('pr_mail_sub');
       acts.push({ a: 'mail', cls: '', label: t('pr_mail') });
+    } else if (tg.kind === 'cat' && tg.id === 'surf') {
+      var ch = S.flags.catHearts || 0;
+      ico = '🐱'; name = t('pr_catsurf_name');
+      sub = ch >= 3 ? tf('pr_catsurf_max', { h: heartStr(ch) }) : tf('pr_catsurf_sub', { h: heartStr(ch), n: ch });
+      props.push({ a: 'cat:pet', ico: '🤚', label: t('cat_pet'), sub: t('cat_pet_sub'), done: S.flags.catPetDay === S.day, dis: false, cls: '' });
+      props.push({ a: 'cat:feed', ico: '🐟', label: t('cat_feed'), sub: S.res.food < 1 ? t('toast_need_food') : t('cat_feed_sub'), done: S.flags.catFeedDay === S.day, dis: S.res.food < 1, cls: '' });
+      // once the bond is maxed, the adoption choice sits in the main action row so it is always fully visible
+      if (ch >= 3) acts.push({ a: 'cat:adopt', cls: 'go', label: '🏠 ' + t('cat_adopt'), dis: false });
+    } else if (tg.kind === 'cat' && tg.id === 'bunker') {
+      ico = '🐱'; name = t('pr_catbunk_name'); sub = t('pr_catbunk_sub');
+      var doneB = S.flags.catPetBonusDay === S.day;
+      props.push({ a: 'cat:petb', ico: '🤚', label: t('cat_bunk_pet'), sub: doneB ? t('cat_bunk_pet_done') : t('cat_bunk_pet_sub'), done: false, dis: false, cls: doneB ? 'soft' : '' });
     }
-    return { ico: ico, name: name, sub: sub, acts: acts, key: tg.kind + tg.id + '|' + ico + '|' + name + '|' + sub + '|' + JSON.stringify(acts) + '|' + LANG };
+    return { ico: ico, name: name, sub: sub, acts: acts, props: props, key: tg.kind + tg.id + '|' + ico + '|' + name + '|' + sub + '|' + JSON.stringify(acts) + '|' + JSON.stringify(props) + '|' + LANG };
   }
   function onPromptAct(actName) {
     var sp = actName.split(':'), k = sp[0], id = sp[1];
@@ -4907,6 +5581,8 @@ var Game = (function () {
     else if (k === 'upgrade') doUpgrade(id);
     else if (k === 'repair') doRepair(id);
     else if (k === 'detail') { Snd.tap(); openSheet('bay', id); }
+    else if (k === 'prop') doProp(sp[1], sp[2]);
+    else if (k === 'cat') doCatAct(id);
     else if (k === 'down') { Snd.page(); Ctl.goUnderground(); }
     else if (k === 'up') { Snd.page(); Ctl.goSurface(); }
     else if (k === 'seal') startSeal();
@@ -4933,6 +5609,95 @@ var Game = (function () {
       html += '<button class="vrp-btn ' + a.cls + '" data-pa="' + a.a + '" ' + (a.dis ? 'disabled' : '') + '>' + a.label + '</button>';
     }
     $('vrpActions').innerHTML = html;
+    var ph = '', prs = pm.props || [];
+    for (var j = 0; j < prs.length; j++) {
+      var pr = prs[j];
+      ph += '<button class="vprop ' + (pr.cls || '') + (pr.done ? ' done' : '') + '" data-pa="' + pr.a + '" ' + (pr.dis || pr.done ? 'disabled' : '') + '><span class="vp-ico">' + pr.ico + '</span><span class="vp-txt"><b>' + pr.label + '</b><small>' + (pr.done ? t('prop_done') : pr.sub) + '</small></span></button>';
+    }
+    var pv = $('vrpProps');
+    if (pv) { pv.innerHTML = ph; pv.hidden = !ph; }
+    p.classList.toggle('has-props', !!ph);
+  }
+
+  /* ---------- Sims-style prop interactions + stray cat ---------- */
+  function heartStr(n) { var s = ''; for (var i = 0; i < 3; i++) s += i < n ? '🧡' : '🤍'; return s; }
+  function moodlet(text, ico, cls) {
+    var w = $('moodlets'); if (!w) return;
+    var d = document.createElement('div');
+    d.className = 'moodlet' + (cls ? ' ' + cls : '');
+    d.innerHTML = '<span class="mo-ico">' + (ico || '✨') + '</span><span class="mo-txt">' + text + '</span>';
+    w.appendChild(d);
+    while (w.children.length > 3) w.removeChild(w.firstChild);
+    setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 2900);
+  }
+  function i18nPair(key) { return { ko: (I18N.ko[key] != null ? I18N.ko[key] : key), en: (I18N.en[key] != null ? I18N.en[key] : key) }; }
+  function findProp(bayId, key) {
+    var list = PROPS[bayId]; if (!list) return null;
+    for (var i = 0; i < list.length; i++) if (list[i].key === key) return list[i];
+    return null;
+  }
+  function doProp(bayId, key) {
+    if (!S || !S.mods[bayId] || S.mods[bayId].lv <= 0) { Snd.deny(); return; }
+    var def = findProp(bayId, key); if (!def) return;
+    if (!S.flags.props) S.flags.props = {};
+    var pk = bayId + '.' + key;
+    if (S.flags.props[pk] === S.day) { Snd.deny(); return; }
+    if (def.need) for (var rk in def.need) if (S.res[rk] < def.need[rk]) { Snd.deny(); toast(t('toast_need_' + rk), 'bad'); return; }
+    S.flags.props[pk] = S.day;
+    if (def.fx) fx(S, def.fx);
+    if (def.snd && typeof Snd[def.snd] === 'function') Snd[def.snd]();
+    var b = BAY_BY_ID[bayId];
+    World.burstAt(b.cx, -5.6, b.cz, 'spark');
+    World.charAct();
+    World.popIcon(b.cx, -5.3, b.cz, 'star'); World.popIcon(b.cx, -5.0, b.cz, 'star');
+    if (bayId === 'bath') {
+      var fxB = Modules3D.fx('bath');
+      if (fxB) { if (key === 'shower' && fxB.shower) fxB.shower(3.6); if (key === 'toilet' && fxB.flush) fxB.flush(); }
+    }
+    moodlet(t('p_' + bayId + '_' + key + '_mood'), def.icon, 'green');
+    var lp = i18nPair('p_' + bayId + '_' + key + '_log');
+    logAdd(S, lp.ko, lp.en);
+    refreshUI(); saveRun(S); updatePrompt(true);
+  }
+  function doCatAct(act) {
+    if (!S || !S.flags) return;
+    var F = S.flags;
+    if (act === 'pet' || act === 'feed') {
+      if (F.cat === 'bunker') return;
+      var dk = act === 'pet' ? 'catPetDay' : 'catFeedDay';
+      if (F[dk] === S.day) { Snd.deny(); return; }
+      if (act === 'feed' && S.res.food < 1) { Snd.deny(); toast(t('toast_need_food'), 'bad'); return; }
+      F[dk] = S.day;
+      var h0 = F.catHearts || 0;
+      if (h0 < 3) F.catHearts = h0 + 1;
+      if (act === 'feed') fx(S, { food: -1 });
+      fx(S, { sanity: 2 });
+      if (act === 'pet') Snd.purr(); else Snd.eat();
+      Snd.meow(0.7);
+      World.charAct(); World.catReact(act);
+      moodlet(act === 'pet' ? t('mood_cat_pet') : t('mood_cat_feed'), act === 'pet' ? '🤚' : '🐟', 'green');
+      moodlet(heartStr(F.catHearts), '🧡', 'green');
+      var lp = i18nPair(act === 'pet' ? 'log_cat_pet' : 'log_cat_feed');
+      logAdd(S, lp.ko.replace('{h}', heartStr(F.catHearts)), lp.en.replace('{h}', heartStr(F.catHearts)));
+      if ((F.catHearts || 0) >= 3 && h0 < 3) moodlet('🏠 ' + t('cat_adopt') + ' 🧡', '🏠', 'green');
+    } else if (act === 'adopt') {
+      if ((F.catHearts || 0) < 3 || F.cat === 'bunker') { Snd.deny(); return; }
+      F.cat = 'bunker';
+      Snd.meow(); Snd.happy(); Snd.milestone();
+      syncCat(); World.catReact('adopt'); World.charAct();
+      moodlet(t('mood_cat_adopt'), '🏠', 'green');
+      toast('🏠 ' + t('toast_cat_adopted'), 'gold', 3200);
+      logAdd(S, I18N.ko.log_cat_adopt, I18N.en.log_cat_adopt);
+    } else if (act === 'petb') {
+      if (F.cat !== 'bunker') return;
+      var first = F.catPetBonusDay !== S.day;
+      if (first) { F.catPetBonusDay = S.day; fx(S, { sanity: 3 }); }
+      Snd.purr(); Snd.meow(0.6);
+      World.charAct(); World.catReact('pet');
+      moodlet(first ? t('mood_cat_bunk') : t('mood_cat_purr'), first ? '💛' : '🐾', 'green');
+      if (first) logAdd(S, I18N.ko.log_cat_bunk_pet, I18N.en.log_cat_bunk_pet);
+    } else return;
+    refreshUI(); saveRun(S); updatePrompt(true);
   }
 
   /* ---------- news modal ---------- */
@@ -5032,6 +5797,7 @@ var Game = (function () {
     logAdd(S, '해치 봉인 완료 — 지하 생존 시작 (DAY 1)', 'Hatch sealed — underground survival begins (DAY 1)');
     Modules3D.syncModules(S, true);
     Modules3D.setDay(S.day, S.phase);
+    syncCat();
     World.setPower(powerFrac(), false);
     refreshUI(); saveRun(S);
     toast('🔒 ' + t('toast_sealed'), 'gold', 3200);
@@ -5210,7 +5976,7 @@ var Game = (function () {
       '<div class="stat"><div class="st-k">' + t('end_stat_hp') + '</div><div class="st-v">' + Math.round(S.res.hp) + '%</div></div>' +
       '<div class="stat"><div class="st-k">' + t('end_stat_sanity') + '</div><div class="st-v">' + Math.round(S.res.sanity) + '%</div></div>' +
       '<div class="stat"><div class="st-k">' + t('end_stat_rescue') + '</div><div class="st-v">' + Math.round(S.rescue) + '%</div></div>' +
-      '<div class="stat"><div class="st-k">' + t('end_stat_modules') + '</div><div class="st-v">' + builtCount(S) + '/8</div></div>' +
+      '<div class="stat"><div class="st-k">' + t('end_stat_modules') + '</div><div class="st-v">' + builtCount(S) + '/' + MODULE_ORDER.length + '</div></div>' +
       '<div class="stat"><div class="st-k">' + t('end_stat_armor') + '</div><div class="st-v">Lv.' + S.door.lv + '</div></div>' +
       '<div class="stat"><div class="st-k">' + t('end_stat_res') + '</div><div class="st-v">' + fmtMoney(S.credits) + '</div></div>';
     $('endMiles').innerHTML = '<span class="mile' + (S.miles.m30 ? ' on' : '') + '">🏅 ' + t('end_mile30') + '</span><span class="mile' + (S.miles.m60 ? ' on' : '') + '">🏅 ' + t('end_mile60') + '</span><span class="mile' + (S.miles.m100 ? ' on' : '') + '">🏅 ' + t('end_mile100') + '</span><span class="mile' + (S.miles.rescue ? ' on' : '') + '">🛰 ' + t('end_mile_rescue') + '</span>';
@@ -5275,7 +6041,7 @@ var Game = (function () {
   function init() {
     var ids = ['app', 'gl', 'topbar', 'dayChip', 'dayMain', 'daySub', 'budgetChip', 'budgetVal', 'btnView', 'btnOver', 'btnLang', 'btnSound', 'topStack', 'gauges', 'g-hp', 'g-food', 'g-air', 'g-power', 'g-sanity',
       'gv-hp', 'gb-hp', 'gv-food', 'gv-water', 'gb-food', 'gb-water', 'gv-air', 'gv-rad', 'gb-air', 'gb-rad', 'gv-power', 'gb-power', 'gv-sanity', 'gb-sanity', 'chipRow', 'chipPower', 'chipRescue', 'chipArmor', 'chipBuilt', 'hintPill',
-      'toastWrap', 'report', 'vrPrompt', 'vrpIco', 'vrpName', 'vrpState', 'vrpActions', 'dock', 'dkList', 'dkListLab', 'dkMarket', 'dkMarketSub', 'dkPower', 'dkPowerSub', 'dkAuto', 'dkAutoIco', 'dkNext', 'dkNextIco', 'dkNextLab',
+      'toastWrap', 'report', 'vrPrompt', 'vrpIco', 'vrpName', 'vrpState', 'vrpActions', 'vrpProps', 'moodlets', 'dock', 'dkList', 'dkListLab', 'dkMarket', 'dkMarketSub', 'dkPower', 'dkPowerSub', 'dkAuto', 'dkAutoIco', 'dkNext', 'dkNextIco', 'dkNextLab',
       'joy', 'joyKnob', 'joyBase', 'sheetWrap', 'sheetBackdrop', 'sheet', 'sheetTitle', 'sheetClose', 'sheetBody', 'newsWrap', 'newsBackdrop', 'newsKicker', 'newsHead', 'newsBody', 'newsCash', 'newsPrices', 'newsOk',
       'crisisWrap', 'crisisBackdrop', 'crKicker', 'crIco', 'crTitle', 'crDesc', 'crResult', 'crChoices', 'rescueWrap', 'rescueKicker', 'rescueTitle', 'rescueDesc', 'rescueGo', 'rescueGoL', 'rescueGoH', 'rescueStay', 'rescueStayL', 'rescueStayH', 'endingWrap', 'endStamp', 'endTitle', 'endSub', 'endDays', 'endDaysLab', 'endRec', 'endGrid', 'endMiles', 'endAgain', 'endTitleBtn',
       'startWrap', 'stKicker', 'stLogoSub', 'stSub', 'stPremise', 'stF1k', 'stF1v', 'stF2k', 'stF2v', 'stF3k', 'stF3v', 'stBestLab', 'stBestVal', 'btnNew', 'btnNewLab', 'btnNewSub', 'btnContinue', 'btnContLab', 'btnContSub', 'stNote',
@@ -5308,11 +6074,13 @@ var Game = (function () {
     $('newsBackdrop').addEventListener('click', closeNews);
     $('rescueGo').addEventListener('click', rescueGo);
     $('rescueStay').addEventListener('click', rescueStay);
-    $('vrpActions').addEventListener('click', function (ev) {
+    function onPropClick(ev) {
       var b = ev.target.closest ? ev.target.closest('[data-pa]') : null;
       if (!b || b.disabled) return;
       onPromptAct(b.dataset.pa);
-    });
+    }
+    $('vrpActions').addEventListener('click', onPropClick);
+    $('vrpProps').addEventListener('click', onPropClick);
     $('endAgain').addEventListener('click', function () { Snd.click(); $('endingWrap').hidden = true; flags.ending = null; newGame(); });
     $('endTitleBtn').addEventListener('click', function () { Snd.click(); showTitle(); });
     var sy = null;
@@ -5340,6 +6108,7 @@ var Game = (function () {
     newGame: newGame, showTitle: showTitle, advanceSurvival: advanceSurvival, advancePlanning: advancePlanning,
     openCrisis: openCrisis, chooseCrisis: chooseCrisis, doBuild: doBuild, doUpgrade: doUpgrade, doRepair: doRepair, doDoor: doDoor, doTea: doTea,
     openSheet: openSheet, closeSheet: closeSheet, toggleView: toggleView, toggleOver: toggleOver, toggleAuto: toggleAuto, toggleSound: toggleSound,
+    doProp: doProp, doCatAct: doCatAct, syncCat: syncCat,
     startSeal: startSeal, updatePrompt: updatePrompt, closeNews: closeNews, closeCrisis: closeCrisis, continueGame: continueGame,
     finishGame: finishGame, powerFrac: powerFrac, openRescueChoice: openRescueChoice, rescueStay: rescueStay, rescueGo: rescueGo, promptModel: promptModel
   };
@@ -5395,7 +6164,7 @@ var Game = (function () {
   }
   requestAnimationFrame(loop);
 
-  window.__BUNKER__ = { World: World, Ctl: Ctl, Game: Game, Modules3D: Modules3D, Snd: Snd, BAYS: BAYS };
+  window.__BUNKER__ = { World: World, Ctl: Ctl, Game: Game, Modules3D: Modules3D, Snd: Snd, BAYS: BAYS, MODULES: MODULES, PROPS: PROPS, MODULE_ORDER: MODULE_ORDER, NOOK: NOOK };
 })();
 
 })();
