@@ -3129,7 +3129,7 @@ const UI = (function () {
     const CW = 330, CH = 140;
     cv.width = CW * DPR; cv.height = CH * DPR;
     const c = cv.getContext('2d'); c.scale(DPR, DPR);
-    const cx = CW / 2, cy = 62;
+    const cx = CW / 2, cy = 58;
     const TOL = 0.13, SPAN = 2.2;
     let trim = 0.5, sweet = 0.5, prog = 0, dir = 0, r = 0, finished = false, last = 0, t0 = 0;
     function bindDir(btn, d) {
@@ -3154,28 +3154,28 @@ const UI = (function () {
       // green arc band showing where the wind wants the boom
       c.lineCap = 'round';
       c.strokeStyle = inZone ? '#8fe08f' : 'rgba(120,190,130,.6)';
-      c.lineWidth = 14;
-      c.beginPath(); c.arc(cx, cy, 60, Math.PI / 2 - (sa + tolA), Math.PI / 2 - (sa - tolA)); c.stroke();
+      c.lineWidth = 12;
+      c.beginPath(); c.arc(cx, cy, 54, Math.PI / 2 - (sa + tolA), Math.PI / 2 - (sa - tolA)); c.stroke();
       // wind arrows outside the band, pointing inward toward the green
       c.strokeStyle = 'rgba(150,225,236,.9)'; c.lineWidth = 2.2;
-      for (let i = -1; i <= 1; i++) { const a = Math.PI / 2 - sa + i * 0.16; arrow(cx + Math.cos(a) * 94, cy + Math.sin(a) * 94, a + Math.PI, 13); }
+      for (let i = -1; i <= 1; i++) { const a = Math.PI / 2 - sa + i * 0.18; arrow(cx + Math.cos(a) * 72, cy + Math.sin(a) * 72, a + Math.PI, 11); }
       // hull, top view: pointed bow up, rounded stern down
       c.fillStyle = '#f2dfb8'; c.strokeStyle = '#f8ead0'; c.lineWidth = 2.5;
       c.beginPath();
-      c.moveTo(cx, cy - 50);
-      c.bezierCurveTo(cx + 17, cy - 34, cx + 18, cy + 22, cx + 12, cy + 46);
-      c.quadraticCurveTo(cx, cy + 53, cx - 12, cy + 46);
-      c.bezierCurveTo(cx - 18, cy + 22, cx - 17, cy - 34, cx, cy - 50);
+      c.moveTo(cx, cy - 46);
+      c.bezierCurveTo(cx + 16, cy - 31, cx + 17, cy + 20, cx + 11, cy + 42);
+      c.quadraticCurveTo(cx, cy + 48, cx - 11, cy + 42);
+      c.bezierCurveTo(cx - 17, cy + 20, cx - 16, cy - 31, cx, cy - 46);
       c.closePath(); c.fill(); c.stroke();
-      c.fillStyle = '#b67b45'; c.beginPath(); c.ellipse(cx, cy + 4, 11, 33, 0, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#b67b45'; c.beginPath(); c.ellipse(cx, cy + 4, 10, 30, 0, 0, Math.PI * 2); c.fill();
       // boom + spritsail
       const a = (trim - 0.5) * SPAN; const ax = Math.sin(a), ay = Math.cos(a);
-      const bx = cx + ax * 58, by = cy + ay * 58;
+      const bx = cx + ax * 52, by = cy + ay * 52;
       const bulge = inZone ? 1 : 0.7;
       c.fillStyle = inZone ? 'rgba(255,251,236,.98)' : 'rgba(226,212,184,.9)';
       c.strokeStyle = inZone ? '#ffd27a' : '#a8946e'; c.lineWidth = 2.2;
       c.beginPath(); c.moveTo(cx, cy); c.lineTo(bx, by);
-      c.quadraticCurveTo(cx + ax * 20 - ay * 26 * bulge, cy + ay * 20 + ax * 26 * bulge, cx, cy);
+      c.quadraticCurveTo(cx + ax * 18 - ay * 23 * bulge, cy + ay * 18 + ax * 23 * bulge, cx, cy);
       c.closePath(); c.fill(); c.stroke();
       c.strokeStyle = '#d99a52'; c.lineWidth = 4.5;
       c.beginPath(); c.moveTo(cx, cy); c.lineTo(bx, by); c.stroke();
