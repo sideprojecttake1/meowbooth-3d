@@ -2817,7 +2817,7 @@ const UI = (function () {
     wrap.appendChild(roundsRow); wrap.appendChild(track); wrap.appendChild(pbar); wrap.appendChild(btns); wrap.appendChild(lbl);
     area.appendChild(wrap);
     let p = 0.5, prog = 0, dir = 0, r = 0, t0 = performance.now(), done_ = false;
-    const ZONE = 0.16;
+    const ZONE = 0.19;
     function setDir(d) { dir = d; bl.classList.toggle('hot', d < 0); br.classList.toggle('hot', d > 0); }
     function holdBtn(b, d) {
       b.addEventListener('pointerdown', (e) => { e.preventDefault(); setDir(d); try { b.setPointerCapture && b.setPointerCapture(e.pointerId); } catch (err) { } });
@@ -2833,12 +2833,12 @@ const UI = (function () {
       if (done_) return;
       if (!last) last = ts;
       const dt = Math.min(140, ts - last) / 1000; last = ts;
-      const drift = 0.5 + 0.34 * Math.sin((ts - t0) / 900);
+      const drift = 0.5 + 0.28 * Math.sin((ts - t0) / 950);
       p += (drift - 0.5 + dir * 0.95) * dt;
       if (p < 0.04) { p = 0.04; }
       if (p > 0.96) { p = 0.96; }
       const inZone = Math.abs(p - 0.5) < ZONE;
-      if (inZone) prog += dt; else prog = Math.max(0, prog - dt * 0.55);
+      if (inZone) prog += dt; else prog = Math.max(0, prog - dt * 0.4);
       if (prog > needSec) {
         prog = 0; r++;
         Sound.sfx('ok');
