@@ -555,6 +555,10 @@ html[lang="ko"] .title-ko{ display:block; }
 #previewBar .pv-close{ background:var(--crimson); color:#fff; border-color:var(--ink); box-shadow:2px 2px 0 #05060a; }
 html[data-preview="1"] #screenLobby .lob-top, html[data-preview="1"] #titleLockup, html[data-preview="1"] #screenLobby .lob-bottom, html[data-preview="1"] #screenLobby .lob-dock, html[data-preview="1"] #screenLobby .lob-foot, html[data-preview="1"] #lobbyScrim, html[data-preview="1"] #lobbyArt{ opacity:0; pointer-events:none; }
 html[data-preview="1"] #app{ background:#090b11; }
+/* v4: in the 3D hero preview, demo purchase toasts collapse into a tiny pill hugging the bottom edge
+   (never over the rigged hero's head, helmet, face or chest) */
+html[data-preview="1"] #toasts{ top:auto; bottom:calc(131px + var(--sab)); padding:0 10px; z-index:28; gap:3px; }
+html[data-preview="1"] #toasts .toast{ max-width:92vw; padding:2px 9px; font-size:9px; line-height:1.3; border-width:1px; box-shadow:1px 1px 0 rgba(0,0,0,.5); letter-spacing:.05em; }
 /* misc */
 #bootErr{ position:absolute; inset:0; z-index:99; display:none; align-items:center; justify-content:center; padding:24px; background:#0d0f15; color:#efe7d6; font-size:13px; text-align:center; line-height:1.6; }
 ::-webkit-scrollbar{ width:0; height:0; }
@@ -922,6 +926,11 @@ html[data-preview="1"] #app{ background:#090b11; }
   <div id="bootErr"></div>
 </div>
 <script src="three.min.js"></script>
+<!-- v4: self-hosted three.js r159 addons (MIT) converted to classic scripts — zero CDN -->
+<script src="vendor/BufferGeometryUtils.js"></script>
+<script src="vendor/DRACOLoader.js"></script>
+<script src="vendor/GLTFLoader.js"></script>
+<script src="vendor/SkeletonUtils.js"></script>
 <script>
 (function(){
 'use strict';
@@ -3281,11 +3290,137 @@ G.updateFxTime = 0;
 <script>
 (function(){
 'use strict';
+/* =====================================================================
+   DEAD LINE: ZERO — 03b_assets.js  (v4)
+   Real external rigged .glb character models — GLTFLoader + SkeletonUtils + AnimationMixer
+   Models are 100% self-hosted (models/*.glb) and every addon is local (vendor/*.js).
+   License record: LICENSES.md (three.js r159 MIT · Polyy.AI 3D Zombies Pack CC0 1.0)
+   ===================================================================== */
+const T = THREE;
+const G = window.DLZ_G;
+const A = window.DLZ_ASSETS = {
+  ready: false, heroReady: false,
+  state: { hero: false, zombies: [], errors: [], bytes: 0, ms: 0, started: 0 },
+  soldier: null,            // gltf of the rigged hero (Soldier.glb)
+  zombie: {},               // type -> gltf of the rigged zombie body
+  source: {},               // shared source image/canvas cache
+  listeners: [],
+  files: {
+    hero: 'models/hero_soldier.glb',
+    zombie: {
+      shambler: 'models/zombie_shambler.glb',
+      sprinter: 'models/zombie_sprinter.glb',
+      spitter:  'models/zombie_spitter.glb',
+      brute:    'models/zombie_brute.glb',
+      boss:     'models/zombie_boss.glb'
+    }
+  }
+};
+A.onReady = function(fn){ if (A.ready) { try { fn(A); } catch (e) {} } else A.listeners.push(fn); };
+
+/* ---------- derived texture helpers (shared across every clone) ---------- */
+function imgOf(tex){ const im = tex && tex.image; return im || null; }
+
+/* Desaturated luminance map of a source diffuse texture so a PBR material's `color`
+   can drive the whole armour tint exactly (live shop-skin recolouring on the .glb hero). */
+A.grayTexture = function(srcTex, key, opts){
+  if (A.source[key]) return A.source[key];
+  const im = imgOf(srcTex);
+  if (!im || !im.width) return null;
+  opts = opts || {};
+  const W = Math.min(opts.maxW || 1024, im.width), H = Math.round(im.height * W / im.width);
+  const cv = G.mkCanvas(W, H, (x) => {
+    x.drawImage(im, 0, 0, W, H);
+    const d = x.getImageData(0, 0, W, H), p = d.data;
+    const contrast = opts.contrast == null ? 1.32 : opts.contrast, lift = opts.lift == null ? -34 : opts.lift, gain = opts.gain == null ? 14 : opts.gain;
+    for (let i = 0; i < p.length; i += 4) {
+      const l = 0.299 * p[i] + 0.587 * p[i + 1] + 0.114 * p[i + 2];
+      let g = (l + lift) * contrast + gain;
+      g = g < 0 ? 0 : g > 255 ? 255 : g;
+      p[i] = g; p[i + 1] = g; p[i + 2] = g;
+    }
+    x.putImageData(d, 0, 0);
+  });
+  const tex = G.canvasTex(cv, { aniso: 4 });
+  tex.wrapS = tex.wrapT = T.ClampToEdgeWrapping;
+  A.source[key] = tex;
+  return tex;
+};
+
+/* ---------- loaders ---------- */
+function makeLoader(){
+  const draco = new T.DRACOLoader();
+  draco.setDecoderPath('vendor/draco/');
+  const loader = new T.GLTFLoader();
+  loader.setDRACOLoader(draco);
+  return loader;
+}
+
+function prepGltf(gltf){
+  /* every skinned mesh: never frustum-cull (bone-space bounds), shadow on */
+  gltf.scene.traverse(o => {
+    if (o.isSkinnedMesh) { o.frustumCulled = false; o.castShadow = true; o.receiveShadow = true; }
+  });
+  return gltf;
+}
+
+A.load = function(){
+  if (A.state.started) return;
+  A.state.started = Date.now();
+  const loader = makeLoader();
+  const jobs = [];
+  const loadOne = (key, url, isHero) => new Promise((resolve) => {
+    loader.load(url, (gltf) => {
+      prepGltf(gltf);
+      let n = 0;
+      gltf.scene.traverse(o => { if (o.isMesh && o.geometry && o.geometry.attributes && o.geometry.attributes.position) n += o.geometry.attributes.position.count; });
+      const rec = { clip: gltf.animations.map(a => a.name), skinned: 0, verts: n };
+      gltf.scene.traverse(o => { if (o.isSkinnedMesh) rec.skinned++; });
+      if (isHero) { A.soldier = gltf; A.heroReady = true; A.state.hero = true; A.state.heroInfo = rec; }
+      else { A.zombie[key] = gltf; A.state.zombies.push(key); A.state['z_' + key] = rec; }
+      resolve(true);
+    }, undefined, (err) => {
+      A.state.errors.push(key + ': ' + (err && err.message ? err.message : String(err)));
+      resolve(false);
+    });
+  });
+  /* hero first (it is on screen in the lobby), then the five zombie bodies */
+  jobs.push(loadOne('hero', A.files.hero, true));
+  Object.keys(A.files.zombie).forEach(k => jobs.push(loadOne(k, A.files.zombie[k], false)));
+  Promise.all(jobs).then(() => new Promise(r => setTimeout(r, 30))).then(() => {
+    A.state.ms = Date.now() - A.state.started;
+    A.ready = true;
+    A.state.ready = true;
+    const list = A.listeners.slice(); A.listeners.length = 0;
+    for (let i = 0; i < list.length; i++) { try { list[i](A); } catch (e) { A.state.errors.push('listener: ' + (e && e.message || e)); } }
+  });
+};
+
+/* asset snapshot for tests / state() */
+A.info = function(){
+  const hero = window.__DLZ && window.__DLZ.game && window.__DLZ.game.hero;
+  return {
+    ready: A.ready, hero: A.state.hero, zombies: A.state.zombies.slice(), errors: A.state.errors.slice(), ms: A.state.ms,
+    heroModel: hero && hero.inst ? (hero.inst.isGLB ? 'glb' : 'procedural') : null,
+    heroSkinned: hero && hero.inst && hero.inst.glb ? hero.inst.glb.skinnedCount : 0,
+    heroClips: A.state.heroInfo ? A.state.heroInfo.clip : [],
+    zInfo: Object.keys(A.files.zombie).reduce((o, k) => { if (A.state['z_' + k]) o[k] = A.state['z_' + k]; return o; }, {})
+  };
+};
+
+A.load();
+})();
+</script>
+<script>
+(function(){
+'use strict';
 const T = THREE;
 const G = window.DLZ_G;
 const { mixHex, PB, buildMerged, recolorMerged, frustumGeo, pbrMat, mkCanvas, canvasTex } = G;
 const SHADOWS = G.renderer.shadowMap.enabled;
 const CH = window.DLZ_CHARS = {};
+const A = window.DLZ_ASSETS || null;      // v4: external rigged .glb models (03b_assets.js)
+const SKU = (window.THREE && T.SkeletonUtils) ? T.SkeletonUtils : null;
 
 /* =====================================================================
    Primitive caches (shared) — no per-instance geometry allocation
@@ -3828,6 +3963,11 @@ CH.createHero = function(look){
     applyLook: function(lk){
       this.look = Object.assign({}, lk);
       coatMat.color.set(lk.coat);
+      if (this.mats[0] && this.mats[0] !== coatMat) {
+        this.mats[0].color.set(lk.coat);                                   // v4: live recolour of the rigged .glb body
+        this.mats[0].emissive.set(lk.coat); this.mats[0].emissiveIntensity = 0.16;   // subtle self-lit lift so dark skins stay readable
+        matOrig(this.mats[0]);
+      }
       const map = { coat: lk.coat, chest: mixHex(lk.coat, '#ffffff', 0.14), trim: lk.coatTrim, scarf: lk.scarf };
       for (let i = 0; i < slotGeos.length; i++) recolorMerged(slotGeos[i], map);
       if (lk.plasma) { bladeMat.color.set(lk.blade); bladeMat.emissive.set(lk.blade); bladeMat.emissiveIntensity = 0.7; bladeMat.metalness = 0.7; }
@@ -3842,10 +3982,162 @@ CH.createHero = function(look){
     }
   };
   hero.equippedId = 'rifle';
+  hero.isGLB = false; hero.glb = null;
+  hero.gunHome = { x: 0.22, y: 1.19, z: 0.38 };
+  hero.katanaHome = { x: 0.30, y: 1.24, z: 0.24 };
   hero.setEquipped('rifle');
   hero.applyLook(look);
+  /* v4: swap the procedural body for the real rigged Soldier.glb when it is loaded (or later, when it arrives) */
+  hero.attachGLB = function(){
+    if (hero.isGLB) return true;
+    if (!A || !A.soldier) return false;
+    try { return attachHeroGLB(hero, look, coatMat); } catch (e) { if (A.state) A.state.errors.push('heroAttach: ' + (e && e.message || e)); return false; }
+  };
+  if (A && A.soldier) hero.attachGLB();
   return hero;
 };
+
+/* =====================================================================
+   v4 — RIGGED .glb HERO  (three.js r159 Soldier.glb, MIT)
+   Keeps the v3 hero interface (root/body/mats/anim/applyLook/setEquipped/muzzleWorld)
+   while the visible body is a real 49-bone SkinnedMesh driven by AnimationMixer.
+   ===================================================================== */
+const _av1 = new T.Vector3(), _ad1 = new T.Vector3(), _aq1 = new T.Quaternion(), _aq2 = new T.Quaternion(), _aqr = new T.Quaternion();
+
+/* aim a bone's +Y (bone axis) along a world-space direction after the mixer has posed it */
+function aimBone(bone, dir){
+  if (!bone) return;
+  bone.getWorldQuaternion(_aq1);
+  _av1.set(0, 1, 0).applyQuaternion(_aq1);
+  _aq2.setFromUnitVectors(_av1, dir);
+  _aq2.multiply(_aq1);                                   // desired world quaternion
+  bone.parent.getWorldQuaternion(_aq1);
+  bone.quaternion.copy(_aq1.invert()).multiply(_aq2);
+  bone.updateMatrixWorld(true);
+}
+
+function attachHeroGLB(hero, look, coatMat){
+  const tmpl = A.soldier;
+  const rig = SKU ? SKU.clone(tmpl.scene) : tmpl.scene.clone(true);
+  const wrap = new T.Group();
+  wrap.rotation.y = Math.PI;      // Soldier Idle/Run clips face -Z; flip the rig so the game's forward (+Z) matches
+  wrap.add(rig);
+  hero.body.add(wrap);
+  /* hide the procedural hero meshes but keep the weapon / scabbard prop groups */
+  hero.body.children.forEach(c => { if (c !== hero.gunMount && c !== hero.katanaHand && c !== hero.katanaBack && c !== wrap) c.visible = false; });
+
+  /* source textures on the loaded model */
+  let bodySrc = null, visorSrc = null;
+  rig.traverse(o => {
+    if (o.isSkinnedMesh && o.material) {
+      if (/visor/i.test(o.name)) { if (!visorSrc) visorSrc = o.material.map || null; }
+      else if (!bodySrc) bodySrc = o.material.map || null;
+    }
+  });
+  /* grayscale luminance of the soldier diffuse -> material.color drives the whole armour tint (7 live shop skins) */
+  const bodyTex = bodySrc ? A.grayTexture(bodySrc, 'heroBodyGray', { maxW: 1024, contrast: 0.95, lift: 8, gain: 86 }) : null;
+  const bodyMat = rememberMat(pbrMat({ map: bodyTex, color: look.coat, roughness: 0.60, metalness: 0.16, bumpMap: G.TEX.cloth.bump, bumpScale: 0.006, envMapIntensity: 0.85 }));
+  bodyMat.name = 'HeroArmorMat';
+  let visorMat = null;
+  if (visorSrc) {
+    visorMat = rememberMat(new T.MeshStandardMaterial({ map: visorSrc, color: '#fff2e6', roughness: 0.22, metalness: 0.35, emissive: '#ff7a30', emissiveIntensity: 0.6, envMapIntensity: 1.6 }));
+    visorMat.name = 'HeroVisorMat';
+  }
+  let skinnedCount = 0;
+  rig.traverse(o => {
+    if (o.isSkinnedMesh) {
+      skinnedCount++;
+      o.material = (/visor/i.test(o.name) && visorMat) ? visorMat : bodyMat;
+      o.castShadow = SHADOWS; o.receiveShadow = SHADOWS; o.frustumCulled = false;
+    }
+  });
+
+  /* AnimationMixer — Idle / Walk / Run blended by movement speed */
+  const mixer = new T.AnimationMixer(rig);
+  const clips = {}; tmpl.animations.forEach(c => { clips[c.name] = c; });
+  const acts = {
+    idle: mixer.clipAction(clips.Idle || tmpl.animations[0]),
+    walk: mixer.clipAction(clips.Walk || clips.Idle || tmpl.animations[0]),
+    run: mixer.clipAction(clips.Run || clips.Walk || tmpl.animations[0])
+  };
+  ['idle', 'walk', 'run'].forEach(k => { const a = acts[k]; a.play(); a.setEffectiveWeight(0); a.enabled = true; });
+  acts.idle.setEffectiveWeight(1);
+  acts.idle.time = 0.4; acts.walk.time = 0.1; acts.run.time = 0.05;
+
+  const bones = {};
+  rig.traverse(o => { if (o.isBone) bones[o.name] = o; });
+
+  /* weapon anchor: chest-height, right-hand side, barrel along +Z (game forward) */
+  hero.gunHome = { x: -0.16, y: 1.17, z: 0.36 };
+  hero.gunMount.position.set(hero.gunHome.x, hero.gunHome.y, hero.gunHome.z);
+  hero.gunMount.rotation.set(0.02, 0.06, 0);
+  hero.katanaHome = { x: -0.05, y: 1.25, z: 0.30 };
+  hero.katanaHand.position.set(hero.katanaHome.x, hero.katanaHome.y, hero.katanaHome.z);
+  hero.katanaBack.position.set(0.02, 1.28, -0.24);
+  hero.katanaBack.rotation.set(-0.95, 0.18, 0.42);
+
+  hero.mats[0] = bodyMat;
+  hero.glb = { rig: rig, wrap: wrap, mixer: mixer, acts: acts, bones: bones, bodyMat: bodyMat, visorMat: visorMat, skinnedCount: skinnedCount, clips: Object.keys(clips) };
+  hero.isGLB = true;
+  hero.body.rotation.set(0, 0, 0);
+  hero.body.position.set(0, 0, 0);
+  hero.glb.gen = (hero.glb.gen || 0) + 1;
+  return true;
+}
+
+function animateHeroGLB(h, dt, t, st){
+  const g = h.glb, a = h.anim, B = g.bones;
+  a.run += ((st.moving ? 1 : 0) - a.run) * Math.min(1, dt * 12);
+  a.kick = Math.max(0, a.kick - dt * 7.5);
+  a.hurt = Math.max(0, a.hurt - dt * 4);
+  const run = a.run, dash = st.dashing || 0, rec = a.kick;
+  /* Idle <-> Walk <-> Run crossfade, run playback scaled by speed */
+  const wRun = Math.max(0, Math.min(1, (run - 0.3) / 0.45));
+  g.acts.idle.setEffectiveWeight(Math.max(0, 1 - run));
+  g.acts.walk.setEffectiveWeight(run * (1 - wRun));
+  g.acts.run.setEffectiveWeight(run * wRun);
+  g.acts.run.setEffectiveTimeScale(0.82 + 0.2 * run + dash * 0.3);
+  g.acts.walk.setEffectiveTimeScale(0.9 + 0.1 * run);
+  g.mixer.update(dt);
+
+  /* posture layer on the wrapper group: lean into run, dash lunge, hurt flinch, recoil */
+  h.body.rotation.x = run * 0.05 + dash * 0.32 - a.hurt * 0.30 - rec * 0.04;
+  h.body.rotation.z = Math.sin(t * 1.6) * 0.012 * (1 - run) + a.hurt * 0.05;
+  h.body.position.y = Math.abs(Math.sin(t * 2.2)) * 0.006 - dash * 0.07;
+
+  /* weapon pose layer: aim the arm bones in the hero's own frame (root yaw) */
+  h.root.getWorldQuaternion(_aqr);
+  const dir = (x, y, z) => _ad1.set(x, y, z).normalize().applyQuaternion(_aqr);
+  const RA = B.mixamorigRightArm, RF = B.mixamorigRightForeArm, RH = B.mixamorigRightHand;
+  const LA = B.mixamorigLeftArm, LF = B.mixamorigLeftForeArm, LH = B.mixamorigLeftHand;
+  const sl = st.slashT;
+  if (sl >= 0) {
+    /* plasma katana slash: arm sweeps across the front, blade follows */
+    const k = Math.min(1, sl / 0.42), e = 1 - Math.pow(1 - k, 2.4);
+    const ang = 1.15 - e * 2.25;
+    aimBone(RA, dir(-Math.sin(ang) * 0.62, -0.5 + Math.sin(e * Math.PI) * 0.5, 0.80));
+    aimBone(RF, dir(-Math.sin(ang) * 0.85, -0.2 + Math.sin(e * Math.PI) * 0.55, 0.84));
+    aimBone(RH, dir(-Math.sin(ang) * 0.8, -0.05 + Math.sin(e * Math.PI) * 0.3, 0.70));
+    aimBone(LA, dir(0.44, -0.52, 0.72));
+    aimBone(LF, dir(0.08, -0.28, 0.92));
+    aimBone(LH, dir(-0.14, -0.06, 0.98));
+    h.katanaHand.visible = true; h.katanaBack.visible = false; h.gunMount.visible = false;
+    h.katanaHand.position.set(h.katanaHome.x - Math.sin(ang) * 0.18, h.katanaHome.y + Math.sin(e * Math.PI) * 0.12, h.katanaHome.z + 0.02);
+    h.katanaHand.rotation.set(0.08, 1.18 - e * 2.4, -0.10);
+  } else {
+    h.katanaHand.visible = false; h.katanaBack.visible = true; h.gunMount.visible = true;
+    /* two-handed rifle hold: right hand at the grip, left hand supporting the foregrip */
+    aimBone(RA, dir(-0.10, -0.55, 0.83 + rec * 0.12));
+    aimBone(RF, dir(0.16, -0.02 - rec * 0.24, 0.99));
+    aimBone(RH, dir(0.20, 0.10, 0.97));
+    aimBone(LA, dir(0.36, -0.36, 0.86 + rec * 0.10));
+    aimBone(LF, dir(-0.28, -0.08 - rec * 0.20, 0.95));
+    aimBone(LH, dir(-0.34, 0.05, 0.94));
+    h.gunMount.rotation.x = 0.03 - rec * 0.24 - (st.ult || 0) * 0.03;
+    h.gunMount.position.z = h.gunHome.z - rec * 0.10;
+    h.gunMount.position.y = h.gunHome.y + Math.sin(t * 2.2) * 0.006;
+  }
+}
 
 /* =====================================================================
    ZOMBIE archetypes — Shambler / Sprinter / Spitter / Armored Brute / Apex Tyrant
@@ -4078,6 +4370,14 @@ function zombieSkinMat(){
 }
 
 CH.createZombie = function(type, scale){
+  /* v4: real rigged zombie .glb bodies (Polyy.AI 3D Zombies Pack, CC0) cloned per instance with SkeletonUtils */
+  if (A && A.zombie && A.zombie[type] && SKU) {
+    try { return createGLBZombie(type, scale); } catch (e) { if (A.state) A.state.errors.push('zombieGLB:' + type + ' ' + (e && e.message || e)); }
+  }
+  return createProceduralZombie(type, scale);
+};
+
+function createProceduralZombie(type, scale){
   const tpl = zTemplate(type);
   const zl = tpl.cfg;
   const mat = rememberMat(zombieSkinMat());
@@ -4142,6 +4442,259 @@ CH.createZombie = function(type, scale){
   return z;
 };
 
+/* =====================================================================
+   v4 — RIGGED .glb ZOMBIES  (Polyy.AI "3D Zombies Pack", CC0 1.0)
+   5 archetypes from 5 distinct .glb bodies: rotten_suit / runner / bloater / brute / butcher
+   Each instance = SkeletonUtils.clone() of one loaded GLB + its own AnimationMixer + own PBR mat.
+   ===================================================================== */
+const ZGLB = {
+  shambler: { tint: '#e8e0c8', rough: 0.90, metal: 0.02, walk: 'Zombie Shamble', walkRate: 1.00, eye: '#ff5a3d', eyeI: 1.0, gear: null },
+  sprinter: { tint: '#ffd8c8', rough: 0.86, metal: 0.02, walk: 'Zombie Reach',  walkRate: 1.55, eye: '#ffd23d', eyeI: 1.15, gear: null },
+  spitter:  { tint: '#d8f6b8', rough: 0.80, metal: 0.02, walk: 'Zombie Shamble', walkRate: 0.92, eye: '#b6ff4d', eyeI: 1.25, gear: 'sacs' },
+  brute:    { tint: '#d2e2f6', rough: 0.76, metal: 0.16, walk: 'Zombie Drag',   walkRate: 0.88, eye: '#ff4a3d', eyeI: 1.15, gear: 'plates' },
+  boss:     { tint: '#ffc9b0', rough: 0.78, metal: 0.14, walk: 'Zombie Drag',   walkRate: 1.05, eye: '#ff3b30', eyeI: 1.35, gear: 'carapace' }
+};
+const ZG = {
+  ico: null, spike: null, plate: null, ring: null,
+  glowMat: {}, gearMat: null, gearDark: null, gearEdge: null
+};
+function zg(){ if (!ZG.ico) { ZG.ico = new T.IcosahedronGeometry(1, 1); ZG.spike = new T.ConeGeometry(1, 1, 5); ZG.plate = new T.BoxGeometry(1, 1, 1); ZG.ring = new T.TorusGeometry(1, 0.14, 6, 12); } return ZG; }
+function glowMatFor(color){
+  if (!ZG.glowMat[color]) ZG.glowMat[color] = new T.MeshBasicMaterial({ color: color, toneMapped: false });
+  return ZG.glowMat[color];
+}
+function gearMats(){
+  if (!ZG.gearMat) {
+    ZG.gearMat = pbrMat({ color: '#5d6774', roughness: 0.42, metalness: 0.82, surface: 'metal', bumpScale: 0.012, envMapIntensity: 1.25 });
+    ZG.gearMat.userData.sharedMat = true;
+    ZG.gearDark = pbrMat({ color: '#23262f', roughness: 0.55, metalness: 0.55, surface: 'metal', bumpScale: 0.012, envMapIntensity: 1.0 });
+    ZG.gearDark.userData.sharedMat = true;
+    ZG.gearEdge = new T.MeshStandardMaterial({ color: '#8b93a2', roughness: 0.34, metalness: 0.9, envMapIntensity: 1.4 });
+    ZG.gearEdge.userData.sharedMat = true;
+  }
+  return ZG;
+}
+
+/* attach gear to a bone using model-space (metres) target coords, root scale independent */
+function attachModel(bone, obj, invRoot, x, y, z, rx, ry, rz, sx, sy, sz){
+  const boneM = new T.Matrix4().multiplyMatrices(invRoot, bone.matrixWorld);
+  /* sx == null keeps the object's own (pre-set) scale; otherwise place with uniform / explicit scale */
+  const keep = obj.scale.clone();
+  const sc = sx == null ? keep : new T.Vector3(sx, sy == null ? sx : sy, sz == null ? sx : sz);
+  const desired = new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx || 0, ry || 0, rz || 0)), sc);
+  const local = new T.Matrix4().multiplyMatrices(new T.Matrix4().copy(boneM).invert(), desired);
+  local.decompose(obj.position, obj.quaternion, obj.scale);
+  bone.add(obj);
+  return obj;
+}
+
+/* model-space bounding box of the skinned head vertices (above the head bone) — used to seat eye glow + gear */
+function headBox(tmpl, invRoot, headBone){
+  const hp = new T.Vector3().setFromMatrixPosition(new T.Matrix4().multiplyMatrices(invRoot, headBone.matrixWorld));
+  const v = new T.Vector3(); let box = null;
+  tmpl.traverse(o => {
+    if (!o.isSkinnedMesh) return;
+    const pos = o.geometry.attributes.position; const step = Math.max(1, Math.floor(pos.count / 1400));
+    for (let i = 0; i < pos.count; i += step) {
+      o.getVertexPosition(i, v);
+      v.applyMatrix4(o.matrixWorld); v.applyMatrix4(invRoot);
+      if (v.y < hp.y + 0.04) continue;
+      if (!box) box = { minX: v.x, maxX: v.x, minY: v.y, maxY: v.y, minZ: v.z, maxZ: v.z };
+      else { if (v.x < box.minX) box.minX = v.x; if (v.x > box.maxX) box.maxX = v.x; if (v.y < box.minY) box.minY = v.y; if (v.y > box.maxY) box.maxY = v.y; if (v.z < box.minZ) box.minZ = v.z; if (v.z > box.maxZ) box.maxZ = v.z; }
+    }
+  });
+  return box || { minX: hp.x - 0.08, maxX: hp.x + 0.08, minY: hp.y, maxY: hp.y + 0.22, minZ: hp.z - 0.08, maxZ: hp.z + 0.10 };
+}
+
+function createGLBZombie(type, scale){
+  const gltf = A.zombie[type];
+  const zl = ZLOOK[type] || ZLOOK.shambler;
+  const gcfg = ZGLB[type] || ZGLB.shambler;
+  const sc = scale || 1;
+  const root = new T.Group(); root.scale.setScalar(sc);
+  const body = grp(0, 0, 0); root.add(body);
+  const tmpl = SKU.clone(gltf.scene);
+  body.add(tmpl);
+
+  /* per-instance PBR material (shared maps, own colour/emissive for hit flash + archetype decay tint) */
+  let srcMat = null;
+  tmpl.traverse(o => { if (o.isSkinnedMesh && o.material && !srcMat) srcMat = o.material; });
+  const mat = rememberMat(new T.MeshStandardMaterial({
+    map: srcMat ? srcMat.map : null,
+    roughnessMap: srcMat ? srcMat.roughnessMap : null,
+    metalnessMap: srcMat ? srcMat.metalnessMap : null,
+    color: gcfg.tint, roughness: gcfg.rough, metalness: gcfg.metal,
+    bumpMap: G.TEX.skin.bump, bumpScale: 0.014, envMapIntensity: 0.42, side: T.FrontSide
+  }));
+  mat.userData.sharedMat = false;
+  let skinned = 0;
+  tmpl.traverse(o => {
+    if (o.isSkinnedMesh) { skinned++; o.material = mat; o.castShadow = SHADOWS; o.receiveShadow = SHADOWS; o.frustumCulled = false; }
+  });
+
+  /* AnimationMixer: Zombie Idle / walk clip per archetype / Zombie Attack */
+  const mixer = new T.AnimationMixer(tmpl);
+  const clips = {}; gltf.animations.forEach(c => { clips[c.name] = c; });
+  const idleClip = clips['Zombie Idle'] || gltf.animations[0];
+  const walkClip = clips[gcfg.walk] || clips['Zombie Shamble'] || idleClip;
+  const atkClip = clips['Zombie Attack'] || walkClip;
+  const acts = {
+    idle: mixer.clipAction(idleClip), walk: mixer.clipAction(walkClip), attack: mixer.clipAction(atkClip)
+  };
+  acts.idle.play(); acts.walk.play(); acts.attack.play();
+  acts.idle.setEffectiveWeight(1); acts.walk.setEffectiveWeight(0); acts.attack.setEffectiveWeight(0);
+  acts.attack.setLoop(T.LoopOnce, 1); acts.attack.clampWhenFinished = true;
+  const seed = Math.random() * 10;
+  acts.idle.time = seed % 4; acts.walk.time = seed % 1.4;
+  mixer.update(0);
+
+  const bones = {};
+  tmpl.traverse(o => { if (o.isBone) bones[o.name] = o; });
+  root.updateMatrixWorld(true);
+  const invRoot = new T.Matrix4().copy(root.matrixWorld).invert();
+  const mPos = (bone) => new T.Vector3().setFromMatrixPosition(new T.Matrix4().multiplyMatrices(invRoot, bone.matrixWorld));
+
+  const z = {
+    type, root, body, head: null, faceMesh: null, armL: null, elbowL: null, armR: null, elbowR: null, legL: null, kneeL: null, legR: null, kneeR: null,
+    mats: [mat], eyeMat: glowMatFor(gcfg.eye), glowMat: glowMatFor(gcfg.eye), cfg: zl, anim: { walk: seed, seed: seed, move: 0, atk: 0, atkOn: false },
+    flashT: 0, flashApplied: false, sac: null, weak: null, glow: null, scale: sc, fissures: null, seed: seed,
+    isGLB: true, mixer: mixer, acts: acts, bones: bones, skinnedCount: skinned,
+    weakBase: 1, sacBase: 1
+  };
+
+  /* ---------- archetype gear (bones are posed at Idle t=0 while we attach) ---------- */
+  const head = bones.mixamorigHead, sp2 = bones.mixamorigSpine2 || bones.mixamorigSpine1 || bones.mixamorigSpine;
+  if (head) z.head = head;
+  /* glowing infected eyes: two small additive emitters placed on the skull front, found from the skinned head vertices */
+  if (head) {
+    const hb = headBox(tmpl, invRoot, head);
+    const ex = (hb.minX + hb.maxX) / 2, ew = Math.max(0.09, hb.maxX - hb.minX), eh = Math.max(0.12, hb.maxY - hb.minY);
+    const ey = hb.maxY - eh * 0.44, ez = hb.maxZ + 0.005;
+    const eyeMat = new T.SpriteMaterial({ map: G.ambientPts.material.map, color: gcfg.eye, transparent: true, opacity: Math.min(1, 0.7 * gcfg.eyeI), blending: T.AdditiveBlending, depthWrite: false, fog: false });
+    eyeMat.userData.sharedMat = false;
+    z.eyeMat = eyeMat;
+    [-1, 1].forEach(sx_ => {
+      const sp = new T.Sprite(eyeMat); sp.scale.set(ew * 0.34, ew * 0.34, 1);
+      attachModel(head, sp, invRoot, ex + sx_ * ew * 0.23, ey, ez, 0, 0, 0);
+    });
+  }
+  if (gcfg.gear === 'sacs' && sp2) {
+    const zs = zg(); const gm = gearMats();
+    const sp = mPos(sp2);
+    const sacMat = new T.MeshStandardMaterial({ color: '#7fb648', emissive: '#356b14', emissiveIntensity: 0.5, roughness: 0.34, metalness: 0.0, transparent: true, opacity: 0.82, bumpMap: G.TEX.skin.bump, bumpScale: 0.03 });
+    sacMat.userData.sharedMat = false;
+    const sacs = [
+      [sp.x - 0.17, sp.y + 0.16, sp.z - 0.20, 0.115],
+      [sp.x + 0.17, sp.y + 0.17, sp.z - 0.21, 0.11],
+      [sp.x - 0.01, sp.y + 0.33, sp.z - 0.20, 0.095]
+    ];
+    z.sacList = [];
+    sacs.forEach(s => {
+      const m = new T.Mesh(zs.ico, sacMat); m.scale.setScalar(s[3]); m.castShadow = false;
+      attachModel(sp2, m, invRoot, s[0], s[1], s[2], 0.2, 0.4, 0);
+      z.sacList.push({ mesh: m, base: s[3], ph: Math.random() * 6 });
+    });
+    const glowMat = new T.SpriteMaterial({ map: G.ambientPts.material.map, color: '#9bff4d', transparent: true, opacity: 0.5, blending: T.AdditiveBlending, depthWrite: false });
+    const glow = new T.Sprite(glowMat); glow.scale.set(1.15, 1.15, 1); glow.position.set(0.0, 1.18, -0.24); body.add(glow);
+    z.glow = glow; z.sacMat = sacMat;
+  }
+  if (gcfg.gear === 'plates') {
+    const zs_ = zg(); const gm = gearMats();
+    /* battered riot armour: pauldrons on both upper arms + a riveted back plate on the spine */
+    [['mixamorigLeftArm', 1], ['mixamorigRightArm', -1]].forEach(pair => {
+      const bn = bones[pair[0]]; if (!bn) return;
+      const p = mPos(bn);
+      const pad = new T.Mesh(zs_.ico, gm.gearMat); pad.scale.set(0.20, 0.13, 0.22); pad.castShadow = SHADOWS;
+      attachModel(bn, pad, invRoot, p.x + pair[1] * 0.08, p.y + 0.02, p.z, 0, 0.3 * pair[1], 0.15 * pair[1]);
+      const rim = new T.Mesh(zs_.ring, gm.gearEdge); rim.scale.set(0.19, 0.19, 0.19); rim.rotation.x = Math.PI / 2;
+      attachModel(bn, rim, invRoot, p.x + pair[1] * 0.08, p.y - 0.02, p.z, Math.PI / 2, 0, 0.3 * pair[1]);
+    });
+    if (sp2) {
+      const p = mPos(sp2);
+      const bp = new T.Mesh(zs_.plate, gm.gearDark); bp.scale.set(0.46, 0.36, 0.10); bp.castShadow = SHADOWS;
+      attachModel(sp2, bp, invRoot, p.x, p.y + 0.02, p.z - 0.20, 0.12, 0, 0);
+      const bp2 = new T.Mesh(zs_.plate, gm.gearMat); bp2.scale.set(0.30, 0.10, 0.06); bp2.castShadow = SHADOWS;
+      attachModel(sp2, bp2, invRoot, p.x, p.y - 0.06, p.z - 0.255, 0.12, 0, 0);
+    }
+  }
+  if (gcfg.gear === 'carapace' && sp2) {
+    const zs2_ = zg(); const gm = gearMats();
+    const sp = mPos(sp2);
+    /* layered dark carapace plates + dorsal spikes */
+    const plateMat = new T.MeshStandardMaterial({ color: '#241f2b', roughness: 0.38, metalness: 0.55, bumpMap: G.TEX.stone.bump, bumpScale: 0.03, envMapIntensity: 1.1 });
+    plateMat.userData.sharedMat = false;
+    for (let i = 0; i < 3; i++) {
+      const pl = new T.Mesh(zs2_.ico, plateMat); pl.scale.set(0.40 - i * 0.06, 0.20, 0.30 - i * 0.04); pl.castShadow = SHADOWS;
+      attachModel(sp2, pl, invRoot, sp.x, sp.y + 0.30 - i * 0.17, sp.z - 0.22 - i * 0.02, -0.25, 0, 0);
+    }
+    [-1, 1].forEach(sgn => {
+      for (let j = 0; j < 2; j++) {
+        const sk = new T.Mesh(zs2_.spike, gm.gearDark); sk.scale.set(0.09, 0.34 - j * 0.08, 0.09); sk.castShadow = SHADOWS;
+        attachModel(sp2, sk, invRoot, sp.x + sgn * (0.20 + j * 0.10), sp.y + 0.42 + j * 0.10, sp.z - 0.22 + j * 0.06, -0.5, 0, sgn * 0.55);
+      }
+    });
+    /* molten ember core: glowing weak point embedded in the chest (pulses in animateZombieGLB) */
+    const weakMat = new T.MeshStandardMaterial({ color: '#e03a22', emissive: '#ff3b1e', emissiveIntensity: 1.15, roughness: 0.45, metalness: 0.15 });
+    weakMat.userData.sharedMat = false;
+    const core = new T.Mesh(zs2_.ico, weakMat); core.castShadow = false;
+    core.userData.baseScale = 0.105;
+    attachModel(sp2, core, invRoot, sp.x, sp.y + 0.04, sp.z + 0.30, 0, 0, 0, 0.105);
+    const coreGlowMat = new T.SpriteMaterial({ map: G.ambientPts.material.map, color: '#ff5a4d', transparent: true, opacity: 0.72, blending: T.AdditiveBlending, depthWrite: false });
+    const cglow = new T.Sprite(coreGlowMat); cglow.scale.set(1.1, 1.1, 1);
+    attachModel(sp2, cglow, invRoot, sp.x, sp.y + 0.04, sp.z + 0.34, 0, 0, 0);
+    z.weak = core; z.weakMat = weakMat; z.weakGlow = cglow;
+    /* burning fissure light between the plates */
+    const fisMat = new T.MeshStandardMaterial({ color: '#ff5a3a', emissive: '#ff4422', emissiveIntensity: 1.2, roughness: 0.5 });
+    fisMat.userData.sharedMat = false;
+    const fis = new T.Mesh(zs2_.plate, fisMat); fis.scale.set(0.05, 0.32, 0.05); fis.castShadow = false;
+    attachModel(sp2, fis, invRoot, sp.x, sp.y + 0.14, sp.z - 0.16, -0.25, 0, 0.2);
+  }
+
+  z.root.userData.ztype = type; z.root.userData.mixer = mixer; z.root.userData.glb = true;
+  root.updateMatrixWorld(true);
+  return z;
+}
+
+/* animation for the rigged .glb zombie: Idle <-> archetype walk clip <-> Zombie Attack, plus gait/lean layer */
+const _zq = new T.Quaternion(), _zv = new T.Vector3();
+function animateZombieGLB(z, dt, t, st){
+  const a = z.anim, acts = z.acts, gcfg = ZGLB[z.type] || ZGLB.shambler;
+  const sp = st.speedFactor || 1;
+  a.move += ((st.moving ? 1 : 0) - a.move) * Math.min(1, dt * 9);
+  const atkOn = st.atk > 0.02;
+  if (atkOn && !a.atkOn) { acts.attack.reset(); acts.attack.play(); }
+  a.atkOn = atkOn;
+  a.atk += ((atkOn ? 1 : 0) - a.atk) * Math.min(1, dt * (atkOn ? 22 : 10));
+  const atkK = Math.min(1, a.atk);
+  acts.idle.setEffectiveWeight((1 - a.move) * (1 - atkK));
+  acts.walk.setEffectiveWeight(a.move * (1 - atkK));
+  acts.attack.setEffectiveWeight(atkK);
+  acts.walk.setEffectiveTimeScale(gcfg.walkRate * (0.75 + 0.22 * sp));
+  acts.idle.setEffectiveTimeScale(0.9 + Math.sin(t * 0.7 + a.seed) * 0.08);
+  z.mixer.update(dt);
+
+  /* gait / stagger / telegraph layer on the wrapper group (the skinned rig stays untouched) */
+  const stagger = st.stagger || 0;
+  z.body.rotation.x = z.cfg.lean * 0.28 + Math.sin(t * 2.6 + a.seed) * 0.02 * (0.4 + a.move) + st.atk * 0.14 - stagger * 0.42;
+  z.body.rotation.z = Math.sin(t * 2.3 + z.seed) * (z.type === 'boss' ? 0.025 : 0.06) + Math.sin(a.walk) * 0.03 * a.move;
+  z.body.position.y = Math.abs(Math.sin(a.walk)) * 0.035 * a.move + Math.sin(t * 3 + z.seed) * 0.012;
+  if (z.sacList) {
+    for (let i = 0; i < z.sacList.length; i++) {
+      const s = z.sacList[i]; const p = 1 + Math.sin(t * 5.5 + z.seed + s.ph) * 0.12 + st.atk * 0.35;
+      s.mesh.userData._s = s.base * p; s.mesh.scale.setScalar(s.base * p);
+    }
+    if (z.glow) z.glow.material.opacity = 0.30 + Math.sin(t * 5.5) * 0.12;
+  }
+  if (z.weak) {
+    const p = 1 + Math.sin(t * 6.5) * 0.16;
+    z.weak.scale.setScalar(0.105 * p);
+    if (z.weakGlow) z.weakGlow.material.opacity = 0.55 + Math.sin(t * 6.5) * 0.25;
+  }
+  if (z.eyeMat && z.eyeMat.opacity != null) {
+    const base = 0.62 * gcfg.eyeI; z.eyeMat.opacity = Math.min(1, base + Math.sin(t * 3.1 + z.seed) * 0.10 + st.atk * 0.25);
+  }
+}
+
 /* a merged mesh node: geometry in node-local space, pivot at origin */
 function nodeMesh(geo, mat, x, y, z){
   const m = new T.Mesh(geo, mat);
@@ -4154,6 +4707,7 @@ function nodeMesh(geo, mat, x, y, z){
    Animation
    ===================================================================== */
 CH.animateHero = function(h, dt, t, st){
+  if (h && h.isGLB && h.glb) { animateHeroGLB(h, dt, t, st); return; }
   const a = h.anim;
   a.run += ((st.moving ? 1 : 0) - a.run) * Math.min(1, dt * 12);
   a.kick = Math.max(0, a.kick - dt * 7.5);
@@ -4219,6 +4773,7 @@ CH.animateHero = function(h, dt, t, st){
 };
 
 CH.animateZombie = function(z, dt, t, st){
+  if (z && z.isGLB && z.mixer) { animateZombieGLB(z, dt, t, st); return; }
   const a = z.anim;
   const sp = st.speedFactor || 1;
   if (st.moving) a.walk += dt * (5.5 + sp * 1.1);
@@ -4246,6 +4801,8 @@ CH.animateZombie = function(z, dt, t, st){
 /* free per-instance GPU materials of a removed character (geometry is shared) */
 CH.disposeInstance = function(instOrMesh){
   if (!instOrMesh) return;
+  const mixer = instOrMesh.userData && instOrMesh.userData.mixer;
+  if (mixer) { try { mixer.stopAllAction(); mixer.uncacheRoot(mixer.getRoot()); } catch (e) {} }
   const mats = new Set();
   instOrMesh.traverse(o => {
     if (o.isMesh) { if (o.material && o.material.dispose && !o.material.userData.sharedMat) mats.add(o.material); }
@@ -4278,7 +4835,7 @@ CH.updateFlash = function(inst, dt){
 const ghosts = [];
 CH.spawnGhost = function(hero, color){
   if (ghosts.length > 10) { const old = ghosts.shift(); G.scene.remove(old.mesh); old.mat.dispose(); }
-  const mesh = hero.body.clone(true);
+  const mesh = (SKU && hero.isGLB) ? SKU.clone(hero.body) : hero.body.clone(true);
   const mat = new T.MeshBasicMaterial({ color: color || '#a7c4f0', transparent: true, opacity: 0.42, depthWrite: false, blending: T.AdditiveBlending, fog: false, toneMapped: false });
   mesh.traverse(o => {
     if (o.isMesh) { if (o.userData.isInk) { o.visible = false; } else { o.material = mat; o.castShadow = false; } }
@@ -4458,6 +5015,24 @@ function ensureHero(){
   hero.inst.root.position.set(0, 0, 0);
   G.scene.add(hero.inst.root);
   refreshLook();
+}
+/* v4: when the rigged Soldier.glb finishes loading, swap the lobby/hero instance for the GLB rig */
+function upgradeHeroToGLB(){
+  const A = window.DLZ_ASSETS;
+  if (!A || !A.soldier) return false;
+  if (hero.inst && hero.inst.isGLB) return true;
+  if (hero.inst) {
+    const old = hero.inst;
+    G.scene.remove(old.root);
+    try { CH.disposeInstance(old.root); } catch (e) {}
+  }
+  const next = CH.createHero(C.deriveLook(C.profile));
+  next.root.position.set(hero.pos.x, 0, hero.pos.z);
+  next.root.rotation.set(0, hero.yaw || 0.62, 0);
+  hero.inst = next;
+  G.scene.add(next.root);
+  refreshLook();
+  return !!next.isGLB;
 }
 function refreshLook(){
   ensureHero();
@@ -5550,15 +6125,21 @@ function gameCamDist(){
 }
 function updateCamera(dtReal){
   const t = S.timeReal;
+  if (S.debugCam) {
+    const dc = S.debugCam;
+    camera.position.set(dc.p[0], dc.p[1], dc.p[2]);
+    camera.lookAt(dc.t[0], dc.t[1], dc.t[2]);
+    return;
+  }
   if (S.screen === 'lobby') {
     if (S.preview) {
-      // subtle turntable: sway across the lit front hemisphere (stays 3/4 front — never backlit silhouette)
+      // v4: close-up turntable framed on the rigged .glb soldier's helmet/face/chest and weapon
       const base = 0.55 + Math.sin(t * 0.42) * 0.78;
       const ang = clamp(base + (S.previewDragOff || 0), -0.75, 1.85);
       S.previewYaw = ang;
-      const dist = 3.15 + Math.sin(t * 0.5) * 0.06;
-      camTarget.set(0, 1.02, 0);
-      camPos.set(Math.sin(ang) * dist, 1.34 + Math.sin(t * 0.37) * 0.02, Math.cos(ang) * dist);
+      const dist = 3.5 + Math.sin(t * 0.5) * 0.06;
+      camTarget.set(0, 1.10, 0);
+      camPos.set(Math.sin(ang) * dist, 1.30 + Math.sin(t * 0.37) * 0.02, Math.cos(ang) * dist);
       camera.position.lerp(camPos, Math.min(1, dtReal * 5));
       camera.lookAt(camTarget);
       return;
@@ -5682,6 +6263,11 @@ GAME.debug = {
   spawnPickup(kind, dx, dz){ pickupDrop(hero.pos.x + (dx || 1.2), hero.pos.z + (dz || 0), kind, true); },
   setTimeScale(v){ S.timeScale = v; },
   finishStoryDialogue(){ if (UI() && UI().skipStory) UI().skipStory(); },
+  /* v4 debug helpers: free camera for close-up captures + asset upgrade probe */
+  setCam(px, py, pz, tx, ty, tz){ S.debugCam = { p: [px, py, pz], t: [tx, ty, tz] }; },
+  clearCam(){ S.debugCam = null; },
+  upgradeHero(){ return upgradeHeroToGLB(); },
+  enemyList(){ return S.enemies.map(e => ({ type: e.type, x: +e.pos.x.toFixed(2), z: +e.pos.z.toFixed(2), alive: e.alive, glb: !!e.inst.isGLB, skinned: e.inst.skinnedCount || 0 })); },
 };
 
 /* =====================================================================
@@ -5751,6 +6337,8 @@ GAME.getState = function(){
     result: S.result, pendingRankup: S.pendingRankup,
     fps: fpsVal, freeze: S.freeze, timeScale: S.timeScale,
     audio: SFX.state(), three: window.THREE ? window.THREE.REVISION : null, ctxLost: window.__ctxLost || 0,
+    heroModel: hero.inst ? (hero.inst.isGLB ? 'glb' : 'procedural') : null,
+    assets: window.DLZ_ASSETS ? window.DLZ_ASSETS.info() : null,
     render: { calls: G.renderer.info.render.calls, tris: G.renderer.info.render.triangles },
   };
 };
@@ -5760,9 +6348,9 @@ GAME.setPreview = function(on){
   if (S.preview) {
     S.previewDragOff = 0; S.previewYaw = 0.55;
     // snap the camera straight into the close-up orbit so the first frame is already framed
-    const d = 3.15, a = S.previewYaw;
-    camTarget.set(0, 1.02, 0);
-    camPos.set(Math.sin(a) * d, 1.34, Math.cos(a) * d);
+    const d = 3.5, a = S.previewYaw;
+    camTarget.set(0, 1.10, 0);
+    camPos.set(Math.sin(a) * d, 1.30, Math.cos(a) * d);
     camera.position.copy(camPos); camera.lookAt(camTarget);
   }
 };
@@ -5791,6 +6379,13 @@ window.addEventListener('keydown', function(e){
 });
 window.addEventListener('keyup', function(e){ GAME.setKey(e.key, false); });
 GAME._frame = frame;
+
+/* v4: upgrade the hero to the rigged .glb model as soon as the assets arrive */
+if (window.DLZ_ASSETS) {
+  window.DLZ_ASSETS.onReady(function(){
+    try { upgradeHeroToGLB(); } catch (e) { if (window.DLZ_ASSETS.state) window.DLZ_ASSETS.state.errors.push('upgradeHero: ' + (e && e.message || e)); }
+  });
+}
 })();
 </script>
 <script>
@@ -6763,7 +7358,7 @@ function boot(){
 /* test & integration hooks */
 window.__DLZ = {
   state: () => GAME.getState(),
-  core: C, data: D, game: GAME, ui: UI, G: G,
+  core: C, data: D, game: GAME, ui: UI, G: G, assets: window.DLZ_ASSETS,
   moderateMessage: D.moderateMessage,
   actions: {
     skipStory: () => UI.skipStory(), nextStory: () => UI.nextStory(),
