@@ -1,5 +1,5 @@
 {
- "url": "https://sideprojecttake1.github.io/meowbooth-3d/dead-line-zero/?v=2&dpr=1",
+ "url": "https://sideprojecttake1.github.io/meowbooth-3d/dead-line-zero/?v=3&dpr=1",
  "passed": 125,
  "total": 125,
  "results": [
@@ -121,7 +121,7 @@
   {
    "name": "combat: HP dropped or enemy damage applied",
    "ok": true,
-   "detail": "(120, 18)"
+   "detail": "(109, 18)"
   },
   {
    "name": "combat: katana slash executed",
@@ -141,7 +141,7 @@
   {
    "name": "dash: moves hero & starts cooldown",
    "ok": true,
-   "detail": "(5.869860000000037, 2.1333999999999986)"
+   "detail": "(5.781170000000065, 2.166699999999998)"
   },
   {
    "name": "dash: afterimage ghosts spawned/exist",
@@ -156,7 +156,7 @@
   {
    "name": "ult: OVERDRIVE active",
    "ok": true,
-   "detail": "(5.35, 8)"
+   "detail": "(5.250299999999995, 11)"
   },
   {
    "name": "pause: modal opens & freezes state",
@@ -361,7 +361,7 @@
   {
    "name": "chat: strike 3 auto-mutes",
    "ok": true,
-   "detail": "{'strikes': 3, 'mutedUntil': 1798801469704}"
+   "detail": "{'strikes': 3, 'mutedUntil': 1798801862144}"
   },
   {
    "name": "chat: mute warning banner shows timer",
@@ -501,7 +501,7 @@
   {
    "name": "persist: chat mute status restored",
    "ok": true,
-   "detail": "{'strikes': 3, 'mutedUntil': 1798801469704}"
+   "detail": "{'strikes': 3, 'mutedUntil': 1798801862144}"
   },
   {
    "name": "persist: weapon unlock/equip/level restored",
@@ -526,12 +526,12 @@
   {
    "name": "persist: renderer still drawing frames after reload",
    "ok": true,
-   "detail": "({'calls': 44, 'tris': 12392}, 130, 133)"
+   "detail": "({'calls': 44, 'tris': 12392}, 146, 152)"
   },
   {
    "name": "mobile: WebGL context healthy or recovered",
    "ok": true,
-   "detail": "({'lost': 0, 'restored': 0}, 130, 133)"
+   "detail": "({'lost': 0, 'restored': 0}, 146, 152)"
   },
   {
    "name": "mobile: zero console/page errors",
@@ -581,7 +581,7 @@
   {
    "name": "desktop: game camera framing wider (hero visible)",
    "ok": true,
-   "detail": "[783, 288]"
+   "detail": "[782, 289]"
   },
   {
    "name": "desktop: WASD moves hero",
@@ -591,7 +591,7 @@
   {
    "name": "desktop: mouse aim + click fire kills",
    "ok": true,
-   "detail": "(3, 392, [592, 251], {'m': {'x': 617, 'y': 281, 'active': True, 't': 8.083301999999982, 'worldX': 0.9366059873007566, 'worldZ': -2.0561398156395985}, 'yaw': 3.2785578846613355})"
+   "detail": "(2, 271, [585, 238], {'m': {'x': 620, 'y': 273, 'active': True, 't': 8.032701999999992, 'worldX': 0.9677428060261314, 'worldZ': -2.2202542233631597}, 'yaw': 3.254686832858723})"
   },
   {
    "name": "desktop: E triggers katana slash",
