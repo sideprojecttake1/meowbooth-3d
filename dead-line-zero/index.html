@@ -4067,6 +4067,7 @@ function zTemplate(type){
   ['body', 'head', 'armL', 'elbowL', 'armR', 'elbowR', 'legL', 'kneeL', 'legR', 'kneeR', 'eyes', 'glow'].forEach(k => { tpl.geo[k] = buildMerged(P[k]); });
   if (extraGlow) tpl.geo.extraGlow = buildMerged(extraGlow);
   tpl.faceTex = faceTexture(type === 'brute' ? 'brute' : type);
+  tpl.faceGeo = new T.SphereGeometry(0.135 * D.skullS, 22, 16);
   ZTPL[type] = tpl;
   return tpl;
 }
@@ -4095,7 +4096,7 @@ CH.createZombie = function(type, scale){
   const bodyMesh = nodeMesh(tpl.geo.body, mat, 0, 0, 0); body.add(bodyMesh);
   const head = nodeMesh(tpl.geo.head, mat, 0, tpl.dims.headY, tpl.dims.headZ); body.add(head);
   // painted face sphere on top of the head node
-  const faceGeo = new T.SphereGeometry(0.135 * tpl.dims.skullS, 22, 16);
+  const faceGeo = tpl.faceGeo;
   const faceMesh = new T.Mesh(faceGeo, faceMat); faceMesh.position.set(0, 0.112, 0.001); faceMesh.scale.set(0.925, 1.015, 1.0); faceMesh.castShadow = SHADOWS; head.add(faceMesh);
   const eyes = new T.Mesh(tpl.geo.eyes, eyeMat); eyes.castShadow = false; head.add(eyes);
   let fissures = null;
@@ -4122,7 +4123,6 @@ CH.createZombie = function(type, scale){
     mats: [mat, faceMat], eyeMat, glowMat, cfg: zl, anim: { walk: Math.random() * 6 }, seed: Math.random() * 10,
     flashT: 0, flashApplied: false, sac: null, weak: null, glow: null, scale: sc, fissures: fissures,
   };
-  z.disposeExtra = function(){ try { faceGeo.dispose(); } catch (e) {} };
 
   if (type === 'spitter') {
     const sacMat = new T.MeshStandardMaterial({ color: '#9dff4d', emissive: '#5fa81e', emissiveIntensity: 0.9, roughness: 0.25, metalness: 0.0, transparent: true, opacity: 0.86 });
