@@ -1,0 +1,632 @@
+{
+ "url": "https://sideprojecttake1.github.io/meowbooth-3d/dead-line-zero/?v=2&dpr=1",
+ "passed": 125,
+ "total": 125,
+ "results": [
+  {
+   "name": "mobile: HTTP 200",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "name": "boot: state API live",
+   "ok": true,
+   "detail": "lobby"
+  },
+  {
+   "name": "boot: three.js r159 local",
+   "ok": true,
+   "detail": "159"
+  },
+  {
+   "name": "boot: WebGL renders",
+   "ok": true,
+   "detail": "{'calls': 43, 'tris': 12672}"
+  },
+  {
+   "name": "boot: default lang EN",
+   "ok": true,
+   "detail": "en"
+  },
+  {
+   "name": "boot: title",
+   "ok": true,
+   "detail": "DEAD LINE: ZERO — Manhwa 3D Zombie Action Survival"
+  },
+  {
+   "name": "lobby: default English CTA",
+   "ok": true,
+   "detail": "STORY CAMPAIGN\n0/5 CLEARED\n▶"
+  },
+  {
+   "name": "lobby: no horizontal overflow",
+   "ok": true,
+   "detail": "[390, 390]"
+  },
+  {
+   "name": "lobby: WebGL canvas size",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lobby: hero look default",
+   "ok": true,
+   "detail": "{'coat': '#38425c', 'coatTrim': '#c8322f', 'scarf': '#e7dcc4', 'blade': '#ffd9b0', 'tracer': '#ffe1a8', 'plasma': False}"
+  },
+  {
+   "name": "lobby: title key-art backdrop loaded",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "story select: visible",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "story select: 5 chapters",
+   "ok": true,
+   "detail": "5"
+  },
+  {
+   "name": "story select: ch2 locked initially",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "story: dialogue overlay opens (webtoon panel)",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "name": "story: manhwa illustration img loaded (naturalWidth>0)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "assets: all 8 manhwa images load (naturalWidth>0)",
+   "ok": true,
+   "detail": "[['assets/title-hero.jpg', 720, 1280], ['assets/portrait-mira.jpg', 600, 750], ['assets/ep1-train.jpg', 800, 450], ['assets/ep2-containment.jpg', 800, 450], ['assets/ep3-ward4.jpg', 800, 450], ['assets/ep4-blackrain.jpg', 800, 450], ['assets/ep5-boss.jpg', 800, 450], ['assets/ending-dawn.jpg', 800, 450]]"
+  },
+  {
+   "name": "story: beat 2 EN text + speaker",
+   "ok": true,
+   "detail": "Zero, can you hear me? The city went dark an hour ago. The l"
+  },
+  {
+   "name": "story: speaker portrait chip visible",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "story: dialogue closes into wave 1",
+   "ok": true,
+   "detail": "(False, 'game', 'story')"
+  },
+  {
+   "name": "story: wave 1 spawning (3 waves total)",
+   "ok": true,
+   "detail": "(1, 3)"
+  },
+  {
+   "name": "combat: FIRE consumes ammo",
+   "ok": true,
+   "detail": "(30, 25)"
+  },
+  {
+   "name": "combat: shots kill enemies & score rises",
+   "ok": true,
+   "detail": "(3, 389)"
+  },
+  {
+   "name": "combat: HP dropped or enemy damage applied",
+   "ok": true,
+   "detail": "(120, 18)"
+  },
+  {
+   "name": "combat: katana slash executed",
+   "ok": true,
+   "detail": "{'cd': 0.37037037037037035, 't': 0}"
+  },
+  {
+   "name": "combat: katana slash damages/kills close enemy",
+   "ok": true,
+   "detail": "(3, 4)"
+  },
+  {
+   "name": "hud: 390x844 zero bounding-box overlaps in top HUD",
+   "ok": true,
+   "detail": "{'overlaps': [], 'offscreen': [], 'boxes': ['#btnPause:8-44', '.hp-wrap:49-182', '#waveLabel:187-304', '.hud-combo:309-382', '#hudRankChip:8-150', '#scoreVal:155-334', '#scrapChip:339-382'], 'comboVisible': True}"
+  },
+  {
+   "name": "dash: moves hero & starts cooldown",
+   "ok": true,
+   "detail": "(5.869860000000037, 2.1333999999999986)"
+  },
+  {
+   "name": "dash: afterimage ghosts spawned/exist",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "ult: button ready at 100%",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "ult: OVERDRIVE active",
+   "ok": true,
+   "detail": "(5.35, 8)"
+  },
+  {
+   "name": "pause: modal opens & freezes state",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "pause: resume works",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "story: chapter clear reaches result modal",
+   "ok": true,
+   "detail": "(True, True)"
+  },
+  {
+   "name": "story: result is victory + LP +180",
+   "ok": true,
+   "detail": "(True, 180)"
+  },
+  {
+   "name": "story: LP applied to profile (Iron III 80 LP)",
+   "ok": true,
+   "detail": "(180, 'IRON III')"
+  },
+  {
+   "name": "story: scrap + xp granted",
+   "ok": true,
+   "detail": "(235, 330)"
+  },
+  {
+   "name": "story: chapter recorded as cleared",
+   "ok": true,
+   "detail": "['1']"
+  },
+  {
+   "name": "rank: promotion overlay appears",
+   "ok": true,
+   "detail": "False"
+  },
+  {
+   "name": "lobby: back from result",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "story select: ch2 unlocked after ch1 clear",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "ranked: starts gauntlet (5 waves, no dialogue)",
+   "ok": true,
+   "detail": "('ranked', 5)"
+  },
+  {
+   "name": "ranked: cleared -> LP gained",
+   "ok": true,
+   "detail": "(True, 161)"
+  },
+  {
+   "name": "ranked: LP applied",
+   "ok": true,
+   "detail": "(180, 341)"
+  },
+  {
+   "name": "endless: starts",
+   "ok": true,
+   "detail": "endless"
+  },
+  {
+   "name": "endless: death shows defeat result",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "name": "endless: waves cleared & LP earned",
+   "ok": true,
+   "detail": "(2, 341, 355)"
+  },
+  {
+   "name": "endless: retry restarts run",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lobby: quit mid-run returns to lobby",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "account: modal opens",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "account: profane callsign rejected",
+   "ok": true,
+   "detail": "Callsign must be 2–14 letters, digits or _ (and keep it clean)."
+  },
+  {
+   "name": "account: short callsign rejected",
+   "ok": true,
+   "detail": "Callsign must be 2–14 letters, digits or _ (and keep it clean)."
+  },
+  {
+   "name": "account: bad pin rejected",
+   "ok": true,
+   "detail": "Passcode must be 4–8 digits."
+  },
+  {
+   "name": "account: register succeeds (unique callsign + emblem)",
+   "ok": true,
+   "detail": "('ZERO_07', False, 'crow')"
+  },
+  {
+   "name": "account: modal closed & lobby shows callsign",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "account: duplicate callsign rejected (case-insensitive)",
+   "ok": true,
+   "detail": "That callsign is already taken. Pick another."
+  },
+  {
+   "name": "account: logout returns to guest",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "account: wrong passcode rejected",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "account: login restores profile & LP",
+   "ok": true,
+   "detail": "('ZERO_07', 0, 0)"
+  },
+  {
+   "name": "moderation: all EN+KO abuse samples flagged",
+   "ok": true,
+   "detail": "{'badPassed': [], 'badTotal': 18, 'goodFailed': [], 'goodTotal': 7}"
+  },
+  {
+   "name": "moderation: clean messages pass",
+   "ok": true,
+   "detail": "{'badPassed': [], 'badTotal': 18, 'goodFailed': [], 'goodTotal': 7}"
+  },
+  {
+   "name": "squad: drawer opens on ladder",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "squad: ladder lists 12 rivals + player",
+   "ok": true,
+   "detail": "13"
+  },
+  {
+   "name": "squad: player row highlighted",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "chat: seeded messages visible",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "chat: clean message posts",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "chat: rival auto-reply arrives",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "chat: EN profanity blocked (strike 1)",
+   "ok": true,
+   "detail": "{'strikes': 1, 'mutedUntil': 0}"
+  },
+  {
+   "name": "chat: blocked message not posted",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "chat: KO profanity w/ zero-width blocked (strike 2)",
+   "ok": true,
+   "detail": "{'strikes': 2, 'mutedUntil': 0}"
+  },
+  {
+   "name": "chat: still not muted at strike 2",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "chat: strike 3 auto-mutes",
+   "ok": true,
+   "detail": "{'strikes': 3, 'mutedUntil': 1798801469704}"
+  },
+  {
+   "name": "chat: mute warning banner shows timer",
+   "ok": true,
+   "detail": "⛔ CHAT MUTED — Strike 3/3. You are muted for 14:59. This status is saved to your"
+  },
+  {
+   "name": "chat: muted input refuses sends",
+   "ok": true,
+   "detail": "1"
+  },
+  {
+   "name": "shop: fair-ranked badge present",
+   "ok": true,
+   "detail": "⚖ FAIR RANKED: COSMETICS & XP BOOST ONLY — NO PAY-TO-WIN"
+  },
+  {
+   "name": "shop: demo billing label present",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "shop: 7 ink skins listed",
+   "ok": true,
+   "detail": "7"
+  },
+  {
+   "name": "shop: buying coat skin updates 3D coat live",
+   "ok": true,
+   "detail": "('coat_crimson', '#8e1f26', '8e1f26')"
+  },
+  {
+   "name": "shop: coat changed from default",
+   "ok": true,
+   "detail": "('#38425c', '#8e1f26')"
+  },
+  {
+   "name": "shop: blade skin swaps katana glow",
+   "ok": true,
+   "detail": "{'c': 'ffb45a', 'e': 'ffb45a', 'i': 0.75}"
+  },
+  {
+   "name": "shop: tracer skin applied",
+   "ok": true,
+   "detail": "#4dc3ff"
+  },
+  {
+   "name": "shop: starter bundle grants 900 scrap + emblem + skin",
+   "ok": true,
+   "detail": "(0, 900, ['starter'])"
+  },
+  {
+   "name": "shop: ad-free pass activates",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "shop: elite season pass activates",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "shop: season pass free reward claimable",
+   "ok": true,
+   "detail": "(900, 960)"
+  },
+  {
+   "name": "loadout: 4 weapons listed",
+   "ok": true,
+   "detail": "4"
+  },
+  {
+   "name": "loadout: rail pistol unlocked with scrap",
+   "ok": true,
+   "detail": "(960, 540)"
+  },
+  {
+   "name": "loadout: weapon equipped",
+   "ok": true,
+   "detail": "rail"
+  },
+  {
+   "name": "loadout: weapon upgrade spends scrap & raises level",
+   "ok": true,
+   "detail": "(540, 430, {'lvl': 2, 'xp': 0, 'unlocked': True})"
+  },
+  {
+   "name": "i18n: KO active",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "i18n: lobby strings in Korean",
+   "ok": true,
+   "detail": "ZERO_07\nLv.1\n◆\n아이언 IV · 0 LP\nEN\nKO\n🔊\n시즌 1 · 제로 아워\nDEAD LINE\n:ZERO\n데드라인: 제로\n만화체 좀비 액션 서바이벌\n\n02:40. 마지막 막차는 떠났다. 봉쇄된 도시, 다"
+  },
+  {
+   "name": "i18n: tier name localized (아이언)",
+   "ok": true,
+   "detail": "ZERO_07\nLv.1\n◆\n아이언 IV · 0 LP\nEN\nKO\n🔊\n시즌 1 · 제로 아워\nDEAD LINE\n:ZERO\n데드라인: 제로\n만화체 좀"
+  },
+  {
+   "name": "i18n: story select Korean titles",
+   "ok": true,
+   "detail": "◀\n뒤로\n스토리 캠페인\n아이언 IV\n0 LP · 0 LP 누적\n다음: 아이언 III 0 LP\nEP.1\n마지막 막차\nLast Train\n02:40 — 영도역 0호선. 마지막 막차는 당신을 두고 떠났다.\n3 웨이브\n+1"
+  },
+  {
+   "name": "i18n: dialogue Korean",
+   "ok": true,
+   "detail": "영도역 · 0호선. 마지막 막차가 당신을 두고 떠난다. | 기록"
+  },
+  {
+   "name": "i18n: dialogue buttons Korean",
+   "ok": true,
+   "detail": "다음 ▶"
+  },
+  {
+   "name": "i18n: HUD Korean action labels",
+   "ok": true,
+   "detail": "⏸\n120 / 120\nEP.1 · 웨이브 1/3\nSTYLE —\nLV.1\n◆ 아이언 IV · 0 LP\n000000\n⚙\n430\nOVERDRIVE READY\n레일 피스톨\n8 / 8\n웨이브 1/3\n⚔\n베기\n💨\n대시\nRDY\n"
+  },
+  {
+   "name": "i18n: toggles back to EN",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "persist: session + account restored",
+   "ok": true,
+   "detail": "('ZERO_07', 0)"
+  },
+  {
+   "name": "persist: skins/owned/look restored",
+   "ok": true,
+   "detail": "{'coat': 'coat_crimson', 'blade': 'blade_amber', 'tracer': 'tracer_azure'}"
+  },
+  {
+   "name": "persist: chat mute status restored",
+   "ok": true,
+   "detail": "{'strikes': 3, 'mutedUntil': 1798801469704}"
+  },
+  {
+   "name": "persist: weapon unlock/equip/level restored",
+   "ok": true,
+   "detail": "{'lvl': 2, 'xp': 0, 'unlocked': True}"
+  },
+  {
+   "name": "persist: chat input still disabled after reload",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "audio: mute toggle persists flag",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "audio: unmute",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "persist: renderer still drawing frames after reload",
+   "ok": true,
+   "detail": "({'calls': 44, 'tris': 12392}, 130, 133)"
+  },
+  {
+   "name": "mobile: WebGL context healthy or recovered",
+   "ok": true,
+   "detail": "({'lost': 0, 'restored': 0}, 130, 133)"
+  },
+  {
+   "name": "mobile: zero console/page errors",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "hud: 360x800 zero overlaps in top HUD",
+   "ok": true,
+   "detail": "{'overlaps': [], 'offscreen': [], 'boxes': ['#btnPause:8-44', '.hp-wrap:49-143', '#waveLabel:148-289', '.hud-combo:294-352', '#hudRankChip:8-150', '#scoreVal:155-310', '#scrapChip:315-352'], 'comboVisible': False}"
+  },
+  {
+   "name": "hud: 360x800 lobby has no horizontal overflow",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "hud: 360x800 zero page errors",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "hud: 412x915 zero overlaps in top HUD",
+   "ok": true,
+   "detail": "{'overlaps': [], 'offscreen': [], 'boxes': ['#btnPause:8-44', '.hp-wrap:49-195', '#waveLabel:200-341', '.hud-combo:346-404', '#hudRankChip:8-150', '#scoreVal:155-362', '#scrapChip:367-404'], 'comboVisible': False}"
+  },
+  {
+   "name": "hud: 412x915 lobby has no horizontal overflow",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "hud: 412x915 zero page errors",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "desktop: boots & renders",
+   "ok": true,
+   "detail": "{'calls': 52, 'tris': 13722}"
+  },
+  {
+   "name": "desktop: no horizontal overflow",
+   "ok": true,
+   "detail": "[1280, 1280]"
+  },
+  {
+   "name": "desktop: game camera framing wider (hero visible)",
+   "ok": true,
+   "detail": "[783, 288]"
+  },
+  {
+   "name": "desktop: WASD moves hero",
+   "ok": true,
+   "detail": "(0, 1.22)"
+  },
+  {
+   "name": "desktop: mouse aim + click fire kills",
+   "ok": true,
+   "detail": "(3, 392, [592, 251], {'m': {'x': 617, 'y': 281, 'active': True, 't': 8.083301999999982, 'worldX': 0.9366059873007566, 'worldZ': -2.0561398156395985}, 'yaw': 3.2785578846613355})"
+  },
+  {
+   "name": "desktop: E triggers katana slash",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "desktop: Space triggers dash",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "desktop: key 2 blocked for locked shotgun",
+   "ok": true,
+   "detail": "rifle"
+  },
+  {
+   "name": "desktop: key 4 switches to katana (melee FIRE)",
+   "ok": true,
+   "detail": "katana"
+  },
+  {
+   "name": "desktop: Esc pauses",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "desktop: drawer centered panel",
+   "ok": true,
+   "detail": "{'x': 360, 'w': 560, 'h': 704}"
+  },
+  {
+   "name": "desktop: zero console/page errors",
+   "ok": true,
+   "detail": "[]"
+  }
+ ]
+}
