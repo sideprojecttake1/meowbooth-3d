@@ -544,3 +544,24 @@ npx cap add android && npx cap sync android
 5. Add in-app report/block UI + public account-deletion page → Play Console forms → Internal → Closed → Production.
 
 *Generated for Atelier Elaine — DEAD LINE: ZERO (데드라인: 제로), original IP, 100% in-house art & audio synthesis.*
+
+---
+
+## v4 update (2027-01-01) — real rigged `.glb` character models
+
+- **Engine**: three.js r159 `GLTFLoader` + `SkeletonUtils.clone()` + `AnimationMixer`, all self-hosted under
+  `vendor/` (three.js MIT addons converted to classic scripts; Draco decoder Apache-2.0). Zero CDN calls.
+- **Hero**: `models/hero_soldier.glb` — 49-bone `SkinnedMesh` (7,434 verts, 2 skinned meshes: body + emissive visor),
+  clips `Idle` / `Walk` / `Run` crossfaded by movement speed; right/left arm bones are aim-solved every frame after
+  `mixer.update()` so the tactical rifle (and the katana during SLASH) is held two-handed; procedural dash lean,
+  recoil kick and hit flash layer on top. All **7 shop skins recolour the rigged armour live** (`mats[0].color` on a
+  grayscale luminance remap of the GLB diffuse, plus emissive blade / tracer colours).
+- **Zombies**: 5 distinct CC0 rigged `.glb` bodies from Polyy.AI "3D Zombies Pack" (52-bone Mixamo rigs, 5 clips each):
+  shambler ← rotten_suit, sprinter ← runner, spitter ← bloater, brute ← brute, boss ← butcher. Every spawn is a
+  `SkeletonUtils.clone()` with its own `AnimationMixer` (Idle ↔ archetype walk clip ↔ Zombie Attack) + own PBR material
+  (decayed tint, bump, roughness map, emissive eyes) plus archetype gear: brute pauldrons/back plate, spitter venom sacs,
+  tyrant carapace + ember core.
+- **3D Hero Preview**: purchase toasts collapse into a tiny pill hugging the bottom edge; never over the hero.
+- **Licences**: see `LICENSES.md` (three.js r159 MIT · Polyy.AI 3D Zombies Pack CC0 1.0). Models total 6.99 MB.
+- **Verification**: `docs/verify_result_local.json` and `docs/verify_result_live.json` (196/196 Playwright checks,
+  mobile 390×844 + 360×800 + 412×915 + desktop 1280×720, 0 console errors, live GitHub Pages run included).
