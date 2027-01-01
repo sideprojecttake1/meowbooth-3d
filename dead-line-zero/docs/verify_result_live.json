@@ -1,7 +1,7 @@
 {
  "url": "https://sideprojecttake1.github.io/meowbooth-3d/dead-line-zero/?v=3&dpr=1",
- "passed": 125,
- "total": 125,
+ "passed": 179,
+ "total": 179,
  "results": [
   {
    "name": "mobile: HTTP 200",
@@ -21,7 +21,7 @@
   {
    "name": "boot: WebGL renders",
    "ok": true,
-   "detail": "{'calls': 43, 'tris': 12672}"
+   "detail": "{'calls': 27, 'tris': 9496}"
   },
   {
    "name": "boot: default lang EN",
@@ -59,6 +59,66 @@
    "detail": ""
   },
   {
+   "name": "title: 390x844 hero face 100% in view & no text touches hair/eyes",
+   "ok": true,
+   "detail": "{'hits': [], 'inView': True, 'face': {'l': 172, 't': 216, 'r': 270, 'b': 336}, 'vw': 390, 'vh': 844, 'op': '50% 0%', 'nboxes': 54}"
+  },
+  {
+   "name": "title: crisp bold display font, no fractured text-stroke",
+   "ok": true,
+   "detail": "{'subTxt': 'How long can you hold?', 'subInside': True, 'subNoClip': True, 'font': '\"DLZ Display\", Inter, Pretendard, \"Noto Sans CJK KR\", \"Liberation Sans\", system-ui, sans-serif', 'stroke': '0px', 'fontLoaded': True, 'mainW': 362, 'vw': 390, 'subW': 362, 'subRight': 376}"
+  },
+  {
+   "name": "title: ENDLESS SURVIVAL subtitle reads in full (no truncation)",
+   "ok": true,
+   "detail": "{'subTxt': 'How long can you hold?', 'subInside': True, 'subNoClip': True, 'font': '\"DLZ Display\", Inter, Pretendard, \"Noto Sans CJK KR\", \"Liberation Sans\", system-ui, sans-serif', 'stroke': '0px', 'fontLoaded': True, 'mainW': 362, 'vw': 390, 'subW': 362, 'subRight': 376}"
+  },
+  {
+   "name": "pbr: ACESFilmic tone mapping + sRGB output",
+   "ok": true,
+   "detail": "{'tone': True, 'toneVal': 4, 'srgb': True, 'fogExp': True, 'env': True, 'heroStd': True, 'heroMatCount': 7, 'texW': 512, 'clothMap': True, 'gearBump': True, 'metalStd': True, 'groundStd': True, 'groundBump': True, 'groundRough': True, 'shadow': True}"
+  },
+  {
+   "name": "pbr: FogExp2 atmosphere + PMREM environment map",
+   "ok": true,
+   "detail": "{'tone': True, 'toneVal': 4, 'srgb': True, 'fogExp': True, 'env': True, 'heroStd': True, 'heroMatCount': 7, 'texW': 512, 'clothMap': True, 'gearBump': True, 'metalStd': True, 'groundStd': True, 'groundBump': True, 'groundRough': True, 'shadow': True}"
+  },
+  {
+   "name": "pbr: hero materials are MeshStandardMaterial PBR",
+   "ok": true,
+   "detail": "{'tone': True, 'toneVal': 4, 'srgb': True, 'fogExp': True, 'env': True, 'heroStd': True, 'heroMatCount': 7, 'texW': 512, 'clothMap': True, 'gearBump': True, 'metalStd': True, 'groundStd': True, 'groundBump': True, 'groundRough': True, 'shadow': True}"
+  },
+  {
+   "name": "pbr: procedural CanvasTexture albedo/bump on hero (>=256px)",
+   "ok": true,
+   "detail": "{'tone': True, 'toneVal': 4, 'srgb': True, 'fogExp': True, 'env': True, 'heroStd': True, 'heroMatCount': 7, 'texW': 512, 'clothMap': True, 'gearBump': True, 'metalStd': True, 'groundStd': True, 'groundBump': True, 'groundRough': True, 'shadow': True}"
+  },
+  {
+   "name": "pbr: hero metal material metallic + shadowed key light",
+   "ok": true,
+   "detail": "{'tone': True, 'toneVal': 4, 'srgb': True, 'fogExp': True, 'env': True, 'heroStd': True, 'heroMatCount': 7, 'texW': 512, 'clothMap': True, 'gearBump': True, 'metalStd': True, 'groundStd': True, 'groundBump': True, 'groundRough': True, 'shadow': True}"
+  },
+  {
+   "name": "pbr: ground MeshStandard with bump + roughness (wet puddles)",
+   "ok": true,
+   "detail": "{'tone': True, 'toneVal': 4, 'srgb': True, 'fogExp': True, 'env': True, 'heroStd': True, 'heroMatCount': 7, 'texW': 512, 'clothMap': True, 'gearBump': True, 'metalStd': True, 'groundStd': True, 'groundBump': True, 'groundRough': True, 'shadow': True}"
+  },
+  {
+   "name": "EN audit: title/lobby — 0 Hangul in visible text",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "EN audit: title/lobby — 0 Hangul in aria/title/placeholder/alt + <title>",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "EN audit: all Ep.1–Ep.5 cutscene beats (intro/mid/outro) — 0 Hangul",
+   "ok": true,
+   "detail": "{'beats': 35, 'bad': []}"
+  },
+  {
    "name": "story select: visible",
    "ok": true,
    "detail": ""
@@ -72,6 +132,21 @@
    "name": "story select: ch2 locked initially",
    "ok": true,
    "detail": ""
+  },
+  {
+   "name": "EN audit: story select subtitles are English (no Korean subtitle in EN)",
+   "ok": true,
+   "detail": "◀\nBACK\nSTORY CAMPAIGN\nIRON IV\n0 LP · 0 LP TOTAL\nNext: IRON III 0 LP\nEP.1\nLast Train\nYEONGDO STATION · LINE 0 · 02:40\n02:"
+  },
+  {
+   "name": "EN audit: story select — 0 Hangul in visible text",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "EN audit: story select — 0 Hangul in aria/title/placeholder/alt + <title>",
+   "ok": true,
+   "detail": "[]"
   },
   {
    "name": "story: dialogue overlay opens (webtoon panel)",
@@ -99,6 +174,16 @@
    "detail": ""
   },
   {
+   "name": "EN audit: story overlay (Ep.1 beat) — 0 Hangul in visible text",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "EN audit: story overlay (Ep.1 beat) — 0 Hangul in aria/title/placeholder/alt + <title>",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
    "name": "story: dialogue closes into wave 1",
    "ok": true,
    "detail": "(False, 'game', 'story')"
@@ -109,19 +194,34 @@
    "detail": "(1, 3)"
   },
   {
+   "name": "EN audit: combat HUD — 0 Hangul in visible text",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "EN audit: combat HUD — 0 Hangul in aria/title/placeholder/alt + <title>",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "pbr: zombie instances use MeshStandardMaterial PBR mats",
+   "ok": true,
+   "detail": ""
+  },
+  {
    "name": "combat: FIRE consumes ammo",
    "ok": true,
-   "detail": "(30, 25)"
+   "detail": "(30, 28)"
   },
   {
    "name": "combat: shots kill enemies & score rises",
    "ok": true,
-   "detail": "(3, 389)"
+   "detail": "(3, 392)"
   },
   {
    "name": "combat: HP dropped or enemy damage applied",
    "ok": true,
-   "detail": "(109, 18)"
+   "detail": "(120, 15)"
   },
   {
    "name": "combat: katana slash executed",
@@ -136,12 +236,12 @@
   {
    "name": "hud: 390x844 zero bounding-box overlaps in top HUD",
    "ok": true,
-   "detail": "{'overlaps': [], 'offscreen': [], 'boxes': ['#btnPause:8-44', '.hp-wrap:49-182', '#waveLabel:187-304', '.hud-combo:309-382', '#hudRankChip:8-150', '#scoreVal:155-334', '#scrapChip:339-382'], 'comboVisible': True}"
+   "detail": "{'overlaps': [], 'offscreen': [], 'boxes': ['#btnPause:8-44', '.hp-wrap:49-185', '#waveLabel:190-302', '.hud-combo:307-382', '#hudRankChip:8-150', '#scoreVal:155-334', '#scrapChip:339-382'], 'comboVisible': True}"
   },
   {
    "name": "dash: moves hero & starts cooldown",
    "ok": true,
-   "detail": "(5.781170000000065, 2.166699999999998)"
+   "detail": "(4.728310000000096, 2.150099999999992)"
   },
   {
    "name": "dash: afterimage ghosts spawned/exist",
@@ -156,12 +256,22 @@
   {
    "name": "ult: OVERDRIVE active",
    "ok": true,
-   "detail": "(5.250299999999995, 11)"
+   "detail": "(5.45, 8)"
   },
   {
    "name": "pause: modal opens & freezes state",
    "ok": true,
    "detail": ""
+  },
+  {
+   "name": "EN audit: pause modal — 0 Hangul in visible text",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "EN audit: pause modal — 0 Hangul in aria/title/placeholder/alt + <title>",
+   "ok": true,
+   "detail": "[]"
   },
   {
    "name": "pause: resume works",
@@ -194,9 +304,29 @@
    "detail": "['1']"
   },
   {
+   "name": "EN audit: result modal — 0 Hangul in visible text",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "EN audit: result modal — 0 Hangul in aria/title/placeholder/alt + <title>",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
    "name": "rank: promotion overlay appears",
    "ok": true,
    "detail": "False"
+  },
+  {
+   "name": "EN audit: rank-up overlay — 0 Hangul in visible text",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "EN audit: rank-up overlay — 0 Hangul in aria/title/placeholder/alt + <title>",
+   "ok": true,
+   "detail": "[]"
   },
   {
    "name": "lobby: back from result",
@@ -252,6 +382,16 @@
    "name": "account: modal opens",
    "ok": true,
    "detail": ""
+  },
+  {
+   "name": "EN audit: account modal — 0 Hangul in visible text",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "EN audit: account modal — 0 Hangul in aria/title/placeholder/alt + <title>",
+   "ok": true,
+   "detail": "[]"
   },
   {
    "name": "account: profane callsign rejected",
@@ -324,6 +464,26 @@
    "detail": ""
   },
   {
+   "name": "EN audit: ranked HQ ladder — 0 Hangul in visible text",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "EN audit: ranked HQ ladder — 0 Hangul in aria/title/placeholder/alt + <title>",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "EN audit: squad chat — 0 Hangul in visible text",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "EN audit: squad chat — 0 Hangul in aria/title/placeholder/alt + <title>",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
    "name": "chat: seeded messages visible",
    "ok": true,
    "detail": ""
@@ -361,7 +521,7 @@
   {
    "name": "chat: strike 3 auto-mutes",
    "ok": true,
-   "detail": "{'strikes': 3, 'mutedUntil': 1798801862144}"
+   "detail": "{'strikes': 3, 'mutedUntil': 1798836270638}"
   },
   {
    "name": "chat: mute warning banner shows timer",
@@ -389,6 +549,16 @@
    "detail": "7"
   },
   {
+   "name": "EN audit: shop drawer — 0 Hangul in visible text",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "EN audit: shop drawer — 0 Hangul in aria/title/placeholder/alt + <title>",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
    "name": "shop: buying coat skin updates 3D coat live",
    "ok": true,
    "detail": "('coat_crimson', '#8e1f26', '8e1f26')"
@@ -401,7 +571,7 @@
   {
    "name": "shop: blade skin swaps katana glow",
    "ok": true,
-   "detail": "{'c': 'ffb45a', 'e': 'ffb45a', 'i': 0.75}"
+   "detail": "{'c': 'ffb45a', 'e': 'ffb45a', 'i': 0.7}"
   },
   {
    "name": "shop: tracer skin applied",
@@ -434,6 +604,16 @@
    "detail": "4"
   },
   {
+   "name": "EN audit: loadout drawer — 0 Hangul in visible text",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "EN audit: loadout drawer — 0 Hangul in aria/title/placeholder/alt + <title>",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
    "name": "loadout: rail pistol unlocked with scrap",
    "ok": true,
    "detail": "(960, 540)"
@@ -447,6 +627,46 @@
    "name": "loadout: weapon upgrade spends scrap & raises level",
    "ok": true,
    "detail": "(540, 430, {'lvl': 2, 'xp': 0, 'unlocked': True})"
+  },
+  {
+   "name": "skins: all 7 skins recolour the 3D hero live (coat/blade/tracer)",
+   "ok": true,
+   "detail": "[{'id': 'coat_crimson', 'slot': 'coat', 'want': '8e1f26', 'hex': '8e1f26', 'ok': True}, {'id': 'coat_ivory', 'slot': 'coat', 'want': 'e3dccb', 'hex': 'e3dccb', 'ok': True}, {'id': 'coat_jade', 'slot': 'coat', 'want': '2f6b4f', 'hex': '2f6b4f', 'ok': True}, {'id': 'blade_amber', 'slot': 'blade', 'want': 'ffb45a', 'hex': 'ffb45a', 'ok': True}, {'id': 'blade_venom', 'slot': 'blade', 'want': '9bff4d',"
+  },
+  {
+   "name": "preview: 3D HERO PREVIEW opens (bar visible + lobby chrome hidden)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "preview: 8 skin chips (default + 7 skins)",
+   "ok": true,
+   "detail": "8"
+  },
+  {
+   "name": "preview: close-up turntable camera (hero within 4 units)",
+   "ok": true,
+   "detail": "3.1"
+  },
+  {
+   "name": "preview: tapping a skin chip recolours the 3D hero live",
+   "ok": true,
+   "detail": "e3dccb"
+  },
+  {
+   "name": "preview: EN audit — 3D hero preview 0 Hangul",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "preview: closing restores the lobby UI",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "reload: lobby boots clean in EN with saved profile",
+   "ok": true,
+   "detail": "None"
   },
   {
    "name": "i18n: KO active",
@@ -481,7 +701,7 @@
   {
    "name": "i18n: HUD Korean action labels",
    "ok": true,
-   "detail": "⏸\n120 / 120\nEP.1 · 웨이브 1/3\nSTYLE —\nLV.1\n◆ 아이언 IV · 0 LP\n000000\n⚙\n430\nOVERDRIVE READY\n레일 피스톨\n8 / 8\n웨이브 1/3\n⚔\n베기\n💨\n대시\nRDY\n"
+   "detail": "⏸\n120 / 120\nEP.1 · 웨이브 1/3\nSTYLE —\nLV.1\n◆ 아이언 IV · 0 LP\n000000\n⚙\n430\n레일 피스톨\n8 / 8\n웨이브 1/3\n⚔\n베기\n💨\n대시\nRDY\n⚡\n오버드라이브\n0%\n◎\n발사"
   },
   {
    "name": "i18n: toggles back to EN",
@@ -501,7 +721,7 @@
   {
    "name": "persist: chat mute status restored",
    "ok": true,
-   "detail": "{'strikes': 3, 'mutedUntil': 1798801862144}"
+   "detail": "{'strikes': 3, 'mutedUntil': 1798836270638}"
   },
   {
    "name": "persist: weapon unlock/equip/level restored",
@@ -526,12 +746,12 @@
   {
    "name": "persist: renderer still drawing frames after reload",
    "ok": true,
-   "detail": "({'calls': 44, 'tris': 12392}, 146, 152)"
+   "detail": "({'calls': 30, 'tris': 10528}, 66, 69)"
   },
   {
    "name": "mobile: WebGL context healthy or recovered",
    "ok": true,
-   "detail": "({'lost': 0, 'restored': 0}, 146, 152)"
+   "detail": "({'lost': 0, 'restored': 0}, 66, 69)"
   },
   {
    "name": "mobile: zero console/page errors",
@@ -539,9 +759,24 @@
    "detail": "[]"
   },
   {
+   "name": "title: 360x800 hero face fully in view & 0 text overlap",
+   "ok": true,
+   "detail": "{'hits': [], 'inView': True, 'face': {'l': 159, 't': 210, 'r': 251, 'b': 323}, 'vw': 360, 'vh': 800, 'op': '50% 0%', 'nboxes': 57}"
+  },
+  {
+   "name": "title: 360x800 crisp display font (no text-stroke) & full ENDLESS subtitle",
+   "ok": true,
+   "detail": "{'subTxt': 'How long can you hold?', 'subInside': True, 'subNoClip': True, 'font': '\"DLZ Display\", Inter, Pretendard, \"Noto Sans CJK KR\", \"Liberation Sans\", system-ui, sans-serif', 'stroke': '0px', 'fontLoaded': True, 'mainW': 332, 'vw': 360, 'subW': 332, 'subRight': 346}"
+  },
+  {
+   "name": "EN audit: 360x800 title/lobby 0 Hangul",
+   "ok": true,
+   "detail": ""
+  },
+  {
    "name": "hud: 360x800 zero overlaps in top HUD",
    "ok": true,
-   "detail": "{'overlaps': [], 'offscreen': [], 'boxes': ['#btnPause:8-44', '.hp-wrap:49-143', '#waveLabel:148-289', '.hud-combo:294-352', '#hudRankChip:8-150', '#scoreVal:155-310', '#scrapChip:315-352'], 'comboVisible': False}"
+   "detail": "{'overlaps': [], 'offscreen': [], 'boxes': ['#btnPause:8-44', '.hp-wrap:49-145', '#waveLabel:150-289', '.hud-combo:294-352', '#hudRankChip:8-150', '#scoreVal:155-310', '#scrapChip:315-352'], 'comboVisible': False}"
   },
   {
    "name": "hud: 360x800 lobby has no horizontal overflow",
@@ -554,9 +789,24 @@
    "detail": "[]"
   },
   {
+   "name": "title: 412x915 hero face fully in view & 0 text overlap",
+   "ok": true,
+   "detail": "{'hits': [], 'inView': True, 'face': {'l': 181, 't': 231, 'r': 287, 'b': 361}, 'vw': 412, 'vh': 915, 'op': '50% 0%', 'nboxes': 54}"
+  },
+  {
+   "name": "title: 412x915 crisp display font (no text-stroke) & full ENDLESS subtitle",
+   "ok": true,
+   "detail": "{'subTxt': 'How long can you hold?', 'subInside': True, 'subNoClip': True, 'font': '\"DLZ Display\", Inter, Pretendard, \"Noto Sans CJK KR\", \"Liberation Sans\", system-ui, sans-serif', 'stroke': '0px', 'fontLoaded': True, 'mainW': 384, 'vw': 412, 'subW': 384, 'subRight': 398}"
+  },
+  {
+   "name": "EN audit: 412x915 title/lobby 0 Hangul",
+   "ok": true,
+   "detail": ""
+  },
+  {
    "name": "hud: 412x915 zero overlaps in top HUD",
    "ok": true,
-   "detail": "{'overlaps': [], 'offscreen': [], 'boxes': ['#btnPause:8-44', '.hp-wrap:49-195', '#waveLabel:200-341', '.hud-combo:346-404', '#hudRankChip:8-150', '#scoreVal:155-362', '#scrapChip:367-404'], 'comboVisible': False}"
+   "detail": "{'overlaps': [], 'offscreen': [], 'boxes': ['#btnPause:8-44', '.hp-wrap:49-197', '#waveLabel:202-341', '.hud-combo:346-404', '#hudRankChip:8-150', '#scoreVal:155-362', '#scrapChip:367-404'], 'comboVisible': False}"
   },
   {
    "name": "hud: 412x915 lobby has no horizontal overflow",
@@ -571,7 +821,22 @@
   {
    "name": "desktop: boots & renders",
    "ok": true,
-   "detail": "{'calls': 52, 'tris': 13722}"
+   "detail": "{'calls': 36, 'tris': 11294}"
+  },
+  {
+   "name": "title: 1280x720 hero face fully in view & 0 text overlap",
+   "ok": true,
+   "detail": "{'hits': [], 'inView': True, 'face': {'l': 579, 't': 199, 'r': 841, 'b': 522}, 'vw': 1280, 'vh': 800, 'op': '50% 15%', 'nboxes': 53}"
+  },
+  {
+   "name": "title: 1280x720 crisp display font (no text-stroke) & full ENDLESS subtitle",
+   "ok": true,
+   "detail": "{'subTxt': 'How long can you hold?', 'subInside': True, 'subNoClip': True, 'font': '\"DLZ Display\", Inter, Pretendard, \"Noto Sans CJK KR\", \"Liberation Sans\", system-ui, sans-serif', 'stroke': '0px', 'fontLoaded': True, 'mainW': 1232, 'vw': 1280, 'subW': 1232, 'subRight': 1256}"
+  },
+  {
+   "name": "EN audit: 1280x720 title/lobby 0 Hangul",
+   "ok": true,
+   "detail": ""
   },
   {
    "name": "desktop: no horizontal overflow",
@@ -581,17 +846,17 @@
   {
    "name": "desktop: game camera framing wider (hero visible)",
    "ok": true,
-   "detail": "[782, 289]"
+   "detail": "[830, 249]"
   },
   {
    "name": "desktop: WASD moves hero",
    "ok": true,
-   "detail": "(0, 1.22)"
+   "detail": "(0, 0.915)"
   },
   {
    "name": "desktop: mouse aim + click fire kills",
    "ok": true,
-   "detail": "(2, 271, [585, 238], {'m': {'x': 620, 'y': 273, 'active': True, 't': 8.032701999999992, 'worldX': 0.9677428060261314, 'worldZ': -2.2202542233631597}, 'yaw': 3.254686832858723})"
+   "detail": "(2, 274, [607, 225], {'m': {'x': 634, 'y': 243, 'active': True, 't': 5.8002, 'worldX': 0.837634789864433, 'worldZ': -2.8647587942314274}, 'yaw': 3.168756213027715})"
   },
   {
    "name": "desktop: E triggers katana slash",
@@ -612,6 +877,11 @@
    "name": "desktop: key 4 switches to katana (melee FIRE)",
    "ok": true,
    "detail": "katana"
+  },
+  {
+   "name": "hud: 1280x720 zero bounding-box overlaps in top HUD",
+   "ok": true,
+   "detail": "{'overlaps': [], 'offscreen': [], 'boxes': ['#btnPause:14-50', '.hp-wrap:55-355', '#waveLabel:1075-1187', '.hud-combo:1192-1266', '#hudRankChip:14-156', '#scoreVal:559-819', '#scrapChip:1223-1266'], 'comboVisible': True}"
   },
   {
    "name": "desktop: Esc pauses",
