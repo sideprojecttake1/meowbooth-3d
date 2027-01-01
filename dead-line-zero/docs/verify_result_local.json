@@ -11,7 +11,7 @@
   {
    "name": "v4 assets: 6 rigged .glb models loaded (hero + 5 zombie bodies), 0 errors",
    "ok": true,
-   "detail": "{'ready': True, 'hero': True, 'zombies': ['sprinter', 'spitter', 'shambler', 'boss', 'brute'], 'errors': [], 'ms': 3922, 'heroModel': 'glb', 'heroSkinned': 2, 'heroClips': ['Idle', 'Run', 'TPose', 'Walk'], 'zInfo': {'shambler': {'clip': ['Zombie Attack', 'Zombie Drag', 'Zombie Idle', 'Zombie Reach', 'Zombie Shamble'], 'skinned': 1, 'verts': 7550}, 'sprinter': {'clip': ['Zombie Attack', 'Zombie Dra"
+   "detail": "{'ready': True, 'hero': True, 'zombies': ['boss', 'sprinter', 'brute', 'spitter', 'shambler'], 'errors': [], 'ms': 3866, 'heroModel': 'glb', 'heroSkinned': 2, 'heroClips': ['Idle', 'Run', 'TPose', 'Walk'], 'zInfo': {'shambler': {'clip': ['Zombie Attack', 'Zombie Drag', 'Zombie Idle', 'Zombie Reach', 'Zombie Shamble'], 'skinned': 1, 'verts': 7550}, 'sprinter': {'clip': ['Zombie Attack', 'Zombie Dra"
   },
   {
    "name": "v4 assets: hero swapped to rigged .glb",
@@ -21,7 +21,7 @@
   {
    "name": "v4 assets: all 6 .glb return HTTP 200 + non-trivial payload",
    "ok": true,
-   "detail": "[{'f': 'hero_soldier.glb', 'status': 200, 'bytes': 1815548}, {'f': 'zombie_shambler.glb', 'status': 200, 'bytes': 1048896}, {'f': 'zombie_sprinter.glb', 'status': 200, 'bytes': 1154192}, {'f': 'zombie_spitter.glb', 'status': 200, 'bytes': 1041216}, {'f': 'zombie_brute.glb', 'status': 200, 'bytes': 1198752}, {'f': 'zombie_boss.glb', 'status': 200, 'bytes': 1064544}]"
+   "detail": "[{'f': 'hero_soldier.glb', 'status': 200, 'bytes': 1815548}, {'f': 'zombie_shambler.glb', 'status': 200, 'bytes': 963624}, {'f': 'zombie_sprinter.glb', 'status': 200, 'bytes': 1057520}, {'f': 'zombie_spitter.glb', 'status': 200, 'bytes': 1002756}, {'f': 'zombie_brute.glb', 'status': 200, 'bytes': 1136836}, {'f': 'zombie_boss.glb', 'status': 200, 'bytes': 1009664}]"
   },
   {
    "name": "v4 assets: GLTFLoader/SkeletonUtils/BufferGeometryUtils/DRACOLoader self-hosted (HTTP 200, zero CDN)",
@@ -81,7 +81,7 @@
   {
    "name": "title: 390x844 hero face 100% in view & no text touches hair/eyes",
    "ok": true,
-   "detail": "{'hits': [], 'inView': True, 'face': {'l': 172, 't': 211, 'r': 271, 'b': 333}, 'vw': 390, 'vh': 844, 'op': '50% 0%', 'nboxes': 54}"
+   "detail": "{'hits': [], 'inView': True, 'face': {'l': 172, 't': 210, 'r': 271, 'b': 331}, 'vw': 390, 'vh': 844, 'op': '50% 0%', 'nboxes': 54}"
   },
   {
    "name": "title: crisp bold display font, no fractured text-stroke",
@@ -256,22 +256,22 @@
   {
    "name": "v4 zombies: 5 distinct archetype .glb bodies loaded (shambler/sprinter/spitter/brute/boss)",
    "ok": true,
-   "detail": "['sprinter', 'spitter', 'shambler', 'boss', 'brute']"
+   "detail": "['boss', 'sprinter', 'brute', 'spitter', 'shambler']"
   },
   {
    "name": "v4 zombies: each clone has its own AnimationMixer + Idle/walk/Attack actions",
    "ok": true,
-   "detail": "{'n': 6, 'types': ['spitter', 'brute', 'shambler', 'shambler', 'shambler', 'shambler'], 'isGLB': [True, True, True, True, True, True], 'skinned': [1, 1, 1, 1, 1, 1], 'mixers': 6, 'roots': 6, 'pbr': True, 'tex': True, 'bump': True, 'roughMap': True, 'ownMixer': True, 'boneMoved': 0.1541, 'clipAdvanced': 0.286, 'voices': [{'t': 'spitter', 'w': 1}, {'t': 'brute', 'w': 1}, {'t': 'shambler', 'w': 1}, {"
+   "detail": "{'n': 6, 'types': ['spitter', 'brute', 'shambler', 'shambler', 'shambler', 'shambler'], 'isGLB': [True, True, True, True, True, True], 'skinned': [1, 1, 1, 1, 1, 1], 'mixers': 6, 'roots': 6, 'pbr': True, 'tex': True, 'bump': True, 'roughMap': True, 'ownMixer': True, 'boneMoved': 0.1922, 'clipAdvanced': 0.515, 'voices': [{'t': 'spitter', 'w': 1}, {'t': 'brute', 'w': 1}, {'t': 'shambler', 'w': 1}, {"
   },
   {
    "name": "v4 zombies: clones do not share skeleton/mixer (independent animation)",
    "ok": true,
-   "detail": "{'n': 6, 'types': ['spitter', 'brute', 'shambler', 'shambler', 'shambler', 'shambler'], 'isGLB': [True, True, True, True, True, True], 'skinned': [1, 1, 1, 1, 1, 1], 'mixers': 6, 'roots': 6, 'pbr': True, 'tex': True, 'bump': True, 'roughMap': True, 'ownMixer': True, 'boneMoved': 0.1541, 'clipAdvanced': 0.286, 'voices': [{'t': 'spitter', 'w': 1}, {'t': 'brute', 'w': 1}, {'t': 'shambler', 'w': 1}, {"
+   "detail": "{'n': 6, 'types': ['spitter', 'brute', 'shambler', 'shambler', 'shambler', 'shambler'], 'isGLB': [True, True, True, True, True, True], 'skinned': [1, 1, 1, 1, 1, 1], 'mixers': 6, 'roots': 6, 'pbr': True, 'tex': True, 'bump': True, 'roughMap': True, 'ownMixer': True, 'boneMoved': 0.1922, 'clipAdvanced': 0.515, 'voices': [{'t': 'spitter', 'w': 1}, {'t': 'brute', 'w': 1}, {'t': 'shambler', 'w': 1}, {"
   },
   {
    "name": "v4 zombies: animation ticking live (bone moves, clip time advances, weights sum to 1)",
    "ok": true,
-   "detail": "(0.1541, 0.286, [{'t': 'spitter', 'w': 1}, {'t': 'brute', 'w': 1}, {'t': 'shambler', 'w': 1}, {'t': 'shambler', 'w': 1}, {'t': 'shambler', 'w': 1}, {'t': 'shambler', 'w': 1}])"
+   "detail": "(0.1922, 0.515, [{'t': 'spitter', 'w': 1}, {'t': 'brute', 'w': 1}, {'t': 'shambler', 'w': 1}, {'t': 'shambler', 'w': 1}, {'t': 'shambler', 'w': 1}, {'t': 'shambler', 'w': 1}])"
   },
   {
    "name": "v4 zombies: decayed PBR material — texture map >=256px + bump + roughness map",
@@ -311,7 +311,7 @@
   {
    "name": "dash: moves hero & starts cooldown",
    "ok": true,
-   "detail": "(4.390171499999949, 2.2333000000000034)"
+   "detail": "(4.13909999999997, 2.233400000000002)"
   },
   {
    "name": "dash: afterimage ghosts spawned/exist",
@@ -416,12 +416,12 @@
   {
    "name": "ranked: cleared -> LP gained",
    "ok": true,
-   "detail": "(True, 161)"
+   "detail": "(True, 162)"
   },
   {
    "name": "ranked: LP applied",
    "ok": true,
-   "detail": "(180, 341)"
+   "detail": "(180, 342)"
   },
   {
    "name": "endless: starts",
@@ -436,7 +436,7 @@
   {
    "name": "endless: waves cleared & LP earned",
    "ok": true,
-   "detail": "(2, 341, 355)"
+   "detail": "(2, 342, 356)"
   },
   {
    "name": "endless: retry restarts run",
@@ -591,7 +591,7 @@
   {
    "name": "chat: strike 3 auto-mutes",
    "ok": true,
-   "detail": "{'strikes': 3, 'mutedUntil': 1798842385626}"
+   "detail": "{'strikes': 3, 'mutedUntil': 1798843172597}"
   },
   {
    "name": "chat: mute warning banner shows timer",
@@ -721,7 +721,7 @@
   {
    "name": "preview: close-up turntable camera (hero within 4 units)",
    "ok": true,
-   "detail": "3.49"
+   "detail": "3.45"
   },
   {
    "name": "preview: tapping a skin chip recolours the 3D hero live",
@@ -731,7 +731,7 @@
   {
    "name": "preview: toast never overlaps the rigged hero's head/face/chest (tiny bottom pill)",
    "ok": true,
-   "detail": "{'toasts': [{'t': 688, 'b': 704, 'l': 99, 'r': 291, 'txt': 'PRODIGY WHITE applied to you'}], 'head': [195, 200], 'chest': [195, 397], 'blocked': [], 'vh': 844, 'bottomEdge': True}"
+   "detail": "{'toasts': [{'t': 688, 'b': 704, 'l': 99, 'r': 291, 'txt': 'PRODIGY WHITE applied to you'}], 'head': [195, 196], 'chest': [195, 396], 'blocked': [], 'vh': 844, 'bottomEdge': True}"
   },
   {
    "name": "preview: EN audit — 3D hero preview 0 Hangul",
@@ -801,7 +801,7 @@
   {
    "name": "persist: chat mute status restored",
    "ok": true,
-   "detail": "{'strikes': 3, 'mutedUntil': 1798842385626}"
+   "detail": "{'strikes': 3, 'mutedUntil': 1798843172597}"
   },
   {
    "name": "persist: weapon unlock/equip/level restored",
@@ -826,12 +826,12 @@
   {
    "name": "persist: renderer still drawing frames after reload",
    "ok": true,
-   "detail": "({'calls': 13, 'tris': 12888}, 57, 61)"
+   "detail": "({'calls': 13, 'tris': 12888}, 57, 62)"
   },
   {
    "name": "mobile: WebGL context healthy or recovered",
    "ok": true,
-   "detail": "({'lost': 0, 'restored': 0}, 57, 61)"
+   "detail": "({'lost': 0, 'restored': 0}, 57, 62)"
   },
   {
    "name": "mobile: zero console/page errors",
@@ -911,7 +911,7 @@
   {
    "name": "title: 1280x720 hero face fully in view & 0 text overlap",
    "ok": true,
-   "detail": "{'hits': [], 'inView': True, 'face': {'l': 579, 't': 199, 'r': 841, 'b': 522}, 'vw': 1280, 'vh': 800, 'op': '50% 15%', 'nboxes': 53}"
+   "detail": "{'hits': [], 'inView': True, 'face': {'l': 579, 't': 198, 'r': 842, 'b': 522}, 'vw': 1280, 'vh': 800, 'op': '50% 15%', 'nboxes': 53}"
   },
   {
    "name": "title: 1280x720 crisp display font (no text-stroke) & full ENDLESS subtitle",
@@ -931,17 +931,17 @@
   {
    "name": "desktop: game camera framing wider (hero visible)",
    "ok": true,
-   "detail": "[824, 254]"
+   "detail": "[801, 273]"
   },
   {
    "name": "desktop: WASD moves hero",
    "ok": true,
-   "detail": "(0, 0.40686999999998225)"
+   "detail": "(0, 0.5087400000000089)"
   },
   {
    "name": "desktop: mouse aim + click fire kills",
    "ok": true,
-   "detail": "(2, 274, [629, 206], {'m': {'x': 663, 'y': 239, 'active': True, 't': 5.8165999999999825, 'worldX': 0.7020767059343571, 'worldZ': -2.9364582634977463}, 'yaw': 3.1206085490203614})"
+   "detail": "(2, 274, [625, 209], {'m': {'x': 658, 'y': 238, 'active': True, 't': 5.966700000000001, 'worldX': 0.7324596468508358, 'worldZ': -2.9576688302344323}, 'yaw': 3.0818321553878727})"
   },
   {
    "name": "desktop: E triggers katana slash",

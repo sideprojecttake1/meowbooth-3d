@@ -9,13 +9,13 @@ Play Store distribution are permitted. Provenance was recorded on 2027-01-01 (in
 | File | Source | Author | License | Notes |
 |---|---|---|---|---|
 | `hero_soldier.glb` | https://raw.githubusercontent.com/mrdoob/three.js/r159/examples/models/gltf/Soldier.glb (file in the `mrdoob/three.js` repository, tag `r159`) | Three.js Authors / three.js examples (the "Vanguard" sci-fi trooper character) | **MIT** (three.js repository license, Copyright © 2010-2023 Three.js Authors) | 49-bone rig (`mixamorig*`), clips `Idle`, `Run`, `Walk`, `TPose`; 2 skinned meshes (body + visor). Re-packed only: embedded JPEG textures re-encoded at the same 1024 px (build step `process_models.py`), geometry/skeleton/animation untouched. |
-| `zombie_shambler.glb` | Polyy.AI "3D Zombies Pack" → `rigged/zombie_rotten_suit.glb` (https://polyyai.itch.io/3d-zombies-pack) | Polyy.AI (https://polyy.ai) | **CC0 1.0 Universal** (pack `LICENSE.txt`) | 52-bone Mixamo-named rig, 5 clips (`Zombie Idle`, `Zombie Shamble`, `Zombie Drag`, `Zombie Reach`, `Zombie Attack`). Textures re-encoded (PNG 1024×2048 RGBA → JPEG 768 / 512 px); mesh, skin, skeleton, clips untouched. |
+| `zombie_shambler.glb` | Polyy.AI "3D Zombies Pack" → `rigged/zombie_rotten_suit.glb` (https://polyyai.itch.io/3d-zombies-pack) | Polyy.AI (https://polyy.ai) | **CC0 1.0 Universal** (pack `LICENSE.txt`) | 52-bone Mixamo-named rig, 5 clips (`Zombie Idle`, `Zombie Shamble`, `Zombie Drag`, `Zombie Reach`, `Zombie Attack`). Textures re-encoded (PNG 1024×2048 RGBA → JPEG 512 / 256 px) to keep the mobile payload light; mesh, skin, skeleton, clips untouched. |
 | `zombie_sprinter.glb` | same pack → `rigged/zombie_runner.glb` | Polyy.AI | **CC0 1.0** | same treatment |
 | `zombie_spitter.glb` | same pack → `rigged/zombie_bloater.glb` | Polyy.AI | **CC0 1.0** | same treatment |
 | `zombie_brute.glb` | same pack → `rigged/zombie_brute.glb` | Polyy.AI | **CC0 1.0** | same treatment |
 | `zombie_boss.glb` | same pack → `rigged/zombie_butcher.glb` | Polyy.AI | **CC0 1.0** | same treatment |
 
-Total bundled model payload: **7.32 MB** across the 6 `.glb` files.
+Total bundled model payload: **6.99 MB** across the 6 `.glb` files.
 
 The CC0 dedication in the pack reads (excerpt): *"To the extent possible under law, Polyy.AI has
 waived all copyright and related or neighbouring rights on the 3D Zombies Pack: the models,

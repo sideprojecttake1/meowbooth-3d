@@ -6301,7 +6301,9 @@ function frame(now){
     // idle hero breathing behind the result modal
     CH.animateHero(hero.inst, dtReal, S.timeReal, { moving: false, dashing: 0, slashT: -1, ult: 0 });
   }
-  G.renderer.render(G.scene, camera);
+  /* v4: never submit draw calls while the WebGL context is lost (three would attempt a shader link on a dead context -> console errors);
+     the context-lost handler in 04_scene.js calls forceContextRestore / soft reload and rendering resumes automatically */
+  if (!G.ctxEvents || G.ctxEvents.lost <= G.ctxEvents.restored) G.renderer.render(G.scene, camera);
   S.frames++;
 }
 
