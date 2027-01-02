@@ -38,6 +38,20 @@ equipped with game-specific gear meshes).
 | `vendor/DRACOLoader.js` | three.js r159 `examples/jsm/loaders/DRACOLoader.js` | MIT — same conversion (loaded for completeness; the bundled GLBs are uncompressed) |
 | `vendor/draco/draco_wasm_wrapper.js`, `vendor/draco/draco_decoder.wasm`, `vendor/draco/draco_decoder.js` | three.js r159 `examples/jsm/libs/draco/gltf/` (Google Draco, https://github.com/google/draco) | Apache License 2.0 |
 
+## v4.3 — Original procedural audio (zero third-party samples)
+
+- **WebAudio SFX** (shots, slash, reload, hit/crit, kill, hurt, dash, overdrive, equip, upgrade, error,
+  zone-capture tick/complete, blast-gate horn/clank, victory/defeat, UI taps) — synthesized at runtime with
+  `OscillatorNode` / `AudioBufferSourceNode` noise + `BiquadFilterNode` envelopes in `03_core.js` (`SFX`).
+  No audio files are shipped; nothing is sampled from any recording, library or game.
+- **Background music (BGM)** — `v4.3` procedural tactical score, synthesized 100% in code via the WebAudio
+  API (detuned saw/triangle low pad, minor arpeggio plucks, sub pulse, heartbeat sine kick, filtered bass
+  pattern, feedback-delay space and a `DynamicsCompressorNode` limiter). The chord loop (D minor: i–VI–III–VII)
+  and all patterns are original and generated live; there are **no samples, no third-party melodies, no MP3/OGG
+  files, no CDN/network audio**. Two modes (lobby / combat) crossfade on run start/end and respect the
+  persisted SOUND + BGM mute toggles (localStorage profile).
+  **License: original work of this project — royalty free, commercial and Google Play Store safe.**
+
 ## Runtime-derived assets (original to this project)
 
 - Grayscale luminance map of the hero diffuse texture (`DLZ_ASSETS.grayTexture`) — painted at runtime on a canvas.

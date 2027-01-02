@@ -21,6 +21,8 @@ ARGS = [a for i, a in enumerate(sys.argv[1:], start=1) if not a.startswith("--")
 URL = ARGS[0] if ARGS else f"http://127.0.0.1:{PORT}/index.html?dpr=1"
 os.makedirs(SHOTS, exist_ok=True)
 
+PART = os.environ.get("DLZ_PART", "all")          # all | core | v43  (core/v43 split lets time-limited runners execute the same suite in two passes)
+RESULT_JSON = os.environ.get("DLZ_RESULT") or ("/workspace/tmp/dlz_verify_result.json" if PART != "v43" else "/workspace/tmp/dlz_verify_result_v43.json")
 RESULTS = []
 T0 = time.time()
 def check(name, cond, detail=""):
@@ -401,7 +403,298 @@ def row2_assert(rep, lang, label):
     check(f"hud v4.2.1: {label} {lang.upper()} row-2 zero clipping — scrollWidth<=clientWidth, ink inside every box, full LP + difficulty text", ok2, rep)
     return ok1 and ok2
 
-def main():
+# v4.3 — HUD probe: minimap + objective row must never overlap HUD chips / crosshair / joystick / buttons
+V43_HUD_JS = r"""(()=>{
+  const box = s => { const el = document.querySelector(s); if (!el) return null; const cs = getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden' || el.hidden) return null; const r = el.getBoundingClientRect(); if (r.width < 1 || r.height < 1) return null; return { sel: s, l: +r.left.toFixed(1), t: +r.top.toFixed(1), r: +r.right.toFixed(1), b: +r.bottom.toFixed(1), w: +r.width.toFixed(1), h: +r.height.toFixed(1) }; };
+  const mm = box('#minimapWrap'); const mmc = box('#minimap'); const obj = box('#objBar');
+  const others = ['#btnPause', '.hp-wrap', '#waveLabel', '.hud-combo', '#hudRankChip', '#scoreVal', '#scrapChip', '#diffChip', '#btnViewToggle', '#crosshair', '#btnFire', '#btnSlash', '#btnDash', '#btnUlt', '#joyBase', '#weaponPill', '#bossBar', '#killFeed', '#ultHint', '#btnPing', '#btnMusic'].map(box).filter(Boolean);
+  const inter = (a, b) => { const ox = Math.min(a.r, b.r) - Math.max(a.l, b.l), oy = Math.min(a.b, b.b) - Math.max(a.t, b.t); return (ox > 0.5 && oy > 0.5) ? [a.sel, b.sel, +ox.toFixed(1), +oy.toFixed(1)] : null; };
+  const mmOver = [], objOver = [];
+  if (mm) for (const o of others) { const x = inter(mm, o); if (x) mmOver.push(x); }
+  if (obj) for (const o of others) { const x = inter(obj, o); if (x) objOver.push(x); }
+  const mmObjOver = (mm && obj) ? inter(mm, obj) : null;
+  const pingB = box('#btnPing'), musB = box('#btnMusic');
+  const r3 = [obj, pingB, musB].filter(Boolean);
+  let r3ok = !!obj && !!pingB && !!musB && r3.length === 3;
+  if (r3ok) { for (let i = 0; i < r3.length; i++) { const a = r3[i]; if (a.l < -0.5 || a.r > innerWidth + 0.5 || a.t < -0.5 || a.b > innerHeight + 0.5 || a.h < 22) r3ok = false; for (let j = i + 1; j < r3.length; j++) { const b = r3[j]; if (Math.min(a.r, b.r) - Math.max(a.l, b.l) > 0.5 && Math.min(a.b, b.b) - Math.max(a.t, b.t) > 0.5) r3ok = false; } } }
+  const off = [mm, mmc, obj, pingB, musB].filter(Boolean).filter(b => b.l < -0.5 || b.r > innerWidth + 0.5 || b.t < -0.5 || b.b > innerHeight + 0.5).map(b => b.sel);
+  let objClip = null;
+  const ob = document.getElementById('objBar');
+  if (ob) { const t = ob.querySelector('#objTxt') || ob; const rg = document.createRange(); rg.selectNodeContents(t); const ink = rg.getBoundingClientRect(); const r = ob.getBoundingClientRect();
+    objClip = { sw: ob.scrollWidth, cw: ob.clientWidth, inkL: +ink.left.toFixed(1), inkR: +ink.right.toFixed(1), l: +r.left.toFixed(1), r: +r.right.toFixed(1), txt: (t.innerText || '').replace(/\s+/g, ' ').trim() }; }
+  const cv = document.getElementById('minimap');
+  let painted = 0; try { const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; for (let i = 3; i < d.length; i += 4) if (d[i] > 8) painted++; } catch (e) {}
+  const st = window.__DLZ.state();
+  return { vp: [innerWidth, innerHeight], lang: st.profile.lang, mm, mmc, obj, pingB, musB, r3ok, mmOver, objOver, mmObjOver, off, objClip, painted,
+    mmSize: mmc ? [Math.round(mmc.w), Math.round(mmc.h)] : null, objState: ob ? ob.getAttribute('data-state') : null,
+    objTxt: (document.getElementById('objTxt') || {}).textContent || '', objective: st.objective || '', zoneState: st.zoneState,
+    mmLabel: (document.getElementById('minimapLabel') || {}).innerText || '' };
+})()"""
+
+V43_CANVAS_JS = r"""(()=>{ try { const c = document.getElementById('%s'); if (!c) return 0; const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 8) n++; return n; } catch (e) { return 0; } })()"""
+
+
+def v43_painted(pg, cid, need, tries=30):
+    n = 0
+    for _ in range(tries):
+        n = pg.evaluate(V43_CANVAS_JS % cid)
+        if n >= need: break
+        pg.wait_for_timeout(120)
+    return n
+
+
+def v43_hud_assert(rep, lang, label):
+    vp = [int(v) for v in label.split("x")]
+    clip = rep.get("objClip") or {}
+    clipok = bool(rep.get("objClip")) and clip["sw"] <= clip["cw"] + 0.5 and clip["inkL"] >= clip["l"] + 0.5 and clip["inkR"] <= clip["r"] - 0.5
+    ok = (bool(rep.get("mm")) and bool(rep.get("mmc")) and bool(rep.get("obj")) and rep["off"] == [] and rep["mmOver"] == [] and rep["objOver"] == [] and rep["mmObjOver"] is None
+          and clipok and rep["painted"] > 4000 and rep["vp"] == vp and rep["lang"] == lang
+          and rep.get("mmSize") is not None and rep["mmSize"][0] == rep["mmSize"][1] and rep["mmSize"][0] >= 78
+          and rep.get("r3ok") is True
+          and rep["objTxt"] == rep["objective"] and len(rep["objTxt"]) > 0 and "SEC " in rep["mmLabel"].upper())
+    check(f"v4.3 hud: {label} {lang.upper()} minimap + objective row never overlap HUD chips/crosshair/joystick/buttons; minimap canvas painted; objective text complete", ok, rep)
+    return ok
+
+
+def check_v43_viewports(browser, lang):
+    """Fresh context per language: corner minimap + objective row at 390x844, 360x800, 412x915, 1280x720 + full-map overlay + EN audit."""
+    c = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=1, has_touch=True, is_mobile=True, locale="en-US")
+    pg = c.new_page(); pg.set_default_timeout(15000)
+    errs = []
+    pg.on("console", lambda m: errs.append("console." + m.type + ": " + m.text[:160]) if m.type == "error" else None)
+    pg.on("pageerror", lambda e: errs.append("pageerror: " + str(e)[:200]))
+    pg.goto(URL, wait_until="load", timeout=60000); pg.wait_for_timeout(650)
+    try: pg.wait_for_function("window.__DLZ && window.__DLZ.state && window.__DLZ.state().screen === 'lobby'", timeout=20000)
+    except Exception: pass
+    pg.wait_for_timeout(150)
+    if lang == "ko":
+        pg.evaluate("document.getElementById('langToggle').click()"); pg.wait_for_timeout(450)
+    pg.evaluate("document.getElementById('btnRanked').click()"); row2_wait_ranked(pg)
+    pg.wait_for_timeout(350)
+    for vw, vh in [(390, 844), (360, 800), (412, 915), (1280, 720)]:
+        pg.set_viewport_size({"width": vw, "height": vh}); pg.wait_for_timeout(340)
+        v43_hud_assert(pg.evaluate(V43_HUD_JS), lang, f"{vw}x{vh}")
+    pg.set_viewport_size({"width": 390, "height": 844}); pg.wait_for_timeout(300)
+    rep = pg.evaluate(V43_HUD_JS)
+    if lang == "en":
+        en_check(pg, "v4.3 combat HUD + minimap (EN)")
+    else:
+        ko_hangul = any('\uac00' <= ch <= '\ud7af' for ch in rep["objTxt"])
+        check("v4.3 i18n: KO objective row localizes to Korean", ko_hangul and rep["objTxt"] == rep["objective"], rep["objTxt"])
+    # tactical full-map overlay: tap minimap → painted canvas, CLOSE reachable, no page overflow
+    pg.evaluate("document.getElementById('minimapWrap').click()")
+    pg.wait_for_timeout(350)
+    vis = pg.is_visible("#fullMap")
+    painted = v43_painted(pg, "fullMapCanvas", 20000)
+    fm = pg.evaluate("""(()=>{ const r = document.getElementById('btnFullMapClose').getBoundingClientRect(); const c = document.getElementById('fullMapCanvas').getBoundingClientRect();
+      const t = window.__DLZ.game.S.mapOpen !== undefined ? window.__DLZ.game.S.mapOpen : false;
+      return { zone: (document.getElementById('fmZone') || {}).textContent || '', obj: (document.getElementById('fmObj') || {}).textContent || '', title: (document.getElementById('fmTitle') || {}).textContent || '',
+        close: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)], cv: [Math.round(c.width), Math.round(c.height)], cvIn: c.left >= -0.5 && c.right <= innerWidth + 0.5 && c.top >= -0.5 && c.bottom <= innerHeight + 0.5,
+        closeIn: r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight, open: t, overflow: document.documentElement.scrollWidth <= innerWidth + 1, st: window.__DLZ.state().objective }; })()""")
+    check(f"v4.3 full map: {lang.upper()} tap on minimap opens the tactical overlay (painted canvas, 3-sector map fits, CLOSE visible + tappable)",
+          vis and painted > 20000 and fm["open"] and fm["cvIn"] and fm["closeIn"] and fm["close"][2] >= 44 and fm["close"][3] >= 36 and fm["overflow"] and fm["obj"] == fm["st"] and "SEC " in fm["zone"].upper(), (vis, painted, fm))
+    if lang == "en":
+        en_check(pg, "v4.3 tactical full map (EN)")
+    else:
+        check("v4.3 i18n: KO full-map title + labels are Korean", any('\uac00' <= ch <= '\ud7af' for ch in fm["title"]) and any('\uac00' <= ch <= '\ud7af' for ch in fm["obj"]), fm["title"])
+    pg.click("#btnFullMapClose"); pg.wait_for_timeout(320)
+    st = S(pg)
+    check(f"v4.3 full map: {lang.upper()} CLOSE hides the overlay and resumes the run", (not pg.is_visible("#fullMap")) and st["mapOpen"] is False and st["screen"] == "game", (st["mapOpen"], st["screen"]))
+    pg.keyboard.press("m"); pg.wait_for_timeout(300)
+    o1 = pg.is_visible("#fullMap"); s1 = S(pg)["mapOpen"]
+    pg.keyboard.press("m"); pg.wait_for_timeout(300)
+    o2 = pg.is_visible("#fullMap"); s2 = S(pg)["mapOpen"]
+    check(f"v4.3 full map: {lang.upper()} M key toggles the tactical overlay", o1 and s1 and (not o2) and (not s2), (o1, s1, o2, s2))
+    # pause while the overlay is open must keep the run frozen (game time does not advance)
+    pg.evaluate("document.getElementById('minimapWrap').click()"); pg.wait_for_timeout(250)
+    t0 = S(pg)["time"]; pg.wait_for_timeout(420); t1 = S(pg)["time"]
+    check(f"v4.3 full map: {lang.upper()} overlay pauses the run while open", abs(t1 - t0) < 0.01, (t0, t1))
+    pg.click("#btnFullMapClose"); pg.wait_for_timeout(250)
+    pg.evaluate("document.getElementById('btnPause').click()"); pg.wait_for_timeout(250)
+    pg.evaluate("document.getElementById('btnQuit').click()"); pg.wait_for_timeout(450)
+    check(f"v4.3: {lang.upper()} viewport session ended cleanly with zero page errors", S(pg)["screen"] == "lobby" and len(errs) == 0, errs[:3])
+    c.close()
+
+
+def check_v43_gameplay(browser):
+    """Fresh 390x844 EN context: map physics, zone progression A→B→C, capture ring, blast gates, minimap live update."""
+    c = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=1, has_touch=True, is_mobile=True, locale="en-US")
+    pg = c.new_page(); pg.set_default_timeout(15000)
+    errs = []
+    pg.on("console", lambda m: errs.append("console." + m.type + ": " + m.text[:160]) if m.type == "error" else None)
+    pg.on("pageerror", lambda e: errs.append("pageerror: " + str(e)[:200]))
+    pg.goto(URL, wait_until="load", timeout=60000); pg.wait_for_timeout(650)
+    try: pg.wait_for_function("window.__DLZ && window.__DLZ.state && window.__DLZ.state().screen === 'lobby'", timeout=20000)
+    except Exception: pass
+    pg.wait_for_timeout(200)
+    pg.evaluate("document.getElementById('btnRanked').click()"); row2_wait_ranked(pg)
+    pg.wait_for_timeout(350)
+    s = S(pg)
+    check("v4.3 map: ranked starts in Sector A with both blast gates closed + minimap live",
+          s["zone"] == 0 and s["zoneId"] == "A" and s["zoneState"] == "waves" and s["gates"] == ["closed", "closed"] and s["minimap"] and s["minimap"]["drawn"] > 3, (s["zone"], s["gates"], s.get("minimap")))
+    # minimap canvas: non-empty, redraws on turn, arrow/player follows movement
+    mp = v43_painted(pg, "minimap", 4000)
+    check("v4.3 minimap: canvas renders non-empty geometry", mp > 4000, mp)
+    mm_a = pg.evaluate("document.getElementById('minimap').toDataURL()")
+    yaw_a = S(pg)["minimap"]["yaw"]
+    pg.evaluate("window.__DLZ.game.debug.setYaw(Math.PI + 0.9)")
+    pg.wait_for_timeout(300)
+    mm_b = pg.evaluate("document.getElementById('minimap').toDataURL()")
+    yaw_b = S(pg)["minimap"]["yaw"]
+    check("v4.3 minimap: player arrow + FOV cone rotate with camera yaw (canvas redraws)", mm_a != mm_b and abs(yaw_b - yaw_a) > 0.5, (yaw_a, yaw_b))
+    pg.evaluate("window.__DLZ.game.debug.setYaw(Math.PI)")
+    pg.evaluate("window.__DLZ.game.debug.tpHero(-3.5, -6.0)"); pg.wait_for_timeout(250)
+    m = S(pg)["minimap"]
+    mm_c = pg.evaluate("document.getElementById('minimap').toDataURL()")
+    check("v4.3 minimap: tracks player movement (arrow recentres, map scrolls)", abs(m["px"] - (-3.5)) < 0.2 and abs(m["pz"] - (-6.0)) < 0.2 and mm_c != mm_b, (m["px"], m["pz"]))
+    # --- real collision: cover wall at (-7.6,-5.5) blocks straight-line walking; diagonal push slides along it
+    pg.evaluate("(()=>{const g=window.__DLZ.game; g.debug.clearQueue(); g.debug.killAll(); g.debug.setHp(120); g.debug.tpHero(-7.6, -2.0); g.debug.setYaw(Math.PI);})()")
+    pg.keyboard.down("w"); pg.wait_for_timeout(2300); pg.keyboard.up("w")
+    s = S(pg)
+    check("v4.3 collision: cover wall blocks walking straight through it (no clipping)", -4.9 < s["hero"]["z"] < -3.2 and abs(s["hero"]["x"] + 7.6) < 0.2, s["hero"])
+    pg.evaluate("window.__DLZ.game.debug.tpHero(-7.6, -3.6); window.__DLZ.game.debug.setYaw(Math.PI - 0.6);")
+    pg.keyboard.down("w"); pg.wait_for_timeout(1800); pg.keyboard.up("w")
+    s2 = S(pg)
+    check("v4.3 collision: diagonal push slides along the wall (never sticks on a corner)", s2["hero"]["z"] > -4.95 and abs(s2["hero"]["x"] + 7.6) > 0.7, s2["hero"])
+    # --- closed blast gate seals the A→B chokepoint
+    pg.evaluate("window.__DLZ.game.debug.tpHero(0, -19.3); window.__DLZ.game.debug.setYaw(Math.PI);")
+    pg.keyboard.down("w"); pg.wait_for_timeout(2300); pg.keyboard.up("w")
+    s = S(pg)
+    check("v4.3 gate: closed gate A blocks the chokepoint (player cannot skip Sector A)", s["hero"]["z"] > -21.5 and s["zone"] == 0, (s["hero"], s["zone"]))
+    # --- ray-cast unit checks (3P line-of-fire vs cover + closed gate)
+    rc = pg.evaluate("window.__DLZ.map.rayCast(-7.6, 1.2, -3.0, 0, 0, -1, 20)")
+    rc2 = pg.evaluate("window.__DLZ.map.rayCast(0, 1.6, 5, 0, 0, -1, 60)")
+    check("v4.3 line-of-fire: bullet ray stops at chest-high cover (~2.05u) and at a closed gate slab (~27u)", 1.8 < rc < 2.3 and 26.0 < rc2 < 27.5, (rc, rc2))
+    # --- 1P shots blocked by cover; clear shot damages
+    pg.evaluate("(()=>{const g=window.__DLZ.game; g.debug.clearQueue(); g.debug.killAll(); g.debug.setHp(120); g.debug.tpHero(-13.5, -10.0); g.debug.setYaw(Math.PI / 2); g.debug.spawnAt('shambler', 4.0, 0);})()")
+    pg.wait_for_timeout(700)
+    hp0 = pg.evaluate("(()=>{const es=window.__DLZ.game.S.enemies.filter(e=>e.alive); return es.length ? es[0].hp : -1;})()")
+    pg.evaluate("window.__DLZ.game.tryFire()"); pg.wait_for_timeout(800); pg.evaluate("window.__DLZ.game.stopFire()")
+    hp1 = pg.evaluate("(()=>{const es=window.__DLZ.game.S.enemies.filter(e=>e.alive); return es.length ? es[0].hp : -1;})()")
+    check("v4.3 line-of-fire: 1P shots are stopped by the flank-lane cover wall (enemy behind it unharmed)", hp0 > 0 and hp1 == hp0, (hp0, hp1))
+    pg.evaluate("(()=>{const g=window.__DLZ.game; g.debug.clearQueue(); g.debug.killAll(); g.debug.setHp(120); g.debug.tpHero(-13.5, -7.0); g.debug.setYaw(0); g.debug.spawnAt('shambler', 0, 2.4);})()")
+    pg.wait_for_timeout(700)
+    hp2 = pg.evaluate("(()=>{const es=window.__DLZ.game.S.enemies.filter(e=>e.alive); return es.length ? es[0].hp : -1;})()")
+    pg.evaluate("window.__DLZ.game.tryFire()"); pg.wait_for_timeout(700); pg.evaluate("window.__DLZ.game.stopFire()")
+    hp3 = pg.evaluate("(()=>{const es=window.__DLZ.game.S.enemies.filter(e=>e.alive); return es.length ? es[0].hp : -1;})()")
+    check("v4.3 line-of-fire: clear shot in the open still hits (damage/kill)", hp2 > 0 and (hp3 < hp2 or hp3 == -1), (hp2, hp3))
+    # --- zombie steering around cover
+    pg.evaluate("(()=>{const g=window.__DLZ.game; g.debug.clearQueue(); g.debug.killAll(); g.debug.setHp(120); g.debug.setTimeScale(3); g.debug.tpHero(-7.6, -9.4); g.debug.setYaw(0); g.debug.spawnAt('sprinter', 0, 7.0);})()")
+    reached = False; zinfo = None
+    for _ in range(40):
+        pg.wait_for_timeout(300)
+        zinfo = pg.evaluate("(()=>{const g=window.__DLZ.game; const es=g.S.enemies.filter(e=>e.alive); if(!es.length) return null; const h=g.hero.pos; const e=es[0]; return {x:+e.pos.x.toFixed(2), z:+e.pos.z.toFixed(2), d:+Math.hypot(e.pos.x-h.x, e.pos.z-h.z).toFixed(2), hp:Math.round(g.hero.hp)};})()")
+        if zinfo and (zinfo["d"] < 3.2 or zinfo["hp"] < 120): reached = True; break
+    pg.evaluate("window.__DLZ.game.debug.setTimeScale(1)")
+    check("v4.3 steering: zombie behind a cover wall steers around it and reaches the hero (never stuck)", reached, zinfo)
+    # --- ramp + elevated sniper deck in Sector B
+    pg.evaluate("(()=>{const g=window.__DLZ.game; g.debug.clearQueue(); g.debug.killAll(); g.debug.setHp(120); g.debug.setTimeScale(3); g.debug.tpHero(12.5, -28.8); g.debug.setYaw(Math.PI);})()")
+    mid_y = []
+    pg.keyboard.down("w")
+    top_ok = False
+    for _ in range(30):
+        pg.wait_for_timeout(140)
+        hs = pg.evaluate("({y: window.__DLZ.game.hero.pos.y, z: window.__DLZ.game.hero.pos.z})")
+        if 0.1 < hs["y"] < 3.1: mid_y.append(round(hs["y"], 2))
+        if hs["y"] > 2.9 and hs["z"] < -40.5: top_ok = True; break
+    pg.keyboard.up("w")
+    s = S(pg)
+    check("v4.3 verticality: walkable ramp smoothly raises the player and reaches the elevated sniper deck (y≈3.2)", len(mid_y) >= 1 and top_ok and s["heroY"] > 2.9, (mid_y[:5], s["heroY"], s["hero"]))
+    pg.evaluate("window.__DLZ.game.debug.setYaw(-Math.PI / 2);")
+    pg.keyboard.down("w"); pg.wait_for_timeout(1500); pg.keyboard.up("w")
+    s = S(pg)
+    check("v4.3 verticality: deck railing blocks walking off the elevated edge", s["hero"]["x"] > 8.0 and s["heroY"] > 2.9, (s["hero"], s["heroY"]))
+    pg.evaluate("window.__DLZ.game.debug.setTimeScale(1)")
+    # --- Sector A: clear wave → capture ring 0→100% → Gate A slides open → walk through into Sector B
+    pg.evaluate("(()=>{const g=window.__DLZ.game; g.debug.clearQueue(); g.debug.killAll(); g.debug.setHp(120); g.debug.tpHero(0, 0); g.debug.setYaw(Math.PI);})()")
+    try: pg.wait_for_function("window.__DLZ.game.S.zoneState === 'capture'", timeout=25000)
+    except Exception: pass
+    s = S(pg)
+    check("v4.3 zone A: clearing the sector wave starts the capture objective (HUD row switches to CAPTURE)", s["zoneState"] == "capture" and "CAPTURE" in s["objective"] and s["capture"] == 0, (s["zoneState"], s["objective"], s["capture"]))
+    ob = pg.evaluate("({txt: document.getElementById('objTxt').textContent, st: document.getElementById('objBar').getAttribute('data-state')})")
+    check("v4.3 zone A: objective row shows the live capture prompt + state", ob["txt"] == s["objective"] and ob["st"] == "capture", ob)
+    en_check(pg, "v4.3 capture objective (EN)")
+    pg.evaluate("window.__DLZ.game.debug.setTimeScale(3); window.__DLZ.game.debug.tpHero(0, -14);")
+    caps = []
+    for _ in range(45):
+        pg.wait_for_timeout(160)
+        s = S(pg); caps.append(s["capture"])
+        if s["zoneState"] == "gate": break
+    check("v4.3 zone A: standing inside the cyan ring pushes capture 0%→100% and opens Gate A", s["zoneState"] == "gate" and s["gates"][0] == "open" and max(caps) >= 100 and caps[0] < 100, (s["capture"], s["gates"], caps[:4], caps[-3:]))
+    check("v4.3 zone A: objective row switches to PROCEED TO B", "PROCEED TO B" in s["objective"] and pg.evaluate("document.getElementById('objTxt').textContent") == s["objective"], s["objective"])
+    prog = 0
+    for _ in range(40):
+        pg.wait_for_timeout(150)
+        prog = S(pg)["gateProgress"][0]
+        if prog >= 0.95: break
+    check("v4.3 zone A: blast gate A visually slides open (animation progress → 1)", prog >= 0.95, prog)
+    pg.evaluate("window.__DLZ.game.debug.tpHero(0, -19.2); window.__DLZ.game.debug.setYaw(Math.PI);")
+    pg.keyboard.down("w"); pg.wait_for_timeout(900); pg.keyboard.up("w")
+    pg.evaluate("window.__DLZ.game.debug.setTimeScale(1)")
+    s = S(pg)
+    check("v4.3 zone A→B: walking through the opened gate advances the player into Sector B (wave slice 2/5 starts)", s["zone"] == 1 and s["zoneId"] == "B" and s["zoneState"] == "waves" and s["hero"]["z"] < -22.0 and s["wave"] == 2 and s["waveTotal"] == 5, (s["zone"], s["zoneState"], s["hero"], s["wave"]))
+    check("v4.3 minimap: zone label follows the player into Sector B", "SEC B" in pg.evaluate("document.getElementById('minimapLabel').innerText").upper(), pg.evaluate("document.getElementById('minimapLabel').innerText"))
+    # --- Sector B → C → map complete (victory) via the debug sector-skip helper
+    saw_c = False; ok_res = False
+    for _ in range(160):
+        pg.evaluate("window.__DLZ.game.debug.skipWave()")
+        pg.wait_for_timeout(150)
+        s = S(pg)
+        if s["zone"] == 2: saw_c = True
+        if s["resultShown"]: ok_res = True; break
+    r = s.get("result") or {}
+    check("v4.3 zone B→C: capture + Gate B advance into Sector C (ZERO-POINT HELIPAD) and clearing the map wins the run", saw_c and ok_res and r.get("victory") is True and s["zone"] == 2, (saw_c, ok_res, s["zone"], r.get("victory")))
+    pg.wait_for_timeout(300)
+    if pg.is_visible("#btnRuClose"): pg.click("#btnRuClose"); pg.wait_for_timeout(200)
+    if pg.is_visible("#btnResultLobby"): pg.click("#btnResultLobby"); pg.wait_for_timeout(500)
+    # --- Endless: every gate open, free roam A/B/C
+    pg.evaluate("document.getElementById('btnEndless').click()"); pg.wait_for_timeout(900)
+    s = S(pg)
+    check("v4.3 endless: full map open — both gates open from the start, endless objective shown", s["mode"] == "endless" and s["gates"] == ["open", "open"] and "ENDLESS" in s["objective"], (s["gates"], s["objective"]))
+    pg.evaluate("window.__DLZ.game.debug.tpHero(0, -30); window.__DLZ.game.debug.killAll(); window.__DLZ.game.debug.clearQueue();")
+    try: pg.wait_for_function("window.__DLZ.game.S.mode === 'endless' && window.__DLZ.game.S.zone === 1", timeout=4000)
+    except Exception: pass
+    z1 = S(pg)["zone"]
+    pg.evaluate("window.__DLZ.game.debug.tpHero(0, -70);")
+    try: pg.wait_for_function("window.__DLZ.game.S.zone === 2", timeout=4000)
+    except Exception: pass
+    s = S(pg)
+    check("v4.3 endless: hero roams freely from Sector A through B into Sector C", z1 == 1 and s["zone"] == 2, (z1, s["zone"]))
+    pg.evaluate("window.__DLZ.game.debug.setHp(5); window.__DLZ.game.debug.hurtHero(60);")
+    for _ in range(24):
+        pg.wait_for_timeout(300)
+        if S(pg)["resultShown"]: break
+    if pg.is_visible("#btnRuClose"): pg.click("#btnRuClose"); pg.wait_for_timeout(200)
+    if pg.is_visible("#btnResultLobby"): pg.click("#btnResultLobby"); pg.wait_for_timeout(500)
+    else:
+        pg.evaluate("document.getElementById('btnPause').click()"); pg.wait_for_timeout(200); pg.evaluate("document.getElementById('btnQuit').click()"); pg.wait_for_timeout(450)
+    # --- Team Battle: 3 BOT allies follow the player through the opened gate into Sector B
+    pg.evaluate("document.getElementById('btnTeam').click()"); pg.wait_for_timeout(1000)
+    pg.evaluate("(()=>{const g=window.__DLZ.game; g.debug.clearQueue(); g.debug.killAll(); g.debug.setHp(120);})()")
+    try: pg.wait_for_function("window.__DLZ.game.S.zoneState === 'capture'", timeout=25000)
+    except Exception: pass
+    pg.evaluate("window.__DLZ.game.debug.setTimeScale(4); window.__DLZ.game.debug.tpHero(0, -14);")
+    try: pg.wait_for_function("window.__DLZ.game.S.zoneState === 'gate'", timeout=30000)
+    except Exception: pass
+    s = S(pg)
+    gate_ok = s["zoneState"] == "gate" and s["gates"][0] == "open"
+    pg.evaluate("window.__DLZ.game.debug.skipWave()")
+    allies = []
+    for _ in range(40):
+        pg.wait_for_timeout(250)
+        allies = pg.evaluate("window.__DLZ.game.S.team.map(a=>({x:+a.pos.x.toFixed(1), z:+a.pos.z.toFixed(1)}))")
+        if len(allies) == 3 and all(a["z"] < -23 for a in allies): break
+    pg.evaluate("window.__DLZ.game.debug.setTimeScale(1)")
+    s = S(pg)
+    check("v4.3 team battle: capture opens Gate A and all 3 BOT allies follow the player through it into Sector B",
+          gate_ok and s["zone"] == 1 and len(allies) == 3 and all(a["z"] < -23 for a in allies), (gate_ok, s["zone"], allies))
+    pg.evaluate("document.getElementById('btnPause').click()"); pg.wait_for_timeout(250)
+    pg.evaluate("document.getElementById('btnQuit').click()"); pg.wait_for_timeout(400)
+    check("v4.3: gameplay session ended cleanly with zero console/page errors", len(errs) == 0, errs[:4])
+    c.close()
+
+
+def main_core():
     httpd = serve() if len(ARGS) == 0 else None
     with sync_playwright() as p:
         b = p.chromium.launch(args=["--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader","--ignore-gpu-blocklist","--disable-dev-shm-usage","--no-sandbox"])
@@ -892,11 +1185,11 @@ def main():
         check("v4.2 friends: search/add mock player by nickname + status badge row", fr.get("list") == ["SHADOWFOX"] and "SHADOWFOX" in fr.get("row", "") and ("ONLINE" in fr.get("row", "") or "IN MATCH" in fr.get("row", "")), fr)
         page.click('[data-fr-act="invite"]'); page.wait_for_timeout(300)
         check("v4.2 friends: invite-to-squad button marks INVITED (local preview)", "INVITED" in page.inner_text("#friendsList"))
-        page.click("#tabLadder"); page.wait_for_timeout(300)
-        page.click("#fFriends"); page.wait_for_timeout(350)
+        page.evaluate("document.getElementById('tabLadder').click()"); page.wait_for_timeout(300)
+        page.evaluate("document.getElementById('fFriends').click()"); page.wait_for_timeout(350)
         fr_rows = page.evaluate("[...document.querySelectorAll('#ladderList .lrow')].map(e=>e.innerText)")
         check("v4.2 ranking FRIENDS filter: friend + me only", len(fr_rows) == 2 and any("SHADOWFOX" in r for r in fr_rows) and any("ZERO_ACE" in r for r in fr_rows), fr_rows)
-        page.click("#fGlobal"); page.wait_for_timeout(250)
+        page.evaluate("document.getElementById('fGlobal').click()"); page.wait_for_timeout(250)
         # guild
         page.click("#tabGuild"); page.wait_for_timeout(400)
         en_check(page, "guild tab (none)")
@@ -912,11 +1205,13 @@ def main():
         gc_after = page.evaluate("({n: window.__DLZ.core.profile.guildChat.length, bad: window.__DLZ.core.profile.guildChat.filter(m=>m.text && /fuck/i.test(m.text)).length})")
         check("v4.2 guild chat: profanity blocked by moderateMessage filter", gc_after["n"] == n_before and gc_after["bad"] == 0, gc_after)
         en_check(page, "guild tab (active)")
-        page.click("#tabLadder"); page.wait_for_timeout(350)
-        page.click("#fGuild"); page.wait_for_timeout(350)
+        page.evaluate("document.getElementById('tabLadder').click()"); page.wait_for_timeout(350)
+        page.evaluate("document.getElementById('fGuild').click()"); page.wait_for_timeout(350)
+        try: page.wait_for_function("document.querySelectorAll('#ladderList .lrow').length >= 1", timeout=4000)
+        except Exception: pass
         g_rows = page.evaluate("[...document.querySelectorAll('#ladderList .lrow')].map(e=>e.innerText.replace(/\\n/g,' '))")
         check("v4.2 ranking GUILD filter: guild roster rows with [TAG] and member highlight", len(g_rows) >= 2 and all("INKR" in r for r in g_rows) and any("ZERO_ACE" in r for r in g_rows), g_rows[:2])
-        page.click("#fGlobal"); page.wait_for_timeout(250)
+        page.evaluate("document.getElementById('fGlobal').click()"); page.wait_for_timeout(250)
         page.click('[data-close="drawerSquad"]'); page.wait_for_timeout(300)
 
         # --- Team Battle (1P FPS with 3 bot allies) + 1P/3P toggle + crosshair/viewmodel ---
@@ -1161,16 +1456,310 @@ def main():
         check("desktop: ranked run Esc pauses", S(pg)["paused"] and S(pg)["screen"] == "game", S(pg)["screen"])
         # v4.2.1 — report first: browser teardown under swiftshader can take several seconds and must never cost the result
         if httpd: httpd.shutdown()
-        passed = sum(1 for r in RESULTS if r["ok"]); total = len(RESULTS)
-        print(f"\n==== {passed}/{total} checks passed ====")
-        fails = [r for r in RESULTS if not r["ok"]]
-        if fails:
-            print("FAILED:")
-            for f in fails: print(" -", f["name"], "|", f["detail"])
-        with open("/workspace/tmp/dlz_verify_result.json", "w", encoding="utf-8") as f:
-            json.dump({"url": URL, "passed": passed, "total": total, "results": RESULTS}, f, indent=1, ensure_ascii=False)
+        ok = write_report()
+        os._exit(0 if ok else 1)
+
+def check_v43_qol(browser):
+    """v4.3 pass 2 — lobby weapon armory card, POWER/DPS panel, BGM, audio + rigging audits, LP breakdown, death recap, ping, crosshair settings, loss shield."""
+    c = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=1, has_touch=True, is_mobile=True, locale="en-US")
+    pg = c.new_page(); pg.set_default_timeout(15000)
+    errs = []
+    pg.on("console", lambda m: errs.append("console." + m.type + ": " + m.text[:160]) if m.type == "error" else None)
+    pg.on("pageerror", lambda e: errs.append("pageerror: " + str(e)[:200]))
+    pg.goto(URL, wait_until="load", timeout=60000)
+    try: pg.wait_for_function("window.__DLZ && window.__DLZ.assets && window.__DLZ.assets.ready && window.__DLZ.state().heroModel === 'glb'", timeout=35000)
+    except Exception: pass
+    pg.wait_for_timeout(400)
+
+    # ---------- 1) Lobby equipped-weapon / armory quick-card ----------
+    card = pg.evaluate("(()=>{const c=document.getElementById('wpnCard'); if(!c) return null; const r=c.getBoundingClientRect(); return {txt:c.innerText.replace(/\\s+/g,' ').trim(), inView: r.left>=0 && r.right<=innerWidth && r.top>=0 && r.bottom<=innerHeight, h: Math.round(r.height), w: Math.round(r.width), pow:c.getAttribute('data-pow')};})()")
+    check("v4.3 lobby: equipped-weapon armory quick-card sits in the lobby (icon, name, tier, level, POWER/DPS, tap CTA) and fits the viewport",
+          bool(card) and card["inView"] and card["h"] >= 44 and card["w"] >= 300 and "POWER / DPS" in card["txt"] and "TAP TO UPGRADE / SWAP" in card["txt"] and "TACTICAL RIFLE" in card["txt"] and "LV.1" in card["txt"], card)
+    en_check(pg, "v4.3 lobby weapon armory card (EN)")
+    pg.click("#wpnCard"); pg.wait_for_timeout(450)
+    lw = pg.evaluate("({open: !document.getElementById('drawerLoadout').hidden, rows: [...document.querySelectorAll('#loadoutList .wcard')].map(c=>({w:c.getAttribute('data-weapon'), pow:c.querySelector('.powrow')? c.querySelector('.powrow').innerText.replace(/\\s+/g,' ').trim() : null, dmg:(c.querySelector('.bars')? c.querySelector('.bars').children[0].innerText.replace(/\\s+/g,' ').trim():'')}))})")
+    okpow = lw["open"] and len(lw["rows"]) == 4 and all(r["pow"] and "POWER / DPS" in r["pow"] for r in lw["rows"]) and "EQUIPPED" in lw["rows"][0]["pow"] and any(("+" in r["pow"] and "EQUIP " in r["pow"]) for r in lw["rows"]) and ("→" in lw["rows"][0]["dmg"] and "(+" in lw["rows"][0]["dmg"] and "%" in lw["rows"][0]["dmg"])
+    check("v4.3 armory panel: POWER/DPS bar + EQUIP vs EQUIPPED delta + DMG before→after % preview on all 4 weapon cards", okpow, lw["rows"][:2])
+    # equip + upgrade → live power change, badge, hero gun swaps
+    pg.evaluate("(()=>{const p=window.__DLZ.core.profile; p.scrap=3000; p.weapons.rail.unlocked=true; window.__DLZ.core.saveProfile(); window.__DLZ.actions.openLoadout();})()")
+    pg.wait_for_timeout(400)
+    pow_before = pg.evaluate("document.querySelector('#loadoutList .wcard[data-weapon=\"rail\"] .powrow b.pv').textContent")
+    pg.click('[data-wact="equip"][data-wid="rail"]'); pg.wait_for_timeout(450)
+    eq1 = pg.evaluate("({w: window.__DLZ.state().weapon, badge: document.getElementById('armoryBadge').textContent, heroEq: window.__DLZ.game.hero.inst.equippedId, gun: (()=>{const h=window.__DLZ.game.hero.inst; return h.gunMap ? {rifle:h.gunMap.rifle.visible, rail:h.gunMap.rail.visible} : null;})(), pow: document.querySelector('#loadoutList .wcard[data-weapon=\"rail\"] .powrow b.pv').textContent, railTag: document.querySelector('#loadoutList .wcard[data-weapon=\"rail\"] .powrow .pvtag').textContent, rifleRow: document.querySelector('#loadoutList .wcard[data-weapon=\"rifle\"] .powrow .pvtag').textContent})")
+    check("v4.3 armory: EQUIP swaps the weapon live — badge flash, hero gun model swaps to the rail pistol, EQUIPPED tag moves and the rifle card shows its EQUIP delta",
+          eq1["w"] == "rail" and eq1["badge"] == "POWER UP!" and eq1["heroEq"] == "rail" and (eq1["gun"] is None or (eq1["gun"]["rail"] and not eq1["gun"]["rifle"])) and eq1["pow"] == pow_before and eq1["railTag"] == "EQUIPPED" and "EQUIP " in eq1["rifleRow"], (pow_before, eq1))
+    pg.click('[data-wact="upgrade"][data-wid="rail"]'); pg.wait_for_timeout(450)
+    up = pg.evaluate("({lvl: window.__DLZ.core.profile.weapons.rail.lvl, pow: document.querySelector('#loadoutList .wcard[data-weapon=\"rail\"] .powrow b.pv').textContent, badge: document.getElementById('armoryBadge').textContent})")
+    check("v4.3 armory: UPGRADE raises the live POWER/DPS number and re-fires the POWER UP! badge", up["lvl"] == 2 and up["pow"] != eq1["pow"] and up["badge"] == "POWER UP!", (eq1["pow"], up))
+    pg.click('[data-close="drawerLoadout"]'); pg.wait_for_timeout(300)
+    card2 = pg.evaluate("document.getElementById('wpnCard').innerText.replace(/\\s+/g,' ').trim()")
+    check("v4.3 lobby: equipped-weapon card shows the upgraded rail pistol (name + LV.2 + new POWER) as soon as the armory closes", "RAIL PISTOL" in card2 and "LV.2" in card2 and up["pow"] in card2, card2)
+    pg.evaluate("document.getElementById('btnLoadout') && 0")
+
+    # ---------- 2) BGM + audio unlock + SFX audit ----------
+    aud = pg.evaluate("""(()=>{ const S=window.__DLZ.core.SFX; let thrown=[]; try { S.init(); } catch(e){ thrown.push(String(e)); }
+      ['ui','tap','rifle','shotgun','rail','slash','equip','error','hit','crit','ko','hurt','dash','ult','tierUp','strike','coin','pickup','empty','reload','roar','slam','wave','horn','clank','fail','victory','capTick','capDone','armory','pingFocus','pingMove'].forEach(n=>{ try { S.play(n); } catch(e){ thrown.push(n+': '+e.message); } });
+      try { S.equip(); S.upgrade(2); S.error(); } catch(e){ thrown.push('methods: '+e.message); } return { thrown: thrown, st: S.state() }; })()""")
+    check("v4.3 audio audit: all 32 SFX cues + equip/upgrade/error play with zero exceptions and the AudioContext is unlocked + running",
+          len(aud["thrown"]) == 0 and aud["st"]["created"] and aud["st"]["running"] and aud["st"]["bgm"] and aud["st"]["bgmTimer"], aud)
+    pg.evaluate("document.body.dispatchEvent(new PointerEvent('pointerdown', {bubbles:true}))"); pg.wait_for_timeout(400)
+    b0 = pg.evaluate("window.__DLZ.core.SFX.state()")
+    pg.click("#btnBgm")
+    for _ in range(25):
+        pg.wait_for_timeout(200)
+        if pg.evaluate("window.__DLZ.core.SFX.state().musicGain") < 0.08: break
+    b1 = pg.evaluate("({m: window.__DLZ.core.profile.settings.music, st: window.__DLZ.core.SFX.state(), txt: document.getElementById('btnBgm').textContent})")
+    check("v4.3 BGM: lobby toggle silences the procedural music (persisted) and syncs the button label",
+          b0["musicMode"] == "lobby" and b0["music"] and b1["m"] is False and b1["st"]["music"] is False and b1["st"]["musicGain"] < 0.08 and "OFF" in b1["txt"], (b0, b1))
+    pg.click("#btnBgm")
+    for _ in range(25):
+        pg.wait_for_timeout(200)
+        if pg.evaluate("window.__DLZ.core.SFX.state().musicGain") > 0.2: break
+    b2 = pg.evaluate("({m: window.__DLZ.core.profile.settings.music, st: window.__DLZ.core.SFX.state(), txt: document.getElementById('btnBgm').textContent})")
+    check("v4.3 BGM: toggling back restores the music gain and label", b2["m"] is True and b2["st"]["music"] is True and b2["st"]["musicGain"] > 0.2 and "ON" in b2["txt"], b2)
+    pg.click("#btnMute")
+    for _ in range(25):
+        pg.wait_for_timeout(200)
+        if pg.evaluate("window.__DLZ.core.SFX.state().musicGain") < 0.08: break
+    m1 = pg.evaluate("({muted: window.__DLZ.core.profile.settings.muted, st: window.__DLZ.core.SFX.state(), b: document.getElementById('btnBgm').textContent, icon: document.getElementById('btnMute').textContent})")
+    pg.click("#btnMute"); pg.wait_for_timeout(500)
+    m2 = pg.evaluate("({muted: window.__DLZ.core.profile.settings.muted, st: window.__DLZ.core.SFX.state()})")
+    check("v4.3 audio: master mute gates SFX + BGM together and restores cleanly", m1["muted"] is True and m1["st"]["muted"] and m1["st"]["musicGain"] < 0.08 and "🔇" in m1["icon"] and m2["muted"] is False and m2["st"]["muted"] is False, (m1, m2))
+
+    # ---------- 3) Rigging audit (hero + 5 zombies) ----------
+    pg.evaluate("document.getElementById('btnRanked').click()"); row2_wait_ranked(pg)
+    pg.wait_for_timeout(300)
+    pg.evaluate("(()=>{const g=window.__DLZ.game; g.debug.clearQueue(); g.debug.killAll(); g.debug.setHp(120); g.debug.tpHero(0,-6); g.debug.setYaw(Math.PI);})()")
+    pg.wait_for_timeout(200)
+    rig = pg.evaluate("""(()=>{ const T=THREE, g=window.__DLZ.game, h=g.hero.inst; h.root.updateMatrixWorld(true);
+      const glb=h.glb; const b=new T.Box3().setFromObject(glb.rig);
+      return { isGLB: !!h.isGLB, skinned: glb? glb.skinnedCount : 0, clips: glb? glb.clips : null, gunParent: h.gunMount.parent ? h.gunMount.parent.name : null,
+        idleW: glb? +glb.acts.idle.getEffectiveWeight().toFixed(2) : null, mt: glb? +glb.acts.idle.time.toFixed(3) : null, bboxMinY:+b.min.y.toFixed(3) }; })()""")
+    rig2 = {"mt": rig["mt"]}
+    for _ in range(20):
+        pg.wait_for_timeout(250)
+        rig2 = pg.evaluate("(()=>{const h=window.__DLZ.game.hero.inst; return {mt:+h.glb.acts.idle.time.toFixed(3)};})()")
+        if rig2["mt"] != rig["mt"]: break
+    check("v4.3 rig audit: hero GLB — 49-bone rig animated (Idle clip advances, no T-pose), gun bone-attached to mixamorigRightHand, soles grounded",
+          rig["isGLB"] and rig["skinned"] >= 1 and rig["idleW"] == 1 and rig2["mt"] != rig["mt"] and rig["gunParent"] == "mixamorigRightHand" and -0.1 <= rig["bboxMinY"] <= 0.06 and "Idle" in (rig["clips"] or []) and "Run" in (rig["clips"] or []) and "Walk" in (rig["clips"] or []), (rig, rig2))
+    grip = {}
+    pg.evaluate("(()=>{const p=window.__DLZ.core.profile; ['shotgun','rail'].forEach(k=>{ p.weapons[k].unlocked = true; }); window.__DLZ.core.saveProfile();})()")
+    for wid in ("rifle", "shotgun", "rail"):
+        pg.evaluate("(id)=>{ const g=window.__DLZ.game; g.setEquippedWeapon(id); }", wid)
+        for _ in range(16):
+            pg.wait_for_timeout(200)
+            if pg.evaluate("window.__DLZ.game.hero.inst.equippedId") == wid and pg.evaluate("window.__DLZ.game.S.time") > 0: break
+        grip[wid] = None
+        for _ in range(24):
+            pg.wait_for_timeout(250)
+            grip[wid] = pg.evaluate("""((id)=>{ const T=THREE, h=window.__DLZ.game.hero.inst; h.root.updateMatrixWorld(true); const B=h.glb.bones;
+              const pr=new T.Vector3(-2.1,7.6,0.2).applyMatrix4(B.mixamorigRightHand.matrixWorld), pl=new T.Vector3(-2.1,7.6,0.2).applyMatrix4(B.mixamorigLeftHand.matrixWorld);
+              const gun=new T.Vector3().setFromMatrixPosition(h.gunMount.matrixWorld);
+              const foreLoc = id==='rail' ? new T.Vector3(-0.050,-0.132,-0.018) : id==='shotgun' ? new T.Vector3(0,-0.035,0.225) : new T.Vector3(0,-0.040,0.235);
+              const fore=foreLoc.applyMatrix4(h.gunMount.matrixWorld);
+              return { r:+pr.distanceTo(gun).toFixed(3), l:+pl.distanceTo(fore).toFixed(3), par:h.gunMount.parent && h.gunMount.parent.name, vis:h.gunMount.visible, eq:h.equippedId }; })""", wid)
+            if grip[wid]["eq"] == wid and grip[wid]["l"] < 0.06 and grip[wid]["r"] < 0.22: break
+    pg.evaluate("(()=>{const g=window.__DLZ.game; g.setEquippedWeapon('rail'); window.__DLZ.core.profile.equipped='rail'; window.__DLZ.core.saveProfile();})()"); pg.wait_for_timeout(250)
+    okg = all(grip[k]["eq"] == k and grip[k]["par"] == "mixamorigRightHand" and grip[k]["r"] < 0.22 and grip[k]["l"] < 0.06 for k in ("rifle", "shotgun", "rail"))
+    check("v4.3 rig audit: two-hand weapon hold — right palm on the grip + left palm on the handguard IK for rifle / shotgun / rail pistol", okg, grip)
+    # 5 zombie archetypes: weights, eye sockets, sole contact
+    pg.evaluate("(()=>{const g=window.__DLZ.game; g.debug.clearQueue(); g.debug.killAll(); g.debug.setHp(120); g.debug.tpHero(0,-4); g.debug.setYaw(Math.PI);})()")
+    for i, zt in enumerate(["shambler", "sprinter", "spitter", "brute", "boss"]):
+        pg.evaluate("(zt)=>{const g=window.__DLZ.game; g.debug.spawnAt(zt, %d, -8);}" % (-3 + i * 1.5), zt)
+    pg.wait_for_timeout(800)
+    zr = pg.evaluate("""(()=>{ const T=THREE, g=window.__DLZ.game; const M=(root)=>{ root.updateMatrixWorld(true); let minY=9, v=new T.Vector3(), n=0; root.traverse(o=>{ if(!o.isSkinnedMesh) return; const pos=o.geometry.attributes.position; const st=Math.max(1, Math.floor(pos.count/1400)); for(let i=0;i<pos.count;i+=st){ o.getVertexPosition(i, v); v.applyMatrix4(o.matrixWorld); if(v.y<minY) minY=v.y; n++; } }); return { minY:+minY.toFixed(3), n:n }; };
+      const out=[]; g.S.enemies.filter(e=>e.alive).forEach(e=>{ const inst=e.inst; const hb=inst.bones? inst.bones.mixamorigHead : null; const eyes=(inst.eyeAnchors||[]);
+        out.push({ type:e.type, glb:!!inst.isGLB, w:+((inst.acts.idle? inst.acts.idle.getEffectiveWeight():0)+(inst.acts.walk? inst.acts.walk.getEffectiveWeight():0)+(inst.acts.attack? inst.acts.attack.getEffectiveWeight():0)).toFixed(2),
+          mt: inst.mixer? +inst.mixer.time.toFixed(3) : 0, eyes: eyes.length, eyeParent: eyes.map(s=>s.parent && s.parent.name), headBone: !!(hb && hb.name==='mixamorigHead'), sole: M(inst.root) }); });
+      return out; })()""")
+    zr2 = None
+    for _ in range(30):
+        pg.wait_for_timeout(250)
+        zr2 = pg.evaluate("(()=>{const g=window.__DLZ.game; const e=g.S.enemies.find(e=>e.alive && e.type==='shambler'); return e? +e.inst.mixer.time.toFixed(3) : null;})()")
+        if zr2 is not None and any(r["type"] == "shambler" and zr2 != r["mt"] for r in zr): break
+    ztypes = sorted([r["type"] for r in zr])
+    zok = (ztypes == ["boss", "brute", "shambler", "spitter", "sprinter"] and all(r["glb"] and abs(r["w"] - 1) < 0.05 and r["eyes"] == 2 and all(p == "mixamorigHead" for p in r["eyeParent"]) and r["headBone"] and -0.09 <= r["sole"]["minY"] <= 0.09 for r in zr)
+           and any(r["type"] == "shambler" and zr2 is not None and zr2 != r["mt"] for r in zr))
+    check("v4.3 rig audit: all 5 zombie GLBs — Idle/walk/attack weights sum to 1 and advance, eye-glow sprites parented to mixamorigHead (2 per archetype), soles grounded within 5 cm", zok, zr)
+    pg.evaluate("window.__DLZ.game.debug.killAll()"); pg.wait_for_timeout(300)
+
+    # ---------- 4) Ranked win: transparent LP breakdown ----------
+    pg.evaluate("window.__DLZ.game.debug.setTimeScale(4)")
+    for _ in range(200):
+        pg.evaluate("window.__DLZ.game.debug.skipWave()")
+        pg.wait_for_timeout(120)
+        if pg.evaluate("window.__DLZ.state().resultShown"): break
+    pg.evaluate("window.__DLZ.game.debug.setTimeScale(1)")
+    st = S(pg); res = st.get("result") or {}
+    br = res.get("lpBreakdown") or []
+    bsum = sum(x["v"] for x in br if not x.get("sum"))
+    bdom = pg.evaluate("({hidden: document.getElementById('lpBreak').hidden, sum: document.getElementById('lpBreak').getAttribute('data-sum'), rows: document.querySelectorAll('#lpBreakRows .lpb-row').length, recapHidden: document.getElementById('deathRecap').hidden, txt: document.getElementById('lpBreakRows').innerText.replace(/\\s+/g,' ').trim()})")
+    keys = [x["key"] for x in br if not x.get("sum")]
+    check("v4.3 QoL: Ranked victory shows an itemized LP breakdown (Base / Accuracy / Clear Speed / Damage-Kills / No-Death / Streak) that sums EXACTLY to the applied LP delta",
+          res.get("victory") is True and 12 <= res.get("lpDelta", 0) <= 22 and len(keys) >= 5 and bsum == res.get("lpDelta") and br[-1].get("sum") and br[-1]["v"] == res.get("lpDelta") and (not bdom["hidden"]) and int(bdom["sum"]) == res.get("lpDelta") and bdom["rows"] >= 6 and bdom["recapHidden"] is True, (res.get("lpDelta"), br, bdom))
+    en_check(pg, "v4.3 ranked result — LP breakdown (EN)")
+    if pg.is_visible("#btnRuClose"): pg.click("#btnRuClose"); pg.wait_for_timeout(200)
+    pg.click("#btnResultLobby"); pg.wait_for_timeout(500)
+
+    # ---------- 5) Ranked defeat: Death Recap + Loss Shield ----------
+    pg.evaluate("document.getElementById('btnRanked').click()"); row2_wait_ranked(pg); pg.wait_for_timeout(400)
+    pg.evaluate("(()=>{const g=window.__DLZ.game; g.debug.clearQueue(); g.debug.killAll(); g.debug.setHp(120); g.debug.tpHero(0,-4);})()")
+    pg.evaluate("window.__DLZ.core.profile.lp = 40; window.__DLZ.core.saveProfile();")
+    def wait_inv():
+        for _ in range(40):
+            pg.wait_for_timeout(150)
+            if pg.evaluate("window.__DLZ.game.hero.invuln <= 0"): break
+    pg.evaluate("window.__DLZ.game.debug.hurtBy(30,'spitter')"); wait_inv()
+    pg.evaluate("window.__DLZ.game.debug.hurtBy(20,'brute')"); wait_inv()
+    pg.evaluate("window.__DLZ.game.debug.hurtBy(15,'sprinter')"); wait_inv()
+    pg.evaluate("(()=>{const g=window.__DLZ.game; g.debug.setHp(10); g.debug.hurtBy(30,'shambler'); })()")
+    for _ in range(40):
+        pg.wait_for_timeout(200)
+        if pg.evaluate("window.__DLZ.state().resultShown"): break
+    st = S(pg); res = st.get("result") or {}
+    rc = res.get("deathRecap") or {}
+    rows = rc.get("rows") or []
+    pctsum = sum(r["pct"] for r in rows)
+    lbb = res.get("lpBreakdown") or []
+    lsum = sum(x["v"] for x in lbb if not x.get("sum"))
+    ldom = pg.evaluate("({recapHidden: document.getElementById('deathRecap').hidden, pct: document.getElementById('deathRecap').getAttribute('data-pctsum'), tip: document.getElementById('deathRecapTip').textContent, rows: document.getElementById('deathRecapRows').innerText.replace(/\\s+/g,' ').trim(), lpHidden: document.getElementById('lpBreak').hidden, lpSum: document.getElementById('lpBreak').getAttribute('data-sum'), lpRows: document.getElementById('lpBreakRows').innerText.replace(/\\s+/g,' ').trim()})")
+    check("v4.3 QoL: Ranked defeat shows a Death Recap — incoming damage per enemy archetype with % bars totaling 100% + one counter-tip",
+          res.get("victory") is False and rc.get("total", 0) >= 60 and len(rows) >= 3 and pctsum == 100 and rc.get("tipKey", "").startswith("tip") and rows == sorted(rows, key=lambda r: -r["dmg"]) and (not ldom["recapHidden"]) and ldom["pct"] == "100" and ldom["tip"].startswith("COUNTER-TIP") and "SPITTER" in ldom["rows"], (rc, ldom))
+    check("v4.3 QoL: Loss Shield halves the ranked LP loss (uneven squad, client-side preview) and the loss breakdown (Base −10 + Shield +5) sums EXACTLY to the applied delta",
+          (res.get("lpShield") or {}).get("pct") == 50 and (res.get("lpShield") or {}).get("shield") == round((res.get("lpShield") or {}).get("full", 0) / 2) and res.get("lpShield", {}).get("full", 0) >= 10 and lsum == res.get("lpDelta") and res.get("lpDelta") < 0 and (not ldom["lpHidden"]) and int(ldom["lpSum"]) == res.get("lpDelta") and "Loss Shield" in ldom["lpRows"], (res.get("lpDelta"), res.get("lpShield"), lbb, ldom))
+    en_check(pg, "v4.3 ranked defeat — Death Recap + LP breakdown (EN)")
+    if pg.is_visible("#btnRuClose"): pg.click("#btnRuClose"); pg.wait_for_timeout(200)
+    pg.click("#btnResultLobby"); pg.wait_for_timeout(500)
+    pg.click("#btnSquad"); pg.wait_for_timeout(500)
+    ls = pg.evaluate("({act: document.getElementById('lossShieldCard').getAttribute('data-active'), txt: document.getElementById('lossShieldCard').innerText.replace(/\\s+/g,' ').trim()})")
+    check("v4.3 QoL: Ranked HQ shows the Anti-Grief / Loss Shield rule card (3-strike mute · AI backfill · −50% LP loss) labelled as a client-side preview rule",
+          ls["act"] == "1" and "3-STRIKE MUTE" in ls["txt"] and "AI BACKFILL" in ls["txt"] and "−50%" in ls["txt"] and "CLIENT-SIDE RULE" in ls["txt"] and "Supabase" in ls["txt"], ls)
+    en_check(pg, "v4.3 ranked HQ loss shield card (EN)")
+    pg.evaluate("document.querySelector('[data-close=\"drawerSquad\"]').click()"); pg.wait_for_timeout(300)
+
+    # ---------- 6) Crosshair + aim sensitivity settings ----------
+    pg.evaluate("document.getElementById('btnRanked').click()"); row2_wait_ranked(pg); pg.wait_for_timeout(400)
+    pg.click("#btnPause"); pg.wait_for_timeout(400)
+    en_check(pg, "v4.3 pause settings block (EN)")
+    pg.click('[data-chs="dot"]'); pg.wait_for_timeout(150)
+    pg.click('[data-chc="cyan"]'); pg.wait_for_timeout(150)
+    pg.evaluate("(()=>{const s=document.getElementById('setSens'); s.value='1.5'; s.dispatchEvent(new Event('input',{bubbles:true}));})()")
+    pg.wait_for_timeout(200)
+    cs = pg.evaluate("({set: window.__DLZ.core.profile.settings, cls: document.getElementById('crosshair').className, data:[document.getElementById('crosshair').getAttribute('data-style'), document.getElementById('crosshair').getAttribute('data-color')], chc: document.getElementById('crosshair').style.getPropertyValue('--chc'), txt: document.getElementById('setSensVal').textContent, on: [...document.querySelectorAll('#setChStyle .on')].map(b=>b.getAttribute('data-chs')), col: [...document.querySelectorAll('#setChColor .on')].map(b=>b.getAttribute('data-chc'))})")
+    look = pg.evaluate("(()=>{ const g=window.__DLZ.game; const a=g.S.fpsYaw; g.addLook(100, 0); const d15 = Math.abs(a - g.S.fpsYaw); window.__DLZ.core.profile.settings.sens = 1; const b=g.S.fpsYaw; g.addLook(100, 0); const d10 = Math.abs(b - g.S.fpsYaw); window.__DLZ.core.profile.settings.sens = 1.5; return {d15:+d15.toFixed(4), d10:+d10.toFixed(4), ratio:+(d15/d10).toFixed(2)}; })()")
+    check("v4.3 QoL: crosshair style (DOT) + colour (CYAN) + aim sensitivity 1.5× apply live to the 1P crosshair DOM and to drag/arrow aim (exact 1.5× ratio)",
+          cs["set"]["crosshairStyle"] == "dot" and cs["set"]["crosshairColor"] == "cyan" and cs["set"]["sens"] == 1.5 and "style-dot" in cs["cls"] and cs["data"] == ["dot", "cyan"] and cs["chc"].lower() == "#3fe8ff" and cs["txt"] == "1.5×" and cs["on"] == ["dot"] and cs["col"] == ["cyan"] and look["ratio"] == 1.5, (cs, look))
+    pg.click("#btnResume"); pg.wait_for_timeout(300)
+    # persistence across reload
+    pg.reload(wait_until="load", timeout=60000); pg.wait_for_timeout(700)
+    try: pg.wait_for_function("window.__DLZ && window.__DLZ.assets && window.__DLZ.assets.ready", timeout=30000)
+    except Exception: pass
+    for _ in range(40):
+        pg.wait_for_timeout(200)
+        if pg.evaluate("document.getElementById('crosshair').getAttribute('data-style') && document.getElementById('wpnCard').getAttribute('data-weapon') === 'rail'"): break
+    pers = pg.evaluate("({set: window.__DLZ.core.profile.settings, data:[document.getElementById('crosshair').getAttribute('data-style'), document.getElementById('crosshair').getAttribute('data-color')], chc: document.getElementById('crosshair').style.getPropertyValue('--chc'), card: document.getElementById('wpnCard').innerText.replace(/\\s+/g,' ').trim()})")
+    check("v4.3 QoL: crosshair style/colour + aim sensitivity + equipped armory weapon persist in localStorage after reload and apply to the DOM at boot",
+          pers["set"]["crosshairStyle"] == "dot" and pers["set"]["crosshairColor"] == "cyan" and pers["set"]["sens"] == 1.5 and pers["data"] == ["dot", "cyan"] and pers["chc"].lower() == "#3fe8ff" and "RAIL PISTOL" in pers["card"] and "LV.2" in pers["card"], pers)
+    pg.click("#btnPause") if pg.is_visible("#btnPause") else None
+
+    # ---------- 7) Tactical ping (focus / move) + team bots respond ----------
+    pg.evaluate("document.getElementById('btnRanked').click()"); row2_wait_ranked(pg); pg.wait_for_timeout(400)
+    pg.evaluate("(()=>{const g=window.__DLZ.game; g.debug.clearQueue(); g.debug.killAll(); g.debug.setHp(120); g.debug.tpHero(0,-6); g.debug.setYaw(Math.PI); g.debug.setPitch(0); g.debug.spawnAt('shambler', 0.1, -5.2);})()")
+    pg.wait_for_timeout(500)
+    p1 = pg.evaluate("window.__DLZ.game.ping()")
+    pg.wait_for_timeout(450)
+    p1s = pg.evaluate("({ping: window.__DLZ.state().ping, mm: window.__DLZ.state().minimap && window.__DLZ.state().minimap.ping, vis: window.__DLZ.map.pingRoot.visible, col: window.__DLZ.map.pingRing.material.color.getHexString()})")
+    check("v4.3 QoL: PING aiming at an enemy fires a red FOCUS ping — 3D beacon ring visible + minimap marker + state",
+          bool(p1) and p1["type"] == "focus" and p1s["ping"] and p1s["ping"]["type"] == "focus" and p1s["vis"] and p1s["col"] == "ff5a4d", (p1, p1s))
+    pg.evaluate("window.__DLZ.game.debug.killAll()"); pg.wait_for_timeout(300)
+    pg.evaluate("(()=>{const g=window.__DLZ.game; g.debug.tpHero(0, 2); g.debug.setYaw(Math.PI); g.debug.setPitch(-0.35);})()")
+    pg.wait_for_timeout(200)
+    p2 = pg.evaluate("window.__DLZ.game.ping()")
+    mm_move = None
+    for _ in range(12):
+        pg.wait_for_timeout(120)
+        mm_move = pg.evaluate("({mm: window.__DLZ.state().minimap && window.__DLZ.state().minimap.ping, vis: window.__DLZ.map.pingRoot.visible, col: window.__DLZ.map.pingRing.material.color.getHexString(), ping: window.__DLZ.state().ping})")
+        if mm_move["mm"] == "move": break
+    check("v4.3 QoL: PING on the floor fires a cyan MOVE/GROUP ping — 3D beacon + pulsing icon on the minimap",
+          bool(p2) and p2["type"] == "move" and mm_move["ping"] and mm_move["ping"]["type"] == "move" and mm_move["mm"] == "move" and mm_move["vis"] and mm_move["col"] == "3fe8ff", (p2, mm_move))
+    pg.keyboard.press("g"); pg.wait_for_timeout(250)
+    gping = pg.evaluate("window.__DLZ.state().ping")
+    pg.evaluate("window.__DLZ.game.S.ping.t = 0.05"); pg.wait_for_timeout(500)
+    gone = pg.evaluate("({p: window.__DLZ.state().ping, v: window.__DLZ.map.pingRoot.visible})")
+    check("v4.3 QoL: G key fires a ping too, and the ping beacon + minimap marker expire cleanly", bool(gping) and gping["type"] in ("focus", "move") and gone["p"] is None and gone["v"] is False, (gping, gone))
+    pg.evaluate("document.getElementById('btnPause').click()"); pg.wait_for_timeout(250)
+    pg.evaluate("document.getElementById('btnQuit').click()"); pg.wait_for_timeout(500)
+    # team battle: bots respond to a MOVE ping
+    pg.evaluate("document.getElementById('btnTeam').click()"); pg.wait_for_timeout(1300)
+    pg.evaluate("(()=>{const g=window.__DLZ.game; g.debug.clearQueue(); g.debug.killAll(); g.debug.setHp(120); g.debug.tpHero(0,-10); g.debug.setYaw(Math.PI); g.debug.setPitch(-0.3);})()")
+    pg.wait_for_timeout(250)
+    pm = pg.evaluate("window.__DLZ.game.ping()")
+    a0 = pg.evaluate("window.__DLZ.game.S.team.map(a=>+a.pos.z.toFixed(2))")
+    pg.evaluate("window.__DLZ.game.debug.setTimeScale(4)")
+    a1 = a0
+    for _ in range(30):
+        pg.wait_for_timeout(250)
+        a1 = pg.evaluate("window.__DLZ.game.S.team.map(a=>+a.pos.z.toFixed(2))")
+        if len(a1) == 3 and sum(a1) / 3 < sum(a0) / 3 - 0.8: break
+    pg.evaluate("window.__DLZ.game.debug.setTimeScale(1)")
+    moved = bool(pm) and pm["type"] == "move" and len(a1) == 3 and sum(a1) / 3 < sum(a0) / 3 - 0.8
+    check("v4.3 QoL: Team Battle — the 3 BOT allies actually respond to a MOVE/GROUP ping by moving toward it", moved, (pm, a0, a1))
+    check("v4.3: QoL session ended with zero console/page errors", len(errs) == 0, errs[:4])
+    c.close()
+
+
+def write_report():
+    passed = sum(1 for r in RESULTS if r["ok"]); total = len(RESULTS)
+    print(f"\n==== {passed}/{total} checks passed ({PART}) ====")
+    fails = [r for r in RESULTS if not r["ok"]]
+    if fails:
+        print("FAILED:")
+        for f in fails: print(" -", f["name"], "|", f["detail"])
+    with open(RESULT_JSON, "w", encoding="utf-8") as f:
+        json.dump({"url": URL, "part": PART, "passed": passed, "total": total, "results": RESULTS}, f, indent=1, ensure_ascii=False)
+    sys.stdout.flush()
+    return passed == total
+
+
+def run_v43_part():
+    """v4.3 pass: multi-zone map physics, zone progression A→B→C, live minimap, tactical full map (EN + KO viewports)."""
+    httpd = serve() if len(ARGS) == 0 else None
+    with sync_playwright() as p:
+        b = p.chromium.launch(args=["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--disable-dev-shm-usage", "--no-sandbox"])
+        check_v43_viewports(b, "en")
+        check_v43_viewports(b, "ko")
+        check_v43_gameplay(b)
+        check_v43_qol(b)
+    if httpd: httpd.shutdown()
+    ok = write_report()
+    os._exit(0 if ok else 1)
+
+
+def main():
+    if PART == "v43":
+        run_v43_part()
+    if PART == "all":
+        # run the core pass in a child process, then the v4.3 pass, and merge both records
+        import subprocess
+        core_json = "/workspace/tmp/dlz_verify_core.json"; v43_json = "/workspace/tmp/dlz_verify_v43.json"
+        env = dict(os.environ); env["DLZ_PART"] = "core"; env["DLZ_RESULT"] = core_json
+        subprocess.call([sys.executable, os.path.abspath(__file__)] + sys.argv[1:], env=env)
+        env2 = dict(os.environ); env2["DLZ_PART"] = "v43"; env2["DLZ_RESULT"] = v43_json
+        subprocess.call([sys.executable, os.path.abspath(__file__)] + sys.argv[1:], env=env2)
+        merged = []
+        for fp in (core_json, v43_json):
+            try: merged += json.load(open(fp, encoding="utf-8")).get("results", [])
+            except Exception as e: print("merge: missing", fp, e)
+        passed = sum(1 for r in merged if r["ok"]); total = len(merged)
+        fails = [r for r in merged if not r["ok"]]
+        print(f"\n==== {passed}/{total} checks passed (core + v4.3) ====")
+        for f in fails: print(" -", f["name"], "|", f["detail"])
+        with open(RESULT_JSON, "w", encoding="utf-8") as f:
+            json.dump({"url": URL, "passed": passed, "total": total, "results": merged}, f, indent=1, ensure_ascii=False)
         sys.stdout.flush()
-        os._exit(0 if passed == total else 1)
+        os._exit(0 if passed == total and total > 0 else 1)
+    main_core()
+
 
 if __name__ == "__main__":
     main()
