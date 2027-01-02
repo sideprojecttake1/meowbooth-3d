@@ -11,7 +11,7 @@
   {
    "name": "v4 assets: 6 rigged .glb models loaded (hero + 5 zombie bodies), 0 errors",
    "ok": true,
-   "detail": "{'ready': True, 'hero': True, 'zombies': ['spitter', 'boss', 'brute', 'sprinter', 'shambler'], 'errors': [], 'ms': 3395, 'heroModel': 'glb', 'heroSkinned': 2, 'heroClips': ['Idle', 'Run', 'TPose', 'Walk'], 'zInfo': {'shambler': {'clip': ['Zombie Attack', 'Zombie Drag', 'Zombie Idle', 'Zombie Reach', 'Zombie Shamble'], 'skinned': 1, 'verts': 7550}, 'sprinter': {'clip': ['Zombie Attack', 'Zombie Dra"
+   "detail": "{'ready': True, 'hero': True, 'zombies': ['sprinter', 'spitter', 'brute', 'boss', 'shambler'], 'errors': [], 'ms': 3202, 'heroModel': 'glb', 'heroSkinned': 2, 'heroClips': ['Idle', 'Run', 'TPose', 'Walk'], 'zInfo': {'shambler': {'clip': ['Zombie Attack', 'Zombie Drag', 'Zombie Idle', 'Zombie Reach', 'Zombie Shamble'], 'skinned': 1, 'verts': 7550}, 'sprinter': {'clip': ['Zombie Attack', 'Zombie Dra"
   },
   {
    "name": "v4 assets: hero swapped to rigged .glb",
@@ -81,7 +81,7 @@
   {
    "name": "title: 390x844 hero face 100% in view & no text touches hair/eyes",
    "ok": true,
-   "detail": "{'hits': [], 'inView': True, 'face': {'l': 172, 't': 214, 'r': 270, 'b': 335}, 'vw': 390, 'vh': 844, 'op': '50% 0%', 'nboxes': 56}"
+   "detail": "{'hits': [], 'inView': True, 'face': {'l': 172, 't': 213, 'r': 270, 'b': 334}, 'vw': 390, 'vh': 844, 'op': '50% 0%', 'nboxes': 56}"
   },
   {
    "name": "title: crisp bold display font, no fractured text-stroke",
@@ -256,22 +256,22 @@
   {
    "name": "v4 zombies: 5 distinct archetype .glb bodies loaded (shambler/sprinter/spitter/brute/boss)",
    "ok": true,
-   "detail": "['spitter', 'boss', 'brute', 'sprinter', 'shambler']"
+   "detail": "['sprinter', 'spitter', 'brute', 'boss', 'shambler']"
   },
   {
    "name": "v4 zombies: each clone has its own AnimationMixer + Idle/walk/Attack actions",
    "ok": true,
-   "detail": "{'n': 6, 'types': ['spitter', 'brute', 'shambler', 'shambler', 'shambler', 'shambler'], 'isGLB': [True, True, True, True, True, True], 'skinned': [1, 1, 1, 1, 1, 1], 'mixers': 6, 'roots': 6, 'pbr': True, 'tex': True, 'bump': True, 'roughMap': True, 'ownMixer': True, 'boneMoved': 0.1762, 'clipAdvanced': 0.25, 'clipAdvancedOk': True, 'voices': [{'t': 'spitter', 'w': 1}, {'t': 'brute', 'w': 1}, {'t':"
+   "detail": "{'n': 6, 'types': ['spitter', 'brute', 'shambler', 'shambler', 'shambler', 'shambler'], 'isGLB': [True, True, True, True, True, True], 'skinned': [1, 1, 1, 1, 1, 1], 'mixers': 6, 'roots': 6, 'pbr': True, 'tex': True, 'bump': True, 'roughMap': True, 'ownMixer': True, 'boneMoved': 0.2654, 'clipAdvanced': 0.3, 'clipAdvancedOk': True, 'voices': [{'t': 'spitter', 'w': 1}, {'t': 'brute', 'w': 1}, {'t': "
   },
   {
    "name": "v4 zombies: clones do not share skeleton/mixer (independent animation)",
    "ok": true,
-   "detail": "{'n': 6, 'types': ['spitter', 'brute', 'shambler', 'shambler', 'shambler', 'shambler'], 'isGLB': [True, True, True, True, True, True], 'skinned': [1, 1, 1, 1, 1, 1], 'mixers': 6, 'roots': 6, 'pbr': True, 'tex': True, 'bump': True, 'roughMap': True, 'ownMixer': True, 'boneMoved': 0.1762, 'clipAdvanced': 0.25, 'clipAdvancedOk': True, 'voices': [{'t': 'spitter', 'w': 1}, {'t': 'brute', 'w': 1}, {'t':"
+   "detail": "{'n': 6, 'types': ['spitter', 'brute', 'shambler', 'shambler', 'shambler', 'shambler'], 'isGLB': [True, True, True, True, True, True], 'skinned': [1, 1, 1, 1, 1, 1], 'mixers': 6, 'roots': 6, 'pbr': True, 'tex': True, 'bump': True, 'roughMap': True, 'ownMixer': True, 'boneMoved': 0.2654, 'clipAdvanced': 0.3, 'clipAdvancedOk': True, 'voices': [{'t': 'spitter', 'w': 1}, {'t': 'brute', 'w': 1}, {'t': "
   },
   {
    "name": "v4 zombies: animation ticking live (bone moves, clip time advances, weights sum to 1)",
    "ok": true,
-   "detail": "(0.1762, 0.25, [{'t': 'spitter', 'w': 1}, {'t': 'brute', 'w': 1}, {'t': 'shambler', 'w': 1}, {'t': 'shambler', 'w': 1}, {'t': 'shambler', 'w': 1}, {'t': 'shambler', 'w': 1}])"
+   "detail": "(0.2654, 0.3, [{'t': 'spitter', 'w': 1}, {'t': 'brute', 'w': 1}, {'t': 'shambler', 'w': 1}, {'t': 'shambler', 'w': 1}, {'t': 'shambler', 'w': 1}, {'t': 'shambler', 'w': 1}])"
   },
   {
    "name": "v4 zombies: decayed PBR material — texture map >=256px + bump + roughness map",
@@ -311,7 +311,7 @@
   {
    "name": "dash: moves hero & starts cooldown",
    "ok": true,
-   "detail": "(4.435402999999995, 2.2333000000000034)"
+   "detail": "(3.437699999999939, 2.266800000000003)"
   },
   {
    "name": "dash: afterimage ghosts spawned/exist",
@@ -326,7 +326,7 @@
   {
    "name": "ult: OVERDRIVE active",
    "ok": true,
-   "detail": "(5.5, 8)"
+   "detail": "(5.5, 4)"
   },
   {
    "name": "pause: modal opens & freezes state",
@@ -366,7 +366,7 @@
   {
    "name": "story: scrap + xp granted",
    "ok": true,
-   "detail": "(240, 338)"
+   "detail": "(235, 330)"
   },
   {
    "name": "story: chapter recorded as cleared",
@@ -591,7 +591,7 @@
   {
    "name": "chat: strike 3 auto-mutes",
    "ok": true,
-   "detail": "{'strikes': 3, 'mutedUntil': 1798853891868}"
+   "detail": "{'strikes': 3, 'mutedUntil': 1798855253313}"
   },
   {
    "name": "chat: mute warning banner shows timer",
@@ -721,7 +721,7 @@
   {
    "name": "preview: close-up turntable camera (hero within 4 units)",
    "ok": true,
-   "detail": "3.45"
+   "detail": "3.44"
   },
   {
    "name": "preview: tapping a skin chip recolours the 3D hero live",
@@ -731,7 +731,7 @@
   {
    "name": "preview: toast never overlaps the rigged hero's head/face/chest (tiny bottom pill)",
    "ok": true,
-   "detail": "{'toasts': [{'t': 688, 'b': 704, 'l': 99, 'r': 291, 'txt': 'PRODIGY WHITE applied to you'}], 'head': [195, 196], 'chest': [195, 396], 'blocked': [], 'vh': 844, 'bottomEdge': True}"
+   "detail": "{'toasts': [{'t': 695, 'b': 713, 'l': 91, 'r': 299, 'txt': 'PRODIGY WHITE applied to you'}], 'head': [195, 197], 'chest': [195, 397], 'blocked': [], 'vh': 844, 'bottomEdge': True}"
   },
   {
    "name": "preview: EN audit — 3D hero preview 0 Hangul",
@@ -926,12 +926,12 @@
   {
    "name": "v4.2 FPS fire: 1P shots hit via center-crosshair raycast (hit-marker flash) and score/kills rise",
    "ok": true,
-   "detail": "(True, 1, 2)"
+   "detail": "(True, 0, 2)"
   },
   {
    "name": "v4.2 FPS: SLASH sweeps the katana viewmodel across the screen",
    "ok": true,
-   "detail": "[{'v': False, 'ry': 3.1474597446014374}, {'v': False, 'ry': 3.141592653589793}, {'v': False, 'ry': 3.147575799354129}, {'v': True, 'ry': 3.54747500653097}]"
+   "detail": "[{'v': False, 'ry': 3.1474597446014374}, {'v': False, 'ry': 3.141592653589793}, {'v': False, 'ry': 3.149535759052994}, {'v': True, 'ry': 3.54747500653097}]"
   },
   {
    "name": "v4.2 view toggle: 3P restores hero body + crosshair off + gun still parented to mixamorigRightHand",
@@ -986,7 +986,7 @@
   {
    "name": "i18n: HUD Korean action labels",
    "ok": true,
-   "detail": "⏸\n120 / 120\nEP.1 · 웨이브 1/3\nSTYLE —\nLV.1\n◆ 아이언 IV · 0 LP\n000000\n⚙\n1217\n1P ▸ 3P\n레일 피스톨\n8 / 8\n웨이브 1/3\n⚔\n베기\n💨\n대시\nRDY\n⚡\n오버드라이"
+   "detail": "⏸\n120 / 120\nEP.1 · 웨이브 1/3\nSTYLE —\nLV.1\n◆ 아이언 IV · 0 LP\n000000\n⚙\n1220\n1P ▸ 3P\n레일 피스톨\n8 / 8\n웨이브 1/3\n⚔\n베기\n💨\n대시\nRDY\n⚡\n오버드라이"
   },
   {
    "name": "i18n: toggles back to EN",
@@ -1006,12 +1006,12 @@
   {
    "name": "persist: chat mute status restored",
    "ok": true,
-   "detail": "{'strikes': 3, 'mutedUntil': 1798853891868}"
+   "detail": "{'strikes': 3, 'mutedUntil': 1798855253313}"
   },
   {
    "name": "persist: weapon unlock/equip/level restored",
    "ok": true,
-   "detail": "{'lvl': 2, 'xp': 3, 'unlocked': True}"
+   "detail": "{'lvl': 2, 'xp': 6, 'unlocked': True}"
   },
   {
    "name": "persist: chat input still disabled after reload",
@@ -1031,12 +1031,12 @@
   {
    "name": "persist: renderer still drawing frames after reload",
    "ok": true,
-   "detail": "({'calls': 14, 'tris': 12972}, 64, 71)"
+   "detail": "({'calls': 14, 'tris': 12972}, 59, 64)"
   },
   {
    "name": "mobile: WebGL context healthy or recovered",
    "ok": true,
-   "detail": "({'lost': 0, 'restored': 0}, 64, 71)"
+   "detail": "({'lost': 0, 'restored': 0}, 59, 64)"
   },
   {
    "name": "mobile: zero console/page errors",
@@ -1046,7 +1046,7 @@
   {
    "name": "title: 360x800 hero face fully in view & 0 text overlap",
    "ok": true,
-   "detail": "{'hits': [], 'inView': True, 'face': {'l': 159, 't': 210, 'r': 251, 'b': 324}, 'vw': 360, 'vh': 800, 'op': '50% 0%', 'nboxes': 59}"
+   "detail": "{'hits': [], 'inView': True, 'face': {'l': 159, 't': 211, 'r': 250, 'b': 324}, 'vw': 360, 'vh': 800, 'op': '50% 0%', 'nboxes': 59}"
   },
   {
    "name": "title: 360x800 crisp display font (no text-stroke) & full ENDLESS subtitle",
@@ -1076,7 +1076,7 @@
   {
    "name": "title: 412x915 hero face fully in view & 0 text overlap",
    "ok": true,
-   "detail": "{'hits': [], 'inView': True, 'face': {'l': 182, 't': 232, 'r': 287, 'b': 361}, 'vw': 412, 'vh': 915, 'op': '50% 0%', 'nboxes': 55}"
+   "detail": "{'hits': [], 'inView': True, 'face': {'l': 182, 't': 231, 'r': 287, 'b': 361}, 'vw': 412, 'vh': 915, 'op': '50% 0%', 'nboxes': 55}"
   },
   {
    "name": "title: 412x915 crisp display font (no text-stroke) & full ENDLESS subtitle",
@@ -1116,7 +1116,7 @@
   {
    "name": "title: 1280x720 hero face fully in view & 0 text overlap",
    "ok": true,
-   "detail": "{'hits': [], 'inView': True, 'face': {'l': 579, 't': 198, 'r': 841, 'b': 522}, 'vw': 1280, 'vh': 800, 'op': '50% 15%', 'nboxes': 54}"
+   "detail": "{'hits': [], 'inView': True, 'face': {'l': 579, 't': 199, 'r': 841, 'b': 522}, 'vw': 1280, 'vh': 800, 'op': '50% 15%', 'nboxes': 54}"
   },
   {
    "name": "title: 1280x720 crisp display font (no text-stroke) & full ENDLESS subtitle",
@@ -1136,7 +1136,7 @@
   {
    "name": "desktop: game camera framing wider (hero visible)",
    "ok": true,
-   "detail": "[820, 257]"
+   "detail": "[824, 254]"
   },
   {
    "name": "v4.2 desktop: HUD 1P/3P chip switches view to 3P",
@@ -1146,17 +1146,17 @@
   {
    "name": "desktop: WASD moves hero",
    "ok": true,
-   "detail": "(0, 0.915)"
+   "detail": "(0, 0.4068700000000044)"
   },
   {
    "name": "desktop: mouse aim + click fire kills",
    "ok": true,
-   "detail": "(2, 274, [613, 240], {'m': {'x': 630, 'y': 259, 'active': True, 't': 5.7331999999999885, 'worldX': 0.7853548322953323, 'worldZ': -2.503357437691365}, 'yaw': 3.1932544134906817})"
+   "detail": "(2, 271, [634, 220], {'m': {'x': 659, 'y': 241, 'active': True, 't': 5.16619999999999, 'worldX': 0.6702033213791958, 'worldZ': -2.8892519870238953}, 'yaw': 3.0535392965748356})"
   },
   {
-   "name": "v4.2 desktop 1P: back to first-person, hold-LMB fire down the crosshair lands hits + kills",
+   "name": "v4.2 desktop 1P: back to first-person, hold-LMB fire down the crosshair lands hits (hit-marker) + damages/kills",
    "ok": true,
-   "detail": "(True, 2, 3, '1p')"
+   "detail": "(True, True, 2, 2, '1p')"
   },
   {
    "name": "desktop: E triggers katana slash",

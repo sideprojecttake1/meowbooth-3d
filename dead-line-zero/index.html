@@ -8113,11 +8113,14 @@ function renderLoadout(){
       const on = i < pw.lvl, ti = Math.floor(i / D.WEAPON_TIER_STEP);
       return '<i class="' + (on ? 'on t' + ti : '') + '"></i>';
     }).join('');
-    const delta = (key, fmt, quant) => {
+    /* before → after preview in display units (delta is computed from the rounded numbers so the text adds up) */
+    const delta = (key, dec, suffix, mul) => {
       if (locked || isMax) return '<span class="dl">' + (isMax ? T('max') : '') + '</span>';
-      let d = nx[key] - st[key];
-      if (quant) { d = (quant(nx[key]) - quant(st[key])) / (key === 'crit' ? 0.01 : 1); if (d < 0) d = 0; }
-      return '<span class="dl">→ ' + fmt(nx[key]) + ' <em>(+' + fmt(d) + ')</em></span>';
+      const m = mul || 1, sc = Math.pow(10, dec);
+      const a = Math.round(st[key] * m * sc), b = Math.round(nx[key] * m * sc), d = Math.max(0, b - a);
+      const after = (b / sc).toFixed(dec) + (suffix || '');
+      if (d === 0) return '<span class="dl">→ ' + after + '</span>';
+      return '<span class="dl">→ ' + after + ' <em>(+' + (d / sc).toFixed(dec) + (suffix || '') + ')</em></span>';
     };
     let tierNext;
     if (isMax) tierNext = '<div class="tiernext max">' + T('tierMax') + ' · ' + C.esc(tierLabel(tier)) + '</div>';
@@ -8130,10 +8133,10 @@ function renderLoadout(){
       '<div class="pips" aria-label="' + T('weaponLv', { n: pw.lvl }) + ' / ' + D.WEAPON_MAX_LV + '">' + pips + '</div>' +
       '<div class="wc-ds">' + C.esc(lg === 'ko' ? w.descKo : w.descEn) + '</div>' +
       '<div class="bars">' +
-        '<div>' + T('weaponDmg') + ' ' + Math.round(st.dmg) + delta('dmg', v => String(Math.round(v)), v => Math.round(v)) + '<i><b style="width:' + bar(st.dmg * (w.pellets > 1 ? 0.5 : 1) / 82) + '%"></b></i></div>' +
-        '<div>' + T('weaponRate') + ' ' + st.rate.toFixed(1) + delta('rate', v => v.toFixed(1), v => Math.round(v * 10)) + '<i><b style="width:' + bar(st.rate / 8.2) + '%"></b></i></div>' +
-        '<div>' + T('weaponRng') + ' ' + st.range.toFixed(0) + delta('range', v => v.toFixed(0)) + '<i><b style="width:' + bar(st.range / 34) + '%"></b></i></div>' +
-        '<div>' + T('weaponCrit') + ' ' + Math.round(st.crit * 100) + '%' + delta('crit', v => Math.round(v * 100) + '%', v => Math.round(v * 100)) + '<i><b style="width:' + bar(st.crit / 0.8) + '%"></b></i></div>' +
+        '<div>' + T('weaponDmg') + ' ' + Math.round(st.dmg) + delta('dmg', 0) + '<i><b style="width:' + bar(st.dmg * (w.pellets > 1 ? 0.5 : 1) / 82) + '%"></b></i></div>' +
+        '<div>' + T('weaponRate') + ' ' + st.rate.toFixed(1) + delta('rate', 1) + '<i><b style="width:' + bar(st.rate / 8.2) + '%"></b></i></div>' +
+        '<div>' + T('weaponRng') + ' ' + st.range.toFixed(0) + delta('range', 0) + '<i><b style="width:' + bar(st.range / 34) + '%"></b></i></div>' +
+        '<div>' + T('weaponCrit') + ' ' + Math.round(st.crit * 100) + '%' + delta('crit', 0, '%', 100) + '<i><b style="width:' + bar(st.crit / 0.8) + '%"></b></i></div>' +
       '</div>' + tierNext +
       '<div class="wc-foot">' +
         (locked
