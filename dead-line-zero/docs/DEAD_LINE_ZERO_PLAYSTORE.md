@@ -565,3 +565,220 @@ npx cap add android && npx cap sync android
 - **Licences**: see `LICENSES.md` (three.js r159 MIT · Polyy.AI 3D Zombies Pack CC0 1.0). Models total 6.99 MB.
 - **Verification**: `docs/verify_result_local.json` and `docs/verify_result_live.json` (196/196 Playwright checks,
   mobile 390×844 + 360×800 + 412×915 + desktop 1280×720, 0 console errors, live GitHub Pages run included).
+
+---
+
+## v4.2 update (2027-01-01) — 1P Overwatch-style FPS, weapon tiers + SFX, LoL-paced ranked, nickname, friends / guilds / team battle, live ranking
+
+### What is live in the local preview build (v4.2)
+
+- **First-person POV is the default camera** (saved as `profile.settings.view = '1p'`). A `1P ▸ 3P` toggle chip in the
+  combat HUD switches back to the third-person camera at any time (3P keeps the `mixamorigRightHand` two-bone-IK grip).
+  - 1P camera: eye height `1.60`, FOV `74`, yaw/pitch driven by the player (`pitch` clamped to ±1.02 rad), the 3P hero
+    body is hidden while in 1P so the camera never sees inside the helmet.
+  - Controls — **mobile:** left joystick moves relative to the camera yaw (forward/strafe), dragging anywhere on the
+    view rotates yaw/pitch, **FIRE** shoots down the centre crosshair, **SLASH** sweeps the katana, **DASH / OVERDRIVE**
+    unchanged. **Desktop:** `WASD` move relative to the camera, mouse drag (or arrow keys) rotates the view, hold LMB
+    or the FIRE button; no pointer lock. `1–4` swap weapons, `R` reload, `Q` overdrive, `E` slash, `Space` dash, `Esc` pause.
+  - Hit detection: a real 3D ray from the camera through the centre crosshair against vertical enemy body cylinders,
+    with a tight (~10.5°) aim-assist bend only when the centre ray misses. Hits pulse the crosshair hit-marker (`×`),
+    `#hitVignette` rotates a red damage arc toward the attacker.
+  - Viewmodel: camera-space gun rig (`CH.createViewGun`) for rifle / shotgun / rail pistol + katana, driven by
+    breathing sway, walk/run bob, recoil kick + muzzle flash, reload tilt, slash sweep and live **weapon-tier glow**.
+- **Weapon upgrades**: `LOADOUT` cards now show 10 level pips, a tier badge (`STD → MK.II → MK.III → MK.IV → APEX`,
+  every 2 levels), a `BEFORE → AFTER (+n)` delta per stat and a `NEXT <tier> · LV.n` hint. Upgrading flashes/pulses
+  the card, floats `UPGRADED! <tier> · LV.n` and fires the layered WebAudio `SFX.upgrade(level)` (metallic bolt lock-in
+  click + ascending harmonic chime that thickens in chord and rises in pitch per tier). Insufficient scrap fires
+  `SFX.error()` and shakes the card. The 3D weapon (3P gun, 1P viewmodel, katana edge) recolours its accent metal /
+  optic / rail coils from matte steel → cobalt → amber → crimson → APEX magenta.
+- **LoL-paced ranked**: `RANK_BANDS` in `02_data.js` + `C.rankedOutcome()` in `03_core.js`:
+  | Tier band | Win gain | Loss |
+  |---|---|---|
+  | Iron / Bronze | +16–18 LP | −10 LP |
+  | Silver / Gold | +14–16 LP | −12 LP |
+  | Platinum / Emerald | +12–14 LP | −15 LP |
+  | Diamond | +10–12 LP | −18 LP |
+  | Master / Grandmaster / Challenger | +8–10 LP | −20 LP |
+
+  Performance (combo + kills) picks the value inside the range, a win-streak bonus adds at most +2 LP, hard cap `+22`;
+  0 LP is a soft floor at Iron IV. MMR, win rate, games played, win streak and recent match deltas (`+14 LP`) are shown
+  on the result card and in Ranked HQ. Endless LP was cut to ≤18 LP per run so it cannot skip the ladder.
+- **Tier difficulty**: `RANK_DIFF` scales Ranked Gauntlet (and Team Battle, one tier higher) combat —
+  HP `×(1 + 0.09·tier)`, speed `×(1 + 0.03·tier)`, damage `×(1 + 0.05·tier)`, spawn count `×(1 + 0.07·tier)`, plus extra
+  Sprinters/Spitters/Brutes earlier and a Challenger-wave boss. The active modifier is shown in the HUD (`GOLD · ×1.27 HP`).
+- **Nickname**: `Account` modal → nickname editor (2–16 chars: letters, digits, Korean, `_`, space) validated with the
+  same EN+KO `moderateMessage` filter; a one-time ✎ chip in the lobby top bar prompts new guests (skippable, never blocks
+  play). The nickname is shown on the lobby badge, `[TAG]`-prefixed when in a guild, on the ranking row, pinned MY RANK
+  card, guild roster, squad + guild chat sender and on the result card.
+- **Social / team play — LOCAL PREVIEW only**: `RANKED HQ` now has `RANKING · FRIENDS · GUILD · SQUAD CHAT` tabs.
+  Friends search/add/invite/remove runs over the 12 mock players in `MOCK_PLAYERS`; guilds can be created (name + 2–4 char
+  `[TAG]`, profanity-checked) or joined from 3 `FEATURED_GUILDS`, with `LEADER / OFFICER / MEMBER` roles, a member roster,
+  and a guild chat that runs every message through `moderateMessage`. **TEAM BATTLE** spawns 3 allied AI squadmates
+  (`BOT-1..3`, rigged soldier hero models, teal ally markers + health ticks, `[ALLY] eliminated <enemy>` kill feed) in
+  1P against 4 tougher waves with a shared team score and bonus Guild Points. All of this is simulated on-device and
+  labelled `LOCAL PREVIEW · BOT SQUAD`; nothing here is a remote human.
+- **Live ranking board**: `RANKING` has `GLOBAL / FRIENDS / GUILD` filters, rank position, `▲n / ▼n / —` movement vs the
+  previous render, tier + division + LP, win rate in the pinned MY RANK card, and gentle rival LP ticks every 4 s while the
+  board is open (`C.liveTick()`), labelled `LOCAL PREVIEW · LIVE TICK`.
+
+### Supabase migration for real cross-device multiplayer (not yet wired in the preview)
+
+```sql
+-- =====================================================================
+-- DEAD LINE: ZERO v4.2 — nickname, MMR, friends, guilds, guild chat,
+-- live leaderboard. Run after the §2 schema. 10 tiers × 400 LP (100/div).
+-- =====================================================================
+
+-- ---------- profiles: custom nickname + MMR ---------------------------
+alter table public.profiles
+  add column if not exists nickname      text,
+  add column if not exists nickname_set  boolean not null default false,
+  add column if not exists mmr           int not null default 1000 check (mmr between 0 and 4000);
+
+-- nickname rules: 2–16 chars, letters/digits/Korean/underscore/space; profanity is checked in the Edge Function
+alter table public.profiles
+  add constraint profiles_nickname_fmt
+  check (nickname is null or (char_length(nickname) between 2 and 16 and nickname ~ '^[A-Za-z0-9_가-힣ㄱ-ㅎ ]+$'));
+
+alter table public.ranked_stats
+  add column if not exists win_streak   int not null default 0,
+  add column if not exists best_streak  int not null default 0,
+  add column if not exists rank_games   int not null default 0,
+  add column if not exists guild_points int not null default 0;
+
+-- ---------- friends (bidirectional, accepted immediately in preview) ---
+create table public.friends (
+  id          bigint generated always as identity primary key,
+  user_id     uuid not null references public.profiles (id) on delete cascade,
+  friend_id   uuid not null references public.profiles (id) on delete cascade,
+  status      text not null default 'accepted' check (status in ('pending','accepted','blocked')),
+  created_at  timestamptz not null default now(),
+  unique (user_id, friend_id),
+  check (user_id <> friend_id)
+);
+create index friends_user_idx on public.friends (user_id);
+
+-- ---------- guilds / members / chat -----------------------------------
+create table public.guilds (
+  id          uuid primary key default gen_random_uuid(),
+  name        text not null unique check (char_length(name) between 3 and 16),
+  tag         text not null unique check (tag ~ '^[A-Z0-9]{2,4}$'),
+  points      int  not null default 0 check (points >= 0),
+  leader_id   uuid not null references public.profiles (id) on delete restrict,
+  created_at  timestamptz not null default now()
+);
+create index guilds_points_idx on public.guilds (points desc);
+
+create table public.guild_members (
+  guild_id   uuid not null references public.guilds (id) on delete cascade,
+  user_id    uuid not null references public.profiles (id) on delete cascade,
+  role       text not null default 'member' check (role in ('leader','officer','member')),
+  joined_at  timestamptz not null default now(),
+  primary key (guild_id, user_id)
+);
+create index guild_members_user_idx on public.guild_members (user_id);
+
+create table public.guild_messages (
+  id          bigint generated always as identity primary key,
+  guild_id    uuid not null references public.guilds (id) on delete cascade,
+  user_id     uuid not null references public.profiles (id) on delete cascade,
+  body        text not null check (char_length(body) between 1 and 140),
+  created_at  timestamptz not null default now()
+);
+create index guild_messages_guild_idx on public.guild_messages (guild_id, created_at desc);
+
+-- team battle results also carry the guild point award
+alter table public.match_results drop constraint if exists match_results_mode_check;
+alter table public.match_results
+  add constraint match_results_mode_check check (mode in ('story','ranked','endless','team'));
+
+-- ---------- RLS -------------------------------------------------------
+alter table public.friends        enable row level security;
+alter table public.guilds         enable row level security;
+alter table public.guild_members  enable row level security;
+alter table public.guild_messages enable row level security;
+
+-- friends: only the two people involved can read/write their edge
+create policy friends_read   on public.friends for select using (auth.uid() in (user_id, friend_id));
+create policy friends_insert on public.friends for insert with check (auth.uid() = user_id);
+create policy friends_update on public.friends for update using (auth.uid() in (user_id, friend_id));
+create policy friends_delete on public.friends for delete using (auth.uid() in (user_id, friend_id));
+
+-- guilds: public read (leaderboard / featured list); anybody can create; only the leader edits/deletes
+create policy guilds_read   on public.guilds for select using (true);
+create policy guilds_insert on public.guilds for insert with check (auth.uid() = leader_id);
+create policy guilds_update on public.guilds for update using (auth.uid() = leader_id);
+create policy guilds_delete on public.guilds for delete using (auth.uid() = leader_id);
+
+-- guild_members: public read; you may add only yourself; leader/officer may change roles; you may leave yourself
+create policy guild_members_read   on public.guild_members for select using (true);
+create policy guild_members_join   on public.guild_members for insert with check (auth.uid() = user_id);
+create policy guild_members_leave  on public.guild_members for delete using (auth.uid() = user_id);
+create policy guild_members_role   on public.guild_members for update using (
+  exists (select 1 from public.guild_members m
+          where m.guild_id = guild_members.guild_id and m.user_id = auth.uid() and m.role in ('leader','officer'))
+);
+
+-- guild_messages: members of the same guild read; you post only as yourself (body moderation runs in an Edge Function trigger)
+create policy guild_messages_read   on public.guild_messages for select using (
+  exists (select 1 from public.guild_members m where m.guild_id = guild_messages.guild_id and m.user_id = auth.uid())
+);
+create policy guild_messages_insert on public.guild_messages for insert with check (
+  auth.uid() = user_id and exists (select 1 from public.guild_members m where m.guild_id = guild_messages.guild_id and m.user_id = auth.uid())
+);
+
+-- ---------- live leaderboard view + query -----------------------------
+create or replace view public.leaderboard as
+  select p.id,
+         coalesce(p.nickname, p.callsign) as name,
+         p.emblem,
+         coalesce(g.tag, null)            as guild_tag,
+         s.lp,
+         s.mmr,
+         s.wins,
+         s.losses,
+         case when s.wins + s.losses = 0 then 0
+              else round(100.0 * s.wins / (s.wins + s.losses))::int end as win_rate,
+         s.win_streak,
+         s.updated_at
+  from public.ranked_stats s
+  join public.profiles p on p.id = s.user_id
+  left join public.guild_members gm on gm.user_id = p.id
+  left join public.guilds g on g.id = gm.guild_id;
+
+create index if not exists ranked_stats_lp_mmr_idx on public.ranked_stats (lp desc, mmr desc);
+
+-- GLOBAL top 100 with rank + movement handled client-side against the previous snapshot
+select name, emblem, guild_tag, lp, mmr, win_rate, rank() over (order by lp desc, mmr desc) as pos
+from public.leaderboard order by lp desc, mmr desc limit 100;
+
+-- FRIENDS board: me + accepted friends
+select * from public.leaderboard where id in (
+  select friend_id from public.friends where user_id = auth.uid() and status = 'accepted'
+  union select user_id from public.friends where friend_id = auth.uid() and status = 'accepted'
+  union select auth.uid()
+) order by lp desc;
+
+-- GUILD board: every member of my guild
+select * from public.leaderboard where guild_tag = (
+  select g.tag from public.guild_members m join public.guilds g on g.id = m.guild_id where m.user_id = auth.uid()
+) order by lp desc;
+```
+
+#### Realtime design (replaces `C.liveTick()` / the local-preview mock data)
+
+- Channel per board: `supabase.channel('leaderboard:global')` subscribing to `postgres_changes` on
+  `public.ranked_stats` (`update`) and `public.profiles` (`update`). A payload patch updates the affected row in place
+  and re-sorts; the `▲n / ▼n` indicator is the rank difference against the client's previous snapshot (same rule the
+  preview uses).
+- `leaderboard:friends:<uid>` and `leaderboard:guild:<guild_id>` channels use the same payload handler with an RLS
+  `filter` so users only receive rows they are already allowed to read.
+- `realtime.messages` / Presence channel `guild:<guild_id>` gives "online / in match" badges for the friends list
+  (`presence_state` → ONLINE, `in_match` broadcast → IN MATCH).
+- Guild chat: `postgres_changes` on `public.guild_messages` `insert` filtered by `guild_id`; the body is first posted
+  through the `moderate-chat` Edge Function (same `moderateMessage` EN+KO dictionary as the client) so blocked messages
+  never reach the table.
+- Team Battle: replace `spawnAlly()` bots with `presence` + `broadcast` moves (`team:<lobby_id>`), server-authoritative
+  damage in an Edge Function or RPC `submit_team_result(guild_points, score, waves)` that calls `add_guild_points`.
+
+*The preview build ships none of the above network calls — everything social is local and clearly labelled LOCAL PREVIEW.*

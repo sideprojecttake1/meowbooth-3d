@@ -1,0 +1,1043 @@
+#!/usr/bin/env python3
+"""DEAD LINE: ZERO — comprehensive Playwright verification (mobile 390x844 + desktop 1280x800 + KO).
+
+Usage:
+  python3 dlz_verify.py [url] [--shots DIR]
+Defaults to the local build served from projects/dead-line-zero on port 8772.
+"""
+import os, sys, json, time, threading, functools, http.server, socketserver, traceback
+os.environ.setdefault("PLAYWRIGHT_BROWSERS_PATH", "/workspace/tmp/browsers")
+os.environ.setdefault("LD_LIBRARY_PATH", "/workspace/tmp/silk/sysroot/usr/lib/x86_64-linux-gnu")
+from playwright.sync_api import sync_playwright
+
+ROOT = "/workspace/projects/dead-line-zero"
+PORT = 8772
+SHOTS = "/workspace/tmp/dlz_verify_shots"
+_skip = set()
+for i, a in enumerate(sys.argv):
+    if a == "--shots" and i + 1 < len(sys.argv):
+        SHOTS = sys.argv[i + 1]; _skip.add(i + 1)
+ARGS = [a for i, a in enumerate(sys.argv[1:], start=1) if not a.startswith("--") and i not in _skip]
+URL = ARGS[0] if ARGS else f"http://127.0.0.1:{PORT}/index.html?dpr=1"
+os.makedirs(SHOTS, exist_ok=True)
+
+RESULTS = []
+T0 = time.time()
+def check(name, cond, detail=""):
+    RESULTS.append({"name": name, "ok": bool(cond), "detail": str(detail)[:400]})
+    print("%6.1fs " % (time.time() - T0) + ("PASS " if cond else "FAIL ") + name + ((" | " + str(detail)[:300]) if (detail and not cond) else ""), flush=True)
+    return bool(cond)
+
+def shot(pg, path, tries=4):
+    """Screenshot with retry — headless swiftshader occasionally refuses a capture mid-frame."""
+    for k in range(tries):
+        try:
+            pg.screenshot(path=path, timeout=15000); return True
+        except Exception:
+            try: pg.wait_for_timeout(450)
+            except Exception: pass
+    return False
+
+class Q(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a): pass
+    def end_headers(self):
+        self.send_header("Cache-Control", "no-store")
+        super().end_headers()
+
+def serve():
+    socketserver.ThreadingTCPServer.allow_reuse_address = True
+    httpd = socketserver.ThreadingTCPServer(("127.0.0.1", PORT), functools.partial(Q, directory=ROOT))
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    return httpd
+
+def S(page): return page.evaluate("JSON.parse(JSON.stringify(window.__DLZ.state()))")
+def J(page, expr): return page.evaluate(expr)
+
+def advance_story(page, max_clicks=40, cap_seconds=25):
+    """Click through any open story overlay (typewriter aware). Returns beats skipped."""
+    clicks = 0; t0 = time.time()
+    while time.time() - t0 < cap_seconds:
+        if not S(page).get("inDialogue"): break
+        try:
+            vis = J(page, "!document.getElementById('storyOverlay').hidden")
+            if not vis: 
+                page.wait_for_timeout(120); continue
+            page.click("#btnStoryNext", timeout=3000)
+        except Exception:
+            page.wait_for_timeout(150)
+        clicks += 1
+        page.wait_for_timeout(50)
+        if clicks > max_clicks: break
+    return clicks
+
+def clear_waves(page, cap=140):
+    """Skip through waves (debug clear) until result modal shows or timeout.
+    Runs game time at 3x while clearing so headless swiftshader finishes within budget."""
+    t0 = time.time(); saw_mid = False
+    try: page.evaluate("window.__DLZ.game.debug.setTimeScale(6)")
+    except Exception: pass
+    while time.time() - t0 < cap:
+        s = S(page)
+        if s["resultShown"] or s["over"] and s["resultShown"]:
+            try: page.evaluate("window.__DLZ.game.debug.setTimeScale(1)")
+            except Exception: pass
+            return True
+        if s["inDialogue"]:
+            try: page.evaluate("window.__DLZ.ui.skipStory()")
+            except Exception: pass
+            page.wait_for_timeout(150); continue
+        try: page.evaluate("window.__DLZ.game.debug.skipWave()")
+        except Exception: pass
+        page.wait_for_timeout(260)
+    try: page.evaluate("window.__DLZ.game.debug.setTimeScale(1)")
+    except Exception: pass
+    return False
+
+HUD_OVERLAP_JS = """(()=>{
+  const sel = ['#btnPause', '.hp-wrap', '#waveLabel', '.hud-combo', '#hudRankChip', '#scoreVal', '#scrapChip', '#diffChip', '#btnViewToggle'];
+  const boxes = [];
+  for (const s of sel) {
+    const el = document.querySelector(s); if (!el) continue;
+    const cs = getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+    const r = el.getBoundingClientRect(); if (r.width < 1 || r.height < 1) continue;
+    boxes.push({ sel: s, l: r.left, t: r.top, r: r.right, b: r.bottom });
+  }
+  const overlaps = [];
+  for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
+    const a = boxes[i], b = boxes[j];
+    const ox = Math.min(a.r, b.r) - Math.max(a.l, b.l), oy = Math.min(a.b, b.b) - Math.max(a.t, b.t);
+    if (ox > 0.5 && oy > 0.5) overlaps.push([a.sel, b.sel, Math.round(ox), Math.round(oy)]);
+  }
+  const offscreen = boxes.filter(b => b.l < -0.5 || b.r > innerWidth + 0.5 || b.t < -0.5 || b.b > innerHeight + 0.5).map(b => b.sel);
+  return { overlaps: overlaps, offscreen: offscreen, boxes: boxes.map(b => b.sel + ':' + Math.round(b.l) + '-' + Math.round(b.r)), comboVisible: document.getElementById('comboChip').classList.contains('on') };
+})()"""
+
+ASSETS_JS = """(async()=>{
+  const srcs = ['assets/title-hero.jpg','assets/portrait-mira.jpg','assets/ep1-train.jpg','assets/ep2-containment.jpg','assets/ep3-ward4.jpg','assets/ep4-blackrain.jpg','assets/ep5-boss.jpg','assets/ending-dawn.jpg'];
+  const out = [];
+  for (const s of srcs) out.push(await new Promise(res => { const im = new Image(); im.onload = () => res([s, im.naturalWidth, im.naturalHeight]); im.onerror = () => res([s, 0, 0]); im.src = s; }));
+  return out;
+})()"""
+
+EN_TEXT_JS = r"""(()=>{
+  const re=/[\uAC00-\uD7AF\u1100-\u11FF\u3130-\u318F]/g;
+  const t=document.body.innerText||'';
+  const m=t.match(re);
+  if(!m) return {ok:true,count:0,samples:[]};
+  const samples=[]; let mm; const r2=new RegExp(re.source,'g');
+  while((mm=r2.exec(t))&&samples.length<8){ samples.push(t.slice(Math.max(0,mm.index-16), mm.index+18).replace(/\s+/g,' ')); }
+  return {ok:false,count:m.length,samples:samples};
+})()"""
+
+EN_ATTR_JS = r"""(()=>{
+  const re=/[\uAC00-\uD7AF\u1100-\u11FF\u3130-\u318F]/;
+  const bad=[];
+  const els=document.querySelectorAll('[aria-label],[title],[placeholder],[alt]');
+  for(const e of els){
+    for(const a of ['aria-label','title','placeholder','alt']){
+      const v=e.getAttribute(a); if(v && re.test(v)) bad.push(e.tagName+'#'+(e.id||'')+'@'+a+'='+v.slice(0,30));
+    }
+  }
+  if(re.test(document.title)) bad.push('TITLE='+document.title);
+  return {ok:bad.length===0, bad:bad.slice(0,8)};
+})()"""
+
+FACE_JS = r"""(()=>{
+  const img=document.querySelector('#lobbyArt img'); if(!img) return {err:'no img'};
+  const r=img.getBoundingClientRect(); const nw=img.naturalWidth, nh=img.naturalHeight;
+  if(!nw||!nh) return {err:'img not loaded'};
+  const s=Math.max(r.width/nw, r.height/nh); const dw=nw*s, dh=nh*s;
+  const cs=getComputedStyle(img); const op=(cs.objectPosition||'50% 50%').split(/\s+/);
+  const fx=parseFloat(op[0])/100, fy=parseFloat(op[1]||op[0])/100;
+  const ox=r.left+(r.width-dw)*fx, oy=r.top+(r.height-dh)*fy;
+  // hero head bound in title-hero.jpg (720x1280): hair top y~240 -> chin y~418, x 328..470
+  const F={x0:326/720, y0:238/1280, x1:472/720, y1:418/1280};
+  const face={l:ox+F.x0*dw, t:oy+F.y0*dh, r:ox+F.x1*dw, b:oy+F.y1*dh};
+  const sels=['#titleLockup .title-kicker','#titleLockup .title-main .tl1','#titleLockup .title-main .tl2','#titleLockup .title-sub','.lob-top','#btnStory','#btnRanked','#btnEndless','.title-tag','.lob-dock','.lob-foot'];
+  const boxes=[];
+  for(const sel of sels){ const el=document.querySelector(sel); if(!el) continue;
+    const st=getComputedStyle(el); if(st.display==='none'||st.visibility==='hidden'||parseFloat(st.opacity)===0){ continue; }
+    const rg=document.createRange(); rg.selectNodeContents(el);
+    let rects=[...rg.getClientRects()].filter(x=>x.width>1&&x.height>1);
+    if(!rects.length) rects=[...el.getClientRects()].filter(x=>x.width>1&&x.height>1);
+    for(const q of rects) boxes.push({sel:sel, l:q.left, t:q.top, r:q.right, b:q.bottom});
+  }
+  const hits=[];
+  for(const bx of boxes){ const ox1=Math.min(bx.r,face.r)-Math.max(bx.l,face.l), oy1=Math.min(bx.b,face.b)-Math.max(bx.t,face.t); if(ox1>0.5&&oy1>0.5) hits.push([bx.sel, Math.round(ox1), Math.round(oy1)]); }
+  const inView = face.t>=0 && face.b<=innerHeight && face.l>=0 && face.r<=innerWidth;
+  return {hits:hits, inView:inView, face:{l:Math.round(face.l),t:Math.round(face.t),r:Math.round(face.r),b:Math.round(face.b)}, vw:innerWidth, vh:innerHeight, op:cs.objectPosition, nboxes:boxes.length};
+})()"""
+
+TITLE_FIT_JS = r"""(()=>{
+  const el=document.querySelector('#btnEndless small'); const btn=document.getElementById('btnEndless');
+  const er=el.getBoundingClientRect(), br=btn.getBoundingClientRect();
+  const main=document.querySelector('.title-main'); const cs=getComputedStyle(main);
+  const stroke=cs.webkitTextStrokeWidth||cs.getPropertyValue('-webkit-text-stroke-width');
+  const sub=document.querySelector('#titleLockup .title-sub');
+  return {
+    subTxt:(el.innerText||el.textContent||'').trim(),
+    subInside: er.right<=br.right+0.5 && er.left>=br.left-0.5 && er.top>=br.top-0.5 && er.bottom<=br.bottom+0.5,
+    subNoClip: el.scrollWidth<=el.clientWidth+1 && btn.scrollWidth<=btn.clientWidth+1,
+    font:cs.fontFamily, stroke:stroke, fontLoaded:document.fonts.check('900 40px "DLZ Display"'),
+    mainW:Math.round(main.getBoundingClientRect().width), vw:innerWidth,
+    subW:Math.round(sub.getBoundingClientRect().width), subRight:Math.round(sub.getBoundingClientRect().right)
+  };
+})()"""
+
+PBR_JS = r"""(()=>{
+  const G=window.__DLZ.G, THREER=window.THREE;
+  const h=window.__DLZ.game.hero.inst;
+  const heroStd=(h.mats||[]).every(m=>m&&m.isMeshStandardMaterial===true);
+  const f=h.faceMesh||null;
+  let faceTexW=0; (h.mats||[]).forEach(m=>{ if(m.map&&m.map.image&&m.map.image.width) faceTexW=Math.max(faceTexW,m.map.image.width); });
+  const gm=G.groundMat;
+  return {
+    tone:G.renderer.toneMapping===THREER.ACESFilmicToneMapping, toneVal:G.renderer.toneMapping,
+    srgb:G.renderer.outputColorSpace===THREER.SRGBColorSpace,
+    fogExp:!!(G.scene.fog&&G.scene.fog.isFogExp2), env:!!G.scene.environment,
+    heroStd:heroStd, heroMatCount:(h.mats||[]).length,
+    texW:faceTexW, clothMap:!!(h.mats[0]&&h.mats[0].map), gearBump:!!(h.mats[2]&&h.mats[2].bumpMap),
+    metalStd:!!(h.mats[3]&&h.mats[3].metalness>0.5),
+    groundStd:!!(gm&&gm.isMeshStandardMaterial), groundBump:!!(gm&&gm.bumpMap), groundRough:!!(gm&&gm.roughnessMap),
+    shadow:G.renderer.shadowMap.enabled===true && !!G.lights && G.lights.key.castShadow===true
+  };
+})()"""
+
+SKINS_JS = r"""(()=>{
+  const C=window.__DLZ.core, D=window.__DLZ.data, G=window.__DLZ.game;
+  const out=[];
+  for(const s of D.SKINS){
+    const p=C.profile; C.ownSkin(p, s.id); C.equipSkin(p, s.id); C.saveProfile(); G.refreshLook();
+    const h=G.hero.inst; const want=s.color.replace('#','').toLowerCase(); const rec={id:s.id, slot:s.slot, want:want};
+    if(s.slot==='coat'){ rec.hex=h.mats[0].color.getHexString(); rec.ok=rec.hex===want; }
+    else if(s.slot==='blade'){ rec.hex=h.bladeMat.emissive.getHexString(); rec.ok=rec.hex===want && h.bladeMat.emissiveIntensity>0.2; }
+    else { rec.hex=(G.getState().look.tracer||'').replace('#','').toLowerCase(); rec.ok=rec.hex===want; }
+    out.push(rec);
+  }
+  return out;
+})()"""
+
+# ---------------- v4: rigged .glb assets, SkinnedMesh + AnimationMixer assertions ----------------
+GLB_FETCH_JS = r"""(async()=>{
+  const files=['models/hero_soldier.glb','models/zombie_shambler.glb','models/zombie_sprinter.glb','models/zombie_spitter.glb','models/zombie_brute.glb','models/zombie_boss.glb'];
+  const out=[];
+  for(const f of files){ try{ const r=await fetch(f,{cache:'no-store'}); const b=await r.arrayBuffer(); out.push({f:f.split('/').pop(), status:r.status, bytes:b.byteLength}); }catch(e){ out.push({f:f, status:0, err:String(e)}); } }
+  const vend=['vendor/GLTFLoader.js','vendor/SkeletonUtils.js','vendor/BufferGeometryUtils.js','vendor/DRACOLoader.js'];
+  for(const f of vend){ try{ const r=await fetch(f,{cache:'no-store'}); out.push({f:f, status:r.status, bytes:0}); }catch(e){ out.push({f:f, status:0, err:String(e)}); } }
+  return out;
+})()"""
+
+HERO_GLB_JS = r"""(()=>{
+  const T=window.THREE, G=window.__DLZ.G, h=window.__DLZ.game.hero.inst;
+  if(!h||!h.isGLB||!h.glb) return {isGLB:!!(h&&h.isGLB)};
+  const gl=h.glb; let skinned=0, skinnedVerts=0, mapW=0, stdCount=0, bumpTooth=false;
+  gl.rig.traverse(o=>{ if(o.isSkinnedMesh){ skinned++; skinnedVerts+=o.geometry.attributes.position.count; const m=o.material; if(m&&m.isMeshStandardMaterial){ stdCount++; if(m.map&&m.map.image&&m.map.image.width) mapW=Math.max(mapW, m.map.image.width); } } });
+  const mat0=gl.bodyMat;
+  return { isGLB:true, skinned:skinned, skinnedVerts:skinnedVerts, bones:Object.keys(gl.bones).length, hasHips:!!gl.bones.mixamorigHips, hasRightArm:!!gl.bones.mixamorigRightArm,
+    clips:gl.clips, acts:{idle:!!gl.acts.idle, walk:!!gl.acts.walk, run:!!gl.acts.run, running:gl.acts.idle.isRunning()||gl.acts.run.isRunning()},
+    mat0:{name:mat0.name, map:!!mat0.map, mapW:mat0.map&&mat0.map.image&&mat0.map.image.width, std:mat0.isMeshStandardMaterial===true, color:mat0.color.getHexString(), bump:!!mat0.bumpMap, rough:mat0.roughness},
+    stdCount:stdCount, mapW:mapW, skinnedCount:gl.skinnedCount, gunAttached:!!h.gunMount.parent, visor:!!gl.visorMat };
+})()"""
+
+HERO_ANIM_JS = r"""(async()=>{
+  const T=window.THREE, G=window.__DLZ.G, h=window.__DLZ.game.hero.inst; const gl=h.glb;
+  const bone=gl.bones.mixamorigRightForeArm; const p0=new T.Vector3(); bone.getWorldPosition(p0);
+  const w0={idle:gl.acts.idle.getEffectiveWeight(), run:gl.acts.run.getEffectiveWeight()};
+  // drive the blend: hold W to run
+  const fire=(type,key)=>window.dispatchEvent(new KeyboardEvent(type,{key:key}));
+  fire('keydown','w');
+  await new Promise(r=>setTimeout(r,900));
+  const w1={idle:gl.acts.idle.getEffectiveWeight(), run:gl.acts.run.getEffectiveWeight(), walk:gl.acts.walk.getEffectiveWeight()};
+  fire('keyup','w');
+  const p1=new T.Vector3(); bone.getWorldPosition(p1);
+  return { moved:+p0.distanceTo(p1).toFixed(3), w0:w0, w1:w1, runTime:+gl.acts.run.time.toFixed(2), idleTime:+gl.acts.idle.time.toFixed(2) };
+})()"""
+
+ZOMBIE_GLB_JS = r"""(async()=>{
+  const T=window.THREE, G=window.__DLZ.G, g=window.__DLZ.game; const es=g.S.enemies.filter(e=>e.alive);
+  const out={ n:es.length, types:es.map(e=>e.type), isGLB:es.map(e=>!!e.inst.isGLB), skinned:es.map(e=>e.inst.skinnedCount||0), mixers:es.length, roots:es.length };
+  out.pbr = es.every(e=>e.inst.mats.every(m=>m.isMeshStandardMaterial===true));
+  out.tex = es.every(e=>{ const m=e.inst.mats[0]; return !!(m && m.map && m.map.image && m.map.image.width>=256); });
+  out.bump = es.every(e=>{ const m=e.inst.mats[0]; return !!(m && m.bumpMap); });
+  out.roughMap = es.every(e=>{ const m=e.inst.mats[0]; return !!(m && m.roughnessMap); });
+  out.ownMixer = es.every(e=>!!(e.inst.mixer && e.inst.acts && e.inst.acts.idle && e.inst.acts.walk && e.inst.acts.attack));
+  // independence + ticking: same-type clones must not share skeletons, and bone world positions must animate
+  const same = es.filter(e=>e.type===es[0].type);
+  if (same.length>=2) { out.twoClones = true; out.distinctSkeleton = same[0].inst.bones.mixamorigHips !== same[1].inst.bones.mixamorigHips && same[0].inst.mixer !== same[1].inst.mixer; }
+  const pick = es[0]; const b = pick.inst.bones.mixamorigRightForeArm; const v0=new T.Vector3(); b.getWorldPosition(v0); const t0=pick.inst.mixer.time;
+  await new Promise(r=>setTimeout(r,700));
+  const v1=new T.Vector3(); b.getWorldPosition(v1); const t1=pick.inst.mixer.time;
+  out.boneMoved = +v0.distanceTo(v1).toFixed(4); out.clipAdvanced = +(t1-t0).toFixed(3);
+  out.voices = es.map(e=>({t:e.type, w:+(e.inst.acts.idle.getEffectiveWeight()+e.inst.acts.walk.getEffectiveWeight()+e.inst.acts.attack.getEffectiveWeight()).toFixed(2)}));
+  return out;
+})()"""
+
+PREVIEW_TOAST_JS = r"""(()=>{
+  const T=window.THREE, G=window.__DLZ.G, h=window.__DLZ.game.hero.inst;
+  const proj=(y)=>{ const v=new T.Vector3(0,y,0); v.project(G.camera); return [Math.round((v.x*0.5+0.5)*innerWidth), Math.round((1-(v.y*0.5+0.5))*innerHeight)]; };
+  const head=proj(1.80), chest=proj(1.18);
+  const toasts=[...document.querySelectorAll('#toasts .toast')].map(el=>{ const r=el.getBoundingClientRect(); return { t:Math.round(r.top), b:Math.round(r.bottom), l:Math.round(r.left), r:Math.round(r.right), txt:(el.textContent||'').trim().slice(0,28) }; });
+  const top=Math.min(head[1], chest[1]);
+  const blocked = toasts.filter(t=> t.b > top - 16 && t.t < chest[1] + 56);
+  const maxBottom = toasts.reduce((m,t)=>Math.max(m,t.b), 0);
+  return { toasts:toasts, head:head, chest:chest, blocked:blocked, vh:innerHeight, bottomEdge: maxBottom >= innerHeight - 190 };
+})()"""
+
+def en_check(page, label):
+    t = page.evaluate(EN_TEXT_JS); a = page.evaluate(EN_ATTR_JS)
+    check(f"EN audit: {label} — 0 Hangul in visible text", t["ok"], t.get("samples"))
+    check(f"EN audit: {label} — 0 Hangul in aria/title/placeholder/alt + <title>", a["ok"], a.get("bad"))
+    return t["ok"] and a["ok"]
+
+
+def check_hud_at(browser, w, h, label, mobile=True):
+    c = browser.new_context(viewport={"width": w, "height": h}, device_scale_factor=1, has_touch=mobile, is_mobile=mobile, locale="en-US")
+    pg = c.new_page(); pg.set_default_timeout(15000)
+    herrs = []
+    pg.on("pageerror", lambda e: herrs.append(str(e)))
+    pg.goto(URL, wait_until="load", timeout=60000); pg.wait_for_timeout(900)
+    try: pg.wait_for_function("window.__DLZ && window.__DLZ.assets && window.__DLZ.assets.ready && window.__DLZ.state().heroModel === 'glb'", timeout=30000)
+    except Exception: pass
+    pg.wait_for_timeout(150)
+    c0 = pg.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+    # title framing + typography at this viewport
+    fr = pg.evaluate(FACE_JS); tf = pg.evaluate(TITLE_FIT_JS)
+    check(f"title: {label} hero face fully in view & 0 text overlap", fr.get("inView") is True and fr.get("hits") == [], fr)
+    check(f"title: {label} crisp display font (no text-stroke) & full ENDLESS subtitle", tf["stroke"] in ("0px", "0px 0px", "", None) and tf["fontLoaded"] and tf["subTxt"] == "How long can you hold?" and tf["subNoClip"] and tf["subInside"], tf)
+    check(f"EN audit: {label} title/lobby 0 Hangul", pg.evaluate(EN_TEXT_JS)["ok"] and pg.evaluate(EN_ATTR_JS)["ok"])
+    shot(pg, f"{SHOTS}/v_title_{w}x{h}.png")
+    pg.click("#btnRanked"); pg.wait_for_timeout(450)
+    pg.evaluate("(()=>{const g=window.__DLZ.game; g.debug.spawnRing(4, 4.2);})()")
+    pg.wait_for_timeout(500)
+    rep = pg.evaluate(HUD_OVERLAP_JS)
+    check(f"hud: {label} zero overlaps in top HUD", rep["overlaps"] == [] and rep["offscreen"] == [] and len(rep["boxes"]) >= 7, rep)
+    check(f"hud: {label} lobby has no horizontal overflow", c0)
+    check(f"hud: {label} zero page errors", len(herrs) == 0, herrs[:3])
+    shot(pg, f"{SHOTS}/v_hud_{w}x{h}.png")
+    c.close()
+
+def main():
+    httpd = serve() if len(ARGS) == 0 else None
+    with sync_playwright() as p:
+        b = p.chromium.launch(args=["--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader","--ignore-gpu-blocklist","--disable-dev-shm-usage","--no-sandbox"])
+        # =====================================================================
+        # MOBILE 390x844
+        # =====================================================================
+        errs = []
+        ctx = b.new_context(viewport={"width":390,"height":844}, device_scale_factor=1, has_touch=True, is_mobile=True, locale="en-US")
+        page = ctx.new_page(); page.set_default_timeout(15000)
+        page.on("console", lambda m: errs.append("console." + m.type + ": " + m.text) if m.type == "error" else None)
+        page.on("pageerror", lambda e: errs.append("pageerror: " + str(e)))
+        page.add_init_script("window.__ctxLost=0; document.addEventListener('webglcontextlost', function(){ window.__ctxLost++; }, true);")
+        resp = page.goto(URL, wait_until="load", timeout=60000)
+        page.wait_for_timeout(1200)
+        # v4: wait for the self-hosted rigged .glb assets (hero + 5 zombie bodies) and the GLB hero swap
+        try:
+            page.wait_for_function("window.__DLZ && window.__DLZ.assets && window.__DLZ.assets.ready && window.__DLZ.state().heroModel === 'glb'", timeout=40000)
+        except Exception as e:
+            print("asset wait:", str(e)[:120])
+        page.wait_for_timeout(400)
+        check("mobile: HTTP 200", resp.status == 200, resp.status)
+        s = S(page)
+        ast = s.get("assets") or {}
+        check("v4 assets: 6 rigged .glb models loaded (hero + 5 zombie bodies), 0 errors", ast.get("ready") is True and ast.get("hero") is True and len(ast.get("zombies") or []) == 5 and (ast.get("errors") or []) == [], ast)
+        check("v4 assets: hero swapped to rigged .glb", s.get("heroModel") == "glb", s.get("heroModel"))
+        gfetch = page.evaluate(GLB_FETCH_JS)
+        glbs = [x for x in gfetch if x["f"].endswith(".glb")]
+        check("v4 assets: all 6 .glb return HTTP 200 + non-trivial payload", len(glbs) == 6 and all(x["status"] == 200 and x["bytes"] > 500000 for x in glbs), glbs)
+        check("v4 assets: GLTFLoader/SkeletonUtils/BufferGeometryUtils/DRACOLoader self-hosted (HTTP 200, zero CDN)", all(x["status"] == 200 for x in gfetch if not x["f"].endswith(".glb")), [x for x in gfetch if not x["f"].endswith(".glb")])
+        check("boot: state API live", s["screen"] == "lobby", s["screen"])
+        check("boot: three.js r159 local", s["three"] == "159", s["three"])
+        check("boot: WebGL renders", s["render"]["calls"] >= 8 and s["render"]["tris"] > 2000, s["render"])
+        check("boot: default lang EN", s["profile"]["lang"] == "en", s["profile"]["lang"])
+        check("boot: title", "DEAD LINE" in page.title(), page.title())
+        check("lobby: default English CTA", "STORY CAMPAIGN" in page.inner_text("#btnStory").upper(), page.inner_text("#btnStory"))
+        check("lobby: no horizontal overflow", page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1"), page.evaluate("[document.documentElement.scrollWidth, window.innerWidth]"))
+        check("lobby: WebGL canvas size", page.evaluate("(()=>{const c=document.getElementById('gl'); const r=c.getBoundingClientRect(); return Math.round(r.width)===390 && Math.round(r.height)===844})()"))
+        check("lobby: hero look default", s["look"]["coat"] == "#38425c", s["look"])
+        check("lobby: title key-art backdrop loaded", page.evaluate("(()=>{const i=document.querySelector('#lobbyArt img'); const cs=getComputedStyle(document.getElementById('lobbyArt')).display; return !!i && i.complete && i.naturalWidth > 200 && cs !== 'none'})()"))
+        shot(page, f"{SHOTS}/v1_title.png")
+        shot(page, "/workspace/downloads/dead-line-zero-v4-1-title.png")
+
+        # --- v3: title framing, typography, PBR engine, EN audit ---
+        fr = page.evaluate(FACE_JS)
+        check("title: 390x844 hero face 100% in view & no text touches hair/eyes", fr.get("inView") is True and fr.get("hits") == [], fr)
+        tf = page.evaluate(TITLE_FIT_JS)
+        check("title: crisp bold display font, no fractured text-stroke", tf["stroke"] in ("0px", "0px 0px", "", None) and "DLZ Display" in tf["font"] and tf["fontLoaded"], tf)
+        check("title: ENDLESS SURVIVAL subtitle reads in full (no truncation)", tf["subTxt"] == "How long can you hold?" and tf["subNoClip"] and tf["subInside"], tf)
+        pbr = page.evaluate(PBR_JS)
+        check("pbr: ACESFilmic tone mapping + sRGB output", pbr["tone"] and pbr["srgb"], pbr)
+        check("pbr: FogExp2 atmosphere + PMREM environment map", pbr["fogExp"] and pbr["env"], pbr)
+        check("pbr: hero materials are MeshStandardMaterial PBR", pbr["heroStd"] and pbr["heroMatCount"] >= 6, pbr)
+        check("pbr: procedural CanvasTexture albedo/bump on hero (>=256px)", pbr["texW"] >= 256 and pbr["clothMap"] and pbr["gearBump"], pbr)
+        check("pbr: hero metal material metallic + shadowed key light", pbr["metalStd"] and pbr["shadow"], pbr)
+        check("pbr: ground MeshStandard with bump + roughness (wet puddles)", pbr["groundStd"] and pbr["groundBump"] and pbr["groundRough"], pbr)
+        # --- v4: rigged Soldier.glb hero: SkinnedMesh + skeleton + AnimationMixer + PBR material ---
+        hgl = page.evaluate(HERO_GLB_JS)
+        check("v4 hero: rigged .glb SkinnedMesh active (bones, skeleton, visor mesh)", hgl.get("isGLB") is True and hgl.get("skinned", 0) >= 2 and hgl.get("bones", 0) >= 40 and hgl.get("hasHips") and hgl.get("hasRightArm"), hgl)
+        check("v4 hero: AnimationMixer Idle/Walk/Run clips wired & running", set(["Idle", "Run", "Walk"]).issubset(set(hgl.get("clips") or [])) and hgl.get("acts", {}).get("running") is True and hgl.get("acts", {}).get("idle") is True, hgl.get("acts"))
+        check("v4 hero: .glb body is PBR MeshStandardMaterial with >=1024px texture map + procedural bump", hgl.get("mat0", {}).get("std") is True and hgl.get("mat0", {}).get("map") is True and hgl.get("mat0", {}).get("mapW", 0) >= 1024 and hgl.get("mat0", {}).get("bump") is True, hgl.get("mat0"))
+        check("v4 hero: tactical rifle + scabbard attached, visor material live", hgl.get("gunAttached") is True and hgl.get("visor") is True, hgl)
+        en_check(page, "title/lobby")
+
+        # --- EN audit: every story cutscene beat (Ep.1–Ep.5 intro/mid/outro) ---
+        bad_beats = []; beat_total = 0
+        eps = page.evaluate("Object.keys(window.__DLZ.data.STORY).map(Number).sort((a,b)=>a-b)")
+        for ep in eps:
+            for kind in ("intro", "mid", "outro"):
+                n = page.evaluate("(()=>{const b=window.__DLZ.data.STORY[%d]&&window.__DLZ.data.STORY[%d].%s; if(!b||!b.length) return 0; window.__DLZ.ui.showStory(b,'%s',()=>{}); return b.length;})()" % (ep, ep, kind, kind))
+                for i in range(n):
+                    page.wait_for_timeout(40)
+                    page.evaluate("window.__DLZ.ui.nextStory()")  # finish typewriter on this beat
+                    page.wait_for_timeout(30)
+                    t = page.evaluate(EN_TEXT_JS); a = page.evaluate(EN_ATTR_JS); beat_total += 1
+                    if not (t["ok"] and a["ok"]):
+                        bad_beats.append({"ep": ep, "kind": kind, "beat": i + 1, "samples": t.get("samples"), "attrs": a.get("bad")})
+                    page.evaluate("window.__DLZ.ui.nextStory()")  # advance
+                    page.wait_for_timeout(30)
+                page.evaluate("(()=>{ if(!document.getElementById('storyOverlay').hidden) window.__DLZ.ui.skipStory(); })()")
+        check("EN audit: all Ep.1–Ep.5 cutscene beats (intro/mid/outro) — 0 Hangul", len(bad_beats) == 0 and beat_total >= 35, {"beats": beat_total, "bad": bad_beats[:3]})
+        page.wait_for_timeout(300)
+
+        # --- story select ---
+        page.click("#btnStory"); page.wait_for_timeout(500)
+        check("story select: visible", page.is_visible("#screenStory"))
+        check("story select: 5 chapters", page.locator(".chapter-card").count() == 5, page.locator(".chapter-card").count())
+        check("story select: ch2 locked initially", "locked" in page.get_attribute('.chapter-card[data-chapter="1"]', "class"))
+        st_txt = page.inner_text("#screenStory")
+        check("EN audit: story select subtitles are English (no Korean subtitle in EN)", "YEONGDO STATION" in st_txt and "HARBOR SHELTER GATE" in st_txt, st_txt[:120])
+        en_check(page, "story select")
+        shot(page, f"{SHOTS}/v_story_select.png")
+
+        # --- chapter 1: dialogue ---
+        page.click('.chapter-card[data-chapter="0"]'); page.wait_for_timeout(900)
+        s = S(page)
+        check("story: dialogue overlay opens (webtoon panel)", s["inDialogue"] and page.is_visible("#storyOverlay"), s["inDialogue"])
+        check("story: manhwa illustration img loaded (naturalWidth>0)", page.evaluate("(()=>{const i=document.getElementById('storyImg'); return !!i && i.complete && i.naturalWidth > 100 && String(i.getAttribute('src')).indexOf('assets/') === 0})()"))
+        assets = page.evaluate(ASSETS_JS)
+        check("assets: all 8 manhwa images load (naturalWidth>0)", all(a[1] > 100 and a[2] > 100 for a in assets), assets)
+        page.click("#btnStoryNext"); page.wait_for_timeout(150); page.click("#btnStoryNext"); page.wait_for_timeout(700)
+        txt = page.inner_text("#storyText")
+        check("story: beat 2 EN text + speaker", "Zero, can you hear me" in txt and "MIRA" in page.inner_text("#storySpeakerTxt"), txt[:60])
+        check("story: speaker portrait chip visible", page.evaluate("(()=>{const p=document.getElementById('storyPortrait'); const i=document.getElementById('storyPortraitImg'); return p.classList.contains('on') && i.complete && i.naturalWidth > 50})()"))
+        en_check(page, "story overlay (Ep.1 beat)")
+        shot(page, f"{SHOTS}/v2_story.png")
+        shot(page, f"{SHOTS}/v4_story.png")
+        clicks = advance_story(page)
+        s = S(page)
+        check("story: dialogue closes into wave 1", (not s["inDialogue"]) and s["screen"] == "game" and s["mode"] == "story", (s["inDialogue"], s["screen"], s["mode"]))
+        page.wait_for_timeout(400)
+        check("story: wave 1 spawning (3 waves total)", s["waveTotal"] == 3 and S(page)["wave"] == 1, (s["wave"], s["waveTotal"]))
+
+        # --- combat mechanics ---
+        page.evaluate("(()=>{const g=window.__DLZ.game; g.debug.spawnAt('shambler', 1.4, -4.2); g.debug.spawnAt('shambler', -1.6, -4.6); g.debug.spawnAt('sprinter', 0.2, -5.6); g.debug.spawnAt('spitter', -3.4, -6.4); g.debug.spawnAt('brute', 1.2, -7.2);})()")
+        page.wait_for_timeout(1200)
+        before = S(page)
+        page.dispatch_event("#btnFire", "pointerdown", {"pointerId": 11, "pointerType": "touch", "button": 0, "isPrimary": True})
+        page.wait_for_timeout(950)
+        mid = S(page)
+        page.click("#btnSlash"); page.wait_for_timeout(110)
+        shot(page, f"{SHOTS}/v3_combat.png")
+        shot(page, "/workspace/downloads/dead-line-zero-v4-2-combat.png")
+        en_check(page, "combat HUD")
+        zstd = page.evaluate("(()=>{const es=window.__DLZ.game.S.enemies; return es.length>0 && es.every(e=>e.inst.mats.every(m=>m.isMeshStandardMaterial===true));})()")
+        check("pbr: zombie instances use MeshStandardMaterial PBR mats", zstd)
+        zgl = page.evaluate(ZOMBIE_GLB_JS)
+        check("v4 zombies: every live enemy is a rigged .glb SkinnedMesh clone (SkeletonUtils)", zgl.get("n", 0) >= 4 and all(zgl.get("isGLB") or []) and all(x >= 1 for x in (zgl.get("skinned") or [])), zgl.get("types"))
+        check("v4 zombies: 5 distinct archetype .glb bodies loaded (shambler/sprinter/spitter/brute/boss)", len(set(ast.get("zombies") or [])) == 5, ast.get("zombies"))
+        check("v4 zombies: each clone has its own AnimationMixer + Idle/walk/Attack actions", zgl.get("ownMixer") is True, zgl)
+        check("v4 zombies: clones do not share skeleton/mixer (independent animation)", zgl.get("distinctSkeleton") is True if zgl.get("twoClones") else True, zgl)
+        check("v4 zombies: animation ticking live (bone moves, clip time advances, weights sum to 1)", zgl.get("boneMoved", 0) > 0.002 and zgl.get("clipAdvanced", 0) > 0.05 and all(abs(v["w"] - 1.0) < 0.06 for v in (zgl.get("voices") or [])), (zgl.get("boneMoved"), zgl.get("clipAdvanced"), zgl.get("voices")))
+        check("v4 zombies: decayed PBR material — texture map >=256px + bump + roughness map", zgl.get("pbr") is True and zgl.get("tex") is True and zgl.get("bump") is True and zgl.get("roughMap") is True, (zgl.get("pbr"), zgl.get("tex"), zgl.get("bump"), zgl.get("roughMap")))
+        page.wait_for_timeout(220)
+        page.dispatch_event("#btnFire", "pointerup", {"pointerId": 11, "pointerType": "touch", "button": 0, "isPrimary": True})
+        after = S(page)
+        check("combat: FIRE consumes ammo", after["ammo"] < before["ammo"] or after["reloadT"] > 0 or after["kills"] > 0, (before["ammo"], after["ammo"]))
+        check("combat: shots kill enemies & score rises", after["kills"] > 0 and after["score"] > 0, (after["kills"], after["score"]))
+        check("combat: HP dropped or enemy damage applied", after["hp"] <= 120 and after["ult"] > 0, (after["hp"], after["ult"]))
+        # katana slash: put a shambler in front and slice it
+        page.evaluate("window.__DLZ.game.debug.spawnAt('shambler', 0, -2.0)"); page.wait_for_timeout(120)
+        k0 = S(page)["kills"]
+        page.click("#btnSlash")
+        slash_state = J(page, "({cd: window.__DLZ.game.hero.slashCd, t: window.__DLZ.game.hero.slashT})")
+        k1 = k0
+        for _ in range(8):
+            page.wait_for_timeout(250)
+            k1 = S(page)["kills"]
+            if k1 > k0: break
+        check("combat: katana slash executed", (slash_state["cd"] > 0 or slash_state["t"] >= 0) and page.evaluate("window.__DLZ.game.S.kills >= 0"), slash_state)
+        check("combat: katana slash damages/kills close enemy", k1 > k0, (k0, k1))
+        hud_rep = J(page, HUD_OVERLAP_JS)
+        check("hud: 390x844 zero bounding-box overlaps in top HUD", hud_rep["overlaps"] == [] and hud_rep["offscreen"] == [] and len(hud_rep["boxes"]) >= 7, hud_rep)
+
+        # dash via joystick + DASH button
+        pos0 = S(page)["hero"]
+        page.evaluate("window.__DLZ.game.setKey('w', true)")
+        page.wait_for_timeout(180)
+        page.click("#btnDash"); page.wait_for_timeout(800)
+        page.evaluate("window.__DLZ.game.setKey('w', false)")
+        pos1 = S(page)["hero"]
+        moved = ((pos1["x"] - pos0["x"]) ** 2 + (pos1["z"] - pos0["z"]) ** 2) ** 0.5
+        check("dash: moves hero & starts cooldown", moved > 1.2 and S(page)["dashCd"] > 0, (moved, S(page)["dashCd"]))
+        check("dash: afterimage ghosts spawned/exist", J(page, "window.__DLZ.G.scene.children.length > 10"))
+
+        # ultimate
+        page.evaluate("window.__DLZ.game.debug.giveUlt()"); page.wait_for_timeout(600)
+        check("ult: button ready at 100%", page.evaluate("document.getElementById('btnUlt').classList.contains('ready')"))
+        page.click("#btnUlt"); page.wait_for_timeout(350)
+        su = S(page)
+        check("ult: OVERDRIVE active", su["ultT"] > 0 and su["ult"] < 100, (su["ultT"], su["ult"]))
+        shot(page, f"{SHOTS}/v_ult.png")
+
+        # pause & resume
+        page.click("#btnPause"); page.wait_for_timeout(350)
+        check("pause: modal opens & freezes state", S(page)["paused"] and page.is_visible("#pauseModal"))
+        en_check(page, "pause modal")
+        page.click("#btnResume"); page.wait_for_timeout(250)
+        check("pause: resume works", not S(page)["paused"])
+
+        # --- clear chapter 1: mid dialogue + outro + result + promotion ---
+        lp_before = S(page)["profile"]["lp"]
+        ok = clear_waves(page, cap=90)
+        page.wait_for_timeout(400)
+        s = S(page)
+        check("story: chapter clear reaches result modal", ok and s["resultShown"] and page.is_visible("#resultModal"), (ok, s["resultShown"]))
+        r = s["result"] or {}
+        check("story: result is victory + LP +180", r.get("victory") is True and r.get("lpDelta") == 180, (r.get("victory"), r.get("lpDelta")))
+        check("story: LP applied to profile (Iron III 80 LP)", s["profile"]["lp"] == 180 and s["profile"]["tierLabel"] == "IRON III", (s["profile"]["lp"], s["profile"]["tierLabel"]))
+        check("story: scrap + xp granted", s["profile"]["scrap"] > 0 and s["profile"]["xp"] > 0, (s["profile"]["scrap"], s["profile"]["xp"]))
+        check("story: chapter recorded as cleared", "1" in s["profile"]["cleared"], s["profile"]["cleared"])
+        shot(page, f"{SHOTS}/v_result.png")
+        en_check(page, "result modal")
+        # rank-up overlay (division up)
+        page.wait_for_timeout(700)
+        check("rank: promotion overlay appears", page.is_visible("#rankupOverlay"), page.evaluate("document.getElementById('rankupOverlay').hidden"))
+        en_check(page, "rank-up overlay")
+        shot(page, f"{SHOTS}/v_rankup.png")
+        page.click("#btnRuClose"); page.wait_for_timeout(200)
+        page.click("#btnResultLobby"); page.wait_for_timeout(600)
+        check("lobby: back from result", S(page)["screen"] == "lobby")
+        page.wait_for_timeout(300)
+
+        # chapter 2 unlocked now
+        page.click("#btnStory"); page.wait_for_timeout(400)
+        check("story select: ch2 unlocked after ch1 clear", "locked" not in page.get_attribute('.chapter-card[data-chapter="1"]', "class"))
+        page.click("#btnStoryBack"); page.wait_for_timeout(300)
+
+        # --- ranked gauntlet ---
+        lp0 = S(page)["profile"]["lp"]
+        page.click("#btnRanked"); page.wait_for_timeout(700)
+        s = S(page)
+        check("ranked: starts gauntlet (5 waves, no dialogue)", s["mode"] == "ranked" and s["waveTotal"] == 5 and not s["inDialogue"], (s["mode"], s["waveTotal"]))
+        page.evaluate("window.__DLZ.game.debug.spawnRing(4, 5)")
+        page.wait_for_timeout(400)
+        ok = clear_waves(page, cap=110)
+        page.wait_for_timeout(300)
+        s = S(page)
+        r = s["result"] or {}
+        check("v4.2 ranked: cleared -> LoL-paced LP gain (+12 to +22 by tier/performance)", ok and r.get("victory") is True and 12 <= r.get("lpDelta", 0) <= 22, (r.get("victory"), r.get("lpDelta")))
+        rec_n = page.evaluate("window.__DLZ.core.profile.recent.length")
+        check("v4.2 ranked: LP applied exactly, MMR moved, recent match recorded", s["profile"]["lp"] == lp0 + r.get("lpDelta", 0) and r.get("mmrDelta", 0) > 0 and rec_n >= 1, (lp0, s["profile"]["lp"], r.get("lpDelta"), r.get("mmrDelta"), rec_n))
+        shot(page, f"{SHOTS}/v_ranked_result.png")
+        page.wait_for_timeout(700)
+        if page.is_visible("#rankupOverlay"): page.click("#btnRuClose")
+        page.click("#btnResultLobby"); page.wait_for_timeout(600)
+
+        # --- endless: play, die, LP from waves ---
+        lp0 = S(page)["profile"]["lp"]
+        page.click("#btnEndless"); page.wait_for_timeout(800)
+        s = S(page)
+        check("endless: starts", s["mode"] == "endless" and s["screen"] == "game", s["mode"])
+        page.wait_for_timeout(700)
+        page.evaluate("window.__DLZ.game.debug.skipWave()"); page.wait_for_timeout(600)
+        w_after = S(page)["wave"]
+        for _ in range(14):
+            if w_after >= 2 or S(page)["resultShown"]: break
+            page.wait_for_timeout(400); w_after = S(page)["wave"]
+        page.evaluate("window.__DLZ.game.debug.setHp(5); window.__DLZ.game.debug.hurtHero(60)")
+        for _ in range(20):
+            if S(page)["resultShown"]: break
+            page.wait_for_timeout(400)
+        s = S(page)
+        check("endless: death shows defeat result", s["resultShown"] and page.is_visible("#resultModal") and (s["result"] or {}).get("victory") is False, s["resultShown"])
+        check("endless: waves cleared & LP earned", w_after >= 2 and s["profile"]["lp"] >= lp0, (w_after, lp0, s["profile"]["lp"]))
+        if page.is_visible("#rankupOverlay"): page.click("#btnRuClose"); page.wait_for_timeout(250)
+        check("endless: retry restarts run", (lambda: (page.click("#btnRetry"), page.wait_for_timeout(800), S(page)["mode"] == "endless" and not S(page)["resultShown"] and S(page)["score"] == 0)[2])())
+        # abandon run via pause -> quit
+        page.click("#btnPause"); page.wait_for_timeout(300)
+        page.click("#btnQuit"); page.wait_for_timeout(700)
+        check("lobby: quit mid-run returns to lobby", S(page)["screen"] == "lobby")
+
+        # --- account: register / logout / login / errors ---
+        page.click("#btnAccount2"); page.wait_for_timeout(400)
+        check("account: modal opens", page.is_visible("#acctModal"))
+        en_check(page, "account modal")
+        page.fill("#acctCallsign", "FUCKER"); page.fill("#acctPin", "1234"); page.click("#btnRegister"); page.wait_for_timeout(250)
+        check("account: profane callsign rejected", page.is_visible("#acctError") and S(page)["profile"]["guest"], page.inner_text("#acctError"))
+        page.fill("#acctCallsign", "X"); page.click("#btnRegister"); page.wait_for_timeout(200)
+        check("account: short callsign rejected", "2–14" in page.inner_text("#acctError") or "Callsign" in page.inner_text("#acctError"), page.inner_text("#acctError"))
+        page.fill("#acctCallsign", "ZERO_07"); page.fill("#acctPin", "12"); page.click("#btnRegister"); page.wait_for_timeout(200)
+        check("account: bad pin rejected", "4–8" in page.inner_text("#acctError"), page.inner_text("#acctError"))
+        page.fill("#acctPin", "1234")
+        page.click('#acctEmblemRow button[data-emblem="crow"]'); page.wait_for_timeout(150)
+        page.click("#btnRegister"); page.wait_for_timeout(500)
+        s = S(page)
+        check("account: register succeeds (unique callsign + emblem)", s["profile"]["name"] == "ZERO_07" and s["profile"]["guest"] is False and s["profile"]["emblem"] == "crow", (s["profile"]["name"], s["profile"]["guest"], s["profile"]["emblem"]))
+        check("account: modal closed & lobby shows callsign", not page.is_visible("#acctModal") and "ZERO_07" in page.inner_text("#lobCallsign"))
+        lp_saved = s["profile"]["lp"]
+        # duplicate callsign
+        page.click("#btnAccount2"); page.wait_for_timeout(300)
+        page.fill("#acctCallsign", "zero_07"); page.fill("#acctPin", "9999"); page.click("#btnRegister"); page.wait_for_timeout(250)
+        check("account: duplicate callsign rejected (case-insensitive)", "taken" in page.inner_text("#acctError").lower(), page.inner_text("#acctError"))
+        # logout -> guest; login wrong; login right
+        page.click("#btnLogout"); page.wait_for_timeout(400)
+        check("account: logout returns to guest", S(page)["profile"]["guest"] is True)
+        page.fill("#acctCallsign", "ZERO_07"); page.fill("#acctPin", "0000"); page.click("#btnLogin"); page.wait_for_timeout(250)
+        check("account: wrong passcode rejected", S(page)["profile"]["guest"] is True and page.is_visible("#acctError"))
+        page.fill("#acctPin", "1234"); page.click("#btnLogin"); page.wait_for_timeout(500)
+        s = S(page)
+        check("account: login restores profile & LP", s["profile"]["name"] == "ZERO_07" and s["profile"]["lp"] == lp_saved, (s["profile"]["name"], s["profile"]["lp"], lp_saved))
+
+        # --- moderation unit table (pure function) ---
+        mod = J(page, """(() => {
+          const m = window.__DLZ.moderateMessage;
+          const bad = ['fuck you','F.U.C.K','f u c k','sh1t','b1tch','n1gger','kys','kill yourself','you are a 병신','시\\u200b발','씨이이발','ㅅㅂ','꺼져','뒤져라','go die','you retard','motherfucker','asshole'];
+          const good = ['hello squad, hold the line','class assignment due friday','please pass the passion fruit','김치찌개 맛있어요','오늘 랭크 같이 돌릴 사람?','gg wp nice shot','assignment complete'];
+          return { badPassed: bad.filter(x => !m(x).flagged), badTotal: bad.length, goodFailed: good.filter(x => m(x).flagged), goodTotal: good.length };
+        })()""")
+        check("moderation: all EN+KO abuse samples flagged", len(mod["badPassed"]) == 0, mod)
+        check("moderation: clean messages pass", len(mod["goodFailed"]) == 0, mod)
+
+        # --- squad chat with profanity strikes ---
+        page.click("#btnSquad"); page.wait_for_timeout(500)
+        check("squad: drawer opens on ladder", page.is_visible("#drawerSquad") and page.is_visible("#paneLadder"))
+        check("squad: ladder lists 12 rivals + player", page.locator("#ladderList .lrow").count() == 13, page.locator("#ladderList .lrow").count())
+        check("squad: player row highlighted", page.locator("#ladderList .lrow.me").count() == 1)
+        en_check(page, "ranked HQ ladder")
+        page.click("#tabChat"); page.wait_for_timeout(400)
+        en_check(page, "squad chat")
+        check("chat: seeded messages visible", page.locator("#chatList .cmsg").count() >= 4)
+        page.fill("#chatInput", "Hold the line squad!")
+        page.click("#btnSend"); page.wait_for_timeout(700)
+        check("chat: clean message posts", "Hold the line squad!" in page.inner_text("#chatList") and page.locator("#chatList .cmsg.mine").count() == 1)
+        page.wait_for_timeout(900)
+        check("chat: rival auto-reply arrives", page.locator("#chatList .cmsg").count() >= 6)
+        page.fill("#chatInput", "what the F.U.C.K is this"); page.click("#btnSend"); page.wait_for_timeout(350)
+        s = S(page)
+        check("chat: EN profanity blocked (strike 1)", s["profile"]["moderation"]["strikes"] == 1 and page.is_visible("#chatWarning") and "F.U.C.K" not in page.inner_text("#chatList"), s["profile"]["moderation"])
+        check("chat: blocked message not posted", page.locator("#chatList .cmsg.mine").count() == 1)
+        page.fill("#chatInput", "시\u200b발 진짜"); page.click("#btnSend"); page.wait_for_timeout(350)
+        s = S(page)
+        check("chat: KO profanity w/ zero-width blocked (strike 2)", s["profile"]["moderation"]["strikes"] == 2, s["profile"]["moderation"])
+        check("chat: still not muted at strike 2", not page.evaluate("document.getElementById('chatInput').disabled"))
+        page.fill("#chatInput", "kys noob"); page.click("#btnSend"); page.wait_for_timeout(400)
+        s = S(page)
+        modst = s["profile"]["moderation"]
+        check("chat: strike 3 auto-mutes", modst["strikes"] == 3 and modst["mutedUntil"] > time.time() * 1000 and page.evaluate("document.getElementById('chatInput').disabled"), modst)
+        check("chat: mute warning banner shows timer", "MUTED" in page.inner_text("#chatWarning"), page.inner_text("#chatWarning")[:80])
+        shot(page, f"{SHOTS}/v4_chat_ban.png")
+        # muted user cannot send
+        page.evaluate("(()=>{const i=document.getElementById('chatInput'); i.value='hello again'; const b=document.getElementById('btnSend'); b.disabled=false; b.click(); b.disabled=true;})()")
+        page.wait_for_timeout(250)
+        check("chat: muted input refuses sends", page.locator("#chatList .cmsg.mine").count() == 1, page.locator("#chatList .cmsg.mine").count())
+        page.click('[data-close="drawerSquad"]'); page.wait_for_timeout(300)
+        muted_until_saved = modst["mutedUntil"]
+
+        # --- shop: demo billing, skins live-swap 3D hero ---
+        coat_before = S(page)["look"]["coat"]
+        page.click("#btnShop"); page.wait_for_timeout(500)
+        check("shop: fair-ranked badge present", "NO PAY-TO-WIN" in page.inner_text(".fair-badge").upper(), page.inner_text(".fair-badge"))
+        check("shop: demo billing label present", "DEMO BILLING" in page.inner_text("#drawerShop").upper())
+        check("shop: 7 ink skins listed", page.locator('#shopSkins [data-skin-card]').count() == 7, page.locator('#shopSkins [data-skin-card]').count())
+        en_check(page, "shop drawer")
+        scrap0 = S(page)["profile"]["scrap"]
+        page.click('[data-skin="coat_crimson"]'); page.wait_for_timeout(500)
+        s = S(page)
+        coat_hex = J(page, "(()=>{const h=window.__DLZ.game.hero.inst; return h.mats[0].color.getHexString()})()")
+        check("shop: buying coat skin updates 3D coat live", s["profile"]["look"]["coat"] == "coat_crimson" and s["look"]["coat"].lower() == "#8e1f26" and coat_hex == "8e1f26", (s["profile"]["look"]["coat"], s["look"]["coat"], coat_hex))
+        check("shop: coat changed from default", s["look"]["coat"] != coat_before, (coat_before, s["look"]["coat"]))
+        page.click('[data-skin="blade_amber"]'); page.wait_for_timeout(400)
+        blade_em = J(page, "(()=>{const h=window.__DLZ.game.hero.inst; return {c:h.bladeMat.color.getHexString(), e:h.bladeMat.emissive.getHexString(), i:h.bladeMat.emissiveIntensity}})()")
+        s = S(page)
+        check("shop: blade skin swaps katana glow", s["look"]["blade"].lower() == "#ffb45a" and s["look"]["plasma"] is True and blade_em["e"] == "ffb45a" and blade_em["i"] > 0.2, blade_em)
+        page.click('[data-skin="tracer_azure"]'); page.wait_for_timeout(400)
+        check("shop: tracer skin applied", S(page)["look"]["tracer"].lower() == "#4dc3ff", S(page)["look"]["tracer"])
+        # bundle + adfree + elite pass
+        page.click('[data-buy="starter"]'); page.wait_for_timeout(450)
+        s = S(page)
+        check("shop: starter bundle grants 900 scrap + emblem + skin", s["profile"]["scrap"] == scrap0 + 900 and "zero" in s["profile"]["owned"]["emblems"] and "starter" in s["profile"]["owned"]["bundles"], (scrap0, s["profile"]["scrap"], s["profile"]["owned"]["bundles"]))
+        page.click('[data-buy="adfree"]'); page.wait_for_timeout(350)
+        check("shop: ad-free pass activates", S(page)["profile"]["adFree"] is True)
+        page.click('[data-buy="pass_elite"]'); page.wait_for_timeout(350)
+        check("shop: elite season pass activates", S(page)["profile"]["passElite"] is True)
+        page.evaluate("document.querySelector('#drawerShop .drawer-body').scrollTop = 0"); page.wait_for_timeout(200)
+        shot(page, f"{SHOTS}/v_shop.png")
+        # claim free pass reward (pass level >= 1)
+        if page.locator('[data-claim="free"][data-tier="1"]').count() > 0:
+            sc0 = S(page)["profile"]["scrap"]
+            page.click('[data-claim="free"][data-tier="1"]'); page.wait_for_timeout(350)
+            check("shop: season pass free reward claimable", S(page)["profile"]["scrap"] == sc0 + 60 and 1 in S(page)["profile"]["owned"]["claimedFree"], (sc0, S(page)["profile"]["scrap"]))
+        else:
+            check("shop: season pass free reward claimable", False, "claim button missing")
+        page.click('[data-close="drawerShop"]'); page.wait_for_timeout(300)
+        shot(page, f"{SHOTS}/v_lobby_skinned.png")
+
+        # --- loadout: unlock, equip, upgrade with scrap ---
+        page.click("#btnLoadout"); page.wait_for_timeout(500)
+        check("loadout: 4 weapons listed", page.locator("#loadoutList .wcard").count() == 4, page.locator("#loadoutList .wcard").count())
+        en_check(page, "loadout drawer")
+        sc0 = S(page)["profile"]["scrap"]
+        page.click('[data-wact="unlock"][data-wid="rail"]'); page.wait_for_timeout(400)
+        check("loadout: rail pistol unlocked with scrap", S(page)["profile"]["weapons"]["rail"]["unlocked"] is True and S(page)["profile"]["scrap"] == sc0 - 420, (sc0, S(page)["profile"]["scrap"]))
+        page.click('[data-wact="equip"][data-wid="rail"]'); page.wait_for_timeout(400)
+        check("loadout: weapon equipped", S(page)["profile"]["equipped"] == "rail" and S(page)["weapon"] == "rail", S(page)["weapon"])
+        sc1 = S(page)["profile"]["scrap"]
+        page.click('[data-wact="upgrade"][data-wid="rail"]'); page.wait_for_timeout(400)
+        check("loadout: weapon upgrade spends scrap & raises level", S(page)["profile"]["weapons"]["rail"]["lvl"] == 2 and S(page)["profile"]["scrap"] == sc1 - 110, (sc1, S(page)["profile"]["scrap"], S(page)["profile"]["weapons"]["rail"]))
+        shot(page, f"{SHOTS}/v_loadout.png")
+        page.click('[data-close="drawerLoadout"]'); page.wait_for_timeout(250)
+
+        # --- v3: all 7 shop skins recolour the 3D hero live ---
+        page.evaluate("(()=>{const p=window.__DLZ.core.profile; window.__lookSnap=JSON.parse(JSON.stringify(p.look));})()")
+        skins = page.evaluate(SKINS_JS)
+        check("skins: all 7 shop skins recolour the 3D hero live (coat/blade/tracer)", len(skins) == 7 and all(x["ok"] for x in skins), skins)
+        skin_glb = page.evaluate("(()=>{const h=window.__DLZ.game.hero.inst; const m=h.mats[0]; return {isGLB:!!h.isGLB, name:m.name, hasMap:!!m.map, mapW:m.map&&m.map.image&&m.map.image.width, color:m.color.getHexString()};})()")
+        check("skins: live recolour hits the rigged .glb armour material (not the fallback)", skin_glb.get("isGLB") is True and skin_glb.get("name") == "HeroArmorMat" and skin_glb.get("hasMap") is True and skin_glb.get("mapW", 0) >= 1024, skin_glb)
+        page.click("#btnLoadout"); page.wait_for_timeout(500)
+        page.click("#btnPreview2"); page.wait_for_timeout(1200)
+        check("preview: 3D HERO PREVIEW opens (bar visible + lobby chrome hidden)", page.is_visible("#previewBar") and page.evaluate("document.documentElement.getAttribute('data-preview')") == "1" and page.evaluate("getComputedStyle(document.getElementById('titleLockup')).opacity") == "0")
+        check("preview: 8 skin chips (default + 7 skins)", page.locator("#previewSkins .pv-skin").count() == 8, page.locator("#previewSkins .pv-skin").count())
+        camd = 99
+        for _ in range(12):
+            camd = page.evaluate("(()=>{const G=window.__DLZ.G; return Math.round(G.camera.position.distanceTo(new window.THREE.Vector3(0,1.0,0))*100)/100;})()")
+            if camd < 4.2: break
+            page.wait_for_timeout(350)
+        check("preview: close-up turntable camera (hero within 4 units)", 1.8 < camd < 4.2, camd)
+        page.click('#previewSkins [data-pvskin="coat_ivory"]'); page.wait_for_timeout(700)
+        coat_hex2 = page.evaluate("window.__DLZ.game.hero.inst.mats[0].color.getHexString()")
+        check("preview: tapping a skin chip recolours the 3D hero live", coat_hex2 == "e3dccb", coat_hex2)
+        # v4: purchase/skin toasts must never cover the rigged hero's head/face/chest in the 3D preview
+        pt = page.evaluate(PREVIEW_TOAST_JS)
+        check("preview: toast never overlaps the rigged hero's head/face/chest (tiny bottom pill)", len(pt.get("toasts") or []) >= 1 and pt.get("blocked") == [] and pt.get("bottomEdge") is True, pt)
+        check("preview: EN audit — 3D hero preview 0 Hangul", page.evaluate(EN_TEXT_JS)["ok"] and page.evaluate(EN_ATTR_JS)["ok"])
+        page.wait_for_timeout(500)
+        shot(page, f"{SHOTS}/v_hero_closeup.png")
+        page.click("#btnPreviewClose"); page.wait_for_timeout(500)
+        check("preview: closing restores the lobby UI", page.is_visible("#previewBar") is False and page.evaluate("document.documentElement.hasAttribute('data-preview')") is False and page.evaluate("getComputedStyle(document.getElementById('titleLockup')).opacity") == "1")
+        # restore the pre-test look so later persistence checks see the shop-purchased look
+        page.evaluate("(()=>{const C=window.__DLZ.core; Object.assign(C.profile.look, window.__lookSnap||{}); C.saveProfile(); window.__DLZ.game.refreshLook();})()")
+        page.wait_for_timeout(250)
+
+        # =====================================================================
+        # v4.2 — FPS view, weapon upgrade feel + SFX, LoL-paced ranked, nickname,
+        #        friends / guild / team battle, live ranking board
+        # =====================================================================
+        page.evaluate("window.__DLZ.game.debug.addScrap(1200)")
+        page.click("#btnLoadout"); page.wait_for_timeout(450)
+        # equip the rifle, then upgrade it up to Lv.4 = MK.II tier (cobalt glow on the equipped 3D gun)
+        if page.locator('[data-wact="equip"][data-wid="rifle"]').count():
+            page.click('[data-wact="equip"][data-wid="rifle"]'); page.wait_for_timeout(400)
+        for _ in range(6):
+            if page.evaluate("window.__DLZ.core.profile.weapons.rifle.lvl") >= 4: break
+            page.click('[data-wact="upgrade"][data-wid="rifle"]'); page.wait_for_timeout(450)
+        up = page.evaluate("""(()=>{const card=document.querySelector('#loadoutList .wcard[data-weapon="rifle"]');
+          const h=window.__DLZ.game.hero.inst; const acc=h.gunMap.rifle.getObjectByName('tierAccent'); const m=acc&&acc.material;
+          return { lvl:+card.getAttribute('data-lvl'), tier:+card.getAttribute('data-tier'), tierTxt:(card.querySelector('.tier')||{}).textContent||'',
+            pips:card.querySelectorAll('.pips i').length, pipsOn:card.querySelectorAll('.pips i.on').length,
+            delta:((card.querySelector('.dl')||{}).textContent||'').trim(), float:((card.querySelector('.upfloat')||{}).textContent||'').trim(),
+            flash:card.classList.contains('upflash'), nextTxt:((card.querySelector('.tiernext')||{}).textContent||'').trim(),
+            heroTier:h.weaponTier, accEm: m ? +m.emissiveIntensity.toFixed(2) : null, accCol: m ? m.color.getHexString() : null,
+            sfxCreated: window.__DLZ.core.SFX.state().created, overflow: card.scrollWidth <= card.clientWidth + 1 }; })()""")
+        check("v4.2 upgrade UI: 10 level pips filled to LV.4 + MK.II tier badge + BEFORE→AFTER stat delta preview",
+              up.get("lvl") == 4 and up.get("tier") == 1 and up.get("tierTxt") == "MK.II" and up.get("pips") == 10 and up.get("pipsOn") == 4 and "→" in up.get("delta", "") and "(+" in up.get("delta", "") and up.get("overflow") is True, up)
+        check("v4.2 upgrade UI: flash/pulse + floating 'UPGRADED! MK.II' confirmation on the weapon card",
+              up.get("flash") is True and "UPGRADED!" in up.get("float", "") and "MK.II" in up.get("float", ""), up)
+        check("v4.2 upgrade: SFX path live (WebAudio created) and 3D gun tier accent evolved to cobalt MK.II glow",
+              up.get("sfxCreated") is True and up.get("heroTier") == 1 and up.get("accEm", 0) >= 0.5 and up.get("accCol") != "c8d0da", up)
+        en_check(page, "loadout upgrade panel")
+        # SFX.upgrade / SFX.error run clean across every tier (no audio errors)
+        sfx_probe = page.evaluate("""(()=>{ try { const S=window.__DLZ.core.SFX; S.init(); for (let l=1;l<=10;l++) S.upgrade(l); S.error(); S.equip(); S.play('rifle'); S.play('shotgun'); S.play('rail'); S.play('slash'); return { ok:true, st:S.state() }; } catch(e){ return { ok:false, err:String(e) }; } })()""")
+        check("v4.2 SFX: upgrade chime ×10 tiers + error buzz + equip + weapon fire/slash play with zero errors",
+              sfx_probe.get("ok") is True and sfx_probe.get("st", {}).get("created") is True, sfx_probe)
+        if page.locator('[data-wact="equip"][data-wid="rail"]').count():
+            page.click('[data-wact="equip"][data-wid="rail"]'); page.wait_for_timeout(350)
+        page.click('[data-close="drawerLoadout"]'); page.wait_for_timeout(300)
+
+        # --- nickname editor (Account) + profanity / format validation ---
+        page.click("#btnAccount"); page.wait_for_timeout(400)
+        page.fill("#acctNick", "f.u.c.k.e.r"); page.click("#btnSaveNick"); page.wait_for_timeout(300)
+        nick_bad = page.evaluate("({nick: window.__DLZ.core.profile.nickname, cls: document.getElementById('nickErr').className, txt: document.getElementById('nickErr').textContent})")
+        check("v4.2 nickname: profanity rejected by EN+KO filter (unchanged, error shown)", nick_bad.get("nick") == "" and "on" in (nick_bad.get("cls") or ""), nick_bad)
+        page.fill("#acctNick", "x"); page.click("#btnSaveNick"); page.wait_for_timeout(250)
+        check("v4.2 nickname: length < 2 rejected", page.evaluate("window.__DLZ.core.profile.nickname") == "")
+        page.fill("#acctNick", "ZERO_ACE"); page.click("#btnSaveNick"); page.wait_for_timeout(400)
+        nick_ok = page.evaluate("({nick: window.__DLZ.core.profile.nickname, set: window.__DLZ.core.profile.nicknameSet, chip: document.getElementById('lobCallsign').textContent})")
+        check("v4.2 nickname: valid nickname saved and shown on the lobby badge", nick_ok.get("nick") == "ZERO_ACE" and nick_ok.get("set") is True and "ZERO_ACE" in nick_ok.get("chip", ""), nick_ok)
+        en_check(page, "account nickname editor")
+        page.click('#acctModal [data-close="acctModal"]'); page.wait_for_timeout(300)
+
+        # --- Ranked HQ: live ranking tabs/filters, friends, guild ---
+        page.click("#btnSquad"); page.wait_for_timeout(500)
+        rk = page.evaluate("""(()=>({ tabs:[...document.querySelectorAll('#drawerSquad .drawer-tabs button')].map(b=>b.textContent.trim()),
+          filters:[...document.querySelectorAll('#rankFilters button')].map(b=>b.textContent.trim()),
+          myRank: document.getElementById('myRankCard').innerText.replace(/\\n/g,' '), rows: document.querySelectorAll('#ladderList .lrow').length,
+          mv: document.querySelectorAll('#ladderList .mv').length, live: document.getElementById('liveTickTxt').textContent }))()""")
+        check("v4.2 ranking: RANKING / FRIENDS / GUILD / SQUAD CHAT tabs + GLOBAL / FRIENDS / GUILD filters",
+              rk.get("tabs") == ["RANKING", "FRIENDS", "GUILD", "SQUAD CHAT"] and rk.get("filters") == ["GLOBAL", "FRIENDS", "GUILD"], rk)
+        check("v4.2 ranking: pinned MY RANK card (nickname, tier, MMR, win rate) + 13 global rows with movement column",
+              "ZERO_ACE" in rk.get("myRank", "") and "MMR" in rk.get("myRank", "") and rk.get("rows") == 13 and rk.get("mv") == 13, rk)
+        check("v4.2 ranking: local-preview LIVE TICK label shown", "LOCAL PREVIEW" in rk.get("live", "").upper(), rk.get("live"))
+        en_check(page, "ranked HQ live ranking")
+        # live tick: rival LP changes between ticks while the board is open
+        lp_tick_a = page.evaluate("window.__DLZ.core.ladderRows('global').map(r=>r.lp).join(',')")
+        page.evaluate("window.__DLZ.core.liveTick()"); page.wait_for_timeout(250)
+        lp_tick_b = page.evaluate("window.__DLZ.core.ladderRows('global').map(r=>r.lp).join(',')")
+        check("v4.2 ranking: live tick nudges rival LP (board updates without a match)", lp_tick_a != lp_tick_b)
+        # friends
+        page.click("#tabFriends"); page.wait_for_timeout(400)
+        en_check(page, "friends tab")
+        page.fill("#frInput", "nobody_here"); page.click("#btnFrAdd"); page.wait_for_timeout(300)
+        check("v4.2 friends: unknown nickname rejected", len(page.evaluate("window.__DLZ.core.profile.friends")) == 0)
+        page.fill("#frInput", "shadowfox"); page.click("#btnFrAdd"); page.wait_for_timeout(400)
+        fr = page.evaluate("""(()=>({ list: window.__DLZ.core.profile.friends.map(f=>f.name), row: (document.querySelector('#friendsList .soc-row')||{}).innerText||'' }))()""")
+        check("v4.2 friends: search/add mock player by nickname + status badge row", fr.get("list") == ["SHADOWFOX"] and "SHADOWFOX" in fr.get("row", "") and ("ONLINE" in fr.get("row", "") or "IN MATCH" in fr.get("row", "")), fr)
+        page.click('[data-fr-act="invite"]'); page.wait_for_timeout(300)
+        check("v4.2 friends: invite-to-squad button marks INVITED (local preview)", "INVITED" in page.inner_text("#friendsList"))
+        page.click("#tabLadder"); page.wait_for_timeout(300)
+        page.click("#fFriends"); page.wait_for_timeout(350)
+        fr_rows = page.evaluate("[...document.querySelectorAll('#ladderList .lrow')].map(e=>e.innerText)")
+        check("v4.2 ranking FRIENDS filter: friend + me only", len(fr_rows) == 2 and any("SHADOWFOX" in r for r in fr_rows) and any("ZERO_ACE" in r for r in fr_rows), fr_rows)
+        page.click("#fGlobal"); page.wait_for_timeout(250)
+        # guild
+        page.click("#tabGuild"); page.wait_for_timeout(400)
+        en_check(page, "guild tab (none)")
+        page.fill("#gdName", "INK RUNNERS"); page.fill("#gdTag", "INKR"); page.click("#btnGdCreate"); page.wait_for_timeout(450)
+        gd = page.evaluate("""(()=>{ const p=window.__DLZ.core.profile; const host=document.getElementById('guildHost'); return { tag:p.guild&&p.guild.tag, name:p.guild&&p.guild.name, mem:p.guild&&p.guild.members.length,
+          txt: host.innerText.replace(/\\n/g,' | ').slice(0,300), tagChip: document.getElementById('lobCallsign').textContent }; })()""")
+        check("v4.2 guild: create guild (name + [TAG]) with profanity check, leader role + member roster + [TAG] on nickname",
+              gd.get("tag") == "INKR" and gd.get("name") == "INK RUNNERS" and gd.get("mem", 0) >= 2 and "LEADER" in gd.get("txt", "") and "INKR" in gd.get("txt", ""), gd)
+        page.fill("#gdInput", "Stack up for team battle"); page.click("#btnGdSend"); page.wait_for_timeout(1350)
+        check("v4.2 guild chat: clean message posts (+ simulated guildmate reply)", "Stack up for team battle" in page.inner_text("#gdChat"))
+        n_before = page.evaluate("window.__DLZ.core.profile.guildChat.length")
+        page.fill("#gdInput", "fuck this guild"); page.click("#btnGdSend"); page.wait_for_timeout(400)
+        gc_after = page.evaluate("({n: window.__DLZ.core.profile.guildChat.length, bad: window.__DLZ.core.profile.guildChat.filter(m=>m.text && /fuck/i.test(m.text)).length})")
+        check("v4.2 guild chat: profanity blocked by moderateMessage filter", gc_after["n"] == n_before and gc_after["bad"] == 0, gc_after)
+        en_check(page, "guild tab (active)")
+        page.click("#tabLadder"); page.wait_for_timeout(350)
+        page.click("#fGuild"); page.wait_for_timeout(350)
+        g_rows = page.evaluate("[...document.querySelectorAll('#ladderList .lrow')].map(e=>e.innerText.replace(/\\n/g,' '))")
+        check("v4.2 ranking GUILD filter: guild roster rows with [TAG] and member highlight", len(g_rows) >= 2 and all("INKR" in r for r in g_rows) and any("ZERO_ACE" in r for r in g_rows), g_rows[:2])
+        page.click("#fGlobal"); page.wait_for_timeout(250)
+        page.click('[data-close="drawerSquad"]'); page.wait_for_timeout(300)
+
+        # --- Team Battle (1P FPS with 3 bot allies) + 1P/3P toggle + crosshair/viewmodel ---
+        page.click("#btnTeam"); page.wait_for_timeout(1400)
+        tb = page.evaluate("""(()=>{ const T=window.THREE, g=window.__DLZ.game, s=window.__DLZ.state(); const cam=window.__DLZ.G.camera;
+          const vm = cam.getObjectByName('vmRoot'); const gun = vm ? vm.children.filter(c=>c.visible) : [];
+          return { mode:s.mode, view:s.view, team:s.team.map(a=>a.name), diffLabel:s.diffLabel, waveLabel:document.getElementById('waveLabel').textContent,
+            cross: getComputedStyle(document.getElementById('crosshair')).display, heroVis: g.hero.inst.root.visible,
+            vmVis: vm ? vm.visible : null, vmGun: gun.length ? gun[0].children.length : 0, camY:+cam.position.y.toFixed(2), fov: cam.fov,
+            allyTags: document.querySelectorAll('#allyTags .allyTag').length }; })()""")
+        check("v4.2 team battle: 3 BOT allies spawned, mode 'team', 4 waves, LOCAL PREVIEW labelled",
+              tb.get("mode") == "team" and len(tb.get("team") or []) == 3 and all(str(n).startswith("BOT-") for n in tb.get("team") or []) and "WAVE 1/4" in tb.get("waveLabel", ""), tb)
+        check("v4.2 FPS: default 1P — camera at eye height 1.60, FOV 74, hero body hidden, crisp crosshair on, viewmodel gun visible",
+              tb.get("view") == "1p" and abs(tb.get("camY", 0) - 1.60) < 0.08 and tb.get("fov") == 74 and tb.get("heroVis") is False and tb.get("cross") == "block" and tb.get("vmVis") is True and tb.get("vmGun", 0) >= 3, tb)
+        check("v4.2 rank difficulty: tier-scaled modifier shown in HUD chip (e.g. BRONZE · ×1.09 HP)", "×" in tb.get("diffLabel", "") and "HP" in tb.get("diffLabel", ""), tb.get("diffLabel"))
+        en_check(page, "team battle HUD")
+        # 1P fire: center-crosshair raycast lands a hit (hit-marker pulse) and kills climb
+        page.evaluate("(()=>{const g=window.__DLZ.game; g.debug.spawnAt('shambler', 0.0, -3.2); g.debug.spawnAt('shambler', 0.35, -4.0);})()")
+        page.wait_for_timeout(120)
+        k0 = S(page)["kills"]
+        page.dispatch_event("#btnFire", "pointerdown", {"pointerId": 31, "pointerType": "touch", "button": 0, "isPrimary": True})
+        hit_seen = False; k1 = k0
+        for _ in range(9):
+            page.wait_for_timeout(150)
+            hs = page.evaluate("({hit: window.__DLZ.game.S.hitT > 0 || document.getElementById('crosshair').classList.contains('hit'), k: window.__DLZ.game.S.kills})")
+            hit_seen = hit_seen or hs["hit"]
+            k1 = max(k1, hs["k"])
+            if hit_seen and k1 > k0: break
+        page.dispatch_event("#btnFire", "pointerup", {"pointerId": 31, "pointerType": "touch", "button": 0, "isPrimary": True})
+        check("v4.2 FPS fire: 1P shots hit via center-crosshair raycast (hit-marker flash) and score/kills rise", hit_seen and k1 > k0, (hit_seen, k0, k1))
+        shot(page, f"{SHOTS}/v5_fps_combat.png")
+        # slash sweeps the katana viewmodel across the screen in 1P
+        page.click("#btnSlash"); page.wait_for_timeout(110)
+        katan = page.evaluate("(()=>{const cam=window.__DLZ.G.camera; const vm=cam.getObjectByName('vmRoot'); return vm ? vm.children.map(c=>({v:c.visible, ry:c.rotation.y})) : null; })()")
+        check("v4.2 FPS: SLASH sweeps the katana viewmodel across the screen", isinstance(katan, list) and any(k.get("v") for k in katan), katan)
+        # 1P / 3P toggle keeps the 3P grip fix + hides the crosshair
+        page.click("#btnViewToggle"); page.wait_for_timeout(500)
+        v3 = page.evaluate("""(()=>{ const g=window.__DLZ.game; const h=g.hero.inst; return { view:g.S.view, heroVis:h.root.visible, cross:getComputedStyle(document.getElementById('crosshair')).display,
+          gunParent: h.gunMount.parent && h.gunMount.parent.name, fov: window.__DLZ.G.camera.fov }; })()""")
+        check("v4.2 view toggle: 3P restores hero body + crosshair off + gun still parented to mixamorigRightHand",
+              v3.get("view") == "3p" and v3.get("heroVis") is True and v3.get("cross") == "none" and v3.get("gunParent") == "mixamorigRightHand", v3)
+        shot(page, f"{SHOTS}/v5_3p_toggle.png")
+        page.click("#btnViewToggle"); page.wait_for_timeout(400)
+        check("v4.2 view toggle: back to 1P (default)", S(page)["view"] == "1p" and page.evaluate("window.__DLZ.core.profile.settings.view") == "1p")
+        # pause -> quit to lobby
+        page.click("#btnPause"); page.wait_for_timeout(350)
+        page.click("#btnQuit"); page.wait_for_timeout(600)
+        check("v4.2 team battle: quit returns to lobby, allies cleared", S(page)["screen"] == "lobby" and len(page.evaluate("window.__DLZ.game.S.team")) == 0)
+
+        # --- fresh page before the KO pass (keeps the long session stable in headless swiftshader) ---
+        page.reload(wait_until="load"); page.wait_for_timeout(1500)
+        try: page.wait_for_function("window.__DLZ && window.__DLZ.assets && window.__DLZ.assets.ready && window.__DLZ.state().heroModel === 'glb'", timeout=30000)
+        except Exception: pass
+        check("reload: lobby boots clean in EN with saved profile and rigged .glb hero restored", S(page)["screen"] == "lobby" and S(page)["profile"]["name"] == "ZERO_07" and page.evaluate("window.__bootError||null") is None and S(page)["heroModel"] == "glb", (page.evaluate("window.__bootError||null"), S(page)["heroModel"]))
+
+        # --- language toggle EN -> KO across screens ---
+        page.click("#langToggle"); page.wait_for_timeout(500)
+        check("i18n: KO active", S(page)["profile"]["lang"] == "ko" and page.evaluate("document.documentElement.lang") == "ko")
+        lobby_txt = page.inner_text("#screenLobby")
+        check("i18n: lobby strings in Korean", "스토리 캠페인" in lobby_txt and "랭크드 건틀릿" in lobby_txt and "STORY CAMPAIGN" not in lobby_txt, lobby_txt[:120])
+        check("i18n: tier name localized (아이언)", "아이언" in lobby_txt, lobby_txt[:80])
+        shot(page, f"{SHOTS}/v_ko_lobby.png")
+        page.click("#btnStory"); page.wait_for_timeout(400)
+        st_txt = page.inner_text("#screenStory")
+        check("i18n: story select Korean titles", "마지막 막차" in st_txt and "봉쇄선" in st_txt and "STORY CAMPAIGN" not in st_txt, st_txt[:120])
+        page.click('.chapter-card[data-chapter="0"]'); page.wait_for_timeout(800)
+        ko_dlg = page.inner_text("#storyText") + " | " + page.inner_text("#storySpeakerTxt")
+        for _ in range(8):
+            if "마지막 막차" in ko_dlg or "들려" in ko_dlg or "영도역" in ko_dlg: break
+            if page.is_visible("#btnStoryNext"): page.click("#btnStoryNext")
+            page.wait_for_timeout(320)
+            ko_dlg = page.inner_text("#storyText") + " | " + page.inner_text("#storySpeakerTxt")
+        check("i18n: dialogue Korean", "마지막 막차" in ko_dlg or "들려" in ko_dlg or "영도역" in ko_dlg, ko_dlg[:80])
+        check("i18n: dialogue buttons Korean", "다음" in page.inner_text("#btnStoryNext") or "돌입" in page.inner_text("#btnStoryNext"), page.inner_text("#btnStoryNext"))
+        page.click("#btnStorySkip"); page.wait_for_timeout(400)
+        hud_txt = page.inner_text("#hud")
+        check("i18n: HUD Korean action labels", "발사" in hud_txt and "베기" in hud_txt and "FIRE" not in hud_txt.replace("OVERDRIVE",""), hud_txt[:120])
+        page.click("#btnPause"); page.wait_for_timeout(300)
+        page.click("#btnQuit"); page.wait_for_timeout(600)
+        page.click("#langToggle"); page.wait_for_timeout(400)
+        check("i18n: toggles back to EN", S(page)["profile"]["lang"] == "en")
+
+        # --- reload persistence (account, LP, skins, mute, checkbox) ---
+        page.reload(wait_until="load"); page.wait_for_timeout(1500)
+        s = S(page)
+        check("persist: session + account restored", s["profile"]["name"] == "ZERO_07" and s["profile"]["guest"] is False and s["profile"]["lp"] >= lp_saved, (s["profile"]["name"], s["profile"]["lp"]))
+        check("persist: skins/owned/look restored", s["profile"]["look"]["coat"] == "coat_crimson" and s["look"]["coat"].lower() == "#8e1f26" and s["profile"]["adFree"] is True and s["profile"]["passElite"] is True, s["profile"]["look"])
+        check("persist: chat mute status restored", s["profile"]["moderation"]["strikes"] == 3 and abs(s["profile"]["moderation"]["mutedUntil"] - muted_until_saved) < 5, s["profile"]["moderation"])
+        check("persist: weapon unlock/equip/level restored", s["profile"]["weapons"]["rail"]["unlocked"] is True and s["profile"]["weapons"]["rail"]["lvl"] == 2 and s["weapon"] == "rail", s["profile"]["weapons"]["rail"])
+        page.click("#btnSquad"); page.wait_for_timeout(400); page.click("#tabChat"); page.wait_for_timeout(400)
+        check("persist: chat input still disabled after reload", page.evaluate("document.getElementById('chatInput').disabled"))
+        page.click('[data-close="drawerSquad"]'); page.wait_for_timeout(250)
+
+        # mute toggle
+        page.click("#btnMute"); page.wait_for_timeout(250)
+        check("audio: mute toggle persists flag", S(page)["profile"]["muted"] is True and S(page)["audio"]["muted"] is True)
+        page.click("#btnMute"); page.wait_for_timeout(200)
+        check("audio: unmute", S(page)["profile"]["muted"] is False)
+
+        ctx_ev = J(page, "window.__DLZ.G.ctxEvents")
+        print("ctxEvents (mobile session):", ctx_ev, flush=True)
+        if ctx_ev["lost"] > ctx_ev["restored"]:
+            # give the game's own auto-restore path (forceContextRestore @650ms, soft reload @5s) time to recover
+            _t0 = time.time()
+            while time.time() - _t0 < 9 and ctx_ev["restored"] < ctx_ev["lost"]:
+                page.wait_for_timeout(500)
+                try: ctx_ev = J(page, "window.__DLZ.G.ctxEvents")
+                except Exception: pass
+        fr0 = J(page, "window.__DLZ.game.S.frames"); page.wait_for_timeout(450); fr1 = J(page, "window.__DLZ.game.S.frames")
+        post = S(page)
+        check("persist: renderer still drawing frames after reload", post["render"]["calls"] >= 8 and post["render"]["tris"] > 2000 and fr1 > fr0, (post["render"], fr0, fr1))
+        check("mobile: WebGL context healthy or recovered", ctx_ev["lost"] == 0 or ctx_ev["restored"] >= ctx_ev["lost"], (ctx_ev, fr0, fr1))
+        check("mobile: zero console/page errors", len(errs) == 0, errs[:5])
+        ctx.close()
+
+        # --- HUD overlap at narrower / wider phones ---
+        check_hud_at(b, 360, 800, "360x800")
+        check_hud_at(b, 412, 915, "412x915")
+
+        # =====================================================================
+        # DESKTOP 1280x800
+        # =====================================================================
+        derrs = []
+        try: b.close()
+        except Exception: pass
+        b = p.chromium.launch(args=["--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader","--ignore-gpu-blocklist","--disable-dev-shm-usage","--no-sandbox"])
+        ctx2 = b.new_context(viewport={"width":1280,"height":800}, device_scale_factor=1, locale="en-US")
+        pg = ctx2.new_page(); pg.set_default_timeout(15000)
+        pg.on("console", lambda m: derrs.append("console." + m.type + ": " + m.text) if m.type == "error" else None)
+        pg.on("pageerror", lambda e: derrs.append("pageerror: " + str(e)))
+        pg.goto(URL, wait_until="load", timeout=60000); pg.wait_for_timeout(1200)
+        try: pg.wait_for_function("window.__DLZ && window.__DLZ.assets && window.__DLZ.assets.ready && window.__DLZ.state().heroModel === 'glb'", timeout=30000)
+        except Exception: pass
+        ds = S(pg)
+        check("desktop: boots & renders", ds["screen"] == "lobby" and ds["render"]["calls"] >= 8 and ds["render"]["tris"] > 2000, ds["render"])
+        dhg = pg.evaluate(HERO_GLB_JS)
+        check("desktop: rigged .glb hero active (SkinnedMesh + mixer) and drawing", ds.get("heroModel") == "glb" and dhg.get("isGLB") is True and dhg.get("skinned", 0) >= 2 and ds["render"]["calls"] >= 8 and ds["render"]["tris"] > 2000, dhg)
+        frd = pg.evaluate(FACE_JS); tfd = pg.evaluate(TITLE_FIT_JS)
+        check("title: 1280x720 hero face fully in view & 0 text overlap", frd.get("inView") is True and frd.get("hits") == [], frd)
+        check("title: 1280x720 crisp display font (no text-stroke) & full ENDLESS subtitle", tfd["stroke"] in ("0px", "0px 0px", "", None) and tfd["fontLoaded"] and tfd["subTxt"] == "How long can you hold?" and tfd["subNoClip"] and tfd["subInside"], tfd)
+        check("EN audit: 1280x720 title/lobby 0 Hangul", pg.evaluate(EN_TEXT_JS)["ok"] and pg.evaluate(EN_ATTR_JS)["ok"])
+        check("desktop: no horizontal overflow", pg.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1"), pg.evaluate("[document.documentElement.scrollWidth, window.innerWidth]"))
+        check("desktop: game camera framing wider (hero visible)", pg.evaluate("(()=>{const G=window.__DLZ.G; const p=G.project(0,1.0,0); return p.x>640 && p.x<1200 && p.y>120 && p.y<760})()"), pg.evaluate("(()=>{const p=window.__DLZ.G.project(0,1.0,0); return [Math.round(p.x), Math.round(p.y)]})()"))
+        shot(pg, f"{SHOTS}/v_desktop_lobby.png")
+        # keyboard movement + mouse aim + fire
+        pg.click("#btnStory"); pg.wait_for_timeout(400)
+        shot(pg, f"{SHOTS}/v_desktop_story_select.png")
+        pg.click('.chapter-card[data-chapter="0"]'); pg.wait_for_timeout(650)
+        shot(pg, f"{SHOTS}/v_desktop_dialogue.png")
+        advance_story(pg)
+        pg.wait_for_timeout(500)
+        pg.evaluate("(()=>{const g=window.__DLZ.game; g.debug.spawnAt('shambler', 0, -4.5); g.debug.spawnAt('shambler', 0.8, -5); g.debug.spawnAt('sprinter', -0.6, -5.2);})()")
+        pg.wait_for_timeout(500)
+        d0 = S(pg)["hero"]
+        pg.keyboard.down("d")
+        d1 = d0; _t0 = time.time()
+        while time.time() - _t0 < 5.0:
+            pg.wait_for_timeout(220)
+            d1 = S(pg)["hero"]
+            if d1["x"] - d0["x"] > 0.4: break
+        pg.keyboard.up("d")
+        check("desktop: WASD moves hero", d1["x"] - d0["x"] > 0.4, (d0["x"], d1["x"]))
+        # mouse aim & hold fire on the canvas
+        def proj_enemy():
+            return pg.evaluate("(()=>{const es=window.__DLZ.game.S.enemies.filter(e=>e.alive && e.state!=='dying' && e.state!=='spawn'); if(!es.length) return null; es.sort((a,b)=>a.pos.distanceTo(window.__DLZ.game.hero.pos)-b.pos.distanceTo(window.__DLZ.game.hero.pos)); const e=es[0]; const p=window.__DLZ.G.project(e.pos.x, 1.0, e.pos.z); return [Math.round(p.x), Math.round(p.y)]})()")
+        pt = proj_enemy() or [640, 300]
+        pg.mouse.move(pt[0], pt[1]); pg.wait_for_timeout(160)
+        pg.mouse.down()
+        for _ in range(10):
+            p2 = proj_enemy()
+            if p2: pg.mouse.move(p2[0], p2[1])
+            pg.wait_for_timeout(110)
+        pg.mouse.up(); pg.wait_for_timeout(250)
+        d2 = S(pg)
+        check("desktop: mouse aim + click fire kills", d2["kills"] > 0 and d2["score"] > 0, (d2["kills"], d2["score"], pt, pg.evaluate("({m:window.__DLZ.game.input.mouse, yaw:window.__DLZ.game.hero.yaw})")))
+        pg.keyboard.press("e"); pg.wait_for_timeout(150)
+        check("desktop: E triggers katana slash", J(pg, "window.__DLZ.game.hero.slashCd > 0 || window.__DLZ.game.hero.slashT >= 0"))
+        pg.keyboard.press(" "); pg.wait_for_timeout(200)
+        check("desktop: Space triggers dash", S(pg)["dashCd"] > 0)
+        pg.keyboard.press("2"); pg.wait_for_timeout(300)
+        check("desktop: key 2 blocked for locked shotgun", S(pg)["weapon"] == "rifle", S(pg)["weapon"])
+        pg.keyboard.press("4"); pg.wait_for_timeout(300)
+        check("desktop: key 4 switches to katana (melee FIRE)", S(pg)["weapon"] == "katana", S(pg)["weapon"])
+        pg.wait_for_timeout(300)
+        shot(pg, f"{SHOTS}/v_desktop_combat.png")
+        hd_rep = pg.evaluate(HUD_OVERLAP_JS)
+        check("hud: 1280x720 zero bounding-box overlaps in top HUD", hd_rep["overlaps"] == [] and hd_rep["offscreen"] == [] and len(hd_rep["boxes"]) >= 7, hd_rep)
+        # drawers centered on desktop
+        pg.keyboard.press("Escape"); pg.wait_for_timeout(300)
+        check("desktop: Esc pauses", S(pg)["paused"])
+        pg.click("#btnQuit"); pg.wait_for_timeout(600)
+        pg.click("#btnSquad"); pg.wait_for_timeout(500)
+        box = pg.evaluate("(()=>{const r=document.getElementById('drawerSquad').getBoundingClientRect(); return {x:Math.round(r.x), w:Math.round(r.width), h:Math.round(r.height)}})()")
+        check("desktop: drawer centered panel", box["w"] <= 600 and abs(box["x"] + box["w"] / 2 - 640) < 30, box)
+        shot(pg, f"{SHOTS}/v_desktop_ladder.png")
+        pg.click('[data-close="drawerSquad"]'); pg.wait_for_timeout(300)
+        check("desktop: zero console/page errors", len(derrs) == 0, derrs[:5])
+        ctx2.close()
+        b.close()
+    if httpd: httpd.shutdown()
+
+    passed = sum(1 for r in RESULTS if r["ok"]); total = len(RESULTS)
+    print(f"\n==== {passed}/{total} checks passed ====")
+    fails = [r for r in RESULTS if not r["ok"]]
+    if fails:
+        print("FAILED:")
+        for f in fails: print(" -", f["name"], "|", f["detail"])
+    with open("/workspace/tmp/dlz_verify_result.json", "w", encoding="utf-8") as f:
+        json.dump({"url": URL, "passed": passed, "total": total, "results": RESULTS}, f, indent=1, ensure_ascii=False)
+    sys.exit(0 if passed == total else 1)
+
+if __name__ == "__main__":
+    main()

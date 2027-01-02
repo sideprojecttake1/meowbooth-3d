@@ -592,6 +592,107 @@ html[data-preview="1"] #toasts .toast{ max-width:92vw; padding:2px 9px; font-siz
 @media (prefers-reduced-motion:reduce){
   .callout, #rankupOverlay .ru-card, #rankupOverlay .ru-crest{ animation-duration:.01s; }
 }
+
+/* ===== v4.2: FPS crosshair + hit marker, kill feed, ally tags, view toggle, weapon tier UI, ranking/friends/guild ===== */
+#crosshair{ position:absolute; left:50%; top:50%; width:44px; height:44px; margin:-22px 0 0 -22px; z-index:8; pointer-events:none; display:none; }
+#crosshair i{ position:absolute; background:#f4f8ff; box-shadow:0 0 0 1px rgba(5,7,12,.85); }
+#crosshair .ch-t{ left:21px; top:2px; width:2px; height:11px; }
+#crosshair .ch-b{ left:21px; bottom:2px; width:2px; height:11px; }
+#crosshair .ch-l{ top:21px; left:2px; width:11px; height:2px; }
+#crosshair .ch-r{ top:21px; right:2px; width:11px; height:2px; }
+#crosshair .ch-d{ left:20px; top:20px; width:4px; height:4px; border-radius:50%; background:#ffe9c9; border:0; }
+#crosshair .ch-x{ position:absolute; inset:6px; opacity:0; }
+#crosshair .ch-x::before, #crosshair .ch-x::after{ content:''; position:absolute; left:50%; top:50%; width:3px; height:22px; margin:-11px 0 0 -1.5px; background:#ff5a4d; box-shadow:0 0 0 1px rgba(5,7,12,.9); }
+#crosshair .ch-x::before{ transform:rotate(45deg); } #crosshair .ch-x::after{ transform:rotate(-45deg); }
+#crosshair.hit .ch-x{ animation:hitx .24s ease-out; }
+@keyframes hitx{ 0%{ opacity:1; transform:scale(.6); } 55%{ opacity:1; transform:scale(1.05); } 100%{ opacity:0; transform:scale(1.3); } }
+#btnViewToggle{ flex:none; height:24px; font-family:var(--f-disp); font-weight:900; font-size:10px; letter-spacing:.05em; padding:0 7px; background:var(--crimson); color:#fff; border:1.5px solid #05060a; box-shadow:2px 2px 0 #05060a; }
+#diffChip{ flex:0 1 auto; min-width:0; max-width:104px; height:24px; font-size:9px; padding:0 6px; font-family:var(--f-mono); font-weight:700; color:#ffd9a8; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+#killFeed{ position:absolute; left:8px; top:calc(98px + var(--sat)); display:flex; flex-direction:column; gap:3px; z-index:8; pointer-events:none !important; max-width:72%; }
+.kf{ font-family:var(--f-mono); font-size:9.5px; font-weight:700; padding:2px 6px; background:rgba(11,13,20,.82); border-left:3px solid #7fe0ff; color:#e9e7df; text-shadow:1px 1px 0 #000; animation:toastin .18s; }
+.kf.me{ border-left-color:var(--amber); } .kf.out{ opacity:0; transition:opacity .3s; }
+#allyTags{ position:absolute; inset:0; pointer-events:none !important; z-index:7; overflow:hidden; }
+.allyTag{ position:absolute; left:0; top:0; margin:-26px 0 0 -28px; width:56px; text-align:center; will-change:transform; }
+.allyTag b{ display:block; font-family:var(--f-disp); font-weight:900; font-size:9px; letter-spacing:.06em; color:#9feaff; text-shadow:1px 1px 0 #05060a; }
+.allyTag i{ display:block; width:34px; height:4px; margin:1px auto 0; background:rgba(5,7,12,.8); border:1px solid #9feaff; }
+.allyTag u{ display:block; height:100%; background:#5fd7ff; text-decoration:none; }
+#hitVignette::after{ content:''; position:absolute; inset:-30%; pointer-events:none;
+  background:radial-gradient(ellipse 42% 30% at 50% 0%, rgba(226,69,61,.85) 0%, rgba(226,69,61,0) 70%);
+  transform:rotate(var(--hitAng, 0deg)); opacity:0; transition:opacity .16s; }
+#hitVignette.on::after{ opacity:1; transition:none; }
+.lob-cta .btn.cta-team{ min-height:42px; font-size:15.5px; }
+
+/* --- v4.2 weapon upgrade UI --- */
+.wcard{ overflow:visible; }
+.wcard .wc-lvwrap{ display:flex; flex-direction:column; align-items:flex-end; gap:2px; flex:none; }
+.wcard .tier{ font-family:var(--f-disp); font-weight:900; font-size:9.5px; letter-spacing:.06em; padding:1px 5px; border:1.5px solid var(--ink); color:#fff; background:#8d97a6; white-space:nowrap; }
+.wcard .tier.t1{ background:#3f7bff; } .wcard .tier.t2{ background:#e0861d; } .wcard .tier.t3{ background:#d63a22; } .wcard .tier.t4{ background:#c21fa6; }
+.wcard .pips{ display:grid; grid-template-columns:repeat(10,1fr); gap:2px; margin:6px 0 2px; }
+.wcard .pips i{ height:6px; background:#cfc6b1; border:1px solid var(--ink); }
+.wcard .pips i.on{ background:var(--ink); }
+.wcard .pips i.on.t1{ background:#3f7bff; } .wcard .pips i.on.t2{ background:#e0861d; } .wcard .pips i.on.t3{ background:#d63a22; } .wcard .pips i.on.t4{ background:#c21fa6; }
+.wcard .bars .dl{ display:block; font-size:8.5px; color:#3a372f; font-weight:700; letter-spacing:0; margin-top:1px; white-space:nowrap; }
+.wcard .bars .dl em{ font-style:normal; color:#1e8e3e; }
+.wcard .tiernext{ font-family:var(--f-mono); font-size:8.5px; font-weight:700; color:#6a6354; margin-top:3px; letter-spacing:.02em; }
+.wcard .tiernext.max{ color:#c21fa6; }
+.wcard.upflash{ animation:upflash .8s ease-out; }
+@keyframes upflash{ 0%{ box-shadow:0 0 0 0 rgba(255,180,90,0); background:#fff6dc; transform:scale(1.015); } 35%{ box-shadow:0 0 0 6px rgba(255,180,90,.55); background:#fff0c4; } 100%{ box-shadow:4px 4px 0 var(--crimson); background:var(--paper2); transform:none; } }
+.wcard.denied{ animation:shake .28s; }
+@keyframes shake{ 0%,100%{ transform:translateX(0); } 25%{ transform:translateX(-5px); } 75%{ transform:translateX(5px); } }
+.wcard .upfloat{ position:absolute; right:8px; top:30%; font-family:var(--f-disp); font-weight:900; font-size:15px; letter-spacing:.05em; color:#1c8f3f; text-shadow:1.5px 1.5px 0 #fff3d0, -1px -1px 0 #fff3d0; pointer-events:none; animation:upfloat 1.6s ease-out forwards; white-space:nowrap; z-index:4; }
+@keyframes upfloat{ 0%{ opacity:0; transform:translateY(8px) scale(.8); } 18%{ opacity:1; transform:translateY(-2px) scale(1.08); } 70%{ opacity:1; transform:translateY(-14px) scale(1); } 100%{ opacity:0; transform:translateY(-30px) scale(.98); } }
+
+/* --- v4.2 ranked HQ tabs, live ranking, friends, guild --- */
+.drawer-tabs{ flex-wrap:wrap; }
+.drawer-tabs button{ flex:1 1 auto; min-width:62px; }
+.subtabs{ display:flex; gap:4px; margin:6px 0 4px; }
+.subtabs button{ flex:1; font-family:var(--f-disp); font-weight:900; font-size:10px; letter-spacing:.05em; padding:5px 3px; background:var(--paper2); border:1.5px solid var(--ink); box-shadow:2px 2px 0 var(--ink); color:var(--ink); }
+.subtabs button.on{ background:var(--ink); color:var(--paper); }
+.live-chip{ display:inline-flex; align-items:center; gap:4px; font-family:var(--f-mono); font-size:8.5px; font-weight:700; color:#1e8e3e; margin:0 0 5px; }
+.live-chip i{ width:7px; height:7px; border-radius:50%; background:#22c55e; animation:livepulse 1.2s infinite; }
+@keyframes livepulse{ 0%,100%{ opacity:1; } 50%{ opacity:.25; } }
+.lrow .mvx{ display:flex; flex-direction:column; align-items:flex-end; flex:none; min-width:46px; }
+.lrow .mv{ font-family:var(--f-mono); font-size:9px; font-weight:700; }
+.lrow .mv.up{ color:#1e8e3e; } .lrow .mv.down{ color:#c8322f; } .lrow .mv.flat{ color:#8a8474; }
+.lrow .mvx small{ font-family:var(--f-mono); font-size:8px; color:#6a6354; font-weight:700; }
+#myRankCard{ display:flex; align-items:center; gap:8px; background:var(--ink); color:var(--paper); padding:6px 9px; margin:4px 0 6px; border:2px solid var(--ink); box-shadow:3px 3px 0 var(--crimson); }
+#myRankCard .mrk{ font-family:var(--f-disp); font-weight:900; font-size:18px; color:var(--amber); flex:none; }
+#myRankCard .mrn{ flex:1; min-width:0; font-family:var(--f-disp); font-weight:900; font-size:13px; letter-spacing:.04em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#myRankCard .mrn b{ display:block; font-weight:900; overflow:hidden; text-overflow:ellipsis; }
+#myRankCard .mrn small{ display:block; font-family:var(--f-mono); font-size:8.5px; color:#c9c2b0; font-weight:700; letter-spacing:.02em; }
+#myRankCard .mrlp{ font-family:var(--f-mono); font-weight:700; font-size:11px; color:var(--amber); flex:none; }
+.rc-flags{ display:flex; flex-wrap:wrap; gap:4px; margin-top:4px; }
+.rflag{ font-family:var(--f-disp); font-weight:900; font-size:8.5px; letter-spacing:.05em; padding:1px 5px; border:1.5px solid var(--ink); background:var(--paper2); color:var(--ink); }
+.rflag.promo{ background:#ffe6a8; } .rflag.demote{ background:#ffd0cc; color:#8e1f26; } .rflag.diff{ background:#d9ecff; }
+.soc-row{ display:flex; align-items:center; gap:7px; background:var(--paper2); border:1.5px solid var(--ink); box-shadow:2px 2px 0 var(--ink); padding:6px 7px; margin-bottom:6px; }
+.soc-row .em{ width:26px; height:26px; flex:none; display:flex; align-items:center; justify-content:center; background:var(--ink); }
+.soc-row .em svg{ width:20px; height:20px; }
+.soc-row .sr-n{ flex:1; min-width:0; }
+.soc-row .sr-n b{ display:block; font-family:var(--f-disp); font-weight:900; font-size:13px; letter-spacing:.03em; line-height:1.1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.soc-row .sr-n small{ font-family:var(--f-mono); font-size:8.5px; color:#6a6354; font-weight:700; }
+.soc-row .st{ font-family:var(--f-mono); font-size:8px; font-weight:700; padding:1px 4px; border:1px solid var(--ink); flex:none; }
+.soc-row .st.online{ background:#c8f7d0; } .soc-row .st.match{ background:#ffe6a8; } .soc-row .st.offline{ background:#e2ddd0; color:#6a6354; }
+.soc-form{ display:flex; gap:5px; margin:6px 0 8px; }
+.soc-form input{ flex:1; min-width:0; height:36px; border:2px solid var(--ink); background:#fffdf6; padding:0 7px; font-family:var(--f-mono); font-size:11px; font-weight:700; color:var(--ink); }
+.soc-form input.sm{ flex:0 0 70px; text-transform:uppercase; }
+.soc-row .btn, .gd-card .btn{ min-height:30px; padding:4px 7px; font-size:10.5px; }
+.gd-head{ background:var(--paper2); border:2px solid var(--ink); box-shadow:3px 3px 0 var(--ink); padding:7px 9px; margin-bottom:7px; }
+.gd-head .gd-t{ display:flex; align-items:center; gap:6px; }
+.gd-head .gd-tag{ font-family:var(--f-disp); font-weight:900; font-size:12px; background:var(--ink); color:var(--amber); padding:1px 5px; }
+.gd-head .gd-n{ font-family:var(--f-disp); font-weight:900; font-size:15px; letter-spacing:.03em; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.gd-head .gd-p{ font-family:var(--f-mono); font-size:9.5px; font-weight:700; color:#6a6354; margin-top:3px; }
+.gd-card{ display:flex; align-items:center; gap:7px; background:var(--paper2); border:1.5px solid var(--ink); box-shadow:2px 2px 0 var(--ink); padding:5px 7px; margin-bottom:5px; }
+.gd-card .gd-tag{ font-family:var(--f-disp); font-weight:900; font-size:11px; background:var(--ink); color:var(--amber); padding:1px 4px; flex:none; }
+.gd-card .gcn{ flex:1; min-width:0; font-family:var(--f-disp); font-weight:900; font-size:12.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.gd-card .gcn small{ display:block; font-family:var(--f-mono); font-size:8px; color:#6a6354; font-weight:700; }
+.gd-mem .role{ font-family:var(--f-mono); font-size:8px; font-weight:700; border:1px solid var(--ink); padding:0 4px; flex:none; }
+.gd-mem .role.leader{ background:#ffe6a8; } .gd-mem .role.officer{ background:#d9ecff; } .gd-mem .role.member{ background:#e6e1d2; }
+.gd-note{ font-family:var(--f-mono); font-size:8.5px; color:#6a6354; font-weight:700; margin:5px 0; line-height:1.35; }
+.mc-nick{ display:flex; gap:6px; margin:5px 0 2px; }
+.mc-nick input{ flex:1; min-width:0; height:36px; border:2px solid var(--ink); background:#fffdf6; padding:0 8px; font-family:var(--f-mono); font-size:12px; font-weight:700; color:var(--ink); }
+.res-player{ font-family:var(--f-mono); font-size:10.5px; font-weight:700; color:#ffd9a8; letter-spacing:.04em; margin-top:3px; }
+.res-rank-extra{ font-family:var(--f-mono); font-size:9px; font-weight:700; color:#6a6354; text-align:center; margin-top:5px; line-height:1.45; }
+.acct-nick{ margin-bottom:8px; }
 </style>
 </head>
 <body>
@@ -606,6 +707,7 @@ html[data-preview="1"] #toasts .toast{ max-width:92vw; padding:2px 9px; font-siz
   <div id="inkFlash"></div>
   <div id="callouts"></div>
   <div id="toasts"></div>
+  <div id="crosshair" aria-hidden="true"><i class="ch-t"></i><i class="ch-b"></i><i class="ch-l"></i><i class="ch-r"></i><i class="ch-d"></i><span class="ch-x"></span></div>
 
   <!-- =============== LOBBY / TITLE =============== -->
   <section id="screenLobby" class="screen">
@@ -620,6 +722,7 @@ html[data-preview="1"] #toasts .toast{ max-width:92vw; padding:2px 9px; font-siz
             <span class="lv" id="lobLevel">LV.1</span>
           </span>
         </button>
+        <button type="button" class="chip" id="btnNickPrompt" hidden aria-label="Nickname" title="Nickname" style="margin-left:5px;flex:none;background:var(--amber);color:#14161f;border-color:#05060a;font-family:var(--f-disp);font-weight:900;font-size:11px;height:26px;width:26px;padding:0;display:flex;align-items:center;justify-content:center">✎</button>
       </div>
       <div class="lob-top-r">
         <span class="chip" id="lobLpChip" title="Ranked tier"><span>◆</span><b id="lobLpTxt">Iron IV · 0 LP</b></span>
@@ -642,6 +745,7 @@ html[data-preview="1"] #toasts .toast{ max-width:92vw; padding:2px 9px; font-siz
           <button type="button" class="btn crimson" id="btnStory"><span><span data-i18n="ctaStory">Story Campaign</span> <small id="storyProg"></small></span><span class="arr">▶</span></button>
           <button type="button" class="btn dark" id="btnRanked"><span><span data-i18n="ctaRanked">Ranked Gauntlet</span> <small data-i18n="ctaRankedSub">Climb the 10-tier ladder</small></span><span class="arr">◆</span></button>
           <button type="button" class="btn" id="btnEndless"><span><span data-i18n="ctaEndless">Endless Survival</span> <small data-i18n="ctaEndlessSub">How long can you hold?</small></span><span class="arr">∞</span></button>
+          <button type="button" class="btn dark cta-team" id="btnTeam"><span><span data-i18n="teamBtn">Team Battle</span> <small data-i18n="teamSub">4-player squad · bot allies</small></span><span class="arr">⚔</span></button>
         </div>
       </div>
     </div>
@@ -698,8 +802,12 @@ html[data-preview="1"] #toasts .toast{ max-width:92vw; padding:2px 9px; font-siz
         <span class="chip hud-rank" id="hudRankChip"><span>LV.<b id="hudLv">1</b></span><span id="hudLp">◆ 0 LP</span></span>
         <div id="scoreVal">000000</div>
         <span class="chip" id="scrapChip">⚙ <b id="scrapVal">0</b></span>
+        <span class="chip" id="diffChip" hidden></span>
+        <button type="button" class="chip" id="btnViewToggle" aria-label="Switch first-person / third-person view">1P</button>
       </div>
     </div>
+    <div id="killFeed"></div>
+    <div id="allyTags"></div>
     <div id="bossBar">
       <div class="boss-name"><span id="bossNameTxt">APEX TYRANT</span><small id="bossHpTxt">100%</small></div>
       <div class="bar"><i id="bossFill"></i></div>
@@ -755,7 +863,9 @@ html[data-preview="1"] #toasts .toast{ max-width:92vw; padding:2px 9px; font-siz
       <button type="button" class="x js-close" data-close="drawerSquad" aria-label="Close">✕</button>
     </div>
     <div class="drawer-tabs">
-      <button type="button" id="tabLadder" class="on" data-i18n="tabLadder">LADDER</button>
+      <button type="button" id="tabLadder" class="on" data-i18n="tabRanking">RANKING</button>
+      <button type="button" id="tabFriends" data-i18n="tabFriends">FRIENDS</button>
+      <button type="button" id="tabGuild" data-i18n="tabGuild">GUILD</button>
       <button type="button" id="tabChat" data-i18n="tabChat">SQUAD CHAT</button>
     </div>
     <div class="drawer-body">
@@ -768,10 +878,26 @@ html[data-preview="1"] #toasts .toast{ max-width:92vw; padding:2px 9px; font-siz
             <div class="rc-next" id="rankNextTxt"></div>
             <div class="lp-bar"><i id="rankLpFill" style="width:0%"></i></div>
             <div class="rc-stats" id="rankStats"></div>
+            <div class="rc-flags" id="rankFlags"></div>
           </div>
         </div>
+        <div class="subtabs" id="rankFilters">
+          <button type="button" id="fGlobal" class="on" data-i18n="fGlobal">GLOBAL</button>
+          <button type="button" id="fFriends" data-i18n="fFriends">FRIENDS</button>
+          <button type="button" id="fGuild" data-i18n="fGuild">GUILD</button>
+        </div>
+        <div class="live-chip"><i></i><span id="liveTickTxt">LOCAL PREVIEW · LIVE TICK</span></div>
+        <div id="myRankCard"><span class="mrk" id="mrkPos">#1</span><span class="mrn"><b id="mrkName">GUEST</b><small id="mrkTier">IRON IV · 0 LP</small></span><span class="mrlp" id="mrkLp">0 LP</span></div>
         <div class="ladder-list" id="ladderList"></div>
-        <p class="ladder-note" data-i18n="ladderNote">Rivals move every ranked match. Beat waves and finish Gauntlets to climb to Challenger.</p>
+        <p class="ladder-note" id="lpRulesNote" data-i18n="lpRules">LP by tier: Iron/Bronze +16–18 · Silver/Gold +14–16 · Platinum/Emerald +12–14 · Diamond +10–12 · Master+ +8–10 · losses −10 to −20. 100 LP per division.</p>
+      </div>
+      <div id="paneFriends" hidden>
+        <div class="soc-form"><input id="frInput" type="text" maxlength="16" autocomplete="off" placeholder="Add friend by nickname" aria-label="Add friend by nickname"><button type="button" class="btn crimson sm" id="btnFrAdd" data-i18n="frAdd">ADD</button></div>
+        <div id="friendsList"></div>
+        <p class="gd-note" data-i18n="frEmpty">No friends yet — add a player by nickname above.</p>
+      </div>
+      <div id="paneGuild" hidden>
+        <div id="guildHost"></div>
       </div>
       <div id="paneChat" hidden>
         <div class="chat-wrap">
@@ -839,6 +965,11 @@ html[data-preview="1"] #toasts .toast{ max-width:92vw; padding:2px 9px; font-siz
           <div class="ac-n"><b id="acctCurName">ZERO</b><small id="acctCurMeta">LV.1 · IRON IV · 0 LP</small></div>
           <button type="button" class="btn sm ghost" id="btnLogout" style="border-color:#7a7f90;box-shadow:none" data-i18n="logout">LOG OUT</button>
         </div>
+        <div class="acct-nick">
+          <label class="field-lab" for="acctNick" data-i18n="nickLab">NICKNAME (2–16 CHARS: LETTERS, DIGITS, KOREAN, _ OR SPACE)</label>
+          <div class="mc-nick"><input id="acctNick" type="text" maxlength="16" autocomplete="off" spellcheck="false" placeholder="NICKNAME"><button type="button" class="btn amber sm" id="btnSaveNick" data-i18n="nickSave">SAVE NICKNAME</button></div>
+          <div class="acct-err" id="nickErr"></div>
+        </div>
         <div id="acctForm">
           <label class="field-lab" for="acctCallsign" data-i18n="labCallsign">CALLSIGN (2–14 LETTERS / DIGITS / _)</label>
           <input class="txt-in" id="acctCallsign" type="text" maxlength="14" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. ZERO_07">
@@ -854,6 +985,21 @@ html[data-preview="1"] #toasts .toast{ max-width:92vw; padding:2px 9px; font-siz
           <button type="button" class="btn dark sm wide" id="btnGuest" style="margin-top:8px" data-i18n="playGuest">PLAY AS GUEST</button>
           <p class="acct-note" data-i18n="acctNote">This preview keeps accounts, LP and purchases only on this device (localStorage) so you can try the flow. The Play Store build connects to a real Supabase account with cloud saves — see docs/DEAD_LINE_ZERO_PLAYSTORE.md.</p>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =============== v4.2 NICKNAME PROMPT (one-time, skippable) =============== -->
+  <div class="modal" id="nickModal" hidden>
+    <div class="modal-card nick-prompt-card">
+      <div class="mc-head">
+        <div style="flex:1"><h3 data-i18n="nickPromptTitle">SET YOUR NICKNAME</h3><div class="sub" data-i18n="nickPromptSub">Your nickname shows on the lobby badge, ranking, guild roster, squad chat and combat cards. Change it anytime in Account.</div></div>
+        <button type="button" class="mc-x js-close" data-close="nickModal" aria-label="Close">✕</button>
+      </div>
+      <div class="mc-body">
+        <div class="mc-nick"><input id="nickInput" type="text" maxlength="16" autocomplete="off" spellcheck="false" placeholder="NICKNAME"><button type="button" class="btn amber sm" id="btnNickSave" data-i18n="nickSave">SAVE NICKNAME</button></div>
+        <div class="acct-err" id="nickErr2"></div>
+        <button type="button" class="btn dark sm wide" id="btnNickLater" style="margin-top:8px" data-i18n="nickSkip">LATER</button>
       </div>
     </div>
   </div>
@@ -881,6 +1027,7 @@ html[data-preview="1"] #toasts .toast{ max-width:92vw; padding:2px 9px; font-siz
         <div class="rh-k" id="resKicker">RUN COMPLETE</div>
         <div class="rh-h" id="resTitle">LINE HELD</div>
         <div class="rh-s" id="resSub"></div>
+        <div class="res-player" id="resPlayer"></div>
       </div>
       <div class="mc-body">
         <div class="result-grid">
@@ -897,6 +1044,7 @@ html[data-preview="1"] #toasts .toast{ max-width:92vw; padding:2px 9px; font-siz
           <div class="lp-bar"><i id="lrFill" style="width:0%"></i></div>
           <div class="lr-sub"><span id="lrNow">0 LP</span><span id="lrNext"></span></div>
         </div>
+        <div class="res-rank-extra" id="resRankExtra"></div>
         <div class="ad-strip" id="adStrip"><b data-i18n="simAd">SIMULATED AD</b><span id="adTxt">Rewarded bonus: +20% scrap — removed with Ad-Free Pass.</span></div>
         <div class="result-btns">
           <button type="button" class="btn crimson" id="btnRetry" data-i18n="retry">RETRY</button>
@@ -1033,12 +1181,28 @@ const I18N = {
     weaponDmg: 'DMG', weaponRate: 'RATE', weaponRng: 'RANGE', weaponCrit: 'CRIT',
     mastery: 'MASTERY Lv.{n}', weaponLv: 'LV.{n}', unlocked: 'UNLOCK {n} ⚙', upgrade: 'UPGRADE {n} ⚙', max: 'MAX LEVEL',
     lockedWeapon: 'LOCKED · {n} ⚙', equipBtn: 'EQUIP', equippedBtn: 'EQUIPPED',
+    upFlash: 'UPGRADED! {tier}', tierNext: 'NEXT {tier} · LV.{n}', tierMax: 'APEX TIER', clickUp: 'tap to install',
     audioOn: 'Sound on', audioOff: 'Sound muted',
     rivalMoved: 'Ladder updated.',
     sigTrainee: 'TRAINEE', seasonEnds: 'Season 1 · Zero Hour',
     pickLbl: 'PICK {n}',
     footIp: '100% ORIGINAL IP', demoBilling: 'DEMO BILLING', simAd: 'SIMULATED AD', panelWord: 'PANEL',
     previewTitle: '3D HERO PREVIEW', previewBtn: '3D VIEW', previewClose: 'EXIT', previewHint: 'DRAG TO ROTATE · TAP A SKIN TO SWAP LIVE ON THE 3D HERO',
+    /* v4.2 — FPS view, weapon tiers, LoL-paced ranked, nickname, friends / guild / team battle, live ranking */
+    viewToggleAria: 'Switch first-person / third-person view', view1p: '1P', view3p: '3P', viewHint1p: '1P · TAP TO 3P', viewHint3p: '3P · TAP TO 1P',
+    teamBtn: 'Team Battle', teamSub: '4-player squad · bot allies', teamChip: 'TEAM BATTLE · BOT SQUAD', teamPreview: 'LOCAL PREVIEW · BOT SQUAD', teamWave: 'TEAM WAVE', teamOver: 'TEAM BATTLE', teamSubEnd: '{n} waves cleared with your bot squad.', teamGain: '+{n} Guild Points', teamNeedGuild: 'Join or create a guild to bank Guild Points.',
+    allyTag: 'ALLY', allyElim: '{who} eliminated {target}', youElim: 'YOU eliminated {target}', allyDown: 'ALLY DOWN · {who}', allyRevive: '{who} back on the line',
+    upFlash: 'UPGRADED! {tier}', tierNext: 'NEXT {tier} · LV.{n}', tierMax: 'APEX TIER',
+    mmrLbl: 'MMR', winRateLbl: 'WIN RATE', gamesLbl: 'GAMES', recentLbl: 'RECENT MATCHES', streakLbl: 'WIN STREAK', lpRules: 'LP by tier: Iron/Bronze +16–18 · Silver/Gold +14–16 · Platinum/Emerald +12–14 · Diamond +10–12 · Master+ +8–10 · losses −10 to −20 · rogue loss could hit −18. 100 LP per division.', lpRuleShort: '100 LP per division · gains shrink and losses grow at higher tiers',
+    promoMatch: 'PROMOTION MATCH', demoteRisk: 'DEMOTION RISK', promoZone: 'Promo zone — win the next one to climb', floorSafe: 'Iron IV floor: 0 LP protected',
+    diffFmt: '{tier} · ×{hp} HP', diffLine: 'RANK DIFFICULTY ×{hp} HP · ×{spd} SPD · ×{dmg} DMG · ×{cnt} SPAWN',
+    tabRanking: 'RANKING', tabFriends: 'FRIENDS', tabGuild: 'GUILD', fGlobal: 'GLOBAL', fFriends: 'FRIENDS', fGuild: 'GUILD',
+    myRank: 'MY RANK', liveTick: 'LOCAL PREVIEW · LIVE TICK', liveTickHint: 'Rivals drift every few seconds; your row updates after every match. Supabase Realtime replaces this in the cloud build.',
+    moveUp: 'UP', moveDown: 'DOWN',
+    nickTitle: 'NICKNAME', nickLab: 'NICKNAME (2–16 CHARS: LETTERS, DIGITS, KOREAN, _ OR SPACE)', nickSave: 'SAVE NICKNAME', nickOk: 'Nickname saved: {name}', nickBad: 'Nickname needs 2–16 letters, digits, Korean, _ or space — no profanity.', nickSkip: 'LATER', nickPromptTitle: 'SET YOUR NICKNAME', nickPromptSub: 'Your nickname shows on the lobby badge, ranking, guild roster, squad chat and combat cards. Change it anytime in Account.',
+    frAddPh: 'Add friend by nickname', frAdd: 'ADD', frEmpty: 'No friends yet — add a player by nickname above.', frOnline: 'ONLINE', frMatch: 'IN MATCH', frOffline: 'OFFLINE', frInvite: 'INVITE', frInvited: 'INVITED', frRemove: 'REMOVE', frAdded: 'Friend added: {name}', frAlready: 'Already on your friends list.', frNotFound: 'No player with that nickname.', frSelf: 'That is your own nickname.', frMax: 'Friends list is full (30).', frRemoved: 'Removed {name}.', frInviteSent: 'Squad invite sent to {name} (local preview).',
+    gdCreate: 'CREATE GUILD', gdNamePh: 'Guild name (3–16)', gdTagPh: 'TAG (2–4)', gdJoin: 'JOIN', gdLeave: 'LEAVE GUILD', gdMembers: 'MEMBERS', gdChatPh: 'Message your guild…', gdSend: 'SEND', gdPoints: 'GUILD POINTS', gdLeader: 'LEADER', gdOfficer: 'OFFICER', gdMember: 'MEMBER', gdFeatured: 'FEATURED GUILDS', gdCreated: 'Guild created: [{tag}] {name}', gdJoined: 'Joined [{tag}] {name}', gdLeft: 'Left the guild.', gdBad: 'Guild name needs 3–16 chars, TAG 2–4 — no profanity.', gdTagTaken: 'That TAG is already taken.', gdNone: 'No guild yet — create one or join a featured guild.', gdChatHint: 'Guild chat uses the same profanity filter as Squad chat. Guild creation costs no scrap.',
+    resPlayerLbl: 'PLAYER', gdTagFmt: '[{tag}] {name}', guildPointsLbl: 'GUILD POINTS',
   },
   ko: {
     kicker: '시즌 1 · 제로 아워', titleSub: '만화체 좀비 액션 서바이벌',
@@ -1132,12 +1296,27 @@ const I18N = {
     weaponDmg: '공격', weaponRate: '연사', weaponRng: '사거리', weaponCrit: '치명',
     mastery: '숙련 Lv.{n}', weaponLv: 'Lv.{n}', unlocked: '해금 {n} ⚙', upgrade: '강화 {n} ⚙', max: '최대 레벨',
     lockedWeapon: '잠김 · {n} ⚙', equipBtn: '장착', equippedBtn: '장착 중',
+    upFlash: '강화 완료! {tier}', tierNext: '다음 {tier} · Lv.{n}', tierMax: '에이펙스 등급', clickUp: '눌러서 장착',
     audioOn: '사운드 켜짐', audioOff: '사운드 음소거',
     rivalMoved: '래더가 갱신되었습니다.',
     sigTrainee: '훈련생', seasonEnds: '시즌 1 · 제로 아워',
     pickLbl: '{n} 선택',
     footIp: '100% 오리지널 IP', demoBilling: '데모 결제', simAd: '시뮬레이션 광고', panelWord: '패널',
     previewTitle: '3D 영웅 미리보기', previewBtn: '3D 보기', previewClose: '닫기', previewHint: '드래그로 회전 · 스킨을 누르면 3D 영웅에 즉시 적용',
+    viewToggleAria: '1인칭 / 3인칭 시점 전환', view1p: '1P', view3p: '3P', viewHint1p: '1인칭 · 눌러서 3인칭', viewHint3p: '3인칭 · 눌러서 1인칭',
+    teamBtn: '팀 배틀', teamSub: '4인 분대 · 봇 아군', teamChip: '팀 배틀 · 봇 분대', teamPreview: '로컬 프리뷰 · 봇 분대', teamWave: '팀 웨이브', teamOver: '팀 배틀', teamSubEnd: '봇 분대와 함께 {n}웨이브 돌파.', teamGain: '+{n} 길드 포인트', teamNeedGuild: '길드에 가입해야 길드 포인트가 적립됩니다.',
+    allyTag: '아군', allyElim: '{who}이(가) {target} 처치', youElim: '내가 {target} 처치', allyDown: '아군 다운 · {who}', allyRevive: '{who} 복귀',
+    upFlash: '강화 완료! {tier}', tierNext: '다음 {tier} · Lv.{n}', tierMax: '에이펙스 등급',
+    mmrLbl: 'MMR', winRateLbl: '승률', gamesLbl: '판수', recentLbl: '최근 전적', streakLbl: '연승', lpRules: '티어별 LP: 아이언/브론즈 +16–18 · 실버/골드 +14–16 · 플래티넘/에메랄드 +12–14 · 다이아 +10–12 · 마스터+ +8–10 · 패배 −10~−20. 디비전당 100 LP.', lpRuleShort: '디비전당 100 LP · 티어가 오를수록 획득은 줄고 패배 감점은 커집니다',
+    promoMatch: '승급 매치', demoteRisk: '강등 위기', promoZone: '승급 구간 — 다음 승리로 올라갑니다', floorSafe: '아이언 IV 바닥: 0 LP 보호',
+    diffFmt: '{tier} · ×{hp} HP', diffLine: '랭크 난이도 ×{hp} HP · ×{spd} 속도 · ×{dmg} 공격 · ×{cnt} 스폰',
+    tabRanking: '랭킹', tabFriends: '친구', tabGuild: '길드', fGlobal: '전체', fFriends: '친구', fGuild: '길드',
+    myRank: '내 순위', liveTick: '로컬 프리뷰 · 실시간 틱', liveTickHint: '몇 초마다 라이벌 LP가 조금씩 변하고, 내 행은 매 경기 후 즉시 갱신됩니다. 클라우드 빌드에서는 Supabase Realtime이 대체합니다.',
+    moveUp: '상승', moveDown: '하락',
+    nickTitle: '닉네임', nickLab: '닉네임 (2–16자: 문자, 숫자, 한글, _ 또는 공백)', nickSave: '닉네임 저장', nickOk: '닉네임 저장됨: {name}', nickBad: '닉네임은 2–16자의 문자/숫자/한글/_/공백만 가능하며 욕설은 안 됩니다.', nickSkip: '나중에', nickPromptTitle: '닉네임을 설정하세요', nickPromptSub: '닉네임은 로비 배지, 랭킹, 길드 명단, 분대 채팅, 전투 결과 카드에 표시됩니다. 계정에서 언제든 변경할 수 있습니다.',
+    frAddPh: '닉네임으로 친구 추가', frAdd: '추가', frEmpty: '아직 친구가 없습니다 — 위에서 닉네임으로 추가하세요.', frOnline: '온라인', frMatch: '게임 중', frOffline: '오프라인', frInvite: '초대', frInvited: '초대됨', frRemove: '삭제', frAdded: '친구 추가됨: {name}', frAlready: '이미 친구입니다.', frNotFound: '해당 닉네임의 플레이어가 없습니다.', frSelf: '자기 자신의 닉네임입니다.', frMax: '친구 목록이 가득 찼습니다 (30명).', frRemoved: '{name} 삭제됨.', frInviteSent: '{name}에게 분대 초대를 보냈습니다 (로컬 프리뷰).',
+    gdCreate: '길드 생성', gdNamePh: '길드 이름 (3–16자)', gdTagPh: '태그 (2–4자)', gdJoin: '가입', gdLeave: '길드 탈퇴', gdMembers: '길드원', gdChatPh: '길드에 메시지…', gdSend: '보내기', gdPoints: '길드 포인트', gdLeader: '길드장', gdOfficer: '부길드장', gdMember: '길드원', gdFeatured: '추천 길드', gdCreated: '길드 생성됨: [{tag}] {name}', gdJoined: '[{tag}] {name} 가입 완료', gdLeft: '길드에서 나왔습니다.', gdBad: '길드 이름은 3–16자, 태그는 2–4자이며 욕설은 안 됩니다.', gdTagTaken: '이미 사용 중인 태그입니다.', gdNone: '아직 길드가 없습니다 — 만들거나 추천 길드에 가입하세요.', gdChatHint: '길드 채팅도 분대 채팅과 같은 욕설 필터를 사용합니다. 길드 생성에는 고철이 들지 않습니다.',
+    resPlayerLbl: '플레이어', gdTagFmt: '[{tag}] {name}', guildPointsLbl: '길드 포인트',
   }
 };
 
@@ -1297,6 +1476,72 @@ const WEAPONS = {
   },
 };
 const WEAPON_MAX_LV = 10;
+/* v4.2: weapon tier ladder — every 2 levels the weapon climbs a tier (STD → MK.II → MK.III → MK.IV → APEX) */
+const WEAPON_TIERS = [
+  { id:'std',   nameEn:'STD',    nameKo:'기본',    color:'#c8d0da', glow:0.05, css:'#8d97a6' },
+  { id:'mk2',   nameEn:'MK.II',  nameKo:'MK.II',   color:'#4c8dff', glow:0.75, css:'#3f7bff' },
+  { id:'mk3',   nameEn:'MK.III', nameKo:'MK.III',  color:'#ffb45a', glow:1.10, css:'#ff9a2e' },
+  { id:'mk4',   nameEn:'MK.IV',  nameKo:'MK.IV',   color:'#ff5a3d', glow:1.55, css:'#ff4a2e' },
+  { id:'apex',  nameEn:'APEX',   nameKo:'APEX',    color:'#ff2bd6', glow:2.30, css:'#ff2bd6' }
+];
+const WEAPON_TIER_STEP = 2;          // levels per tier
+function weaponTier(lvl){ return Math.min(WEAPON_TIERS.length - 1, Math.floor((Math.max(1, lvl || 1) - 1) / WEAPON_TIER_STEP)); }
+function weaponTierLv(tierIdx){ return tierIdx * WEAPON_TIER_STEP + 1; }
+
+/* ---------------------------------------------------------------------
+   v4.2 — LoL-paced ranked tuning: LP gains shrink + losses grow by tier,
+   and Ranked Gauntlet combat difficulty scales with the player's tier.
+   --------------------------------------------------------------------- */
+const RANK_BANDS = [
+  { win: [16, 18], loss: 10 },   // 0 IRON
+  { win: [16, 18], loss: 10 },   // 1 BRONZE
+  { win: [14, 16], loss: 12 },   // 2 SILVER
+  { win: [14, 16], loss: 12 },   // 3 GOLD
+  { win: [12, 14], loss: 15 },   // 4 PLATINUM
+  { win: [12, 14], loss: 15 },   // 5 EMERALD
+  { win: [10, 12], loss: 18 },   // 6 DIAMOND
+  { win: [8, 10],  loss: 20 },   // 7 MASTER
+  { win: [8, 10],  loss: 20 },   // 8 GRANDMASTER
+  { win: [8, 10],  loss: 20 }    // 9 CHALLENGER
+];
+const RANK_DIFF = RANK_BANDS.map((b, t) => ({
+  hp: +(1 + t * 0.09).toFixed(2), spd: +(1 + t * 0.03).toFixed(2), dmg: +(1 + t * 0.05).toFixed(2), count: +(1 + t * 0.07).toFixed(2)
+}));
+const LP_WIN_CAP = 22, LP_STREAK_BONUS_CAP = 2;
+
+/* ---------------------------------------------------------------------
+   v4.2 — Social preview data (mock players / featured guilds — LOCAL PREVIEW only;
+   the cloud build replaces these with Supabase rows, see docs/DEAD_LINE_ZERO_PLAYSTORE.md)
+   --------------------------------------------------------------------- */
+const MOCK_PLAYERS = [
+  { id: 'p1', name: 'SHADOWFOX', emblem: 'fox', lp: 1980, status: 'online' },
+  { id: 'p2', name: 'MIRA_09', emblem: 'wolf', lp: 1740, status: 'match' },
+  { id: 'p3', name: 'NEONRAIN', emblem: 'crow', lp: 1490, status: 'online' },
+  { id: 'p4', name: 'K_BLADE', emblem: 'tiger', lp: 1260, status: 'offline' },
+  { id: 'p5', name: 'LUNAR_77', emblem: 'cat', lp: 1120, status: 'online' },
+  { id: 'p6', name: 'ZEROHOUR', emblem: 'dragon', lp: 960, status: 'match' },
+  { id: 'p7', name: 'SEOUL_GHOST', emblem: 'skull', lp: 820, status: 'online' },
+  { id: 'p8', name: 'HANA_X', emblem: 'fox', lp: 660, status: 'offline' },
+  { id: 'p9', name: 'IRON_WOLF', emblem: 'wolf', lp: 520, status: 'online' },
+  { id: 'p10', name: 'NOX_VALE', emblem: 'crow', lp: 410, status: 'offline' },
+  { id: 'p11', name: 'JUN_99', emblem: 'tiger', lp: 290, status: 'online' },
+  { id: 'p12', name: 'PALE_MOTH', emblem: 'cat', lp: 150, status: 'match' }
+];
+const FEATURED_GUILDS = [
+  { id: 'g1', name: 'INK SYNDICATE', tag: 'INK', points: 4820, leader: 'SHADOWFOX', members: [
+    { name: 'SHADOWFOX', role: 'leader', lp: 1980, emblem: 'fox' }, { name: 'NEONRAIN', role: 'officer', lp: 1490, emblem: 'crow' }, { name: 'LUNAR_77', role: 'member', lp: 1120, emblem: 'cat' }, { name: 'JUN_99', role: 'member', lp: 290, emblem: 'tiger' }
+  ] },
+  { id: 'g2', name: 'WARD FOUR', tag: 'WARD', points: 3910, leader: 'MIRA_09', members: [
+    { name: 'MIRA_09', role: 'leader', lp: 1740, emblem: 'wolf' }, { name: 'SEOUL_GHOST', role: 'officer', lp: 820, emblem: 'skull' }, { name: 'PALE_MOTH', role: 'member', lp: 150, emblem: 'cat' }
+  ] },
+  { id: 'g3', name: 'LAST TRAIN', tag: 'LINE', points: 2760, leader: 'K_BLADE', members: [
+    { name: 'K_BLADE', role: 'leader', lp: 1260, emblem: 'tiger' }, { name: 'ZEROHOUR', role: 'officer', lp: 960, emblem: 'dragon' }, { name: 'HANA_X', role: 'member', lp: 660, emblem: 'fox' }, { name: 'NOX_VALE', role: 'member', lp: 410, emblem: 'crow' }
+  ] }
+];
+const GUILD_CHAT_SEED = [
+  { who: 'SHADOWFOX', emblem: 'fox', en: 'Team battle tonight? Squad of four with bots is fine for practice.', ko: '오늘 밤 팀 배틀 할 사람? 봇 포함 4인 분대도 연습은 돼.' },
+  { who: 'NEONRAIN', emblem: 'crow', en: 'I am in. Stack up Guild Points for the season board.', ko: '나 갈게. 시즌 보드용 길드 포인트 쌓자.' }
+];
 
 /* ---------------------------------------------------------------------
    Skins / shop / pass
@@ -1523,7 +1768,7 @@ function moderateMessage(raw){
 
 /* expose data for later parts + tests */
 window.DLZ_DATA = {
-  I18N, PALETTES, CHAPTERS, STORY, WHO_META, WEAPON_ORDER, WEAPONS, WEAPON_MAX_LV, DEFAULT_LOOK, SKINS, BUNDLES, PASS_TIERS,
+  I18N, PALETTES, CHAPTERS, STORY, WHO_META, WEAPON_ORDER, WEAPONS, WEAPON_MAX_LV, WEAPON_TIERS, WEAPON_TIER_STEP, weaponTier, weaponTierLv, RANK_BANDS, RANK_DIFF, LP_WIN_CAP, LP_STREAK_BONUS_CAP, MOCK_PLAYERS, FEATURED_GUILDS, GUILD_CHAT_SEED, DEFAULT_LOOK, SKINS, BUNDLES, PASS_TIERS,
   PASS_XP_PER_LEVEL, PASS_MAX_TIER, TIERS, DIVS, LP_PER_DIV, LP_PER_TIER, LP_MAX, LP_TOTAL_MAX, RIVALS, CHAT_SEED, CHAT_REPLIES,
   EMBLEMS, EMBLEM_PICK, EMBLEM_COLORS, crestSVG, emblemSVG, storyArtSrc, storyArtInfo, STORY_ART, CHAPTER_ART, MIRA_PORTRAIT, moderateMessage, normalizeForModeration
 };
@@ -1533,7 +1778,7 @@ window.DLZ_DATA = {
 (function(){
 'use strict';
 const D = window.DLZ_DATA;
-const { I18N, WEAPONS, WEAPON_ORDER, WEAPON_MAX_LV, SKINS, PASS_TIERS, PASS_XP_PER_LEVEL, PASS_MAX_TIER,
+const { I18N, WEAPONS, WEAPON_ORDER, WEAPON_MAX_LV, WEAPON_TIERS, weaponTier, SKINS, PASS_TIERS, PASS_XP_PER_LEVEL, PASS_MAX_TIER,
   TIERS, DIVS, LP_PER_DIV, LP_PER_TIER, LP_MAX, LP_TOTAL_MAX, RIVALS, moderateMessage, CHAPTERS, BUNDLES } = D;
 
 /* =====================================================================
@@ -1616,10 +1861,12 @@ const SFX = (() => {
   const fx = {
     ui(){ tone('square', 680, 520, 0.05, 0.05); },
     tap(){ tone('triangle', 900, 700, 0.04, 0.05); },
-    rifle(){ noise(0.07, 0.3, 2400, 600, 0.9, 'bandpass'); tone('square', 320, 90, 0.08, 0.16); tone('sine', 140, 50, 0.12, 0.2); },
-    shotgun(){ noise(0.2, 0.42, 1600, 180, 0.7, 'lowpass'); tone('sawtooth', 180, 45, 0.2, 0.24); tone('sine', 90, 35, 0.26, 0.28); },
-    rail(){ tone('sawtooth', 1500, 240, 0.14, 0.16); tone('sine', 900, 1800, 0.05, 0.1); noise(0.1, 0.16, 3800, 1200, 2, 'bandpass'); },
-    slash(){ noise(0.2, 0.3, 2400, 380, 2.4, 'bandpass'); tone('sine', 520, 880, 0.09, 0.07, 0.02); },
+    rifle(){ noise(0.055, 0.30, 2800, 700, 1.0, 'bandpass'); tone('square', 340, 95, 0.07, 0.17); tone('sine', 150, 52, 0.11, 0.22); noise(0.02, 0.12, 5200, 3200, 2.4, 'bandpass'); },
+    shotgun(){ noise(0.2, 0.42, 1600, 180, 0.7, 'lowpass'); tone('sawtooth', 180, 45, 0.2, 0.24); tone('sine', 90, 35, 0.26, 0.28); noise(0.07, 0.26, 4200, 900, 1.6, 'bandpass'); },
+    rail(){ tone('sawtooth', 1500, 240, 0.14, 0.16); tone('sine', 900, 1800, 0.05, 0.1); noise(0.1, 0.16, 3800, 1200, 2, 'bandpass'); tone('square', 2600, 1400, 0.06, 0.07); },
+    slash(){ noise(0.2, 0.3, 2400, 380, 2.4, 'bandpass'); tone('sine', 520, 880, 0.09, 0.07, 0.02); tone('triangle', 2100, 3300, 0.06, 0.05, 0.015); },
+    equip(){ noise(0.03, 0.20, 3000, 1500, 3.0, 'bandpass'); tone('square', 560, 320, 0.045, 0.09); tone('triangle', 920, 720, 0.05, 0.06, 0.035); noise(0.05, 0.12, 1200, 600, 1.2, 'bandpass', 0.04); },
+    error(){ tone('square', 196, 174, 0.085, 0.14, 0); tone('square', 150, 110, 0.13, 0.14, 0.10); noise(0.09, 0.10, 500, 240, 1.2, 'bandpass', 0); },
     hit(){ tone('square', 190, 110, 0.045, 0.13); noise(0.04, 0.14, 900, 400, 1, 'bandpass'); },
     crit(){ tone('triangle', 880, 1320, 0.07, 0.12); tone('triangle', 1320, 1760, 0.09, 0.09, 0.05); },
     ko(){ tone('square', 520, 260, 0.08, 0.12); tone('triangle', 260, 130, 0.16, 0.12, 0.06); noise(0.12, 0.14, 700, 200, 1, 'lowpass', 0.02); },
@@ -1638,13 +1885,38 @@ const SFX = (() => {
     fail(){ tone('sawtooth', 220, 110, 0.5, 0.16); tone('sawtooth', 165, 82, 0.7, 0.14, 0.18); },
   };
 
-  function play(name){
+  /* v4.2: layered weapon-upgrade SFX — metallic bolt lock-in click + ascending harmonic power-up chime
+     (rises in pitch and thickens in chord as the tier climbs toward APEX); zero audio files */
+  function upgrade(lvl){
+    if (!AC || muted) return;
+    const tier = weaponTier(lvl);
+    /* 1) metallic bolt / lock-in click */
+    noise(0.035, 0.22, 3200, 1400, 3.2, 'bandpass');
+    tone('square', 190, 92, 0.05, 0.12);
+    noise(0.05, 0.16, 900, 420, 1.4, 'bandpass', 0.055);
+    /* 2) ascending harmonic power-up chime */
+    const base = 392 * Math.pow(1.122, tier * 1.5);
+    const steps = 4 + tier;
+    const ratios = [1, 1.25, 1.5, 2, 2.5, 3, 4];
+    for (let i = 0; i < steps; i++) {
+      const f = base * ratios[Math.min(ratios.length - 1, i)];
+      const dl = 0.07 + i * 0.055;
+      tone('triangle', f, f * 1.01, 0.16 + tier * 0.02, 0.12, dl);
+      tone('square', f / 2, f / 2, 0.10, 0.03, dl);
+      if (tier >= 2) tone('sine', f * 2, f * 2, 0.14, 0.045, dl);
+    }
+    /* 3) shimmer tail on the upper tiers */
+    if (tier >= 2) tone('sine', base * 4, base * 6, 0.22, 0.06, 0.07 + steps * 0.055);
+    if (tier >= 4) { noise(0.34, 0.16, 5000, 9000, 2.5, 'bandpass', 0.36); tone('sawtooth', base * 3, base, 0.3, 0.05, 0.38); }
+  }
+
+  function play(name, arg){
     if (!AC) init();
     if (!AC || muted) return;
     const f = fx[name];
-    if (f) { try { f(); } catch (e) {} }
+    if (f) { try { f(arg); } catch (e) {} }
   }
-  return { init, play, setMuted, isMuted, ready, state: () => ({ created: !!AC, running: ready(), muted, unlocked }) };
+  return { init, play, upgrade, error: () => play('error'), equip: () => play('equip'), setMuted, isMuted, ready, state: () => ({ created: !!AC, running: ready(), muted, unlocked }) };
 })();
 
 /* =====================================================================
@@ -1711,8 +1983,11 @@ function defaultProfile(name, emblem, pin){
     moderation: { strikes: 0, mutedUntil: 0 },
     chat: [],
     rivals: {},
-    stats: { kills: 0, bestCombo: 0, runs: 0, wins: 0, deaths: 0, totalScore: 0 },
-    settings: { lang: 'en', muted: false },
+    stats: { kills: 0, bestCombo: 0, runs: 0, wins: 0, losses: 0, deaths: 0, totalScore: 0, winStreak: 0, bestStreak: 0, rankGames: 0, teamWins: 0 },
+    settings: { lang: 'en', muted: false, view: '1p' },
+    /* v4.2: nickname + LoL-paced ranked + social (local preview data) */
+    nickname: '', nicknameSet: false, mmr: 1000, recent: [], ladderPrev: {},
+    friends: [], guild: null, guildPoints: 0, guildChat: [],
   };
 }
 
@@ -1728,8 +2003,18 @@ function normalizeProfile(p){
   out.weapons = Object.assign({ rifle:{ lvl:1, xp:0 }, shotgun:{ lvl:1, xp:0, unlocked:false }, rail:{ lvl:1, xp:0, unlocked:false }, katana:{ lvl:1, xp:0 } }, p.weapons || {});
   out.look = Object.assign({ coat: null, blade: null, tracer: null }, p.look || {});
   out.moderation = Object.assign({ strikes: 0, mutedUntil: 0 }, p.moderation || {});
-  out.stats = Object.assign({ kills: 0, bestCombo: 0, runs: 0, wins: 0, deaths: 0, totalScore: 0 }, p.stats || {});
-  out.settings = Object.assign({ lang: 'en', muted: false }, p.settings || {});
+  out.stats = Object.assign({ kills: 0, bestCombo: 0, runs: 0, wins: 0, losses: 0, deaths: 0, totalScore: 0, winStreak: 0, bestStreak: 0, rankGames: 0, teamWins: 0 }, p.stats || {});
+  out.settings = Object.assign({ lang: 'en', muted: false, view: '1p' }, p.settings || {});
+  if (out.settings.view !== '3p') out.settings.view = '1p';
+  out.nickname = typeof p.nickname === 'string' ? p.nickname : '';
+  out.nicknameSet = !!p.nicknameSet;
+  out.mmr = typeof p.mmr === 'number' ? p.mmr : 1000;
+  out.recent = Array.isArray(p.recent) ? p.recent : [];
+  out.ladderPrev = (p.ladderPrev && typeof p.ladderPrev === 'object') ? p.ladderPrev : {};
+  out.friends = Array.isArray(p.friends) ? p.friends : [];
+  out.guild = (p.guild && typeof p.guild === 'object') ? p.guild : null;
+  out.guildPoints = typeof p.guildPoints === 'number' ? p.guildPoints : 0;
+  out.guildChat = Array.isArray(p.guildChat) ? p.guildChat : [];
   out.rivals = p.rivals || {};
   out.chat = Array.isArray(p.chat) ? p.chat : [];
   out.cleared = p.cleared || {};
@@ -1871,17 +2156,155 @@ function moveRivals(seedDelta){
     P.rivals[r.name] = clamp(cur + swing, 0, LP_MAX);
   });
 }
-function ladderRows(){
-  const rows = D.RIVALS.map(r => ({ name:r.name, emblem:r.emblem, lp:rivalLp(r.name, r.lp), me:false, tagEn:r.tagEn, tagKo:r.tagKo }));
-  rows.push({ name:P.name, emblem:P.emblem, lp:P.lp, me:true, tagEn:D.I18N.en.yourRank, tagKo:D.I18N.ko.yourRank });
+/* v4.2: display name = custom nickname if set, else the account callsign / guest label */
+function nicknameOf(p){ p = p || P; return (p.nickname && p.nickname.length) ? p.nickname : (p.guest ? '' : p.name); }
+function displayName(p){ p = p || P; const n = nicknameOf(p) || p.name || 'GUEST'; return n; }
+function taggedName(p){ p = p || P; const g = p.guild && p.guild.tag ? p.guild.tag : null; return (g ? '[' + g + '] ' : '') + displayName(p); }
+function winRate(p){ p = p || P; const w = p.stats.wins || 0, l = p.stats.losses || 0, g = w + l; return g ? Math.round(w / g * 100) : 0; }
+function validateNickname(raw){
+  const n = String(raw == null ? '' : raw).trim().replace(/\s+/g, ' ');
+  if (n.length < 2 || n.length > 16) return { ok:false, reason:'format', name:n };
+  if (!/^[A-Za-z0-9_ \uAC00-\uD7A3\u3131-\u318E]+$/.test(n)) return { ok:false, reason:'format', name:n };
+  if (moderateMessage(n).flagged) return { ok:false, reason:'profanity', name:n };
+  return { ok:true, name:n };
+}
+function setNickname(raw){
+  const v = validateNickname(raw);
+  if (!v.ok) return v;
+  P.nickname = v.name; P.nicknameSet = true; saveProfile();
+  return v;
+}
+
+/* v4.2: LoL-paced LP — win +band.lo..hi (performance) with a tightly capped streak bonus (max +22),
+   loss −band.loss (10 → 20 by tier), soft floor at 0 LP; MMR drifts alongside (local preview stat). */
+function rankedOutcome(o){
+  o = o || {};
+  const t = clamp(o.tier | 0, 0, 9);
+  const band = D.RANK_BANDS[t];
+  const p = clamp(o.perf || 0, 0, 1);
+  if (o.victory) {
+    let lp = band.win[0] + Math.round((band.win[1] - band.win[0]) * p);
+    const sb = Math.min(D.LP_STREAK_BONUS_CAP, Math.max(0, (o.streak || 1) - 1));
+    lp = Math.min(D.LP_WIN_CAP, lp + sb);
+    const mmr = 12 + Math.round(p * 6) + Math.min(4, sb * 2);
+    return { lp: lp, mmr: mmr, band: band };
+  }
+  return { lp: -band.loss, mmr: -(9 + Math.round((1 - p) * 5)), band: band };
+}
+function rankDiff(tier){ return D.RANK_DIFF[clamp(tier | 0, 0, 9)]; }
+
+function ladderRows(filter){
+  const f = filter || 'global';
+  const meName = displayName(P);
+  const me = { name: meName, emblem: P.emblem, lp: P.lp, me: true, tagEn: D.I18N.en.yourRank, tagKo: D.I18N.ko.yourRank, guildTag: (P.guild && P.guild.tag) || null, friend: false };
+  let rows = [];
+  if (f === 'friends') {
+    rows = (P.friends || []).map(fr => ({ name: fr.name, emblem: fr.emblem, lp: fr.lp, me: false, friend: true, tagEn: fr.status, statusKo: fr.status === 'online' ? '온라인' : fr.status === 'match' ? '게임 중' : '오프라인' }));
+    rows.push(me);
+  } else if (f === 'guild' && P.guild && Array.isArray(P.guild.members)) {
+    rows = P.guild.members.map(m => ({ name: m.name, emblem: m.emblem, lp: m.lp, me: !!m.me, tagEn: m.role, tagKo: m.role === 'leader' ? '길드장' : m.role === 'officer' ? '부길드장' : '길드원', guildTag: P.guild.tag }));
+    if (!rows.some(r => r.me)) rows.push(me);
+  } else {
+    rows = D.RIVALS.map(r => ({ name: r.name, emblem: r.emblem, lp: rivalLp(r.name, r.lp), me: false, tagEn: r.tagEn, tagKo: r.tagKo }));
+    rows.push(me);
+  }
   rows.sort((a, b) => b.lp - a.lp || (a.me ? 1 : -1));
   return rows;
 }
 
+/* gentle local-preview live tick: nudge rival LP a point or two so the board feels alive between matches */
+function liveTick(){
+  D.RIVALS.forEach((r, i) => {
+    const cur = rivalLp(r.name, r.lp);
+    const drift = [1, -1, 2, 0, -1, 1, 0, -2, 1, 0, -1, 1][(i + Math.floor(now() / 4000)) % 12];
+    P.rivals[r.name] = clamp(cur + drift, 0, LP_MAX);
+  });
+}
+
+/* ---------------------- v4.2 social: friends + guild (local preview over mock players) ---------------------- */
+function findMockPlayer(name){
+  const q = String(name || '').trim().toUpperCase();
+  if (!q) return null;
+  return D.MOCK_PLAYERS.find(m => m.name.toUpperCase() === q) || null;
+}
+function addFriend(rawName){
+  const v = validateNickname(rawName);
+  if (!v.ok) return { ok:false, reason: v.reason === 'profanity' ? 'profanity' : 'format' };
+  const nm = v.name.toUpperCase();
+  if (displayName(P).toUpperCase() === nm || P.name.toUpperCase() === nm) return { ok:false, reason:'self' };
+  if ((P.friends || []).some(f => f.name.toUpperCase() === nm)) return { ok:false, reason:'already' };
+  if ((P.friends || []).length >= 30) return { ok:false, reason:'max' };
+  const m = findMockPlayer(nm);
+  if (!m) return { ok:false, reason:'notfound' };
+  P.friends.push({ id: m.id, name: m.name, emblem: m.emblem, lp: m.lp, status: m.status, invited: false, addedAt: now() });
+  saveProfile();
+  return { ok:true, friend: m };
+}
+function removeFriend(id){
+  const i = (P.friends || []).findIndex(f => f.id === id || f.name === id);
+  if (i < 0) return false;
+  const nm = P.friends[i].name;
+  P.friends.splice(i, 1); saveProfile();
+  return nm;
+}
+function inviteFriend(id){
+  const f = (P.friends || []).find(x => x.id === id || x.name === id);
+  if (!f) return null;
+  f.invited = true; saveProfile();
+  return f;
+}
+function validateGuild(name, tag){
+  const nm = String(name == null ? '' : name).trim().replace(/\s+/g, ' ');
+  const tg = String(tag == null ? '' : tag).trim().toUpperCase();
+  if (nm.length < 3 || nm.length > 16) return { ok:false, reason:'format' };
+  if (!/^[A-Za-z0-9_ \uAC00-\uD7A3\u3131-\u318E]+$/.test(nm)) return { ok:false, reason:'format' };
+  if (!/^[A-Za-z0-9]{2,4}$/.test(tg)) return { ok:false, reason:'format' };
+  if (moderateMessage(nm).flagged || moderateMessage(tg).flagged) return { ok:false, reason:'profanity' };
+  if (D.FEATURED_GUILDS.some(g => g.tag.toUpperCase() === tg)) return { ok:false, reason:'taken' };
+  return { ok:true, name: nm, tag: tg };
+}
+function createGuild(name, tag){
+  const v = validateGuild(name, tag);
+  if (!v.ok) return v;
+  P.guild = { id: 'mine', name: v.name, tag: v.tag, points: P.guildPoints || 0, role: 'leader', members: [
+    { name: displayName(P), emblem: P.emblem, lp: P.lp, role: 'leader', me: true },
+    { name: 'MIRA_09', emblem: 'wolf', lp: 1740, role: 'officer', bot: true },
+    { name: 'NEONRAIN', emblem: 'crow', lp: 1490, role: 'member', bot: true }
+  ] };
+  P.guildChat = (D.GUILD_CHAT_SEED || []).slice(0, 2).map((s, i) => ({ t: 'seed', i: i }));
+  P.guildChat.push({ t: 'sys', key: 'gdCreated', vars: { tag: v.tag, name: v.name } });
+  saveProfile();
+  return { ok:true, guild: P.guild };
+}
+function joinGuild(id){
+  const g = D.FEATURED_GUILDS.find(x => x.id === id);
+  if (!g) return { ok:false, reason:'notfound' };
+  const members = g.members.map(m => Object.assign({}, m));
+  if (!members.some(m => m.name.toUpperCase() === displayName(P).toUpperCase())) members.push({ name: displayName(P), emblem: P.emblem, lp: P.lp, role: 'member', me: true });
+  P.guild = { id: g.id, name: g.name, tag: g.tag, points: Math.max(P.guildPoints || 0, 0), role: 'member', members: members };
+  P.guildChat = (D.GUILD_CHAT_SEED || []).slice(0, 2).map((s, i) => ({ t: 'seed', i: i }));
+  P.guildChat.push({ t: 'sys', key: 'gdJoined', vars: { tag: g.tag, name: g.name } });
+  saveProfile();
+  return { ok:true, guild: P.guild };
+}
+function leaveGuild(){
+  if (!P.guild) return false;
+  P.guild = null; P.guildChat = []; saveProfile();
+  return true;
+}
+function syncGuildMe(){
+  if (!P.guild || !Array.isArray(P.guild.members)) return;
+  const nm = displayName(P);
+  P.guild.members.forEach(m => { if (m.me) { m.name = nm; m.lp = P.lp; m.emblem = P.emblem; } });
+}
+function addGuildPoints(n){ if (!P.guild || !(n > 0)) return 0; P.guildPoints = (P.guildPoints || 0) + n; P.guild.points = (P.guild.points || 0) + n; syncGuildMe(); saveProfile(); return n; }
+
 window.DLZ_CORE = {
   clamp, lerp, rnd, fmt, fmtTime, esc, SFX,
   rankInfo, tierDisplayName, rankLabel, nextRankTarget, levelFromXp, xpIntoLevel,
-  weaponStats, upgradeCost, masteryLv,
+  weaponStats, upgradeCost, masteryLv, weaponTier,
+  nicknameOf, displayName, taggedName, winRate, validateNickname, setNickname, rankedOutcome, rankDiff, liveTick,
+  findMockPlayer, addFriend, removeFriend, inviteFriend, validateGuild, createGuild, joinGuild, leaveGuild, syncGuildMe, addGuildPoints,
   defaultProfile, loadSessionProfile, saveProfile, switchProfile, readAccounts, writeAccounts, normalizeProfile,
   validateCallsign, registerAccount, loginAccount, logoutGuest,
   skinById, deriveLook, ownSkin, ownEmblem, equipSkin, passLevel, passXpInto,
@@ -1918,6 +2341,10 @@ renderer.shadowMap.type = T.PCFShadowMap;   // crisp filtered shadows at lower m
 /* filmic tone mapping — realistic highlight roll-off on steel, wet asphalt and muzzle flash */
 renderer.toneMapping = T.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 0.96;
+/* v4.2: skip three's per-program link-status console error dump (documented production perf option);
+   software-GL (swiftshader) intermittently reports VALIDATE_STATUS false with GL error 0 and an empty
+   info log even though the program renders correctly. Visual output is verified by the Playwright suite. */
+renderer.debug.checkShaderErrors = false;
 G.renderer = renderer;
 
 const scene = new T.Scene();
@@ -3561,6 +3988,146 @@ function faceTexture(kind){
 CH.faceCanvas = function(kind){ return FACE_TEX[kind + ':canvas']; };
 
 /* =====================================================================
+   v4.2 — weapons geometry (module scope so both the 3P hero and the 1P FPS
+   viewmodel share the exact same carbine / trench shotgun / rail pistol)
+   ===================================================================== */
+const GUN_SLOT = {
+  metal: '#7d8798', steel: '#9aa3b2', dark: '#1b1e26', grip: '#23262e', brass: '#b2863c', wood: '#6b4a31', vest: '#272b34', vest2: '#343b48', black: '#0e1016',
+};
+function gunGeos(kind){
+    const poly = new PB(), met = new PB(), acc = new PB();
+    let muz = [0, 0.02, 0.84], lensZ = 0.125;
+    if (kind === 'rifle') {
+      // receiver + upper + handguard
+      poly.add(boxG(), 'dark', { p: [0, 0.0, 0.02], s: [0.056, 0.082, 0.34] });
+      poly.add(FR(0.046, 0.040, 0.056, 0.052, 0.30), 'grip', { p: [0, 0.020, 0.34], r: [Math.PI / 2, 0, 0] });
+      // rail + rail teeth
+      met.add(boxG(), 'metal', { p: [0, 0.052, 0.10], s: [0.026, 0.017, 0.52] });
+      for (let i = 0; i < 9; i++) met.add(boxG(), 'dark', { p: [0, 0.062, -0.08 + i * 0.05], s: [0.030, 0.010, 0.022] });
+      // barrel, gas block, muzzle brake
+      met.add(cylG(0.0125, 0.0125, 0.36, 10), 'steel', { p: [0, 0.016, 0.62], r: [Math.PI / 2, 0, 0] });
+      met.add(boxG(), 'metal', { p: [0, 0.040, 0.50], s: [0.028, 0.040, 0.055] });
+      met.add(cylG(0.022, 0.024, 0.085, 10), 'metal', { p: [0, 0.016, 0.805], r: [Math.PI / 2, 0, 0] });
+      for (let i = 0; i < 3; i++) met.add(cylG(0.026, 0.026, 0.010, 10), 'dark', { p: [0, 0.016, 0.775 + i * 0.028], r: [Math.PI / 2, 0, 0] });
+      // stock (adjustable carbine stock) + butt pad + cheek riser
+      poly.add(boxG(), 'grip', { p: [0, -0.012, -0.20], s: [0.046, 0.090, 0.20] });
+      poly.add(boxG(), 'dark', { p: [0, -0.020, -0.335], s: [0.054, 0.118, 0.034] });
+      poly.add(boxG(), 'grip', { p: [0, 0.042, -0.24], s: [0.036, 0.030, 0.13] });
+      met.add(cylG(0.015, 0.015, 0.10, 8), 'metal', { p: [0, 0.014, -0.26], r: [Math.PI / 2, 0, 0] });
+      // magazine (2-segment curve) + mag well
+      poly.add(boxG(), 'grip', { p: [0, -0.085, 0.075], r: [0.14, 0, 0], s: [0.034, 0.14, 0.068] });
+      poly.add(boxG(), 'grip', { p: [0, -0.185, 0.093], r: [0.30, 0, 0], s: [0.032, 0.09, 0.062] });
+      met.add(boxG(), 'metal', { p: [0, -0.035, 0.085], s: [0.044, 0.030, 0.085] });
+      // pistol grip, trigger guard, foregrip
+      poly.add(boxG(), 'grip', { p: [0, -0.098, -0.070], r: [-0.30, 0, 0], s: [0.038, 0.135, 0.052] });
+      met.add(boxG(), 'metal', { p: [0, -0.052, -0.010], s: [0.010, 0.010, 0.075] });
+      poly.add(boxG(), 'grip', { p: [0, -0.072, 0.30], r: [0.16, 0, 0], s: [0.034, 0.110, 0.046] });
+      // optic: tube, mount, objective ring
+      poly.add(boxG(), 'dark', { p: [0, 0.098, 0.06], s: [0.046, 0.046, 0.13] });
+      poly.add(cylG(0.026, 0.026, 0.12, 12), 'dark', { p: [0, 0.100, 0.06], r: [Math.PI / 2, 0, 0] });
+      met.add(cylG(0.030, 0.030, 0.018, 12), 'metal', { p: [0, 0.100, 0.125], r: [Math.PI / 2, 0, 0] });
+      met.add(boxG(), 'metal', { p: [0, 0.068, 0.03], s: [0.030, 0.030, 0.05] });
+      met.add(boxG(), 'metal', { p: [0, 0.068, 0.10], s: [0.030, 0.030, 0.05] });
+      met.add(boxG(), 'metal', { p: [0.036, 0.030, 0.02], s: [0.018, 0.020, 0.05] });     // charging handle
+      met.add(boxG(), 'metal', { p: [0, 0.014, 0.80], s: [0.05, 0.05, 0.012] });          // front sight base
+      met.add(boxG(), 'metal', { p: [0, 0.060, 0.76], s: [0.012, 0.06, 0.02] });          // front sight post
+      /* v4.2 tier accent: handguard side rails, receiver band, muzzle ring, optic ring */
+      acc.add(boxG(), '#ffffff', { p: [-0.0305, 0.012, 0.34], s: [0.006, 0.014, 0.24] });
+      acc.add(boxG(), '#ffffff', { p: [0.0305, 0.012, 0.34], s: [0.006, 0.014, 0.24] });
+      acc.add(boxG(), '#ffffff', { p: [0, 0.020, -0.128], s: [0.060, 0.072, 0.014] });
+      acc.add(cylG(0.030, 0.030, 0.012, 12), '#ffffff', { p: [0, 0.016, 0.800], r: [Math.PI / 2, 0, 0] });
+      acc.add(cylG(0.032, 0.032, 0.010, 12), '#ffffff', { p: [0, 0.100, 0.138], r: [Math.PI / 2, 0, 0] });
+      muz = [0, 0.016, 0.855]; lensZ = 0.138;
+    } else if (kind === 'shotgun') {
+      poly.add(boxG(), 'dark', { p: [0, 0.0, -0.02], s: [0.058, 0.082, 0.28] });
+      met.add(cylG(0.025, 0.025, 0.62, 10), 'steel', { p: [0, 0.034, 0.44], r: [Math.PI / 2, 0, 0] });
+      met.add(cylG(0.019, 0.019, 0.50, 10), 'dark', { p: [0, -0.006, 0.38], r: [Math.PI / 2, 0, 0] });
+      poly.add(FR(0.052, 0.050, 0.060, 0.058, 0.17), 'wood', { p: [0, -0.010, 0.30], r: [Math.PI / 2, 0, 0] });
+      for (let i = 0; i < 3; i++) poly.add(boxG(), 'dark', { p: [0, -0.010, 0.24 + i * 0.055], s: [0.062, 0.056, 0.012] });
+      poly.add(boxG(), 'wood', { p: [0, -0.030, -0.30], s: [0.050, 0.098, 0.24] });
+      poly.add(boxG(), 'dark', { p: [0, -0.040, -0.425], s: [0.056, 0.118, 0.030] });
+      poly.add(boxG(), 'wood', { p: [0, -0.094, -0.06], r: [-0.28, 0, 0], s: [0.040, 0.13, 0.055] });
+      met.add(cylG(0.030, 0.030, 0.022, 10), 'metal', { p: [0, 0.034, 0.79], r: [Math.PI / 2, 0, 0] });
+      met.add(boxG(), 'brass', { p: [0, 0.062, 0.86], s: [0.012, 0.016, 0.024] });
+      met.add(boxG(), 'metal', { p: [0, 0.040, -0.16], s: [0.020, 0.030, 0.022] });
+      /* v4.2 tier accent: barrel side strips, pump band, receiver band, muzzle ring */
+      acc.add(boxG(), '#ffffff', { p: [-0.031, 0.034, 0.44], s: [0.006, 0.010, 0.52] });
+      acc.add(boxG(), '#ffffff', { p: [0.031, 0.034, 0.44], s: [0.006, 0.010, 0.52] });
+      acc.add(boxG(), '#ffffff', { p: [0, -0.010, 0.300], s: [0.066, 0.058, 0.018] });
+      acc.add(boxG(), '#ffffff', { p: [0, 0.000, -0.156], s: [0.062, 0.088, 0.014] });
+      acc.add(cylG(0.033, 0.033, 0.014, 12), '#ffffff', { p: [0, 0.034, 0.790], r: [Math.PI / 2, 0, 0] });
+      muz = [0, 0.034, 0.80]; lensZ = 0;
+    } else { /* rail pistol */
+      poly.add(boxG(), 'dark', { p: [0, 0.0, 0.02], s: [0.044, 0.070, 0.26] });
+      met.add(boxG(), 'metal', { p: [0, 0.040, 0.44], s: [0.032, 0.032, 0.42] });
+      met.add(boxG(), 'metal', { p: [0, 0.062, 0.06], s: [0.016, 0.016, 0.16] });
+      poly.add(boxG(), 'grip', { p: [0, -0.095, -0.035], r: [-0.25, 0, 0], s: [0.040, 0.145, 0.058] });
+      met.add(boxG(), 'brass', { p: [0, 0.056, 0.10], s: [0.020, 0.016, 0.10] });
+      for (let i = 0; i < 4; i++) met.add(cylG(0.037, 0.037, 0.024, 12), 'metal', { p: [0, 0.040, 0.27 + i * 0.10], r: [Math.PI / 2, 0, 0] });
+      met.add(cylG(0.024, 0.020, 0.05, 10), 'steel', { p: [0, 0.040, 0.655], r: [Math.PI / 2, 0, 0] });
+      met.add(boxG(), 'metal', { p: [0, -0.020, 0.10], s: [0.030, 0.014, 0.14] });
+      /* v4.2 tier accent: receiver side strips, top rail glow, muzzle ring */
+      acc.add(boxG(), '#ffffff', { p: [-0.0255, 0.010, 0.05], s: [0.006, 0.012, 0.22] });
+      acc.add(boxG(), '#ffffff', { p: [0.0255, 0.010, 0.05], s: [0.006, 0.012, 0.22] });
+      acc.add(boxG(), '#ffffff', { p: [0, 0.0715, 0.06], s: [0.010, 0.006, 0.14] });
+      acc.add(cylG(0.027, 0.027, 0.012, 12), '#ffffff', { p: [0, 0.040, 0.655], r: [Math.PI / 2, 0, 0] });
+      muz = [0, 0.040, 0.70]; lensZ = 0;
+    }
+    let glow = null;
+    if (kind === 'rail') {
+      const gpb = new PB();
+      for (let i = 0; i < 3; i++) gpb.add(cylG(0.036, 0.036, 0.030, 12), '#8fd8ff', { p: [0, 0.040, 0.32 + i * 0.10], r: [Math.PI / 2, 0, 0] });
+      glow = buildMerged(gpb);
+    }
+    return { poly: buildMerged(poly, { slots: GUN_SLOT }), metal: buildMerged(met, { slots: GUN_SLOT }), acc: buildMerged(acc), glow: glow, muz: muz, lensZ: lensZ };
+  }
+
+
+/* first-person viewmodel weapon rig (camera-space): own materials so the upgrade tier glow can be driven live */
+CH.createViewGun = function(kind){
+  const g = new T.Group();
+  const accentMat = new T.MeshStandardMaterial({ color: '#c8d0da', emissive: '#000000', emissiveIntensity: 0.05, roughness: 0.32, metalness: 0.72, envMapIntensity: 1.3 });
+  const lensMat = new T.MeshBasicMaterial({ color: '#ff9e6a', toneMapped: false });
+  const railGlowMat = new T.MeshBasicMaterial({ color: '#8fd8ff', toneMapped: false });
+  if (kind === 'katana') {
+    const hiltMat = new T.MeshStandardMaterial({ color: '#23262e', roughness: 0.5, metalness: 0.5 });
+    const bladeMat = new T.MeshStandardMaterial({ color: '#e9edf4', roughness: 0.14, metalness: 0.96, emissive: '#000000', emissiveIntensity: 0.2, envMapIntensity: 1.7 });
+    const blade = new T.Mesh(new T.BoxGeometry(0.022, 0.055, 0.86), bladeMat); blade.position.set(0, 0.012, -0.50); g.add(blade);
+    const tip = new T.Mesh(new T.ConeGeometry(0.03, 0.14, 4), bladeMat); tip.rotation.x = -Math.PI / 2; tip.position.set(0, 0.02, -0.99); tip.scale.set(0.62, 1, 0.6); g.add(tip);
+    const edge = new T.Mesh(new T.BoxGeometry(0.006, 0.016, 0.88), accentMat); edge.position.set(0, 0.044, -0.50); g.add(edge);
+    const guard = new T.Mesh(new T.CylinderGeometry(0.052, 0.052, 0.016, 12), accentMat); guard.rotation.x = Math.PI / 2; guard.position.set(0, 0, -0.06); g.add(guard);
+    const hilt = new T.Mesh(new T.CylinderGeometry(0.022, 0.024, 0.26, 10), hiltMat); hilt.rotation.x = Math.PI / 2; hilt.position.set(0, 0, 0.08); g.add(hilt);
+    for (let i = 0; i < 4; i++) { const wrap = new T.Mesh(new T.TorusGeometry(0.025, 0.006, 5, 12), accentMat); wrap.position.set(0, 0, 0.0 + i * 0.05); g.add(wrap); }
+    g.userData = { accentMat: accentMat, lensMat: lensMat, glowMat: railGlowMat, bladeMat: bladeMat, muzzle: new T.Object3D() };
+    g.userData.muzzle.position.set(0, 0.02, -1.0); g.add(g.userData.muzzle);
+    return g;
+  }
+  const gd = gunGeos(kind);
+  const polyMat = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.52, metalness: 0.3, envMapIntensity: 0.9 });
+  const metalMat = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.28, metalness: 0.92, envMapIntensity: 1.35 });
+  const pm = new T.Mesh(gd.poly, polyMat); g.add(pm);
+  const mm = new T.Mesh(gd.metal, metalMat); g.add(mm);
+  const am = new T.Mesh(gd.acc, accentMat); g.add(am);
+  if (kind === 'rifle') {
+    const lens = new T.Mesh(new T.CircleGeometry(0.023, 12), lensMat); lens.position.set(0, 0.100, gd.lensZ); g.add(lens);
+  }
+  if (gd.glow) { const gl = new T.Mesh(gd.glow, railGlowMat); g.add(gl); }
+  const muz = new T.Object3D(); muz.position.set(gd.muz[0], gd.muz[1], gd.muz[2]); g.add(muz);
+  g.userData = { accentMat: accentMat, lensMat: lensMat, glowMat: railGlowMat, muzzle: muz };
+  return g;
+};
+CH.tierGlow = function(viewGun, tierIdx){
+  const DD = window.DLZ_DATA || {};
+  const TT = DD.WEAPON_TIERS ? DD.WEAPON_TIERS[Math.max(0, Math.min(4, tierIdx | 0))] : null;
+  if (!TT || !viewGun || !viewGun.userData) return;
+  const u = viewGun.userData;
+  if (u.accentMat) { u.accentMat.color.set(TT.color); u.accentMat.emissive.set(TT.color); u.accentMat.emissiveIntensity = TT.glow; }
+  if (u.lensMat) u.lensMat.color.set(TT.color);
+  if (u.glowMat) u.glowMat.color.set(TT.color);
+  if (u.bladeMat) { u.bladeMat.emissive.set(TT.color); u.bladeMat.emissiveIntensity = 0.15 + TT.glow * 0.5; }
+};
+
+/* =====================================================================
    HERO — Jin "Zero": tactical plate carrier, layered trench coat, scarf,
    detailed matte-black carbine, holstered sidearm, back-slung plasma katana
    ===================================================================== */
@@ -3576,6 +4143,8 @@ CH.createHero = function(look){
   const edgeMat = new T.MeshBasicMaterial({ color: look.blade, toneMapped: false });
   const railGlowMat = new T.MeshBasicMaterial({ color: '#8fd8ff', toneMapped: false });
   const lensMat = new T.MeshBasicMaterial({ color: '#ff9e6a', toneMapped: false });
+  /* v4.2: weapon-tier accent metal — matte steel at STD, glowing cobalt → amber → crimson → APEX as the weapon levels up */
+  const accentMat = new T.MeshStandardMaterial({ color: '#c8d0da', emissive: '#000000', emissiveIntensity: 0, roughness: 0.34, metalness: 0.72, envMapIntensity: 1.25 });
 
   const SLOT = {
     coat: look.coat, chest: mixHex(look.coat, '#ffffff', 0.14), trim: look.coatTrim, scarf: look.scarf,
@@ -3823,77 +4392,6 @@ CH.createHero = function(look){
   }
   const legL = buildLeg(-1), legR = buildLeg(1);
 
-  /* ---------- weapons: detailed carbine / trench shotgun / rail pistol ---------- */
-  function gunGeos(kind){
-    const poly = new PB(), met = new PB();
-    let muz = [0, 0.02, 0.84], lensZ = 0.125;
-    if (kind === 'rifle') {
-      // receiver + upper + handguard
-      poly.add(boxG(), 'dark', { p: [0, 0.0, 0.02], s: [0.056, 0.082, 0.34] });
-      poly.add(FR(0.046, 0.040, 0.056, 0.052, 0.30), 'grip', { p: [0, 0.020, 0.34], r: [Math.PI / 2, 0, 0] });
-      // rail + rail teeth
-      met.add(boxG(), 'metal', { p: [0, 0.052, 0.10], s: [0.026, 0.017, 0.52] });
-      for (let i = 0; i < 9; i++) met.add(boxG(), 'dark', { p: [0, 0.062, -0.08 + i * 0.05], s: [0.030, 0.010, 0.022] });
-      // barrel, gas block, muzzle brake
-      met.add(cylG(0.0125, 0.0125, 0.36, 10), 'steel', { p: [0, 0.016, 0.62], r: [Math.PI / 2, 0, 0] });
-      met.add(boxG(), 'metal', { p: [0, 0.040, 0.50], s: [0.028, 0.040, 0.055] });
-      met.add(cylG(0.022, 0.024, 0.085, 10), 'metal', { p: [0, 0.016, 0.805], r: [Math.PI / 2, 0, 0] });
-      for (let i = 0; i < 3; i++) met.add(cylG(0.026, 0.026, 0.010, 10), 'dark', { p: [0, 0.016, 0.775 + i * 0.028], r: [Math.PI / 2, 0, 0] });
-      // stock (adjustable carbine stock) + butt pad + cheek riser
-      poly.add(boxG(), 'grip', { p: [0, -0.012, -0.20], s: [0.046, 0.090, 0.20] });
-      poly.add(boxG(), 'dark', { p: [0, -0.020, -0.335], s: [0.054, 0.118, 0.034] });
-      poly.add(boxG(), 'grip', { p: [0, 0.042, -0.24], s: [0.036, 0.030, 0.13] });
-      met.add(cylG(0.015, 0.015, 0.10, 8), 'metal', { p: [0, 0.014, -0.26], r: [Math.PI / 2, 0, 0] });
-      // magazine (2-segment curve) + mag well
-      poly.add(boxG(), 'grip', { p: [0, -0.085, 0.075], r: [0.14, 0, 0], s: [0.034, 0.14, 0.068] });
-      poly.add(boxG(), 'grip', { p: [0, -0.185, 0.093], r: [0.30, 0, 0], s: [0.032, 0.09, 0.062] });
-      met.add(boxG(), 'metal', { p: [0, -0.035, 0.085], s: [0.044, 0.030, 0.085] });
-      // pistol grip, trigger guard, foregrip
-      poly.add(boxG(), 'grip', { p: [0, -0.098, -0.070], r: [-0.30, 0, 0], s: [0.038, 0.135, 0.052] });
-      met.add(boxG(), 'metal', { p: [0, -0.052, -0.010], s: [0.010, 0.010, 0.075] });
-      poly.add(boxG(), 'grip', { p: [0, -0.072, 0.30], r: [0.16, 0, 0], s: [0.034, 0.110, 0.046] });
-      // optic: tube, mount, objective ring
-      poly.add(boxG(), 'dark', { p: [0, 0.098, 0.06], s: [0.046, 0.046, 0.13] });
-      poly.add(cylG(0.026, 0.026, 0.12, 12), 'dark', { p: [0, 0.100, 0.06], r: [Math.PI / 2, 0, 0] });
-      met.add(cylG(0.030, 0.030, 0.018, 12), 'metal', { p: [0, 0.100, 0.125], r: [Math.PI / 2, 0, 0] });
-      met.add(boxG(), 'metal', { p: [0, 0.068, 0.03], s: [0.030, 0.030, 0.05] });
-      met.add(boxG(), 'metal', { p: [0, 0.068, 0.10], s: [0.030, 0.030, 0.05] });
-      met.add(boxG(), 'metal', { p: [0.036, 0.030, 0.02], s: [0.018, 0.020, 0.05] });     // charging handle
-      met.add(boxG(), 'metal', { p: [0, 0.014, 0.80], s: [0.05, 0.05, 0.012] });          // front sight base
-      met.add(boxG(), 'metal', { p: [0, 0.060, 0.76], s: [0.012, 0.06, 0.02] });          // front sight post
-      muz = [0, 0.016, 0.855]; lensZ = 0.138;
-    } else if (kind === 'shotgun') {
-      poly.add(boxG(), 'dark', { p: [0, 0.0, -0.02], s: [0.058, 0.082, 0.28] });
-      met.add(cylG(0.025, 0.025, 0.62, 10), 'steel', { p: [0, 0.034, 0.44], r: [Math.PI / 2, 0, 0] });
-      met.add(cylG(0.019, 0.019, 0.50, 10), 'dark', { p: [0, -0.006, 0.38], r: [Math.PI / 2, 0, 0] });
-      poly.add(FR(0.052, 0.050, 0.060, 0.058, 0.17), 'wood', { p: [0, -0.010, 0.30], r: [Math.PI / 2, 0, 0] });
-      for (let i = 0; i < 3; i++) poly.add(boxG(), 'dark', { p: [0, -0.010, 0.24 + i * 0.055], s: [0.062, 0.056, 0.012] });
-      poly.add(boxG(), 'wood', { p: [0, -0.030, -0.30], s: [0.050, 0.098, 0.24] });
-      poly.add(boxG(), 'dark', { p: [0, -0.040, -0.425], s: [0.056, 0.118, 0.030] });
-      poly.add(boxG(), 'wood', { p: [0, -0.094, -0.06], r: [-0.28, 0, 0], s: [0.040, 0.13, 0.055] });
-      met.add(cylG(0.030, 0.030, 0.022, 10), 'metal', { p: [0, 0.034, 0.79], r: [Math.PI / 2, 0, 0] });
-      met.add(boxG(), 'brass', { p: [0, 0.062, 0.86], s: [0.012, 0.016, 0.024] });
-      met.add(boxG(), 'metal', { p: [0, 0.040, -0.16], s: [0.020, 0.030, 0.022] });
-      muz = [0, 0.034, 0.80]; lensZ = 0;
-    } else { /* rail pistol */
-      poly.add(boxG(), 'dark', { p: [0, 0.0, 0.02], s: [0.044, 0.070, 0.26] });
-      met.add(boxG(), 'metal', { p: [0, 0.040, 0.44], s: [0.032, 0.032, 0.42] });
-      met.add(boxG(), 'metal', { p: [0, 0.062, 0.06], s: [0.016, 0.016, 0.16] });
-      poly.add(boxG(), 'grip', { p: [0, -0.095, -0.035], r: [-0.25, 0, 0], s: [0.040, 0.145, 0.058] });
-      met.add(boxG(), 'brass', { p: [0, 0.056, 0.10], s: [0.020, 0.016, 0.10] });
-      for (let i = 0; i < 4; i++) met.add(cylG(0.037, 0.037, 0.024, 12), 'metal', { p: [0, 0.040, 0.27 + i * 0.10], r: [Math.PI / 2, 0, 0] });
-      met.add(cylG(0.024, 0.020, 0.05, 10), 'steel', { p: [0, 0.040, 0.655], r: [Math.PI / 2, 0, 0] });
-      met.add(boxG(), 'metal', { p: [0, -0.020, 0.10], s: [0.030, 0.014, 0.14] });
-      muz = [0, 0.040, 0.70]; lensZ = 0;
-    }
-    let glow = null;
-    if (kind === 'rail') {
-      const gpb = new PB();
-      for (let i = 0; i < 3; i++) gpb.add(cylG(0.036, 0.036, 0.030, 12), '#8fd8ff', { p: [0, 0.040, 0.32 + i * 0.10], r: [Math.PI / 2, 0, 0] });
-      glow = buildMerged(gpb);
-    }
-    return { poly: buildMerged(poly, { slots: SLOT }), metal: buildMerged(met, { slots: SLOT }), glow: glow, muz: muz, lensZ: lensZ };
-  }
   const gunMount = grp(0.22, 1.19, 0.38); body.add(gunMount);
   const gunMap = {};
   ['rifle', 'shotgun', 'rail'].forEach(kind => {
@@ -3901,6 +4399,7 @@ CH.createHero = function(look){
     const gm = new T.Group();
     const pm = new T.Mesh(gd.poly, gearMat); pm.castShadow = SHADOWS; gm.add(pm);
     const mm = new T.Mesh(gd.metal, metalMat); mm.castShadow = SHADOWS; gm.add(mm);
+    const am = new T.Mesh(gd.acc, accentMat); am.castShadow = false; gm.add(am); am.name = 'tierAccent';
     if (kind === 'rifle') {
       const lens = new T.Mesh(new T.CircleGeometry(0.023, 12), lensMat); lens.position.set(0, 0.100, gd.lensZ); gm.add(lens);
       const lensR = new T.Mesh(new T.CircleGeometry(0.019, 12), lensMat); lensR.position.set(0, 0.100, 0.001); lensR.rotation.y = Math.PI; gm.add(lensR);
@@ -3959,7 +4458,31 @@ CH.createHero = function(look){
     anim: { run: 0, kick: 0, hurt: 0, slashT: -1, dash: 0 },
     flashT: 0, flashApplied: false,
     look: Object.assign({}, look),
-    setEquipped: function(id){ gunMap.rifle.visible = id === 'rifle'; gunMap.shotgun.visible = id === 'shotgun'; gunMap.rail.visible = id === 'rail'; },
+    setEquipped: function(id){ this.equippedId = id; gunMap.rifle.visible = id === 'rifle'; gunMap.shotgun.visible = id === 'shotgun'; gunMap.rail.visible = id === 'rail'; },
+    /* v4.2: weapon tier evolution — accent metal + rail coils + katana edge glow climb STD → MK.II → MK.III → MK.IV → APEX */
+    setWeaponTier: function(id, lvl){
+      const DD = window.DLZ_DATA || {};
+      const tier = DD.weaponTier ? DD.weaponTier(lvl) : 0;
+      const TT = DD.WEAPON_TIERS ? DD.WEAPON_TIERS[tier] : null;
+      this.weaponTier = tier; this.weaponLvl = lvl || 1;
+      if (TT) {
+        accentMat.color.set(TT.color); accentMat.emissive.set(TT.color); accentMat.emissiveIntensity = TT.glow;
+        railGlowMat.color.set(TT.color);
+        lensMat.color.set(mixHex(TT.color, '#ffb45a', 0.35));
+      }
+      /* katana: edge glow + plasma blade heat rise with the tier */
+      const bladeCol = this.look.blade || '#ffd9b0';
+      if (TT && tier > 0) edgeMat.color.set(mixHex(bladeCol, TT.color, Math.min(0.8, 0.22 * tier)));
+      else edgeMat.color.set(bladeCol);
+      const plasma = !!this.look.plasma;
+      const baseEm = plasma ? 0.7 : 0;
+      bladeMat.emissiveIntensity = baseEm + tier * 0.32;
+      if (!plasma && tier > 0 && TT) { bladeMat.emissive.set(mixHex('#ffffff', TT.color, 0.55)); }
+      else if (plasma) bladeMat.emissive.set(bladeCol);
+      else bladeMat.emissive.set('#000000');
+      matOrig(bladeMat);
+      return tier;
+    },
     applyLook: function(lk){
       this.look = Object.assign({}, lk);
       coatMat.color.set(lk.coat);
@@ -3974,6 +4497,7 @@ CH.createHero = function(look){
       else { bladeMat.color.set('#e9edf4'); bladeMat.emissive.set('#000000'); bladeMat.emissiveIntensity = 0; bladeMat.metalness = 0.96; }
       matOrig(bladeMat);
       edgeMat.color.set(lk.blade);
+      this.setWeaponTier(this.equippedId || 'rifle', this.weaponLvl || 1);
     },
     muzzleWorld: function(out){
       const gun = gunMap[this.equippedId] || gunMap.rifle;
@@ -4067,17 +4591,19 @@ function attachHeroGLB(hero, look, coatMat){
   const bones = {};
   rig.traverse(o => { if (o.isBone) bones[o.name] = o; });
 
-  /* weapon anchor: chest-height, right-hand side, barrel along +Z (game forward) */
-  hero.gunHome = { x: -0.16, y: 1.17, z: 0.36 };
-  hero.gunMount.position.set(hero.gunHome.x, hero.gunHome.y, hero.gunHome.z);
-  hero.gunMount.rotation.set(0.02, 0.06, 0);
+  /* v4.2: the weapon hangs off the rigged right-hand bone (mixamorigRightHand); its exact transform is solved
+     every frame in animateHeroGLB so the pistol grip sits inside the right palm and the barrel follows the aim direction */
+  const RH = bones.mixamorigRightHand, LH = bones.mixamorigLeftHand;
+  if (RH) { RH.add(hero.gunMount); hero.gunMount.matrixAutoUpdate = true; }
+  hero.gunHome = { x: 0, y: 0, z: 0 };
   hero.katanaHome = { x: -0.05, y: 1.25, z: 0.30 };
   hero.katanaHand.position.set(hero.katanaHome.x, hero.katanaHome.y, hero.katanaHome.z);
-  hero.katanaBack.position.set(0.02, 1.28, -0.24);
-  hero.katanaBack.rotation.set(-0.95, 0.18, 0.42);
+  /* v4.2: scabbard slung diagonally across the back — its mouth sits below the collar line so it never clips the helmet / visor */
+  hero.katanaBack.position.set(0.055, 1.185, -0.215);
+  hero.katanaBack.rotation.set(-0.34, 0.18, 0.66);
 
   hero.mats[0] = bodyMat;
-  hero.glb = { rig: rig, wrap: wrap, mixer: mixer, acts: acts, bones: bones, bodyMat: bodyMat, visorMat: visorMat, skinnedCount: skinnedCount, clips: Object.keys(clips) };
+  hero.glb = { rig: rig, wrap: wrap, mixer: mixer, acts: acts, bones: bones, bodyMat: bodyMat, visorMat: visorMat, skinnedCount: skinnedCount, clips: Object.keys(clips), RH: RH, LH: LH };
   hero.isGLB = true;
   hero.body.rotation.set(0, 0, 0);
   hero.body.position.set(0, 0, 0);
@@ -4105,14 +4631,15 @@ function animateHeroGLB(h, dt, t, st){
   h.body.rotation.z = Math.sin(t * 1.6) * 0.012 * (1 - run) + a.hurt * 0.05;
   h.body.position.y = Math.abs(Math.sin(t * 2.2)) * 0.006 - dash * 0.07;
 
-  /* weapon pose layer: aim the arm bones in the hero's own frame (root yaw) */
-  h.root.getWorldQuaternion(_aqr);
-  const dir = (x, y, z) => _ad1.set(x, y, z).normalize().applyQuaternion(_aqr);
+  /* weapon pose layer — katana slash arm sweep, otherwise two-handed IK hold with the gun seated in the right palm */
+  h.root.updateMatrixWorld(true);
   const RA = B.mixamorigRightArm, RF = B.mixamorigRightForeArm, RH = B.mixamorigRightHand;
   const LA = B.mixamorigLeftArm, LF = B.mixamorigLeftForeArm, LH = B.mixamorigLeftHand;
   const sl = st.slashT;
   if (sl >= 0) {
     /* plasma katana slash: arm sweeps across the front, blade follows */
+    h.root.getWorldQuaternion(_aqr);
+    const dir = (x, y, z) => _ad1.set(x, y, z).normalize().applyQuaternion(_aqr);
     const k = Math.min(1, sl / 0.42), e = 1 - Math.pow(1 - k, 2.4);
     const ang = 1.15 - e * 2.25;
     aimBone(RA, dir(-Math.sin(ang) * 0.62, -0.5 + Math.sin(e * Math.PI) * 0.5, 0.80));
@@ -4126,17 +4653,106 @@ function animateHeroGLB(h, dt, t, st){
     h.katanaHand.rotation.set(0.08, 1.18 - e * 2.4, -0.10);
   } else {
     h.katanaHand.visible = false; h.katanaBack.visible = true; h.gunMount.visible = true;
-    /* two-handed rifle hold: right hand at the grip, left hand supporting the foregrip */
-    aimBone(RA, dir(-0.10, -0.55, 0.83 + rec * 0.12));
-    aimBone(RF, dir(0.16, -0.02 - rec * 0.24, 0.99));
-    aimBone(RH, dir(0.20, 0.10, 0.97));
-    aimBone(LA, dir(0.36, -0.36, 0.86 + rec * 0.10));
-    aimBone(LF, dir(-0.28, -0.08 - rec * 0.20, 0.95));
-    aimBone(LH, dir(-0.34, 0.05, 0.94));
-    h.gunMount.rotation.x = 0.03 - rec * 0.24 - (st.ult || 0) * 0.03;
-    h.gunMount.position.z = h.gunHome.z - rec * 0.10;
-    h.gunMount.position.y = h.gunHome.y + Math.sin(t * 2.2) * 0.006;
+    poseGunHold(h, t, rec, st, run);
   }
+}
+
+/* =====================================================================
+   v4.2 — weapon-to-hand attachment (two-bone arm IK)
+   The gun pose lives in hero body-local space (grip anchor + aim direction);
+   both palms are then solved onto it — right palm on the pistol grip, left
+   palm on the handguard / support point — and the gun's transform is written
+   into the right-hand bone each frame, so it can never float free in
+   Idle / Walk / Run / Dash / Recoil or in the 3D Hero Preview.
+   ===================================================================== */
+const GUN_HOLDS = {
+  rifle:   { aim: [0.34, 0.05, 0.94], gripAt: [-0.115, 1.222, 0.215], grip: [0, -0.098, -0.070], fore: [0, -0.040, 0.235], foreDir: [-0.42, -0.10, 0.90], poleR: [-0.60, -0.78, -0.15], poleL: [0.80, -0.50, -0.20] },
+  shotgun: { aim: [0.34, 0.05, 0.94], gripAt: [-0.115, 1.222, 0.210], grip: [0, -0.094, -0.060], fore: [0, -0.035, 0.225], foreDir: [-0.42, -0.10, 0.90], poleR: [-0.60, -0.78, -0.15], poleL: [0.80, -0.50, -0.20] },
+  rail:    { aim: [0.22, 0.08, 0.97], gripAt: [-0.100, 1.238, 0.282], grip: [0, -0.095, -0.035], fore: [-0.050, -0.132, -0.018], foreDir: [-0.62, 0.02, 0.78], poleR: [-0.60, -0.78, -0.15], poleL: [0.85, -0.42, -0.10] }
+};
+const PALM_LOCAL = new T.Vector3(-2.1, 7.6, 0.2);   // palm centre in hand-bone local units (1 unit = 1 cm)
+const _hk = {
+  t: new T.Vector3(), u: new T.Vector3(), f: new T.Vector3(), p: new T.Vector3(), e: new T.Vector3(),
+  wrist: new T.Vector3(), w: new T.Vector3(), pp: new T.Vector3(), err: new T.Vector3(),
+  v: new T.Vector3(), tmp: new T.Vector3(), one: new T.Vector3(1, 1, 1),
+  up: new T.Vector3(), x: new T.Vector3(), y: new T.Vector3(), z: new T.Vector3(), x2: new T.Vector3(), y2: new T.Vector3(),
+  origin: new T.Vector3(), gripT: new T.Vector3(), foreT: new T.Vector3(), sh: new T.Vector3(), pole: new T.Vector3(), dirL: new T.Vector3(),
+  q: new T.Quaternion(), q2: new T.Quaternion(), qGun: new T.Quaternion(), bodyQ: new T.Quaternion(),
+  bodyInv: new T.Matrix4(), m1: new T.Matrix4(), m2: new T.Matrix4(), m3: new T.Matrix4(), m4: new T.Matrix4(), local: new T.Matrix4()
+};
+function ikTwoBone(sh, target, pole, l1, l2, outUpper, outFore){
+  const k = _hk;
+  k.t.copy(target).sub(sh);
+  let d = k.t.length();
+  if (d < 1e-4) { k.t.set(0, -1, 0); d = 1e-4; }
+  const maxD = (l1 + l2) * 0.985, minD = Math.abs(l1 - l2) * 1.02 + 0.02;
+  if (d > maxD) { k.t.multiplyScalar(maxD / d); d = maxD; }
+  if (d < minD) { k.t.multiplyScalar(minD / d); d = minD; }
+  k.t.multiplyScalar(1 / d);
+  let cosA = (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d);
+  cosA = cosA < -1 ? -1 : cosA > 1 ? 1 : cosA;
+  const a = Math.acos(cosA);
+  k.p.copy(pole).addScaledVector(k.t, -pole.dot(k.t));
+  if (k.p.lengthSq() < 1e-6) k.p.set(0, -1, 0);
+  k.p.normalize();
+  outUpper.copy(k.t).multiplyScalar(Math.cos(a)).addScaledVector(k.p, Math.sin(a)).normalize();
+  k.e.copy(sh).addScaledVector(outUpper, l1);
+  outFore.copy(sh).addScaledVector(k.t, d).sub(k.e).normalize();
+}
+function holdArm(arm, fore, hand, shLocal, palmTarget, handDir, pole, bodyQ, bodyInv, l1, l2){
+  const k = _hk;
+  k.wrist.copy(palmTarget).addScaledVector(handDir, -PALM_LOCAL.y * 0.01);
+  for (let it = 0; it < 2; it++) {
+    ikTwoBone(shLocal, k.wrist, pole, l1, l2, k.u, k.f);
+    aimBone(arm, k.w.copy(k.u).applyQuaternion(bodyQ));
+    aimBone(fore, k.w.copy(k.f).applyQuaternion(bodyQ));
+    aimBone(hand, k.w.copy(handDir).applyQuaternion(bodyQ));
+    k.pp.copy(PALM_LOCAL).applyMatrix4(hand.matrixWorld).applyMatrix4(bodyInv);
+    k.err.copy(palmTarget).sub(k.pp);
+    if (k.err.lengthSq() < 1e-7) break;
+    k.wrist.add(k.err);
+  }
+}
+function poseGunHold(h, t, rec, st, run){
+  const g = h.glb, B = g.bones, k = _hk;
+  const RA = B.mixamorigRightArm, RF = B.mixamorigRightForeArm, RH = B.mixamorigRightHand;
+  const LA = B.mixamorigLeftArm, LF = B.mixamorigLeftForeArm, LH = B.mixamorigLeftHand;
+  if (!RA || !RF || !RH || !LA || !LF || !LH) return;
+  const hold = GUN_HOLDS[h.equippedId] || GUN_HOLDS.rifle;
+  if (!g.armLen) g.armLen = { r1: RF.position.length() * 0.01, r2: RH.position.length() * 0.01, l1: LF.position.length() * 0.01, l2: LH.position.length() * 0.01 };
+  const L = g.armLen;
+  k.bodyInv.copy(h.body.matrixWorld).invert();
+  k.bodyQ.setFromRotationMatrix(k.m1.extractRotation(h.body.matrixWorld));
+  /* body-local gun pose: aim direction + recoil pitch + idle/run bob */
+  k.z.set(hold.aim[0], hold.aim[1], hold.aim[2]).normalize();
+  k.up.set(0, 1, 0);
+  k.x.crossVectors(k.up, k.z).normalize();
+  k.q2.setFromAxisAngle(k.x, -rec * 0.26 - (st.ult || 0) * 0.03);
+  k.z.applyQuaternion(k.q2).normalize();
+  k.x2.crossVectors(k.up, k.z).normalize();
+  k.y2.crossVectors(k.z, k.x2).normalize();
+  k.m2.makeBasis(k.x2, k.y2, k.z);
+  k.qGun.setFromRotationMatrix(k.m2);
+  const bob = Math.sin(t * 2.2) * 0.005 * (1 - run) - run * 0.004;
+  k.gripT.set(hold.gripAt[0], hold.gripAt[1] + bob, hold.gripAt[2]).addScaledVector(k.z, -rec * 0.05);
+  k.origin.copy(k.gripT).sub(k.tmp.set(hold.grip[0], hold.grip[1], hold.grip[2]).applyQuaternion(k.qGun));
+  k.foreT.copy(k.tmp.set(hold.fore[0], hold.fore[1], hold.fore[2]).applyQuaternion(k.qGun)).add(k.origin);
+  /* right arm → pistol grip; left arm → handguard / support point */
+  k.y.copy(k.z);                                             // right hand: fingers along the barrel
+  k.dirL.set(hold.foreDir[0], hold.foreDir[1], hold.foreDir[2]).normalize();
+  k.sh.copy(RA.getWorldPosition(k.v)).applyMatrix4(k.bodyInv);
+  k.pole.set(hold.poleR[0], hold.poleR[1], hold.poleR[2]);
+  holdArm(RA, RF, RH, k.sh, k.gripT, k.y, k.pole, k.bodyQ, k.bodyInv, L.r1, L.r2);
+  k.sh.copy(LA.getWorldPosition(k.v)).applyMatrix4(k.bodyInv);
+  k.pole.set(hold.poleL[0], hold.poleL[1], hold.poleL[2]);
+  holdArm(LA, LF, LH, k.sh, k.foreT, k.dirL, k.pole, k.bodyQ, k.bodyInv, L.l1, L.l2);
+  /* write the gun's transform into the right-hand bone (child of mixamorigRightHand) */
+  k.local.compose(k.origin, k.qGun, k.one);
+  k.m3.multiplyMatrices(h.body.matrixWorld, k.local);
+  k.m4.copy(RH.matrixWorld).invert().multiply(k.m3);
+  h.gunMount.matrixAutoUpdate = false;
+  h.gunMount.matrix.copy(k.m4);
+  h.gunMount.matrixWorldNeedsUpdate = true;
 }
 
 /* =====================================================================
@@ -4454,6 +5070,15 @@ const ZGLB = {
   brute:    { tint: '#d2e2f6', rough: 0.76, metal: 0.16, walk: 'Zombie Drag',   walkRate: 0.88, eye: '#ff4a3d', eyeI: 1.15, gear: 'plates' },
   boss:     { tint: '#ffc9b0', rough: 0.78, metal: 0.14, walk: 'Zombie Drag',   walkRate: 1.05, eye: '#ff3b30', eyeI: 1.35, gear: 'carapace' }
 };
+/* v4.2: eye-socket anchors in each zombie's bind-pose model space (cx = face centre X, half = socket half-spacing,
+   y/z = socket centre on the skull front, size = glow sprite diameter in model units) — raycast-verified on each GLB */
+const ZEYE = {
+  shambler: { cx: -0.0144, half: 0.0504, y: 1.5823, z: 0.2190, size: 0.088 },
+  sprinter: { cx:  0.0023, half: 0.0352, y: 1.6247, z: 0.2190, size: 0.062 },
+  spitter:  { cx: -0.0224, half: 0.0678, y: 1.5902, z: 0.2010, size: 0.116 },
+  brute:    { cx:  0.0159, half: 0.1033, y: 1.7120, z: 0.2030, size: 0.172 },
+  boss:     { cx: -0.0349, half: 0.0610, y: 1.7035, z: 0.2290, size: 0.104 }
+};
 const ZG = {
   ico: null, spike: null, plate: null, ring: null,
   glowMat: {}, gearMat: null, gearDark: null, gearEdge: null
@@ -4516,6 +5141,18 @@ function createGLBZombie(type, scale){
   const tmpl = SKU.clone(gltf.scene);
   body.add(tmpl);
 
+  /* v4.2: capture the BIND-POSE head-bone frame (model space) before the mixer ever poses the rig.
+     Eye-glow offsets are defined on the sculpted face in that frame, so they stay on the sockets in every pose/animation. */
+  let bindHeadInv = null;
+  {
+    let hb0 = null; tmpl.traverse(o => { if (o.isBone && /mixamorig:?Head$/.test(o.name) && !hb0) hb0 = o; });
+    if (hb0) {
+      root.updateMatrixWorld(true);
+      const invRoot0 = new T.Matrix4().copy(root.matrixWorld).invert();
+      bindHeadInv = new T.Matrix4().multiplyMatrices(invRoot0, hb0.matrixWorld).invert();
+    }
+  }
+
   /* per-instance PBR material (shared maps, own colour/emissive for hit flash + archetype decay tint) */
   let srcMat = null;
   tmpl.traverse(o => { if (o.isSkinnedMesh && o.material && !srcMat) srcMat = o.material; });
@@ -4565,17 +5202,23 @@ function createGLBZombie(type, scale){
   /* ---------- archetype gear (bones are posed at Idle t=0 while we attach) ---------- */
   const head = bones.mixamorigHead, sp2 = bones.mixamorigSpine2 || bones.mixamorigSpine1 || bones.mixamorigSpine;
   if (head) z.head = head;
-  /* glowing infected eyes: two small additive emitters placed on the skull front, found from the skinned head vertices */
+  /* v4.2: glowing infected eyes — per-archetype socket anchors (measured on each sculpted face in bind pose),
+     parented straight to the head bone so they ride every head bob, tilt and Zombie Attack with zero drift */
   if (head) {
-    const hb = headBox(tmpl, invRoot, head);
-    const ex = (hb.minX + hb.maxX) / 2, ew = Math.max(0.09, hb.maxX - hb.minX), eh = Math.max(0.12, hb.maxY - hb.minY);
-    const ey = hb.maxY - eh * 0.44, ez = hb.maxZ + 0.005;
-    const eyeMat = new T.SpriteMaterial({ map: G.ambientPts.material.map, color: gcfg.eye, transparent: true, opacity: Math.min(1, 0.7 * gcfg.eyeI), blending: T.AdditiveBlending, depthWrite: false, fog: false });
+    const ec = ZEYE[type] || ZEYE.shambler;
+    const eyeMat = new T.SpriteMaterial({ map: G.ambientPts.material.map, color: gcfg.eye, transparent: true, opacity: Math.min(1, 0.60 * gcfg.eyeI), blending: T.AdditiveBlending, depthWrite: false, fog: false });
     eyeMat.userData.sharedMat = false;
     z.eyeMat = eyeMat;
-    [-1, 1].forEach(sx_ => {
-      const sp = new T.Sprite(eyeMat); sp.scale.set(ew * 0.34, ew * 0.34, 1);
-      attachModel(head, sp, invRoot, ex + sx_ * ew * 0.23, ey, ez, 0, 0, 0);
+    z.eyeAnchors = [];
+    [-1, 1].forEach(sgn => {
+      const sp = new T.Sprite(eyeMat); sp.scale.set(ec.size, ec.size, 1);
+      if (bindHeadInv) {
+        sp.position.set(ec.cx + sgn * ec.half, ec.y, ec.z).applyMatrix4(bindHeadInv);
+        head.add(sp);
+      } else {
+        attachModel(head, sp, invRoot, ec.cx + sgn * ec.half, ec.y, ec.z, 0, 0, 0);
+      }
+      z.eyeAnchors.push(sp);
     });
   }
   if (gcfg.gear === 'sacs' && sp2) {
@@ -4691,7 +5334,7 @@ function animateZombieGLB(z, dt, t, st){
     if (z.weakGlow) z.weakGlow.material.opacity = 0.55 + Math.sin(t * 6.5) * 0.25;
   }
   if (z.eyeMat && z.eyeMat.opacity != null) {
-    const base = 0.62 * gcfg.eyeI; z.eyeMat.opacity = Math.min(1, base + Math.sin(t * 3.1 + z.seed) * 0.10 + st.atk * 0.25);
+    const base = 0.54 * gcfg.eyeI; z.eyeMat.opacity = Math.min(1, base + Math.sin(t * 3.1 + z.seed) * 0.09 + st.atk * 0.26);
   }
 }
 
@@ -4924,6 +5567,8 @@ const DASH_CD = 2.4, DASH_TIME = 0.17, DASH_SPEED = 21;
 const ULT_TIME = 5.5, ULT_DMG_MULT = 1.2, ULT_RATE_MULT = 1.55;
 const RANKED_WIN_LP = 160, RANKED_LOSS_LP = 12;
 const ARENA_R = 12.5, SPAWN_R = 15.0;
+/* v4.2 — first-person view (Overwatch-style FPS) constants */
+const FP_EYE = 1.60, FP_FOV = 74, TP_FOV = 42, FP_PITCH_MAX = 1.02, FP_SENS_X = 0.0042, FP_SENS_Y = 0.0032;
 
 /* =====================================================================
    State
@@ -4941,6 +5586,9 @@ const S = {
   boss: null, result: null, runClock: 0,
   preview: false, previewYaw: 0.55, previewYawT: 0.55,
   frames: 0, frameMs: 0,
+  /* v4.2: FPS view, hit marker, rank difficulty, team battle (BOT squad) */
+  view: '1p', fpsYaw: Math.PI, fpsPitch: 0, hitT: 0, moveAmt: 0,
+  diff: null, diffLabel: '', team: [], feed: [], allyKills: 0,
 };
 GAME.S = S;
 
@@ -4950,7 +5598,7 @@ const hero = {
   fireCd: 0, slashCd: 0, slashT: -1, slashDidHit: false,
   ammo: 30, reloadT: 0, ult: 0, ultT: 0, firing: false,
   hasMedDrop: 0, lastHitT: -99, equipped: 'rifle',
-  weapon: null, inst: null,
+  weapon: null, inst: null, pitch: 0,
 };
 GAME.hero = hero;
 
@@ -4971,6 +5619,70 @@ const input = {
   firing: false,
 };
 GAME.input = input;
+
+/* =====================================================================
+   v4.2 — FIRST-PERSON VIEWMODEL (Overwatch / CS2 style weapon rig)
+   camera-space gun group: breathing sway + walk bob + recoil kick + reload tilt + tier glow
+   ===================================================================== */
+let vmRoot = null, vmGuns = null, vmKatana = null, vmTierKey = '';
+const VM_POS = { rifle: [0.155, -0.175, -0.46], shotgun: [0.155, -0.175, -0.44], rail: [0.145, -0.155, -0.42] };
+function ensureViewmodel(){
+  if (vmRoot) return;
+  try { G.scene.add(camera); } catch (e) {}
+  camera.rotation.order = 'YXZ';
+  vmRoot = new T.Group(); vmRoot.name = 'vmRoot'; camera.add(vmRoot);
+  vmGuns = {};
+  ['rifle', 'shotgun', 'rail'].forEach(k => { const g = CH.createViewGun(k); g.rotation.y = Math.PI; g.visible = false; vmRoot.add(g); vmGuns[k] = g; });
+  vmKatana = CH.createViewGun('katana'); vmKatana.rotation.y = Math.PI; vmKatana.visible = false; vmRoot.add(vmKatana);
+  vmRoot.visible = false;
+}
+function updateViewmodel(dt){
+  if (!vmRoot) ensureViewmodel();
+  const on = S.screen === 'game' && S.view === '1p' && !S.paused && !S.resultShown;
+  if (vmRoot.visible !== on) vmRoot.visible = on;
+  if (!on) return;
+  const id = hero.equipped, sl = hero.slashT, kick = hero.inst ? hero.inst.anim.kick : 0;
+  const showKat = sl >= 0;
+  for (const k in vmGuns) { const want = showKat ? false : k === id; if (vmGuns[k].visible !== want) vmGuns[k].visible = want; }
+  if (vmKatana.visible !== showKat) vmKatana.visible = showKat;
+  const lvl = (C.profile.weapons[id] && C.profile.weapons[id].lvl) || 1;
+  const tier = C.weaponTier(lvl);
+  const key = id + ':' + tier;
+  if (vmTierKey !== key) { vmTierKey = key; if (vmGuns[id]) CH.tierGlow(vmGuns[id], tier); CH.tierGlow(vmKatana, tier); }
+  const t = S.time, mv = S.moveAmt || 0;
+  const swayX = Math.sin(t * 1.55) * 0.006, swayY = Math.cos(t * 1.25) * 0.0045;
+  const bobX = Math.sin(t * 9.5) * 0.011 * mv, bobY = Math.abs(Math.cos(t * 9.5)) * 0.013 * mv;
+  const rec = clamp(kick, 0, 1);
+  let relArc = 0;
+  if (hero.reloadT > 0 && hero.weapon && hero.weapon.reload > 0) relArc = Math.sin(clamp(1 - hero.reloadT / hero.weapon.reload, 0, 1) * Math.PI);
+  if (showKat) {
+    const e = clamp(sl / 0.34, 0, 1);
+    vmKatana.position.set(0.33 - e * 0.72, -0.20 + Math.sin(e * Math.PI) * 0.16 + bobY * 0.5, -0.52 - Math.sin(e * Math.PI) * 0.08);
+    vmKatana.rotation.set(-0.15 + Math.sin(e * Math.PI) * 0.35, Math.PI + 0.95 - e * 1.85, -1.1 + e * 2.1);
+  } else {
+    const b = VM_POS[id] || VM_POS.rifle;
+    const g = vmGuns[id] || vmGuns.rifle;
+    g.position.set(b[0] + swayX + bobX - relArc * 0.03, b[1] + swayY - bobY - relArc * 0.10 + Math.sin(t * 2.1) * 0.003, b[2] + rec * 0.055);
+    g.rotation.set(rec * 0.12 + relArc * 0.42 + Math.sin(t * 1.9) * 0.006, Math.PI + Math.sin(t * 1.3) * 0.008, relArc * 0.55 + Math.sin(t * 1.7) * 0.006);
+  }
+  vmRoot.updateMatrixWorld(true);
+}
+function vmMuzzleWorld(out){
+  const v = out || new T.Vector3();
+  const g = (vmKatana && vmKatana.visible) ? vmKatana : (vmGuns && (vmGuns[hero.equipped] || vmGuns.rifle));
+  if (!g || !g.userData.muzzle) return camera.localToWorld(v.set(0.2, -0.2, -0.5));
+  g.updateMatrixWorld(true);
+  return g.userData.muzzle.getWorldPosition(v);
+}
+function hitMarker(){
+  S.hitT = 0.14;
+  const el = document.getElementById('crosshair');
+  if (el) { el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit'); }
+}
+function applyFov(){
+  const want = (S.screen === 'game' && S.view === '1p') ? FP_FOV : TP_FOV;
+  if (Math.abs(camera.fov - want) > 0.01) { camera.fov = want; camera.updateProjectionMatrix(); }
+}
 const keyMove = { x: 0, z: 0 };
 
 /* =====================================================================
@@ -4998,10 +5710,15 @@ function showBanner(k1, k2, k3){
 }
 function flashInk(){ const el = $('inkFlash'); if (!el) return; el.classList.remove('go'); void el.offsetWidth; el.classList.add('go'); }
 let hitVigT = null;
-function flashHurt(){
+function flashHurt(dx, dz){
   const el = $('hitVignette'); if (!el) return;
+  /* v4.2: rotate the red damage arc toward the attacker (relative to the hero's facing) */
+  if (dx != null || dz != null) {
+    const relAtt = Math.atan2(-dx, -dz) - hero.yaw;
+    el.style.setProperty('--hitAng', (-relAtt * 180 / Math.PI).toFixed(1) + 'deg');
+  }
   el.classList.add('on'); clearTimeout(hitVigT);
-  hitVigT = setTimeout(() => el.classList.remove('on'), 130);
+  hitVigT = setTimeout(() => el.classList.remove('on'), 160);
 }
 function toast(text, cls){ if (UI() && UI().toast) UI().toast(text, cls); }
 
@@ -5039,6 +5756,8 @@ function refreshLook(){
   const lk = C.deriveLook(C.profile);
   hero.inst.applyLook(lk);
   hero.inst.setEquipped(hero.equipped);
+  const pwp = C.profile.weapons[hero.equipped];
+  if (hero.inst.setWeaponTier) hero.inst.setWeaponTier(hero.equipped, pwp ? pwp.lvl : 1);
   G._heroLook = lk;
 }
 function resetHeroForRun(){
@@ -5154,6 +5873,8 @@ function pickupDrop(x, z, kind, force){
 
 function killEnemy(e, opt){
   if (!e.alive) return;
+  if (opt && opt.ally) { S.allyKills = (S.allyKills || 0) + 1; pushFeed(C.fmt(D.I18N[C.profile.settings.lang].allyElim, { who: opt.ally, target: e.type.toUpperCase() }), 'ally'); }
+  else if (e.type === 'brute' || e.type === 'boss') pushFeed(C.fmt(D.I18N[C.profile.settings.lang].youElim, { target: e.type.toUpperCase() }), 'me');
   e.alive = false; e.state = 'dying'; e.deathT = 0;
   e.knock.x += (opt && opt.dx ? opt.dx : 0) * 3.2; e.knock.z += (opt && opt.dz ? opt.dz : 0) * 3.2;
   S.kills++; S.combo++; S.comboT = 2.6; if (S.combo > S.bestCombo) S.bestCombo = S.combo;
@@ -5212,6 +5933,7 @@ function startReload(){
 function fireGun(){
   const w = hero.weapon;
   if (w.melee) { doSlash(); return; }
+  if (S.view === '1p') { fireGun1P(); return; }
   if (hero.fireCd > 0 || hero.reloadT > 0) return;
   if (hero.ammo <= 0) { startReload(); return; }
   const ultOn = hero.ultT > 0;
@@ -5265,6 +5987,100 @@ function fireGun(){
   if (!ultOn) hero.ammo--;
   G.addShake(w.id === 'shotgun' ? 0.24 : w.id === 'rail' ? 0.22 : 0.07);
   SFX.play(w.sfx);
+  if (hero.ammo <= 0 && !ultOn) startReload();
+  if (anyCrit) S.freeze = Math.max(S.freeze, 0.016);
+}
+
+/* v4.2 — first-person fire: a real 3D ray down the center crosshair against enemy body cylinders.
+   Tight aim assist: only when the center ray misses, a shot bends to an enemy within ~10° of the crosshair. */
+function rayCyl(o, d, cx, cz, r, y0, y1){
+  const ox = o.x - cx, oz = o.z - cz;
+  const a = d.x * d.x + d.z * d.z;
+  if (a < 1e-6) return -1;
+  const b = 2 * (ox * d.x + oz * d.z);
+  const c = ox * ox + oz * oz - r * r;
+  const disc = b * b - 4 * a * c;
+  if (disc < 0) return -1;
+  const sq = Math.sqrt(disc);
+  const t1 = (-b - sq) / (2 * a), t2 = (-b + sq) / (2 * a);
+  if (t1 > 0.15) { const y1h = o.y + d.y * t1; if (y1h >= y0 && y1h <= y1) return t1; }
+  if (t2 > 0.15 && c < 0) { const y2h = o.y + d.y * t2; if (y2h >= y0 && y2h <= y1) return Math.max(0.15, t2); }
+  return -1;
+}
+function enemyHeight(e){ return e.type === 'boss' ? 4.4 : e.type === 'brute' ? 2.5 : e.type === 'sprinter' ? 1.82 : e.type === 'spitter' ? 1.95 : 1.92; }
+const _fpO = new T.Vector3(), _fpF = new T.Vector3(), _fpD = new T.Vector3(), _fpR = new T.Vector3(), _fpU = new T.Vector3(), _fpQ = new T.Quaternion();
+function fireGun1P(){
+  const w = hero.weapon;
+  if (hero.fireCd > 0 || hero.reloadT > 0) return;
+  if (hero.ammo <= 0) { startReload(); return; }
+  const ultOn = hero.ultT > 0;
+  const rate = w.rate * (ultOn ? ULT_RATE_MULT : 1);
+  hero.fireCd = 1 / rate;
+  const dmgBase = w.dmg * (ultOn ? ULT_DMG_MULT : 1);
+  const tracerCol = (G._heroLook && G._heroLook.tracer) || '#ffe1a8';
+  camera.updateMatrixWorld(true);
+  const origin = _fpO.setFromMatrixPosition(camera.matrixWorld);
+  camera.getWorldQuaternion(_fpQ);
+  const fwd = _fpF.set(0, 0, -1).applyQuaternion(_fpQ);
+  const right = _fpR.set(1, 0, 0).applyQuaternion(_fpQ), up = _fpU.set(0, 1, 0).applyQuaternion(_fpQ);
+  let assist = null, assistDot = Math.cos(10.5 * Math.PI / 180);
+  for (let i = 0; i < S.enemies.length; i++) {
+    const e = S.enemies[i]; if (!e.alive || e.state === 'spawn') continue;
+    const dx = e.pos.x - origin.x, dy = enemyHeight(e) * 0.55 - origin.y, dz = e.pos.z - origin.z;
+    const dl = Math.hypot(dx, dy, dz) || 1;
+    const dot = (dx * fwd.x + dy * fwd.y + dz * fwd.z) / dl;
+    if (dot > assistDot) { assistDot = dot; assist = e; }
+  }
+  const muzzle = vmMuzzleWorld(new T.Vector3());
+  const hitSet = {}; let anyCrit = false, anyHit = false;
+  const pellets = w.pellets || 1;
+  for (let p = 0; p < pellets; p++) {
+    const dir = _fpD.copy(fwd);
+    if (pellets > 1) {
+      const a = (p / pellets) * Math.PI * 2 + rnd(-0.25, 0.25), rr = w.spread * rnd(0.25, 1.0);
+      dir.addScaledVector(right, Math.cos(a) * rr).addScaledVector(up, Math.sin(a) * rr).normalize();
+    } else {
+      const k = w.spread * 0.35;
+      dir.addScaledVector(right, rnd(-k, k)).addScaledVector(up, rnd(-k, k)).normalize();
+    }
+    const cands = [];
+    for (let i = 0; i < S.enemies.length; i++) {
+      const e = S.enemies[i]; if (!e.alive || e.state === 'spawn') continue;
+      const tt = rayCyl(origin, dir, e.pos.x, e.pos.z, e.radius + 0.24, 0.05, enemyHeight(e));
+      if (tt > 0 && tt <= w.range + e.radius) cands.push({ e: e, t: tt });
+    }
+    if (!cands.length && assist && pellets <= 1) {
+      dir.set(assist.pos.x - origin.x, enemyHeight(assist) * 0.55 - origin.y, assist.pos.z - origin.z).normalize();
+      const tt = rayCyl(origin, dir, assist.pos.x, assist.pos.z, assist.radius + 0.34, 0.05, enemyHeight(assist));
+      if (tt > 0) cands.push({ e: assist, t: tt });
+    }
+    cands.sort((x, y) => x.t - y.t);
+    const maxHits = 1 + (w.pierce || 0);
+    let endX = origin.x + dir.x * 22, endY = origin.y + dir.y * 22, endZ = origin.z + dir.z * 22;
+    for (let h = 0; h < Math.min(maxHits, cands.length); h++) {
+      const e = cands[h].e, tt = cands[h].t;
+      let fall = 1;
+      if (w.id === 'shotgun') fall = clamp(1.12 - tt / w.range * 0.75, 0.3, 1);
+      const isCrit = Math.random() < w.crit;
+      let dmg = dmgBase * fall * (isCrit ? 2 : 1);
+      if (e.type === 'boss' && e.weakOpen) dmg *= 1.35;
+      const quiet = hitSet[e.uid] ? true : false;
+      hitSet[e.uid] = true;
+      if (isCrit) anyCrit = true;
+      anyHit = true;
+      damageEnemy(e, dmg, { crit: isCrit && !quiet, label: w.id === 'rail' ? 'HEADSHOT!' : 'CRIT!', head: w.id === 'rail', dx: dir.x, dz: dir.z, knock: w.knock, weapon: w.id, quiet: quiet, hitY: clamp(origin.y + dir.y * tt, 0.5, 2.6) });
+      e.lastHitT = S.time;
+      if (h === Math.min(maxHits, cands.length) - 1) { endX = origin.x + dir.x * tt; endY = origin.y + dir.y * tt; endZ = origin.z + dir.z * tt; }
+    }
+    G.spawnTracer({ x: muzzle.x, y: muzzle.y, z: muzzle.z }, { x: endX, y: endY, z: endZ }, tracerCol, w.id === 'rail' ? 0.09 : 0.05);
+  }
+  G.spawnMuzzle({ x: muzzle.x, y: muzzle.y, z: muzzle.z }, tracerCol);
+  G.spawnCasing(origin.x + 0.12, origin.y - 0.14, origin.z - 0.1, hero.yaw);
+  hero.inst.anim.kick = 1;
+  if (!ultOn) hero.ammo--;
+  G.addShake(w.id === 'shotgun' ? 0.24 : w.id === 'rail' ? 0.22 : 0.07);
+  SFX.play(w.sfx);
+  if (anyHit) hitMarker();
   if (hero.ammo <= 0 && !ultOn) startReload();
   if (anyCrit) S.freeze = Math.max(S.freeze, 0.016);
 }
@@ -5323,10 +6139,20 @@ function slashHitFrame(){
   hero.ult = clamp(hero.ult + (landed ? 4 : 0), 0, 100);
 }
 
+function playerMove(){
+  if (S.view !== '1p') return moveVector();
+  const k = input.keys;
+  let fwd = (input.jy || 0) + (k['w'] ? 1 : 0) - (k['s'] ? 1 : 0);
+  let str = (input.jx || 0) + (k['d'] ? 1 : 0) - (k['a'] ? 1 : 0);
+  const len = Math.hypot(fwd, str);
+  if (len > 1) { fwd /= len; str /= len; }
+  const y = S.fpsYaw, fx = Math.sin(y), fz = Math.cos(y), rx = -Math.cos(y), rz = Math.sin(y);
+  return { x: fx * fwd + rx * str, z: fz * fwd + rz * str, len: Math.min(1, len) };
+}
 function tryDash(){
   if (S.screen !== 'game' || S.paused || S.inDialogue || S.over) return;
   if (hero.dashCd > 0 || hero.dashT > 0) return;
-  const mv = moveVector();
+  const mv = playerMove();
   let dx = mv.x, dz = mv.z;
   if (Math.hypot(dx, dz) < 0.2) { dx = Math.sin(hero.yaw); dz = Math.cos(hero.yaw); }
   const l = Math.hypot(dx, dz) || 1;
@@ -5362,7 +6188,7 @@ function hurtHero(dmg, dx, dz, src){
   hero.hp -= dmg; hero.invuln = 0.42; hero.lastHitT = S.time;
   hero.inst.anim.hurt = 1;
   if (dx || dz) { hero.pos.x += dx * 0.55; hero.pos.z += dz * 0.55; boundToArena(hero.pos); }
-  G.addShake(0.55); flashHurt(); SFX.play('hurt');
+  G.addShake(0.55); flashHurt(dx, dz); SFX.play('hurt');
   callout(hero.pos.x, 2.2, hero.pos.z, '-' + Math.round(dmg), 'head');
   if (hero.hp <= 0) { hero.hp = 0; die(); }
 }
@@ -5386,7 +6212,7 @@ function spawnEnemy(type, opts){
   resolveColliders(pos, 0.7);
   const hpMul = opts.hpMul || 1, spMul = opts.spMul || 1;
   const e = {
-    uid: enemyUid++, type: type, cfg: cfg, inst: inst, pos: pos, radius: cfg.radius,
+    uid: enemyUid++, type: type, cfg: cfg, inst: inst, pos: pos, radius: cfg.radius, dmgMul: opts.dmgMul || 1,
     hp: cfg.hp * hpMul, maxHp: cfg.hp * hpMul, speed: cfg.speed * spMul, elite: !!opts.elite,
     alive: true, state: 'spawn', spawnT: 0, atkT: 0, atkCd: rnd(0.2, 0.8), atkDid: false,
     knock: { x: 0, z: 0 }, staggerT: 0, lastHitT: -99,
@@ -5411,7 +6237,7 @@ function enemyAttack(e){
   const dx = hero.pos.x - e.pos.x, dz = hero.pos.z - e.pos.z;
   const d = Math.hypot(dx, dz);
   if (e.cfg.ranged) { spitAt(e); return; }
-  if (d <= e.cfg.atkRange + 0.75) hurtHero(e.cfg.dmg, dx / (d || 1), dz / (d || 1));
+  if (d <= e.cfg.atkRange + 0.75) hurtHero(e.cfg.dmg * (e.dmgMul || 1), dx / (d || 1), dz / (d || 1));
   if (e.type === 'brute') { G.addShake(0.2); G.spawnRing({ x: e.pos.x + dx / (d || 1) * 1.2, z: e.pos.z + dz / (d || 1) * 1.2, r0: 0.3, r1: 1.8, dur: 0.25, color: '#cfc9bb', opacity: 0.6 }); }
   if (e.type === 'boss') { G.addShake(0.35); }
 }
@@ -5426,7 +6252,7 @@ function spitAt(e){
   const spMat = new T.SpriteMaterial({ map: G.ambientPts.material.map, color: '#9bff4d', transparent: true, opacity: 0.7, blending: T.AdditiveBlending, depthWrite: false });
   const sp = new T.Sprite(spMat); sp.scale.set(1.0, 1.0, 1); mesh.add(sp);
   G.scene.add(mesh);
-  S.spits.push({ mesh: mesh, vx: dx / d * speed, vy: 0.6, vz: dz / d * speed, life: life, max: life, sx: sx, sy: sy, sz: sz, tx: tx, tz: tz });
+  S.spits.push({ mesh: mesh, vx: dx / d * speed, vy: 0.6, vz: dz / d * speed, life: life, max: life, sx: sx, sy: sy, sz: sz, tx: tx, tz: tz, dmg: ZCFG.spitter.dmg * (e.dmgMul || 1) });
   SFX.play('hit');
 }
 
@@ -5439,7 +6265,7 @@ function updateSpits(dt){
     const dx = hero.pos.x - s.mesh.position.x, dz = hero.pos.z - s.mesh.position.z;
     const hitHero = Math.hypot(dx, dz) < 0.72 && Math.abs(s.mesh.position.y - 1.1) < 1.2;
     if (hitHero) {
-      hurtHero(ZCFG.spitter.dmg, dx / (Math.hypot(dx, dz) || 1), dz / (Math.hypot(dx, dz) || 1));
+      hurtHero(s.dmg || ZCFG.spitter.dmg, dx / (Math.hypot(dx, dz) || 1), dz / (Math.hypot(dx, dz) || 1));
       G.spawnBurst(s.mesh.position, '#9bff4d', 8, 3.6, 1.0);
       G.spawnSplat(s.mesh.position.x, s.mesh.position.z, '#3f7a1e', 0.8);
       SFX.play('hit');
@@ -5632,15 +6458,35 @@ function queueSpawn(type, opts){
   if (opts && opts.front) S.spawnQueue.unshift(S.spawnQueue.pop());
 }
 
-function chapterWaves(){
-  if (S.mode === 'story') return S.chapter.waves;
-  if (S.mode === 'ranked') return [
+function rankedWaves(tier){
+  const t = Math.max(0, tier | 0);
+  const base = [
     [['shambler', 8], ['sprinter', 4]],
     [['sprinter', 6], ['spitter', 3]],
     [['shambler', 8], ['brute', 1], ['spitter', 2]],
     [['sprinter', 8], ['spitter', 4], ['brute', 1]],
     [['brute', 2], ['sprinter', 8], ['spitter', 3]],
   ];
+  /* v4.2: higher ranks meet special archetypes earlier — "랭크 올라갈수록 더 어렵게" */
+  if (t >= 2) base[0].push(['sprinter', 2]);
+  if (t >= 3) { base[1].push(['spitter', 1]); base[2].push(['sprinter', 2]); }
+  if (t >= 5) { base[1].push(['brute', 1]); base[3].push(['spitter', 2]); }
+  if (t >= 7) { base[0].push(['spitter', 1]); base[2].push(['brute', 1]); base[4].push(['brute', 1]); }
+  if (t >= 9) { base[4].push(['boss', 1]); }
+  return base;
+}
+function teamWaves(){
+  return [
+    [['shambler', 10], ['sprinter', 6]],
+    [['sprinter', 8], ['spitter', 4]],
+    [['shambler', 8], ['brute', 2], ['spitter', 3]],
+    [['brute', 2], ['sprinter', 10], ['spitter', 4], ['boss', 1]],
+  ];
+}
+function chapterWaves(){
+  if (S.mode === 'story') return S.chapter.waves;
+  if (S.mode === 'ranked') return rankedWaves(C.rankInfo(C.profile.lp).tier);
+  if (S.mode === 'team') return teamWaves();
   return null; // endless generated on the fly
 }
 function endlessWave(n){
@@ -5669,11 +6515,23 @@ function startWave(idx){
   const lang = C.profile.settings.lang;
   const I = D.I18N[lang];
   let bossWave = false, total = 0;
-  const hpMul = S.mode === 'endless' ? 1 + 0.075 * idx : 1;
-  const spMul = S.mode === 'endless' ? Math.min(1.5, 1 + 0.012 * idx) : 1;
+  let hpMul = S.mode === 'endless' ? 1 + 0.075 * idx : 1;
+  let spMul = S.mode === 'endless' ? Math.min(1.5, 1 + 0.012 * idx) : 1;
+  let dmgMul = 1, cntMul = 1;
+  S.diff = null; S.diffLabel = '';
+  if (S.mode === 'ranked' || S.mode === 'team') {
+    const baseT = C.rankInfo(C.profile.lp).tier;
+    const dtier = S.mode === 'team' ? Math.min(9, baseT + 1) : baseT;
+    const df = C.rankDiff(dtier);
+    hpMul *= df.hp; spMul *= df.spd; dmgMul = df.dmg; cntMul = df.count;
+    S.diff = { tier: dtier, hp: df.hp, spd: df.spd, dmg: df.dmg, cnt: df.count };
+    S.diffLabel = C.fmt(I.diffFmt, { tier: (lang === 'ko' ? D.TIERS[dtier].ko : D.TIERS[dtier].en), hp: df.hp.toFixed(2) });
+  }
   const list = [];
   comp.forEach(pair => {
-    const type = pair[0], n = pair[1];
+    const type = pair[0];
+    let n = pair[1];
+    if (type !== 'boss' && cntMul > 1.01) n = Math.max(1, Math.round(n * cntMul));
     if (type === 'boss') bossWave = true;
     for (let k = 0; k < n; k++) list.push(type);
     total += n;
@@ -5682,7 +6540,7 @@ function startWave(idx){
   for (let i = list.length - 1; i > 0; i--) { if (list[i] === 'boss') continue; const j = Math.floor(Math.random() * (i + 1)); if (list[j] === 'boss') continue; const tmp = list[i]; list[i] = list[j]; list[j] = tmp; }
   const bossItem = list.indexOf('boss');
   if (bossItem > 0) { list.splice(bossItem, 1); list.unshift('boss'); }
-  list.forEach(t => S.spawnQueue.push({ type: t, opts: { hpMul: hpMul, spMul: spMul } }));
+  list.forEach(t => S.spawnQueue.push({ type: t, opts: { hpMul: hpMul, spMul: spMul, dmgMul: dmgMul } }));
   S.waveTotal = waveCount();
   document.getElementById('bossBar').classList.remove('on');
   // banner
@@ -5734,6 +6592,101 @@ function updateWave(dt){
 }
 
 /* =====================================================================
+   v4.2 — TEAM BATTLE (local preview): 3 allied AI squadmates built from the
+   rigged soldier hero, labelled as BOT allies. They follow the player, call
+   targets, fire tracers at zombies and feed the shared team score.
+   ===================================================================== */
+const ALLY_LOOKS = [
+  { coat: '#3f7d8c', coatTrim: '#9fe8ff', scarf: '#d8f4ff', blade: '#9fe8ff', tracer: '#7fe0ff', plasma: false },
+  { coat: '#3a6b4e', coatTrim: '#b6ffb0', scarf: '#e2ffe2', blade: '#b6ffb0', tracer: '#9bff9b', plasma: false },
+  { coat: '#5a4a8c', coatTrim: '#d6c2ff', scarf: '#efe6ff', blade: '#d6c2ff', tracer: '#c9b0ff', plasma: false }
+];
+function pushFeed(text, cls){
+  const box = document.getElementById('killFeed'); if (!box) return;
+  const el = document.createElement('div'); el.className = 'kf ' + (cls || ''); el.textContent = text;
+  box.appendChild(el);
+  while (box.childElementCount > 4) box.removeChild(box.firstChild);
+  setTimeout(() => { el.classList.add('out'); setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 320); }, 2600);
+}
+function spawnAlly(i){
+  const look = ALLY_LOOKS[i % ALLY_LOOKS.length];
+  const inst = CH.createHero(look);
+  inst.root.scale.setScalar(0.98);
+  /* bots are disposable: own materials (freed on clearTeam) and no shadow-caster pass (keeps 3 extra skinned rigs light) */
+  if (inst.mats) inst.mats.forEach(m => { if (m && m.userData) m.userData.sharedMat = false; });
+  inst.root.traverse(o => { if (o.isMesh || o.isSkinnedMesh) { o.castShadow = false; o.receiveShadow = false; } });
+  G.scene.add(inst.root);
+  const ang = 1.2 + i * 2.1;
+  const a = { idx: i, name: 'BOT-' + (i + 1), inst: inst, look: look, pos: new T.Vector3(Math.cos(ang) * 2.2, 0, Math.sin(ang) * 2.2), yaw: Math.PI, hp: 100, maxHp: 100, cd: rnd(0.5, 1.1), alive: true, downT: 0 };
+  inst.applyLook(look); inst.setEquipped('rifle'); inst.root.position.copy(a.pos);
+  S.team.push(a);
+  return a;
+}
+function clearTeam(){
+  for (let i = 0; i < S.team.length; i++) { const a = S.team[i]; try { G.scene.remove(a.inst.root); CH.disposeInstance(a.inst.root); } catch (e) {} }
+  S.team.length = 0;
+  const tags = document.getElementById('allyTags'); if (tags) tags.innerHTML = '';
+}
+function allyFire(a, e){
+  const ang = Math.atan2(e.pos.x - a.pos.x, e.pos.z - a.pos.z);
+  const wl = (C.profile.weapons.rifle && C.profile.weapons.rifle.lvl) || 1;
+  const dmg = (7 + wl * 1.4) * (1 + 0.03 * S.waveIdx);
+  damageEnemy(e, dmg, { crit: false, quiet: true, dx: Math.sin(ang), dz: Math.cos(ang), knock: 0.9, weapon: 'rifle', ally: a.name });
+  G.spawnTracer({ x: a.pos.x + Math.sin(ang) * 0.5, y: 1.25, z: a.pos.z + Math.cos(ang) * 0.5 }, { x: e.pos.x, y: e.cfg.bodyY * 0.9, z: e.pos.z }, a.look.tracer || '#7fe0ff', 0.04);
+  a.cd = 0.62;
+  SFX.play('rifle');
+}
+function updateTeam(dt){
+  if (!S.team.length) return;
+  const M = D.I18N[C.profile.settings.lang];
+  const tags = document.getElementById('allyTags');
+  for (let i = 0; i < S.team.length; i++) {
+    const a = S.team[i];
+    if (!a.alive) {
+      a.downT -= dt;
+      if (a.downT <= 0) { a.alive = true; a.hp = a.maxHp; a.pos.set(hero.pos.x + Math.cos(a.idx * 2.1) * 2, 0, hero.pos.z + Math.sin(a.idx * 2.1) * 2); pushFeed(C.fmt(M.allyRevive, { who: a.name }), 'ally'); }
+      else { a.inst.root.visible = false; continue; }
+    }
+    const fo = a.idx * 2.09 + 0.6;
+    const tx = hero.pos.x + Math.cos(fo) * 2.4 + Math.sin(hero.yaw) * 1.0, tz = hero.pos.z + Math.sin(fo) * 2.4 + Math.cos(hero.yaw) * 1.0;
+    const dx = tx - a.pos.x, dz = tz - a.pos.z, d = Math.hypot(dx, dz);
+    let moving = false;
+    if (d > 0.55) { const sp = Math.min(5.4, d * 2.6); a.pos.x += dx / d * sp * dt; a.pos.z += dz / d * sp * dt; moving = true; }
+    resolveColliders(a.pos, 0.42);
+    boundToArena(a.pos, ARENA_R - 0.4);
+    let best = null, bd = 15;
+    for (let k = 0; k < S.enemies.length; k++) {
+      const e = S.enemies[k]; if (!e.alive || e.state === 'spawn') continue;
+      const dd = Math.hypot(e.pos.x - a.pos.x, e.pos.z - a.pos.z);
+      if (dd < bd) { bd = dd; best = e; }
+    }
+    const faceYaw = best ? Math.atan2(best.pos.x - a.pos.x, best.pos.z - a.pos.z) : Math.atan2(dx, dz);
+    let dy = faceYaw - a.yaw; while (dy > Math.PI) dy -= Math.PI * 2; while (dy < -Math.PI) dy += Math.PI * 2;
+    a.yaw += dy * Math.min(1, dt * 8);
+    a.cd -= dt;
+    if (best && a.cd <= 0 && bd < 13 && !S.over) allyFire(a, best);
+    a.inst.root.position.set(a.pos.x, 0, a.pos.z);
+    a.inst.root.rotation.y = a.yaw;
+    a.inst.root.visible = true;
+    CH.animateHero(a.inst, dt, S.time + a.idx * 0.7, { moving: moving, dashing: 0, slashT: -1, ult: 0 });
+    CH.flash && CH.updateFlash(a.inst, dt);
+    /* blue/teal ally marker + health tick, projected to screen */
+    if (tags) {
+      let tag = tags.children[i];
+      if (!tag) { tag = document.createElement('div'); tag.className = 'allyTag'; tag.innerHTML = '<b></b><i><u></u></i>'; tags.appendChild(tag); }
+      const p = G.project(a.pos.x, 2.12, a.pos.z);
+      if (p.behind) { tag.style.display = 'none'; }
+      else {
+        tag.style.display = 'block';
+        tag.style.transform = 'translate(' + Math.round(p.x) + 'px,' + Math.round(p.y) + 'px)';
+        if (tag._n !== a.name) { tag._n = a.name; tag.firstChild.textContent = a.name; }
+        tag.lastChild.firstChild.style.width = Math.round(Math.max(0, a.hp / a.maxHp) * 100) + '%';
+      }
+    }
+  }
+}
+
+/* =====================================================================
    Run lifecycle
    ===================================================================== */
 function clearRunEntities(){
@@ -5753,9 +6706,10 @@ GAME.startRun = function(mode, chapterIdx){
   C.loadSessionProfile && 0;
   ensureHero();
   clearRunEntities();
+  clearTeam();
   S.mode = mode; S.chapterIdx = chapterIdx || 0;
   S.chapter = mode === 'story' ? D.CHAPTERS[S.chapterIdx] : null;
-  const palKey = mode === 'story' ? S.chapter.pal : mode === 'ranked' ? 'barricade' : 'blackrain';
+  const palKey = mode === 'story' ? S.chapter.pal : mode === 'ranked' ? 'barricade' : mode === 'team' ? 'ward' : 'blackrain';
   G.buildArena(palKey);
   resetHeroForRun();
   S.paused = false; S.inDialogue = false; S.over = false; S.resultShown = false; S.pendingRankup = null;
@@ -5763,6 +6717,13 @@ GAME.startRun = function(mode, chapterIdx){
   S.score = 0; S.kills = 0; S.combo = 0; S.comboT = 0; S.bestCombo = 0;
   S.scrapRun = 0; S.xpRun = 0; S.passXpRun = 0; S.weaponXp = { rifle: 0, shotgun: 0, rail: 0, katana: 0 };
   S.waveIdx = 0; S.waveTotal = mode === 'endless' ? Infinity : chapterWaves().length; S.waveActive = false; S.waveClearT = 0;
+  /* v4.2: first-person view comes from the saved setting; hit/feed/team state reset */
+  S.view = C.profile.settings.view === '3p' ? '3p' : '1p';
+  S.fpsYaw = hero.yaw; S.fpsPitch = 0; S.hitT = 0; S.moveAmt = 0; S.diff = null; S.diffLabel = ''; S.allyKills = 0; S.mmrDelta = 0; S.guildGain = 0;
+  ensureViewmodel(); applyFov();
+  { const kf = document.getElementById('killFeed'); if (kf) kf.innerHTML = ''; }
+  { const fr = document.getElementById('crosshair'); if (fr) { fr.classList.remove('hit'); fr.style.display = S.view === '1p' ? 'block' : 'none'; } }
+  if (mode === 'team') { spawnAlly(0); spawnAlly(1); spawnAlly(2); }
   S.midShown = false; S.bossDefeated = false; S.waveCleared = 0;
   S.deathT = 0; S.result = null; S.runClock = 0;
   S.firstClear = mode === 'story' && !C.profile.cleared[S.chapter.id];
@@ -5771,6 +6732,7 @@ GAME.startRun = function(mode, chapterIdx){
   const ri = C.rankInfo(C.profile.lp); S.startTier = ri.tier; S.startDiv = ri.div;
   S.screen = 'game';
   document.getElementById('app').setAttribute('data-screen', 'game');
+  if (UI() && UI().onRunStart) { try { UI().onRunStart(); } catch (e) {} }
   if (UI() && UI().closeDrawers) { try { UI().closeDrawers(); } catch (e) {} }
   document.getElementById('screenLobby').hidden = true;
   document.getElementById('screenStory').hidden = true;
@@ -5837,15 +6799,38 @@ function endRun(victoryFlag){
       P.stats.wins++;
     }
   } else if (mode === 'ranked') {
-    if (victoryFlag) { lpDelta = RANKED_WIN_LP + Math.min(30, Math.floor(S.bestCombo / 4)); scrapGain += 90; passGain += 120; xpGain += 150; P.stats.wins++; }
-    else { lpLost = Math.min(RANKED_LOSS_LP, P.lp); lpDelta = -lpLost; soloPlaceholder(); }
+    /* v4.2 — LoL-paced LP: +12–18 by tier/performance with a tiny capped streak bonus (max +22), losses −10 to −20, 0 LP floor */
+    const tierNow = C.rankInfo(P.lp).tier;
+    const perf = clamp(0.55 * (S.bestCombo / 26) + 0.45 * (S.kills / 28), 0, 1);
+    S.perf = perf;
+    if (victoryFlag) {
+      P.stats.winStreak = (P.stats.winStreak || 0) + 1;
+      P.stats.bestStreak = Math.max(P.stats.bestStreak || 0, P.stats.winStreak);
+      const oc = C.rankedOutcome({ tier: tierNow, victory: true, perf: perf, streak: P.stats.winStreak });
+      lpDelta = oc.lp; S.mmrDelta = oc.mmr;
+      scrapGain += 90; passGain += 120; xpGain += 150; P.stats.wins++;
+    } else {
+      P.stats.winStreak = 0;
+      const oc = C.rankedOutcome({ tier: tierNow, victory: false, perf: perf });
+      lpLost = Math.min(-oc.lp, P.lp); lpDelta = -lpLost; S.mmrDelta = oc.mmr;
+      P.stats.losses = (P.stats.losses || 0) + 1;
+    }
+    P.stats.rankGames = (P.stats.rankGames || 0) + 1;
+    P.mmr = clamp((P.mmr || 1000) + (S.mmrDelta || 0), 0, 3000);
+  } else if (mode === 'team') {
+    /* v4.2 — TEAM BATTLE (local preview): shared score + bonus Guild Points, no LP */
+    const waves = S.waveCleared || 0;
+    let gp = 0;
+    if (victoryFlag) { gp = 60 + waves * 15; scrapGain += 70; passGain += 110; xpGain += 140; P.stats.wins++; P.stats.teamWins = (P.stats.teamWins || 0) + 1; }
+    else { gp = Math.round(waves * 8); P.stats.losses = (P.stats.losses || 0) + 1; }
+    S.guildGain = gp;
+    if (P.guild) C.addGuildPoints(gp);
   } else if (mode === 'endless') {
     const waves = S.waveCleared || 0;
-    lpDelta = Math.min(240, waves * 14 + Math.floor(S.kills * 0.3));
+    lpDelta = Math.min(18, waves >= 1 ? 4 + Math.floor(waves * 1.2) : 0);
     scrapGain += waves * 4; passGain += waves * 22;
     if (waves >= 5) P.stats.wins++;
   }
-  function soloPlaceholder(){}
   // computed scrap bonus (rewarded +20% always; ad strip only shown when not ad-free)
   scrapGain = Math.round(scrapGain * 1.2);
   if (mode === 'ranked' && !victoryFlag) scrapGain = Math.max(0, Math.round((S.scrapRun) * 1.2));
@@ -5854,6 +6839,9 @@ function endRun(victoryFlag){
   const beforeRank = C.rankInfo(beforeLp);
   P.lp = clamp(P.lp + lpDelta, 0, D.LP_MAX);
   const appliedDelta = P.lp - beforeLp;
+  S.mmrDelta = appliedDelta === 0 && mode !== 'ranked' ? 0 : (S.mmrDelta || 0);
+  if (mode === 'ranked' || mode === 'team' || mode === 'story') { P.recent.unshift({ mode: mode, win: !!victoryFlag, lp: appliedDelta, t: Date.now() }); if (P.recent.length > 8) P.recent.length = 8; }
+  try { C.syncGuildMe(); } catch (e) {}
   const afterRank = C.rankInfo(P.lp);
   let promoted = false, divUp = false;
   if (afterRank.tier > beforeRank.tier) promoted = true;
@@ -5873,7 +6861,7 @@ function endRun(victoryFlag){
   ensureHero();
 
   // result payload
-  const epLabel = ch ? ch.ep + ' · ' + (lang === 'ko' ? ch.ko : ch.en) : (mode === 'ranked' ? 'RANKED GAUNTLET' : 'ENDLESS');
+  const epLabel = ch ? ch.ep + ' · ' + (lang === 'ko' ? ch.ko : ch.en) : (mode === 'ranked' ? 'RANKED GAUNTLET' : mode === 'team' ? I.teamOver + ' · ' + I.teamPreview : 'ENDLESS');
   let title, sub, kicker, heroCls;
   if (mode === 'story' && victoryFlag) {
     kicker = epLabel; title = I.victoryStory;
@@ -5881,6 +6869,10 @@ function endRun(victoryFlag){
     heroCls = 'dawn';
   } else if (mode === 'ranked' && victoryFlag) {
     kicker = 'RANKED GAUNTLET'; title = I.victoryRanked; sub = C.fmt(I.rankedSub, { n: appliedDelta }); heroCls = 'dawn';
+  } else if (mode === 'team') {
+    kicker = I.teamOver + ' · ' + I.teamPreview; title = victoryFlag ? I.victoryRanked : I.defeat;
+    sub = victoryFlag ? C.fmt(I.teamSubEnd, { n: S.waveCleared || 0 }) : C.fmt(I.defeatSub, { n: (S.waveIdx || 0) + 1 });
+    heroCls = victoryFlag ? 'dawn' : 'dead';
   } else if (mode === 'endless') {
     kicker = 'ENDLESS SURVIVAL'; title = I.victoryEndless;
     sub = C.fmt(I.endlessSub, { n: S.waveCleared || 0 }); heroCls = '';
@@ -5895,6 +6887,11 @@ function endRun(victoryFlag){
     lpBefore: beforeLp, lpAfter: P.lp, lpDelta: appliedDelta, lpLost: lpLost,
     tierBefore: beforeRank, tierAfter: afterRank, promoted: promoted, divUp: divUp,
     adFree: !!P.adFree, chapterId: ch ? ch.id : null, firstClear: S.firstClear, wavesCleared: S.waveCleared || 0,
+    /* v4.2: LoL-paced rank payload + social */
+    mmr: P.mmr, mmrDelta: S.mmrDelta || 0, winRate: C.winRate(P), games: (P.stats.wins || 0) + (P.stats.losses || 0),
+    winStreak: P.stats.winStreak || 0, guildGain: S.guildGain || 0, perf: S.perf || 0,
+    diffLabel: S.diffLabel || '', player: C.taggedName(P), recent: (P.recent || []).slice(0, 4),
+    teamKills: S.allyKills || 0,
   };
   if (promoted || divUp) S.pendingRankup = { tier: afterRank.tier, div: afterRank.div, promoted: promoted, fromTier: beforeRank.tier };
   document.getElementById('letterbox').classList.remove('on');
@@ -5923,6 +6920,12 @@ GAME.abandonRun = function(){
 
 GAME.toLobby = function(){
   clearRunEntities();
+  clearTeam();
+  S.screen = 'lobby'; S.mode = null; S.chapter = null; S.hitT = 0; S.moveAmt = 0; S.diff = null; S.diffLabel = '';
+  if (vmRoot) vmRoot.visible = false;
+  applyFov();
+  { const kf = document.getElementById('killFeed'); if (kf) kf.innerHTML = ''; }
+  { const cr = document.getElementById('crosshair'); if (cr) cr.style.display = 'none'; }
   S.screen = 'lobby'; S.mode = null; S.chapter = null; S.paused = false; S.inDialogue = false; S.over = false; S.resultShown = false; S.waveActive = false; S.result = null;
   document.getElementById('app').setAttribute('data-screen', 'lobby');
   document.getElementById('hud').hidden = true;
@@ -5966,8 +6969,17 @@ function updateGame(dt, dtReal){
   }
   const alive = !S.over && hero.hp > 0;
 
-  // ---- input & hero movement ----
-  const mv = moveVector();
+  // ---- input & hero movement (1P: camera-relative WASD / joystick; 3P: screen-relative top-down) ----
+  if (S.view === '1p') {
+    const k = input.keys;
+    const rot = (k['arrowright'] ? 1 : 0) - (k['arrowleft'] ? 1 : 0);
+    const pit = (k['arrowup'] ? 1 : 0) - (k['arrowdown'] ? 1 : 0);
+    if (rot) S.fpsYaw -= rot * 2.1 * dtReal;
+    if (pit) S.fpsPitch = clamp(S.fpsPitch + pit * 1.5 * dtReal, -FP_PITCH_MAX, FP_PITCH_MAX);
+    if (alive) { hero.yaw = S.fpsYaw; hero.pitch = S.fpsPitch; }
+  }
+  const mv = playerMove();
+  S.moveAmt = (S.moveAmt || 0) + (((alive && mv.len > 0.08 && hero.dashT <= 0) ? mv.len : 0) - (S.moveAmt || 0)) * Math.min(1, dtReal * 8);
   if (alive) {
     const speed = BASE_SPEED * (hero.ultT > 0 ? 1.12 : 1) * (hero.slashT >= 0 && hero.slashT < 0.16 ? 0.55 : 1);
     if (hero.dashT > 0) {
@@ -5982,11 +6994,13 @@ function updateGame(dt, dtReal){
     }
     resolveColliders(hero.pos, 0.42);
     boundToArena(hero.pos, ARENA_R);
-    // aim facing
-    const targetYaw = aimAngleNow();
-    let dy = targetYaw - hero.yaw;
-    while (dy > Math.PI) dy -= Math.PI * 2; while (dy < -Math.PI) dy += Math.PI * 2;
-    hero.yaw += dy * Math.min(1, dt * 16);
+    // aim facing (3P auto-aim; 1P uses the player's own camera yaw)
+    if (S.view !== '1p') {
+      const targetYaw = aimAngleNow();
+      let dy = targetYaw - hero.yaw;
+      while (dy > Math.PI) dy -= Math.PI * 2; while (dy < -Math.PI) dy += Math.PI * 2;
+      hero.yaw += dy * Math.min(1, dt * 16);
+    }
   }
 
   // cooldowns
@@ -6028,7 +7042,8 @@ function updateGame(dt, dtReal){
   // hero visuals
   hero.inst.root.position.set(hero.pos.x, 0, hero.pos.z);
   hero.inst.root.rotation.y = hero.yaw;
-  if (heroRing) { heroRing.position.set(hero.pos.x, 0.05, hero.pos.z); const pul = 1 + Math.sin(S.time * 5) * 0.05; heroRing.scale.set(pul, pul, 1); heroRing.visible = !S.over || hero.hp > 0; heroRing.material.color.set(hero.ultT > 0 ? '#ff9a5c' : '#ffe0b0'); }
+  const showHero = S.view !== '1p';
+  if (heroRing) { heroRing.position.set(hero.pos.x, 0.05, hero.pos.z); const pul = 1 + Math.sin(S.time * 5) * 0.05; heroRing.scale.set(pul, pul, 1); heroRing.visible = showHero && (!S.over || hero.hp > 0); heroRing.material.color.set(hero.ultT > 0 ? '#ff9a5c' : '#ffe0b0'); }
   CH.animateHero(hero.inst, dt, S.time, {
     moving: alive && mv.len > 0.08 && hero.dashT <= 0,
     dashing: hero.dashT > 0 ? 1 : 0,
@@ -6036,8 +7051,13 @@ function updateGame(dt, dtReal){
     ult: hero.ultT > 0 ? 1 : 0,
   });
   CH.updateFlash(hero.inst, dt);
-  // invuln blink
-  hero.inst.root.visible = !(hero.invuln > 0.05 && Math.floor(S.time * 26) % 2 === 0 && hero.dashT <= 0 && S.deathT <= 0);
+  // invuln blink (hidden entirely in 1P so the camera never sees inside the helmet)
+  hero.inst.root.visible = showHero && !(hero.invuln > 0.05 && Math.floor(S.time * 26) % 2 === 0 && hero.dashT <= 0 && S.deathT <= 0);
+
+  // first-person viewmodel + bot squad + hit-marker timer
+  updateViewmodel(dt);
+  updateTeam(dt);
+  if (S.hitT > 0) S.hitT -= dtReal;
 
   // freeze / hit-stop decrement (real time)
   if (S.freeze > 0) S.freeze -= dtReal;
@@ -6059,8 +7079,12 @@ function updateHudDom(){
   if (lastHud.hp !== hpTxt) { lastHud.hp = hpTxt; $('hpText').textContent = hpTxt; }
   const lvTxt = String(C.levelFromXp(P.xp));
   if (lastHud.lv !== lvTxt) { lastHud.lv = lvTxt; $('hudLv').textContent = lvTxt; $('hudLp').textContent = '◆ ' + C.rankLabel(P.lp, P.settings.lang); }
-  const waveTxt = (S.chapter ? S.chapter.ep : (S.mode === 'ranked' ? 'RANKED' : 'ENDLESS')) + ' · ' + I.wave + ' ' + (S.waveIdx + 1) + (S.waveTotal !== Infinity && S.waveTotal > 0 ? '/' + S.waveTotal : '');
+  const modeLbl = S.chapter ? S.chapter.ep : (S.mode === 'ranked' ? 'RANKED' : S.mode === 'team' ? I.teamOver : 'ENDLESS');
+  const isTeam = S.mode === 'team';
+  const waveTxt = modeLbl + ' · ' + (isTeam ? I.teamWave : I.wave) + ' ' + (S.waveIdx + 1) + (S.waveTotal !== Infinity && S.waveTotal > 0 ? '/' + S.waveTotal : '');
   if (lastHud.wave !== waveTxt) { lastHud.wave = waveTxt; $('waveLabel').textContent = waveTxt; }
+  const diffV = S.diffLabel || '';
+  if (lastHud.diff !== diffV) { lastHud.diff = diffV; const dc = $('diffChip'); if (dc) { dc.hidden = !diffV; dc.textContent = diffV; } }
   const scoreTxt = String(Math.min(9999999, S.score)).padStart(6, '0');
   if (lastHud.score !== scoreTxt) { lastHud.score = scoreTxt; $('scoreVal').textContent = scoreTxt; }
   const comboOn = S.combo >= 2;
@@ -6161,7 +7185,19 @@ function updateCamera(dtReal){
     camera.rotation.z += Math.sin(t * 0.3) * 0.004;
     return;
   }
-  // gameplay
+  // gameplay — v4.2 first-person view
+  applyFov();
+  if (S.view === '1p') {
+    const bobY = Math.sin(S.time * 9.5) * 0.022 * (S.moveAmt || 0);
+    const sh = G.camShake;
+    let sx = 0, sy = 0, roll = 0;
+    if (sh > 0.002) { sx = (Math.random() - 0.5) * sh * 0.10; sy = (Math.random() - 0.5) * sh * 0.10; roll = (Math.random() - 0.5) * sh * 0.035; }
+    G.camShake *= Math.exp(-7.5 * dtReal);
+    const kick = hero.inst ? hero.inst.anim.kick : 0;
+    camera.position.set(hero.pos.x + sx, FP_EYE + bobY + sy - (hero.dashT > 0 ? 0.07 : 0), hero.pos.z);
+    camera.rotation.set(hero.pitch + kick * 0.014, hero.yaw + Math.PI, roll, 'YXZ');
+    return;
+  }
   const tx = hero.pos.x, tz = hero.pos.z, ty = 1.15;
   const d = gameCamDist();
   const pitch = GAME_CAM_PITCH;
@@ -6220,6 +7256,25 @@ GAME.setKey = function(k, down){
     if (C.profile.weapons[id].unlocked !== false) { setEquippedWeapon(id); }
   } else if (k === 'escape' || k === 'p') GAME.togglePause();
 };
+/* v4.2 — first-person view toggle + look input */
+GAME.setView = function(v){
+  const nv = v === '3p' ? '3p' : '1p';
+  S.view = nv;
+  C.profile.settings.view = nv; C.saveProfile();
+  if (nv === '1p') { S.fpsYaw = hero.yaw; S.fpsPitch = 0; }
+  applyFov();
+  const cr = document.getElementById('crosshair');
+  if (cr) { cr.style.display = (nv === '1p' && S.screen === 'game') ? 'block' : 'none'; cr.classList.remove('hit'); }
+  if (UI() && UI().onViewChange) { try { UI().onViewChange(); } catch (e) {} }
+  return nv;
+};
+GAME.toggleView = function(){ return GAME.setView(S.view === '1p' ? '3p' : '1p'); };
+GAME.addLook = function(dx, dy){
+  if (S.view !== '1p') return;
+  S.fpsYaw -= dx * FP_SENS_X;
+  S.fpsPitch = clamp(S.fpsPitch - dy * FP_SENS_Y, -FP_PITCH_MAX, FP_PITCH_MAX);
+};
+
 GAME.setMouse = function(clientX, clientY){
   input.mouse.active = true; input.mouse.t = S.timeReal;
   const rect = G.renderer.domElement.getBoundingClientRect();
@@ -6267,6 +7322,11 @@ GAME.debug = {
   setCam(px, py, pz, tx, ty, tz){ S.debugCam = { p: [px, py, pz], t: [tx, ty, tz] }; },
   clearCam(){ S.debugCam = null; },
   upgradeHero(){ return upgradeHeroToGLB(); },
+  setView(v){ return GAME.setView(v); },
+  addLook(dx, dy){ GAME.addLook(dx || 0, dy || 0); },
+  setPitch(p){ S.fpsPitch = clamp(p || 0, -FP_PITCH_MAX, FP_PITCH_MAX); return S.fpsPitch; },
+  addScrap(n){ C.profile.scrap += (n || 0); C.saveProfile(); return C.profile.scrap; },
+  tpHero(x, z){ hero.pos.set(x || 0, 0, z || 0); return [hero.pos.x, hero.pos.z]; },
   enemyList(){ return S.enemies.map(e => ({ type: e.type, x: +e.pos.x.toFixed(2), z: +e.pos.z.toFixed(2), alive: e.alive, glb: !!e.inst.isGLB, skinned: e.inst.skinnedCount || 0 })); },
 };
 
@@ -6310,6 +7370,8 @@ function frame(now){
 GAME.init = function(){
   C.loadSessionProfile();
   ensureHero();
+  /* v4.2: build the first-person viewmodel up front and pre-compile its shaders in the calm lobby frame */
+  try { ensureViewmodel(); G.renderer.compile(G.scene, camera); } catch (e) {}
   S.screen = 'lobby';
   G.buildArena('barricade');
   hero.pos.set(0, 0, 0); hero.yaw = 0.62;
@@ -6335,11 +7397,15 @@ GAME.getState = function(){
       scrap: P.scrap, xp: P.xp, level: C.levelFromXp(P.xp), passXP: P.passXP, passLevel: C.passLevel(P), passElite: P.passElite, adFree: P.adFree,
       owned: JSON.parse(JSON.stringify(P.owned)), look: Object.assign({}, P.look), equipped: P.equipped, emblem: P.emblem, guest: !!P.guest,
       cleared: Object.keys(P.cleared), moderation: Object.assign({}, P.moderation), stats: Object.assign({}, P.stats),
-      weapons: JSON.parse(JSON.stringify(P.weapons)), lang: P.settings.lang, muted: P.settings.muted, best: Object.assign({}, P.best) },
+      weapons: JSON.parse(JSON.stringify(P.weapons)), lang: P.settings.lang, muted: P.settings.muted, best: Object.assign({}, P.best),
+      nickname: P.nickname, guild: P.guild ? { name: P.guild.name, tag: P.guild.tag } : null, friends: (P.friends || []).length, recent: (P.recent || []).slice(0, 4), mmr: P.mmr },
     result: S.result, pendingRankup: S.pendingRankup,
     fps: fpsVal, freeze: S.freeze, timeScale: S.timeScale,
     audio: SFX.state(), three: window.THREE ? window.THREE.REVISION : null, ctxLost: window.__ctxLost || 0,
     heroModel: hero.inst ? (hero.inst.isGLB ? 'glb' : 'procedural') : null,
+    view: S.view, fpsYaw: S.fpsYaw, fpsPitch: S.fpsPitch, pitch: hero.pitch,
+    diff: S.diff, diffLabel: S.diffLabel, team: S.team.map(a => ({ name: a.name, hp: Math.round(a.hp), alive: a.alive, x: +a.pos.x.toFixed(2), z: +a.pos.z.toFixed(2) })),
+    allyKills: S.allyKills || 0, mmr: C.profile.mmr, mmrDelta: S.mmrDelta || 0, hitT: S.hitT,
     assets: window.DLZ_ASSETS ? window.DLZ_ASSETS.info() : null,
     render: { calls: G.renderer.info.render.calls, tris: G.renderer.info.render.triangles },
   };
@@ -6367,6 +7433,7 @@ GAME.refreshWeapon = function(){
   const st = C.weaponStats(hero.equipped, C.profile.weapons[hero.equipped].lvl);
   hero.weapon = Object.assign({ id: hero.equipped }, st); hero.ammo = Math.min(hero.ammo, st.mag) || st.mag; hero.reloadT = 0;
   hero.inst.setEquipped(hero.equipped);
+  if (hero.inst.setWeaponTier) hero.inst.setWeaponTier(hero.equipped, C.profile.weapons[hero.equipped].lvl);
 };
 GAME.startReload = startReload;
 
@@ -6408,6 +7475,8 @@ const U = {
   drawer: null, squadTab: 'ladder', acctEmblem: 'wolf',
   story: null, storyTimer: null, storyShown: null, storyWarnT: null,
   chatWarn: null, muteTick: null, lastFocus: null, preview: false,
+  /* v4.2 */
+  rankFilter: 'global', ladderBase: null, liveTick: null,
 };
 const P = () => C.profile;
 function lang(){ return P().settings.lang; }
@@ -6453,7 +7522,8 @@ function applyStaticI18n(){
 function renderLobby(){
   const p = P(), lg = lang();
   $('lobEmblem').innerHTML = D.emblemSVG(p.emblem, p.guest ? '#b8c0d0' : undefined);
-  $('lobCallsign').textContent = p.guest ? T('guest') : p.name;
+  $('lobCallsign').textContent = C.nicknameOf(p) ? C.taggedName(p) : (p.guest ? T('guest') : p.name);
+  { const np = $('btnNickPrompt'); if (np) { np.hidden = !(p.guest && !p.nicknameSet); np.title = T('nickTitle'); np.setAttribute('aria-label', T('nickTitle')); } }
   $('lobLevel').textContent = T('lv') + C.levelFromXp(p.xp) + (p.guest ? ' · ' + L('LOCAL', '로컬') : '');
   $('lobLpTxt').textContent = C.rankLabel(p.lp, lg);
   const cleared = Object.keys(p.cleared).length;
@@ -6596,7 +7666,7 @@ function openDrawer(id){
   U.drawer = id;
   $('drawerShade').hidden = false;
   const d = $(id); d.hidden = false;
-  if (id === 'drawerSquad') { renderSquad(); startMuteTick(); }
+  if (id === 'drawerSquad') { U.squadTab = 'ladder'; renderSquad(); startMuteTick(); startLiveTick(); }
   else if (id === 'drawerShop') renderShop();
   else if (id === 'drawerLoadout') renderLoadout();
   SFX.play('tap');
@@ -6605,16 +7675,28 @@ function closeDrawers(){
   ['drawerSquad', 'drawerShop', 'drawerLoadout'].forEach(id => { const d = $(id); if (d) d.hidden = true; });
   const sh = $('drawerShade'); if (sh) sh.hidden = true;
   U.drawer = null;
-  stopMuteTick();
+  stopMuteTick(); stopLiveTick();
 }
+/* gentle local-preview live tick: rival LP drifts a point or two every 4s while the ranking board is open */
+function startLiveTick(){ stopLiveTick(); U.liveTick = setInterval(() => { if (U.drawer === 'drawerSquad' && !$('paneLadder').hidden) { C.liveTick(); renderLadder(); } }, 4000); }
+function stopLiveTick(){ if (U.liveTick) { clearInterval(U.liveTick); U.liveTick = null; } }
 UI.closeDrawers = closeDrawers;
 
 /* ---------------- Ladder + Chat ---------------- */
 function renderSquad(){
-  renderLadder();
-  if (U.squadTab === 'chat') { $('tabLadder').classList.remove('on'); $('tabChat').classList.add('on'); $('paneLadder').hidden = true; $('paneChat').hidden = false; renderChat(); }
-  else { $('tabLadder').classList.add('on'); $('tabChat').classList.remove('on'); $('paneLadder').hidden = false; $('paneChat').hidden = true; }
+  const tab = U.squadTab || 'ladder';
+  const isChat = tab === 'chat', isFriends = tab === 'friends', isGuild = tab === 'guild', isRank = !isChat && !isFriends && !isGuild;
+  $('tabLadder').classList.toggle('on', isRank);
+  $('tabFriends').classList.toggle('on', isFriends);
+  $('tabGuild').classList.toggle('on', isGuild);
+  $('tabChat').classList.toggle('on', isChat);
+  $('paneLadder').hidden = !isRank; $('paneFriends').hidden = !isFriends; $('paneGuild').hidden = !isGuild; $('paneChat').hidden = !isChat;
+  if (isChat) renderChat();
+  else if (isFriends) renderFriends();
+  else if (isGuild) renderGuild();
+  if (isRank) renderLadder();
 }
+function statusLabel(st){ return st === 'online' ? T('frOnline') : st === 'match' ? T('frMatch') : T('frOffline'); }
 function renderLadder(){
   const p = P(), lg = lang();
   const r = C.rankInfo(p.lp);
@@ -6625,23 +7707,127 @@ function renderLadder(){
   $('rankNextTxt').textContent = nx ? T('lpToNext', { n: nx.lp - p.lp, next: C.tierDisplayName(nx.label.tier, nx.label.div, lg) + ' ' + nx.label.inLp + ' LP' }) : T('maxRank');
   $('rankLpFill').style.width = r.inLp + '%';
   $('rankStats').innerHTML =
+    '<span>' + T('mmrLbl') + ' ' + (p.mmr || 1000) + '</span>' +
+    '<span>' + T('winRateLbl') + ' ' + C.winRate(p) + '%</span>' +
+    '<span>' + T('gamesLbl') + ' ' + ((p.stats.wins || 0) + (p.stats.losses || 0)) + '</span>' +
+    '<span>' + T('streakLbl') + ' ' + (p.stats.winStreak || 0) + '</span>' +
     '<span>' + L('WINS', '승리') + ' ' + (p.stats.wins || 0) + '</span>' +
-    '<span>' + L('KILLS', '처치') + ' ' + (p.stats.kills || 0) + '</span>' +
-    '<span>' + T('resBestCombo') + ' ' + (p.stats.bestCombo || 0) + '</span>' +
-    '<span>' + T('lv') + C.levelFromXp(p.xp) + '</span>';
-  const rows = C.ladderRows();
+    '<span>' + T('resBestCombo') + ' ' + (p.stats.bestCombo || 0) + '</span>';
+  /* v4.2: rank flags — promo zone, demotion risk at 0 LP, active tier difficulty */
+  const df = C.rankDiff(r.tier);
+  let flags = '<span class="rflag diff">' + C.fmt(T('diffFmt'), { tier: lg === 'ko' ? D.TIERS[r.tier].ko : D.TIERS[r.tier].en, hp: df.hp.toFixed(2) }) + '</span>';
+  if (r.inLp >= 84 && p.lp < D.LP_MAX) flags += '<span class="rflag promo">' + T('promoMatch') + '</span>';
+  if (p.lp <= 0) flags += '<span class="rflag demote">' + T('demoteRisk') + '</span>';
+  if (p.guild) flags += '<span class="rflag">[' + C.esc(p.guild.tag) + '] ' + (p.guildPoints || 0) + ' ' + T('gdPoints') + '</span>';
+  $('rankFlags').innerHTML = flags;
+  /* ranking filter subtabs */
+  const filter = U.rankFilter || 'global';
+  ['global', 'friends', 'guild'].forEach(f => { const b = $('f' + f.charAt(0).toUpperCase() + f.slice(1)); if (b) b.classList.toggle('on', filter === f); });
+  if ($('liveTickTxt')) $('liveTickTxt').textContent = T('liveTick');
+  if ($('lpRulesNote')) $('lpRulesNote').textContent = T('lpRules');
+  const rows = C.ladderRows(filter);
+  const base = U.ladderBase || {};
+  const nextBase = {};
   const list = $('ladderList'); list.innerHTML = '';
+  let myPos = 0, myLp = p.lp;
   rows.forEach((row, i) => {
     const rr = C.rankInfo(row.lp);
+    const key = row.name + (row.me ? '#me' : '');
+    nextBase[key] = i;
+    const mv = base[key] == null ? 0 : base[key] - i;
+    const mvTxt = mv > 0 ? '▲' + mv : mv < 0 ? '▼' + (-mv) : '—';
+    if (row.me) { myPos = i + 1; myLp = row.lp; }
     const div = document.createElement('div');
     div.className = 'lrow' + (row.me ? ' me' : '');
+    const sub = (row.guildTag ? '[' + row.guildTag + '] ' : '') + C.esc(lg === 'ko' ? row.tagKo : row.tagEn) + ' · ' + C.tierDisplayName(rr.tier, rr.div, lg);
     div.innerHTML =
       '<span class="rk' + (i < 3 ? ' top' : '') + '">' + (i + 1) + '</span>' +
       '<span class="em">' + D.emblemSVG(row.emblem, row.me ? '#ffb45a' : undefined) + '</span>' +
-      '<span class="nm">' + C.esc(row.name) + (row.me ? ' ◀' : '') + '<small>' + C.esc(lg === 'ko' ? row.tagKo : row.tagEn) + ' · ' + C.tierDisplayName(rr.tier, rr.div, lg) + '</small></span>' +
-      '<span class="lp">' + row.lp + ' LP</span>';
+      '<span class="nm">' + C.esc(row.name) + (row.me ? ' ◀' : '') + '<small>' + sub + '</small></span>' +
+      '<span class="mvx"><span class="mv ' + (mv > 0 ? 'up' : mv < 0 ? 'down' : 'flat') + '">' + mvTxt + '</span><small>' + row.lp + ' LP</small></span>';
     list.appendChild(div);
   });
+  U.ladderBase = nextBase;
+  /* pinned MY RANK summary */
+  if ($('mrkPos')) {
+    $('mrkPos').textContent = '#' + (myPos || (rows.length || 1));
+    $('mrkName').textContent = C.taggedName(p);
+    $('mrkTier').textContent = C.tierDisplayName(r.tier, r.div, lg) + ' · ' + r.inLp + ' / 100 LP · ' + T('mmrLbl') + ' ' + (p.mmr || 1000) + ' · ' + T('winRateLbl') + ' ' + C.winRate(p) + '%';
+    $('mrkLp').textContent = myLp + ' LP';
+  }
+  if (rows.length <= 1 && filter === 'friends') list.innerHTML = '<p class="gd-note">' + T('frEmpty') + '</p>';
+  if (rows.length <= 1 && filter === 'guild' && !p.guild) list.innerHTML = '<p class="gd-note">' + T('gdNone') + '</p>';
+}
+function renderFriends(){
+  const p = P();
+  const host = $('friendsList'); if (!host) return;
+  const list = p.friends || [];
+  if (!list.length) { host.innerHTML = '<p class="gd-note">' + T('frEmpty') + '</p>'; return; }
+  host.innerHTML = list.map(f => {
+    const rr = C.rankInfo(f.lp);
+    return '<div class="soc-row" data-fr="' + C.esc(f.id) + '">' +
+      '<span class="em">' + D.emblemSVG(f.emblem) + '</span>' +
+      '<span class="sr-n"><b>' + C.esc(f.name) + '</b><small>' + C.tierDisplayName(rr.tier, rr.div, lang()) + ' · ' + f.lp + ' LP</small></span>' +
+      '<span class="st ' + f.status + '">' + statusLabel(f.status) + '</span>' +
+      '<button type="button" class="btn tiny ' + (f.invited ? '' : 'amber') + '" data-fr-act="invite" data-fr-id="' + C.esc(f.id) + '" ' + (f.invited ? 'disabled' : '') + '>' + (f.invited ? T('frInvited') : T('frInvite')) + '</button>' +
+      '<button type="button" class="btn tiny dark" data-fr-act="remove" data-fr-id="' + C.esc(f.id) + '">' + T('frRemove') + '</button>' +
+      '</div>';
+  }).join('');
+}
+function guildChatHTML(){
+  const p = P();
+  return (p.guildChat || []).map(m => {
+    if (m.t === 'sys') return '<div class="cmsg sys"><div class="who">⚖ ' + L('GUILD', '길드') + '</div>' + C.esc(m.key ? C.fmt(T(m.key), m.vars) : (lang() === 'ko' ? m.ko : m.en)) + '</div>';
+    if (m.t === 'seed') { const sd = (D.GUILD_CHAT_SEED || [])[m.i % Math.max(1, (D.GUILD_CHAT_SEED || []).length)]; if (!sd) return ''; return '<div class="cmsg"><div class="who"><span class="em">' + D.emblemSVG(sd.emblem) + '</span>' + C.esc(sd.who) + ' <span class="tagm">' + T('allyTag') + '</span></div>' + C.esc(lang() === 'ko' ? sd.ko : sd.en) + '</div>'; }
+    if (m.t === 'bot') return '<div class="cmsg"><div class="who"><span class="em">' + D.emblemSVG(m.emblem) + '</span>' + C.esc(m.name) + ' <span class="tagm">' + T('allyTag') + '</span></div>' + C.esc(lang() === 'ko' ? m.ko : m.en) + '</div>';
+    return '<div class="cmsg mine"><div class="who">' + C.esc(C.taggedName(p)) + ' ◀</div>' + C.esc(m.text) + '</div>';
+  }).join('');
+}
+function renderGuild(){
+  const p = P(), host = $('guildHost'); if (!host) return;
+  const roleTxt = rl => rl === 'leader' ? T('gdLeader') : rl === 'officer' ? T('gdOfficer') : T('gdMember');
+  if (p.guild) {
+    const g = p.guild;
+    const mems = (g.members || []).slice().sort((a, b) => b.lp - a.lp);
+    host.innerHTML =
+      '<div class="gd-head"><div class="gd-t"><span class="gd-tag">' + C.esc(g.tag) + '</span><span class="gd-n">' + C.esc(g.name) + '</span><button type="button" class="btn tiny dark" id="btnGdLeave">' + T('gdLeave') + '</button></div>' +
+      '<div class="gd-p">' + T('gdPoints') + ' ' + (p.guildPoints || 0) + ' · ' + T('gdMembers') + ' ' + mems.length + ' · ' + C.esc(C.taggedName(p)) + '</div></div>' +
+      '<div class="gd-note" style="font-weight:900;color:#2b2a25">' + T('gdMembers') + '</div>' +
+      mems.map(m => {
+        const rr = C.rankInfo(m.lp);
+        return '<div class="soc-row gd-mem" data-gdmem="' + C.esc(m.name) + '"><span class="em">' + D.emblemSVG(m.emblem) + '</span>' +
+          '<span class="sr-n"><b>' + C.esc(m.name) + (m.me ? ' ◀' : '') + '</b><small>' + rr.tier + ' ' + rr.divName + ' · ' + m.lp + ' LP</small></span>' +
+          '<span class="role ' + m.role + '">' + roleTxt(m.role) + '</span>' +
+          (m.bot ? '<span class="st offline">' + T('teamPreview') + '</span>' : '') + '</div>';
+      }).join('') +
+      '<div class="soc-form"><input id="gdInput" type="text" maxlength="120" autocomplete="off" placeholder="' + C.esc(T('gdChatPh')) + '"><button type="button" class="btn crimson sm" id="btnGdSend">' + T('gdSend') + '</button></div>' +
+      '<div id="gdChat" class="chat-list" style="max-height:190px;overflow:auto">' + guildChatHTML() + '</div>' +
+      '<p class="gd-note">' + T('gdChatHint') + '</p>';
+  } else {
+    host.innerHTML =
+      '<p class="gd-note">' + T('gdNone') + '</p>' +
+      '<div class="soc-form"><input id="gdName" type="text" maxlength="16" autocomplete="off" placeholder="' + C.esc(T('gdNamePh')) + '"><input class="sm" id="gdTag" type="text" maxlength="4" autocomplete="off" placeholder="' + C.esc(T('gdTagPh')) + '"><button type="button" class="btn crimson sm" id="btnGdCreate">' + T('gdCreate') + '</button></div>' +
+      '<p class="gd-note">' + T('gdChatHint') + '</p>' +
+      '<div class="gd-note" style="font-weight:900;color:#2b2a25">' + T('gdFeatured') + '</div>' +
+      D.FEATURED_GUILDS.map(g => '<div class="gd-card"><span class="gd-tag">' + C.esc(g.tag) + '</span><span class="gcn">' + C.esc(g.name) + '<small>' + T('gdPoints') + ' ' + g.points + ' · ' + g.members.length + ' ' + T('gdMembers') + '</small></span><button type="button" class="btn tiny amber" data-gd-join="' + C.esc(g.id) + '">' + T('gdJoin') + '</button></div>').join('');
+  }
+}
+function socialToast(msg, cls){ UI.toast(msg, cls || 'good'); }
+function handleGuildSend(){
+  const p = P(); const inp = $('gdInput'); if (!inp || !p.guild) return;
+  const text = inp.value.trim(); if (!text) return;
+  if (D.moderateMessage(text).flagged) { SFX.error(); inp.value = ''; socialToast(L('Message blocked by the profanity filter.', '욕설 필터로 메시지가 차단되었습니다.'), 'bad'); return; }
+  p.guildChat.push({ t: 'me', text: text });
+  if (p.guildChat.length > 40) p.guildChat.splice(0, p.guildChat.length - 40);
+  C.saveProfile(); inp.value = '';
+  SFX.play('tap'); renderGuild();
+  const gd = D.GUILD_CHAT_SEED[Math.floor(Math.random() * D.GUILD_CHAT_SEED.length)];
+  const mem = (p.guild.members || []).find(m => m.bot) || null;
+  setTimeout(() => {
+    p.guildChat.push({ t: 'bot', name: mem ? mem.name : gd.who, emblem: mem ? mem.emblem : gd.emblem, en: gd.en, ko: gd.ko });
+    C.saveProfile();
+    if (U.drawer === 'drawerSquad' && U.squadTab === 'guild' && p.guild) renderGuild();
+  }, 900);
 }
 
 function seedChatIfEmpty(){
@@ -6667,7 +7853,7 @@ function chatMsgHTML(m){
     return '<div class="cmsg"><div class="who"><span class="em">' + D.emblemSVG(m.emblem) + '</span>' + C.esc(m.name) + ' <span class="tagm">' + T('chatAuto') + '</span></div>' + C.esc(lang() === 'ko' ? m.ko : m.en) + '</div>';
   }
   // me
-  return '<div class="cmsg mine"><div class="who">' + C.esc(p.name) + ' ◀</div>' + C.esc(m.text) + '</div>';
+  return '<div class="cmsg mine"><div class="who">' + C.esc(C.taggedName(p)) + ' ◀</div>' + C.esc(m.text) + '</div>';
 }
 function renderChat(){
   seedChatIfEmpty();
@@ -6910,6 +8096,7 @@ function renderLoadout(){
   const p = P(), lg = lang();
   $('loadoutScrap').textContent = p.scrap;
   const host = $('loadoutList');
+  const tierLabel = t => (lg === 'ko' ? D.WEAPON_TIERS[t].nameKo : D.WEAPON_TIERS[t].nameEn);
   host.innerHTML = D.WEAPON_ORDER.map(id => {
     const w = D.WEAPONS[id], pw = p.weapons[id];
     const locked = pw.unlocked === false;
@@ -6918,17 +8105,35 @@ function renderLoadout(){
     const isMax = pw.lvl >= D.WEAPON_MAX_LV;
     const eq = p.equipped === id;
     const ml = C.masteryLv(pw.xp || 0);
-    return '<div class="wcard' + (eq ? ' equipped' : '') + '" data-weapon="' + id + '">' +
+    const tier = C.weaponTier(pw.lvl);
+    const nx = isMax ? null : C.weaponStats(id, pw.lvl + 1);
+    const nextTier = isMax ? null : C.weaponTier(pw.lvl + 1);
+    const pips = Array.from({ length: D.WEAPON_MAX_LV }, (_, i) => {
+      const on = i < pw.lvl, ti = Math.floor(i / D.WEAPON_TIER_STEP);
+      return '<i class="' + (on ? 'on t' + ti : '') + '"></i>';
+    }).join('');
+    const delta = (key, fmt, quant) => {
+      if (locked || isMax) return '<span class="dl">' + (isMax ? T('max') : '') + '</span>';
+      let d = nx[key] - st[key];
+      if (quant) { d = (quant(nx[key]) - quant(st[key])) / (key === 'crit' ? 0.01 : 1); if (d < 0) d = 0; }
+      return '<span class="dl">→ ' + fmt(nx[key]) + ' <em>(+' + fmt(d) + ')</em></span>';
+    };
+    let tierNext;
+    if (isMax) tierNext = '<div class="tiernext max">' + T('tierMax') + ' · ' + C.esc(tierLabel(tier)) + '</div>';
+    else if (nextTier > tier) tierNext = '<div class="tiernext">' + C.fmt(T('tierNext'), { tier: tierLabel(nextTier), n: nextTier * D.WEAPON_TIER_STEP + 1 }) + '</div>';
+    else tierNext = '<div class="tiernext">' + C.fmt(T('tierNext'), { tier: tierLabel(tier), n: pw.lvl + 1 }) + '</div>';
+    return '<div class="wcard' + (eq ? ' equipped' : '') + '" data-weapon="' + id + '" data-lvl="' + pw.lvl + '" data-tier="' + tier + '">' +
       '<div class="wc-head"><span class="w-ic">' + weaponIconSVG(id) + '</span>' +
       '<span class="wc-nm"><b>' + C.esc(lg === 'ko' ? w.nameKo : w.nameEn) + '</b><small>' + w.code + ' · ' + T('mastery', { n: ml }) + '</small></span>' +
-      '<span class="lvl">' + T('weaponLv', { n: pw.lvl }) + '</span></div>' +
+      '<span class="wc-lvwrap"><span class="tier t' + tier + '">' + C.esc(tierLabel(tier)) + '</span><span class="lvl">' + T('weaponLv', { n: pw.lvl }) + '</span></span></div>' +
+      '<div class="pips" aria-label="' + T('weaponLv', { n: pw.lvl }) + ' / ' + D.WEAPON_MAX_LV + '">' + pips + '</div>' +
       '<div class="wc-ds">' + C.esc(lg === 'ko' ? w.descKo : w.descEn) + '</div>' +
       '<div class="bars">' +
-        '<div>' + T('weaponDmg') + ' ' + Math.round(st.dmg) + '<i><b style="width:' + bar(st.dmg * (w.pellets > 1 ? 0.5 : 1) / 82) + '%"></b></i></div>' +
-        '<div>' + T('weaponRate') + ' ' + st.rate.toFixed(1) + '<i><b style="width:' + bar(st.rate / 8.2) + '%"></b></i></div>' +
-        '<div>' + T('weaponRng') + ' ' + st.range.toFixed(0) + '<i><b style="width:' + bar(st.range / 34) + '%"></b></i></div>' +
-        '<div>' + T('weaponCrit') + ' ' + Math.round(st.crit * 100) + '%<i><b style="width:' + bar(st.crit / 0.8) + '%"></b></i></div>' +
-      '</div>' +
+        '<div>' + T('weaponDmg') + ' ' + Math.round(st.dmg) + delta('dmg', v => String(Math.round(v)), v => Math.round(v)) + '<i><b style="width:' + bar(st.dmg * (w.pellets > 1 ? 0.5 : 1) / 82) + '%"></b></i></div>' +
+        '<div>' + T('weaponRate') + ' ' + st.rate.toFixed(1) + delta('rate', v => v.toFixed(1), v => Math.round(v * 10)) + '<i><b style="width:' + bar(st.rate / 8.2) + '%"></b></i></div>' +
+        '<div>' + T('weaponRng') + ' ' + st.range.toFixed(0) + delta('range', v => v.toFixed(0)) + '<i><b style="width:' + bar(st.range / 34) + '%"></b></i></div>' +
+        '<div>' + T('weaponCrit') + ' ' + Math.round(st.crit * 100) + '%' + delta('crit', v => Math.round(v * 100) + '%', v => Math.round(v * 100)) + '<i><b style="width:' + bar(st.crit / 0.8) + '%"></b></i></div>' +
+      '</div>' + tierNext +
       '<div class="wc-foot">' +
         (locked
           ? '<span class="mastery">' + C.fmt(T('lockedWeapon'), { n: w.unlock }) + '</span><button type="button" class="btn tiny crimson" data-wact="unlock" data-wid="' + id + '">' + C.fmt(T('unlocked'), { n: w.unlock }) + '</button>'
@@ -6940,23 +8145,36 @@ function renderLoadout(){
       '</div>';
   }).join('');
 }
+function shakeCard(id){ const c = document.querySelector('#loadoutList .wcard[data-weapon="' + id + '"]'); if (c) { c.classList.remove('denied'); void c.offsetWidth; c.classList.add('denied'); setTimeout(() => c.classList.remove('denied'), 340); } }
 function handleWeaponAct(act, id){
   const p = P(), w = D.WEAPONS[id]; if (!w) return;
   const nm = lang() === 'ko' ? w.nameKo : w.nameEn;
   const pw = p.weapons[id];
   if (act === 'unlock') {
-    if (p.scrap < w.unlock) { UI.toast(C.fmt(T('scrapShort'), { n: w.unlock - p.scrap }), 'bad'); SFX.play('strike'); return; }
+    if (p.scrap < w.unlock) { UI.toast(C.fmt(T('scrapShort'), { n: w.unlock - p.scrap }), 'bad'); SFX.error(); shakeCard(id); return; }
     p.scrap -= w.unlock; pw.unlocked = true; C.saveProfile(); renderLoadout(); renderLobby(); SFX.play('coin');
     UI.toast(T('boughtToast', { name: nm }), 'good');
   } else if (act === 'equip') {
-    GAME.setEquippedWeapon(id); C.saveProfile(); renderLoadout(); renderLobby(); SFX.play('tap');
+    GAME.setEquippedWeapon(id); C.saveProfile(); renderLoadout(); renderLobby(); SFX.equip();
     UI.toast(T('weaponEquipped', { name: nm }), 'good');
   } else if (act === 'upgrade') {
-    if (pw.lvl >= D.WEAPON_MAX_LV) { UI.toast(T('alreadyMax'), 'bad'); return; }
+    if (pw.lvl >= D.WEAPON_MAX_LV) { UI.toast(T('alreadyMax'), 'bad'); SFX.error(); return; }
     const cost = C.upgradeCost(id, pw.lvl);
-    if (p.scrap < cost) { UI.toast(C.fmt(T('scrapShort'), { n: cost - p.scrap }), 'bad'); SFX.play('strike'); return; }
-    p.scrap -= cost; pw.lvl++; C.saveProfile(); GAME.refreshWeapon(); renderLoadout(); renderLobby(); SFX.play('tierUp');
+    if (p.scrap < cost) { UI.toast(C.fmt(T('scrapShort'), { n: cost - p.scrap }), 'bad'); SFX.error(); shakeCard(id); return; }
+    p.scrap -= cost; pw.lvl++; C.saveProfile(); GAME.refreshWeapon(); renderLoadout(); renderLobby();
+    /* v4.2: layered upgrade SFX (bolt click + ascending tier chime) + flash / floating UPGRADED! badge */
+    SFX.upgrade(pw.lvl);
     UI.toast(T('weaponUpgraded', { name: nm, n: pw.lvl }), 'good');
+    const tier = C.weaponTier(pw.lvl);
+    const card = document.querySelector('#loadoutList .wcard[data-weapon="' + id + '"]');
+    if (card) {
+      card.classList.remove('upflash'); void card.offsetWidth; card.classList.add('upflash');
+      const fl = document.createElement('span'); fl.className = 'upfloat';
+      fl.textContent = C.fmt(T('upFlash'), { tier: (lang() === 'ko' ? D.WEAPON_TIERS[tier].nameKo : D.WEAPON_TIERS[tier].nameEn) + ' · ' + T('weaponLv', { n: pw.lvl }) });
+      card.appendChild(fl);
+      setTimeout(() => { if (fl.parentNode) fl.parentNode.removeChild(fl); }, 1700);
+      setTimeout(() => { if (card.parentNode) card.classList.remove('upflash'); }, 900);
+    }
   }
 }
 
@@ -7032,6 +8250,17 @@ function renderAccount(){
   $('btnLogin').textContent = T('login');
   $('btnGuest').textContent = T('playGuest');
   $('btnLogout').textContent = T('logout');
+  { const ni = $('acctNick'); if (ni && document.activeElement !== ni) ni.value = p.nickname || ''; const bs = $('btnSaveNick'); if (bs) bs.textContent = T('nickSave'); const ne = $('nickErr'); if (ne) { ne.className = 'acct-err'; ne.textContent = ''; } }
+}
+function nicknameErr(msg){ const e = $('nickErr'); if (e) { e.textContent = msg; e.className = 'acct-err on'; } SFX.error(); }
+function doSaveNickname(){
+  const inp = $('acctNick'); const raw = inp ? inp.value : '';
+  const res = C.setNickname(raw);
+  if (!res.ok) { nicknameErr(T('nickBad')); return; }
+  GAME.refreshLook();
+  renderLobby(); renderAccount(); if (U.drawer === 'drawerSquad') renderSquad();
+  SFX.play('tierUp');
+  UI.toast(C.fmt(T('nickOk'), { name: res.name }), 'good');
 }
 function acctErr(msg){ const e = $('acctError'); e.textContent = msg; e.className = 'acct-err on'; SFX.play('strike'); }
 function afterProfileSwitch(){
@@ -7082,6 +8311,7 @@ UI.showResult = function(res){
   $('resKicker').textContent = res.kicker;
   $('resTitle').textContent = res.title;
   $('resSub').textContent = res.sub;
+  { const rp = $('resPlayer'); if (rp) rp.textContent = (res.player || C.taggedName(P())) + ' · ' + C.tierDisplayName(res.tierAfter.tier, res.tierAfter.div, lg); }
   $('resScore').textContent = res.score.toLocaleString('en-US');
   $('resKills').textContent = res.kills;
   $('resCombo').textContent = res.bestCombo;
@@ -7095,6 +8325,18 @@ UI.showResult = function(res){
   $('lrNow').textContent = (lg === 'ko' ? '현재 ' : 'NOW ') + res.lpAfter + ' LP';
   const nx = C.nextRankTarget(res.lpAfter);
   $('lrNext').textContent = nx ? T('nextRank', { n: C.tierDisplayName(nx.label.tier, nx.label.div, lg) + ' ' + nx.label.inLp + ' LP' }) : T('maxRank');
+  { const rx = $('resRankExtra');
+    if (rx) {
+      const parts = [];
+      parts.push(T('mmrLbl') + ' ' + res.mmr + ' (' + (res.mmrDelta >= 0 ? '+' : '') + res.mmrDelta + ')');
+      parts.push(T('winRateLbl') + ' ' + res.winRate + '%');
+      parts.push(T('gamesLbl') + ' ' + res.games);
+      if (res.winStreak > 1) parts.push(T('streakLbl') + ' ' + res.winStreak);
+      if (res.guildGain > 0) parts.push(C.fmt(T('teamGain'), { n: res.guildGain }));
+      if (res.diffLabel) parts.push(res.diffLabel);
+      rx.textContent = parts.join(' · ');
+    }
+  }
   $('adStrip').hidden = !!res.adFree;
   $('adTxt').textContent = T('adTxt');
   $('btnRetry').textContent = T('retry');
@@ -7172,14 +8414,38 @@ function bindControls(){
   bindButtonHold($('btnDash'), () => GAME.inputHooks.dash());
   bindButtonHold($('btnUlt'), () => GAME.inputHooks.ult());
   const gl = $('gl');
+  let lookId = null, lookX = 0, lookY = 0;
   gl.addEventListener('pointerdown', e => {
-    if (e.pointerType !== 'mouse' || e.button !== 0) return;
     SFX.init();
+    if (GAME.S.screen === 'game' && GAME.S.view === '1p') {
+      /* v4.2 first-person: drag anywhere on the view rotates yaw/pitch (touch + mouse, no pointer lock) */
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      lookId = e.pointerId; lookX = e.clientX; lookY = e.clientY;
+      try { gl.setPointerCapture(lookId); } catch (err) {}
+      if (e.pointerType === 'mouse') GAME.inputHooks.fireDown();
+      e.preventDefault();
+      return;
+    }
+    if (e.pointerType !== 'mouse' || e.button !== 0) return;
     GAME.setMouse(e.clientX, e.clientY);
     if (GAME.S.screen === 'game') GAME.inputHooks.fireDown();
   });
-  gl.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') GAME.setMouse(e.clientX, e.clientY); });
-  window.addEventListener('pointerup', e => { if (e.pointerType === 'mouse') GAME.inputHooks.fireUp(); });
+  gl.addEventListener('pointermove', e => {
+    if (GAME.S.view === '1p' && GAME.S.screen === 'game') {
+      if (lookId !== null && e.pointerId === lookId) {
+        GAME.addLook(e.clientX - lookX, e.clientY - lookY);
+        lookX = e.clientX; lookY = e.clientY;
+      }
+      return;
+    }
+    if (e.pointerType === 'mouse') GAME.setMouse(e.clientX, e.clientY);
+  });
+  const endLook = e => {
+    if (lookId !== null && e.pointerId === lookId) { lookId = null; if (e.pointerType === 'mouse') GAME.inputHooks.fireUp(); }
+    if (e.pointerType === 'mouse') GAME.inputHooks.fireUp();
+  };
+  window.addEventListener('pointerup', endLook);
+  window.addEventListener('pointercancel', endLook);
   gl.addEventListener('contextmenu', e => e.preventDefault());
 }
 
@@ -7198,9 +8464,19 @@ function toggleMute(){
   applyStaticI18n();
   UI.toast(p.settings.muted ? T('audioOff') : T('audioOn'), '');
 }
+/* v4.2 — view toggle button label + crosshair visibility (called by the game on view / run changes) */
+UI.onViewChange = function(){
+  const b = $('btnViewToggle');
+  if (b) { b.textContent = GAME.S.view === '1p' ? '1P ▸ 3P' : '3P ▸ 1P'; b.setAttribute('aria-label', T('viewToggleAria')); b.title = GAME.S.view === '1p' ? T('viewHint1p') : T('viewHint3p'); }
+  const cr = $('crosshair');
+  if (cr) cr.style.display = (GAME.S.screen === 'game' && GAME.S.view === '1p') ? 'block' : 'none';
+  const tags = $('allyTags'); if (tags) tags.style.display = GAME.S.view === '1p' ? 'none' : 'block';
+};
+UI.onRunStart = function(){ UI.onViewChange(); const dc = $('diffChip'); if (dc) { dc.hidden = !GAME.S.diffLabel; dc.textContent = GAME.S.diffLabel || ''; } };
 function refreshAll(){
   applyStaticI18n();
   renderLobby();
+  UI.onViewChange();
   if (!$('screenStory').hidden) renderStorySelect();
   if (U.drawer === 'drawerSquad') { renderSquad(); if (U.squadTab === 'chat' && U.chatWarn) renderChatStatus(); }
   if (U.drawer === 'drawerShop') renderShop();
@@ -7317,6 +8593,66 @@ function bindUi(){
     GAME.toLobby();
   });
   $('btnRuClose').addEventListener('click', () => { SFX.play('ui'); $('rankupOverlay').hidden = true; });
+
+  /* ===== v4.2 wiring: FPS view toggle, team battle, social tabs, friends/guild, nickname ===== */
+  $('btnViewToggle').addEventListener('click', () => { SFX.init(); SFX.play('tap'); GAME.toggleView(); UI.onViewChange(); });
+  $('btnTeam').addEventListener('click', () => { SFX.init(); SFX.play('ui'); GAME.startRun('team', 0); });
+  $('tabFriends').addEventListener('click', () => { U.squadTab = 'friends'; renderSquad(); SFX.play('tap'); });
+  $('tabGuild').addEventListener('click', () => { U.squadTab = 'guild'; renderSquad(); SFX.play('tap'); });
+  [['fGlobal', 'global'], ['fFriends', 'friends'], ['fGuild', 'guild']].forEach(([id, key]) => {
+    $(id).addEventListener('click', () => { U.rankFilter = key; U.ladderBase = null; renderLadder(); SFX.play('tap'); });
+  });
+  function addFriendFlow(){
+    const inp = $('frInput'); const raw = inp ? inp.value : '';
+    const res = C.addFriend(raw);
+    if (!res.ok) {
+      const msg = res.reason === 'already' ? T('frAlready') : res.reason === 'self' ? T('frSelf') : res.reason === 'max' ? T('frMax') : res.reason === 'profanity' ? T('nickBad') : T('frNotFound');
+      UI.toast(msg, 'bad'); SFX.error(); return;
+    }
+    inp.value = ''; SFX.play('tierUp'); UI.toast(C.fmt(T('frAdded'), { name: res.friend.name }), 'good');
+    renderFriends();
+  }
+  $('btnFrAdd').addEventListener('click', addFriendFlow);
+  $('frInput').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addFriendFlow(); } });
+  $('drawerSquad').addEventListener('click', e => {
+    const fr = e.target.closest('[data-fr-act]');
+    if (fr) {
+      const id = fr.getAttribute('data-fr-id');
+      if (fr.getAttribute('data-fr-act') === 'invite') { const f = C.inviteFriend(id); if (f) { UI.toast(C.fmt(T('frInviteSent'), { name: f.name }), 'good'); SFX.play('tap'); renderFriends(); } }
+      else { const nm = C.removeFriend(id); if (nm) { UI.toast(C.fmt(T('frRemoved'), { name: nm }), ''); SFX.play('tap'); renderFriends(); } }
+      return;
+    }
+    const gj = e.target.closest('[data-gd-join]');
+    if (gj) {
+      const res = C.joinGuild(gj.getAttribute('data-gd-join'));
+      if (res.ok) { SFX.play('tierUp'); UI.toast(C.fmt(T('gdJoined'), { tag: res.guild.tag, name: res.guild.name }), 'good'); renderGuild(); renderLobby(); if (U.rankFilter === 'guild') renderLadder(); }
+      return;
+    }
+    if (e.target.id === 'btnGdCreate') {
+      const nm = $('gdName') ? $('gdName').value : '', tg = $('gdTag') ? $('gdTag').value : '';
+      const res = C.createGuild(nm, tg);
+      if (!res.ok) { UI.toast(T(res.reason === 'taken' ? 'gdTagTaken' : 'gdBad'), 'bad'); SFX.error(); return; }
+      SFX.play('tierUp'); UI.toast(C.fmt(T('gdCreated'), { tag: res.guild.tag, name: res.guild.name }), 'good'); renderGuild(); renderLobby(); if (U.rankFilter === 'guild') renderLadder();
+      return;
+    }
+    if (e.target.id === 'btnGdLeave') {
+      if (C.leaveGuild()) { SFX.play('tap'); UI.toast(T('gdLeft'), ''); renderGuild(); renderLobby(); if (U.rankFilter === 'guild') renderLadder(); }
+      return;
+    }
+    if (e.target.id === 'btnGdSend') { handleGuildSend(); return; }
+  });
+  $('drawerSquad').addEventListener('keydown', e => { if (e.target && e.target.id === 'gdInput' && e.key === 'Enter') { e.preventDefault(); handleGuildSend(); } });
+  $('btnSaveNick').addEventListener('click', doSaveNickname);
+  $('acctNick').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); doSaveNickname(); } });
+  $('btnNickPrompt').addEventListener('click', () => { U.nickFromPrompt = true; SFX.play('tap'); const ni = $('nickInput'); if (ni) ni.value = P().nickname || ''; $('nickErr2').className = 'acct-err'; $('nickErr2').textContent = ''; $('nickModal').hidden = false; });
+  $('btnNickSave').addEventListener('click', () => {
+    const res = C.setNickname($('nickInput').value);
+    if (!res.ok) { const e = $('nickErr2'); e.textContent = T('nickBad'); e.className = 'acct-err on'; SFX.error(); return; }
+    $('nickModal').hidden = true; GAME.refreshLook(); renderLobby();
+    if (U.drawer === 'drawerSquad') renderSquad();
+    SFX.play('tierUp'); UI.toast(C.fmt(T('nickOk'), { name: res.name }), 'good');
+  });
+  $('btnNickLater').addEventListener('click', () => { const p2 = P(); p2.nicknameSet = true; C.saveProfile(); $('nickModal').hidden = true; renderLobby(); SFX.play('tap'); });
 
   // unlock audio on first gesture
   const wake = () => { SFX.init(); SFX.setMuted(!!P().settings.muted); };
