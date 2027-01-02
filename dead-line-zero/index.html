@@ -954,7 +954,7 @@ html[data-preview="1"] #toasts .toast{ max-width:92vw; padding:2px 9px; font-siz
 .rw-desc{ font-size:11px; font-weight:600; color:#3a372f; margin:4px 0 7px; line-height:1.4; }
 .rw-welcome{ background:linear-gradient(120deg,#fff3d6 0%, #ffe1b0 55%, #ffd08a 100%); }
 .rw-welcome .rw-amt{ font-family:var(--f-disp); font-weight:900; font-size:30px; line-height:1; color:var(--crimson); text-shadow:1.5px 1.5px 0 #fff; margin:3px 0 4px; }
-.rw-drop{ display:inline-block; font-family:var(--f-mono); font-size:8px; font-weight:700; background:var(--ink); color:var(--amber); padding:2px 6px; letter-spacing:.05em; margin-left:5px; vertical-align:middle; }
+.rw-drop{ display:inline-flex; align-items:center; font-family:var(--f-mono); font-size:8px; font-weight:700; background:var(--ink); color:var(--amber); padding:3px 8px; line-height:1.1; letter-spacing:.05em; margin-left:6px; vertical-align:middle; white-space:nowrap; border-radius:2px; }
 .rw-btn{ min-height:38px; padding:6px 12px; font-family:var(--f-disp); font-weight:900; font-size:14px; letter-spacing:.06em; border:2px solid var(--ink); box-shadow:2px 2px 0 var(--ink); background:var(--crimson); color:#fff; white-space:nowrap; }
 .rw-btn.amber{ background:var(--amber); color:var(--ink); }
 .rw-btn:active{ transform:translate(2px,2px); box-shadow:none; }
@@ -978,6 +978,119 @@ html[data-preview="1"] #toasts .toast{ max-width:92vw; padding:2px 9px; font-siz
 .rw-m.claimed{ opacity:.68; }
 .rw-m.claimed .rw-btn{ background:#8a8474; color:#fff; opacity:.8; }
 .rw-welcome .rw-btn{ width:100%; min-height:44px; font-size:16px; }
+
+/* =====================================================================
+   v4.4 — PC DESKTOP WEB OPTIMIZATION
+   · Widescreen lobby: left control column + right full-art protagonist showcase
+   · Auto-hide touch controls on hover/fine-pointer desktop, PC keycap bar instead
+   · True FPS pointer-lock pill + larger corner minimap + top-center objective/boss
+   ===================================================================== */
+#desktopHero{ display:none; }
+.lob-col{ display:contents; }
+#pcKeys{ display:none; }
+#btnLockMouse{ display:none; }
+
+@media (min-width:900px) and (hover:hover) and (pointer:fine){
+  /* touch circles hidden on desktop unless a real touch has been seen this session */
+  html:not(.touch-active) #joyZone,
+  html:not(.touch-active) #btnFire,
+  html:not(.touch-active) #btnSlash,
+  html:not(.touch-active) #btnDash,
+  html:not(.touch-active) #btnUlt{ display:none !important; }
+  html:not(.touch-active) #pcKeys{ display:flex; }
+  html:not(.touch-active) #btnLockMouse{ display:inline-flex; }
+
+  /* ---- PC keycap hint bar (bottom-center, above the weapon/ammo pill) ---- */
+  #pcKeys{ position:absolute; left:50%; bottom:calc(44px + var(--sab)); transform:translateX(-50%); align-items:center; gap:9px; padding:4px 10px 4px; background:rgba(11,13,20,.84); border:1.5px solid var(--hud-line); backdrop-filter:blur(4px); pointer-events:none; z-index:9; white-space:nowrap; max-width:calc(100vw - 32px); }
+  #pcKeys .pk{ display:inline-flex; align-items:center; gap:4px; font-family:var(--f-mono); font-size:9px; font-weight:700; letter-spacing:.03em; color:#cfd6e2; }
+  #pcKeys kbd{ display:inline-flex; align-items:center; justify-content:center; min-width:19px; height:19px; padding:0 4px; font-family:var(--f-mono); font-size:8.5px; font-weight:700; color:var(--paper); background:#232939; border:1px solid rgba(239,231,214,.44); border-bottom:2px solid rgba(5,6,10,.92); border-radius:3px; box-shadow:0 1px 0 rgba(0,0,0,.55); letter-spacing:.02em; }
+  #pcKeys .pk.ready{ color:var(--amber); }
+  #pcKeys .pk.ready kbd{ background:linear-gradient(180deg,#ffd27a,#ff8a3d 60%,#e2453d); color:#1a1207; border-color:#fff; animation:pkready .9s ease-in-out infinite alternate; }
+  #pcKeys .pk.active{ color:#fff; }
+  #pcKeys .pk.active kbd{ background:linear-gradient(180deg,#fff,#ffb45a 55%,#e2453d); color:#1a1207; border-color:#fff; box-shadow:0 0 14px 3px rgba(255,150,60,.9), 0 1px 0 rgba(0,0,0,.5); }
+  @keyframes pkready{ from{ box-shadow:0 0 5px rgba(255,170,90,.55), 0 1px 0 rgba(0,0,0,.5); } to{ box-shadow:0 0 14px 3px rgba(255,140,60,.95), 0 0 0 2px rgba(255,200,130,.55), 0 1px 0 rgba(0,0,0,.5); } }
+
+  /* ---- pointer-lock pill (bottom-right) ---- */
+  #btnLockMouse{ position:absolute; right:18px; bottom:calc(14px + var(--sab)); align-items:center; gap:6px; height:30px; padding:0 11px; font-family:var(--f-disp); font-weight:900; font-size:10px; letter-spacing:.07em; background:var(--hud-bg); color:#cfe9ff; border:1.5px solid rgba(239,231,214,.34); backdrop-filter:blur(4px); pointer-events:auto; cursor:pointer; z-index:9; white-space:nowrap; }
+  #btnLockMouse:hover{ border-color:var(--amber); color:var(--amber); }
+  #btnLockMouse.on{ background:rgba(40,25,14,.92); color:var(--amber); border-color:var(--amber); box-shadow:0 0 12px rgba(255,150,60,.4); }
+  #btnLockMouse .lk-ic{ width:7px; height:7px; border-radius:50%; background:#57e389; box-shadow:0 0 6px rgba(87,227,137,.8); flex:none; }
+  #btnLockMouse.on .lk-ic{ background:var(--amber); box-shadow:0 0 6px rgba(255,180,90,.9); }
+
+  /* ---- spacious in-match HUD ---- */
+  html:not(.touch-active) #hud .hud-top{ left:20px; right:20px; top:calc(12px + var(--sat)); gap:6px; }
+  html:not(.touch-active) .hp-wrap{ flex:0 1 340px; }
+  html:not(.touch-active) #scoreVal{ font-size:22px; }
+  html:not(.touch-active) .hud-row3{ position:relative; justify-content:center; min-height:26px; }
+  html:not(.touch-active) #objBar{ height:26px; font-size:11px; padding:0 12px; gap:7px; }
+  html:not(.touch-active) #btnPing{ position:absolute; right:70px; top:0; height:26px; margin-left:0; }
+  html:not(.touch-active) #btnMusic{ position:absolute; right:0; top:0; height:26px; margin-left:0; }
+  html:not(.touch-active) #hud > #subStack{ top:calc(112px + var(--sat)); }
+  html:not(.touch-active) #bossBar{ align-self:center; width:min(620px, 46vw); margin:0; }
+  html:not(.touch-active) #ultBanner{ top:calc(170px + var(--sat)); }
+  html:not(.touch-active) #minimapWrap{ left:18px; right:auto; top:auto; bottom:calc(18px + var(--sab)); width:132px; }
+  html:not(.touch-active) #minimap{ width:132px; height:132px; }
+  html:not(.touch-active) #minimapLabel{ font-size:10px; margin-top:4px; }
+  html:not(.touch-active) .weapon-pill{ bottom:calc(10px + var(--sab)); padding:4px 12px; gap:8px; }
+  html:not(.touch-active) .weapon-pill .wname{ font-size:14px; }
+  html:not(.touch-active) .weapon-pill .ammo{ font-size:13px; }
+  html:not(.touch-active) #ultHint{ left:50%; right:auto; bottom:calc(82px + var(--sab)); transform:translateX(-50%); align-items:center; text-align:center; max-width:320px; }
+  html:not(.touch-active) #ultHint::after{ left:50%; right:auto; margin-left:-5px; }
+  html:not(.touch-active) #ultHint.on{ animation:ulttipinc .22s cubic-bezier(.2,1.3,.4,1); }
+  html:not(.touch-active) #ultHint span{ font-size:9px; }
+  @keyframes ulttipinc{ from{ opacity:0; transform:translate(-50%,6px) scale(.92); } to{ opacity:1; transform:translate(-50%,0); } }
+}
+
+/* ---- widescreen desktop lobby (>=960px, fine pointer + hover) ---- */
+@media (min-width:960px) and (hover:hover) and (pointer:fine){
+  html:not(.touch-active) #screenLobby{ display:block; }
+  html:not(.touch-active) .lob-col{ display:flex; flex-direction:column; position:absolute; left:0; top:0; bottom:0; width:min(44vw, 560px); min-width:420px; z-index:3; pointer-events:none; }
+  html:not(.touch-active) .lob-col > *{ pointer-events:auto; }
+  html:not(.touch-active) #lobbyArt{ filter:brightness(.4) saturate(.85); }
+  html:not(.touch-active) #lobbyArt img{ object-position:50% 15%; }
+  html:not(.touch-active) #lobbyScrim{ background:
+    linear-gradient(90deg, rgba(6,8,13,.985) 0%, rgba(6,8,13,.965) 32%, rgba(6,8,13,.86) 42%, rgba(6,8,13,.46) 52%, rgba(6,8,13,.14) 62%, rgba(6,8,13,.06) 86%, rgba(6,8,13,.34) 100%),
+    radial-gradient(120% 90% at 70% 46%, rgba(0,0,0,0) 58%, rgba(4,5,9,.55) 100%); }
+  html:not(.touch-active) #desktopHero{ display:block; position:absolute; left:calc(min(44vw, 560px) + 10px); right:2.2vw; top:22px; bottom:22px; z-index:1; overflow:hidden; pointer-events:none; background:#0a0c12;
+    border:2.5px solid rgba(239,231,214,.55); box-shadow:9px 9px 0 rgba(3,4,8,.78), 0 0 0 1px rgba(5,6,10,.9), 0 0 44px rgba(0,0,0,.55); }
+  html:not(.touch-active) #desktopHero::before{ content:''; position:absolute; inset:-10%; background:url("assets/title-hero.jpg") center 26%/cover no-repeat; filter:brightness(.36) saturate(1.05) blur(16px); transform:scale(1.12); }
+  html:not(.touch-active) #desktopHero img{ position:absolute; inset:0; width:100%; height:100%; object-fit:contain; object-position:50% 50%; display:block; filter:drop-shadow(0 12px 24px rgba(0,0,0,.6)); }
+  html:not(.touch-active) #desktopHero::after{ content:''; position:absolute; left:0; top:0; bottom:0; width:90px; background:linear-gradient(90deg, rgba(6,8,13,.82), rgba(6,8,13,0)); pointer-events:none; }
+
+  html:not(.touch-active) #screenLobby .lob-top{ padding:calc(14px + var(--sat)) 14px 0 22px; gap:6px; }
+  html:not(.touch-active) #screenLobby .acct-chip{ max-width:128px; height:34px; }
+  html:not(.touch-active) #screenLobby .lob-top-r{ gap:4px; }
+  html:not(.touch-active) #screenLobby #lobLpChip{ height:30px; padding:0 8px; font-size:10px; }
+  html:not(.touch-active) #screenLobby #lobLpChip b{ font-size:10px; }
+  html:not(.touch-active) #screenLobby .icon-btn{ width:34px; height:34px; }
+  html:not(.touch-active) #screenLobby .lang-btn{ height:34px; padding:0 7px; }
+  html:not(.touch-active) #screenLobby .lob-mid{ flex:1; justify-content:center; gap:14px; padding:10px 18px 10px 24px; }
+  html:not(.touch-active) #screenLobby .title-main{ font-size:clamp(50px, 5vw, 76px); }
+  html:not(.touch-active) #screenLobby .title-tag{ font-size:12px; padding:6px 12px 6px 10px; }
+  html:not(.touch-active) #screenLobby .lob-cta{ gap:8px; margin-bottom:0; }
+  html:not(.touch-active) #screenLobby .lob-cta .btn{ min-height:48px; font-size:18px; }
+  html:not(.touch-active) #screenLobby .lob-cta .btn.cta-team{ min-height:44px; font-size:15.5px; }
+  html:not(.touch-active) #screenLobby .lob-dock{ grid-template-columns:repeat(5, minmax(0,1fr)); gap:6px; width:100%; max-width:none; margin:0; padding:0 14px 0 22px; }
+  html:not(.touch-active) #screenLobby .lob-dock .dock-btn{ height:46px; }
+  html:not(.touch-active) #screenLobby .lob-dock .wpn-card{ min-height:46px; padding:4px 9px 4px 8px; }
+  html:not(.touch-active) #screenLobby .lob-foot{ justify-content:flex-start; gap:5px; padding:6px 14px calc(12px + var(--sab)) 22px; }
+  html:not(.touch-active) #screenLobby .lob-foot .chip{ padding:0 7px; font-size:9px; }
+}
+@media (min-width:960px) and (max-width:1120px) and (hover:hover) and (pointer:fine){
+  html:not(.touch-active) #screenLobby .lob-top{ padding-left:14px; padding-right:10px; gap:4px; }
+  html:not(.touch-active) #screenLobby .lob-top-l{ gap:3px; }
+  html:not(.touch-active) #screenLobby .acct-chip{ max-width:none; padding:0 6px 0 4px; gap:4px; }
+  html:not(.touch-active) #screenLobby .acct-chip .emblem{ width:20px; height:20px; }
+  html:not(.touch-active) #screenLobby .acct-chip .nm{ font-size:12.5px; max-width:70px; }
+  html:not(.touch-active) #screenLobby .acct-chip .lv{ font-size:8.5px; }
+  html:not(.touch-active) #screenLobby #btnNickPrompt{ width:24px !important; height:26px !important; margin-left:0 !important; }
+  html:not(.touch-active) #screenLobby #btnHelp{ width:30px; }
+  html:not(.touch-active) #screenLobby #lobLpChip{ font-size:8.5px; padding:0 5px; gap:2px; }
+  html:not(.touch-active) #screenLobby #lobLpChip b{ font-size:9px; }
+  html:not(.touch-active) #screenLobby #lobLpChip > span:first-child{ display:none; }
+  html:not(.touch-active) #screenLobby .lang-btn{ padding:0 4px; font-size:9px; }
+  html:not(.touch-active) #screenLobby #btnMute{ width:30px; }
+}
 </style>
 </head>
 <body>
@@ -1000,6 +1113,8 @@ html[data-preview="1"] #toasts .toast{ max-width:92vw; padding:2px 9px; font-siz
   <section id="screenLobby" class="screen">
     <div id="lobbyArt" aria-hidden="true"><img src="assets/title-hero.jpg" alt="" fetchpriority="high"></div>
     <div id="lobbyScrim"></div>
+    <div id="desktopHero" aria-hidden="true"><img src="assets/title-hero.jpg" alt="" draggable="false"></div>
+    <div class="lob-col">
     <div class="lob-top">
       <div class="lob-top-l">
         <button type="button" class="acct-chip" id="btnAccount" aria-label="Account">
@@ -1058,6 +1173,7 @@ html[data-preview="1"] #toasts .toast{ max-width:92vw; padding:2px 9px; font-siz
       <span class="chip"><i></i><span data-i18n="footIp">100% ORIGINAL IP</span></span>
       <span class="chip" data-i18n="footFair">FAIR RANKED · COSMETICS ONLY</span>
       <span class="chip" data-i18n="footDemo">PREVIEW BUILD · LOCAL SYNC</span>
+    </div>
     </div>
   </section>
 
@@ -1132,6 +1248,19 @@ html[data-preview="1"] #toasts .toast{ max-width:92vw; padding:2px 9px; font-siz
       <span class="ammo" id="ammoText">30 / 30</span>
       <span class="reload" data-i18n="reloading">RELOADING…</span>
     </div>
+    <div id="pcKeys" aria-hidden="true">
+      <span class="pk"><kbd>WASD</kbd><span data-i18n="pkMove">Move</span></span>
+      <span class="pk"><kbd>LMB</kbd><span data-i18n="pkFire">Fire</span></span>
+      <span class="pk"><kbd>E</kbd><span data-i18n="pkSlash">Slash</span></span>
+      <span class="pk" id="pkQ"><kbd>Q</kbd><span data-i18n="pkUlt">Overdrive</span></span>
+      <span class="pk"><kbd>Space</kbd><span data-i18n="pkDash">Dash</span></span>
+      <span class="pk"><kbd>R</kbd><span data-i18n="pkReload">Reload</span></span>
+      <span class="pk"><kbd>1–4</kbd><span data-i18n="pkWeapons">Weapons</span></span>
+      <span class="pk"><kbd>G</kbd><span data-i18n="pkPing">Ping</span></span>
+      <span class="pk"><kbd>M</kbd><span data-i18n="pkMap">Map</span></span>
+      <span class="pk"><kbd>Esc</kbd><span data-i18n="pkPause">Pause</span></span>
+    </div>
+    <button type="button" id="btnLockMouse" aria-label="Lock mouse" aria-pressed="false" title="Lock the mouse for free FPS aim"><span class="lk-ic"></span><span class="lk-t">LOCK MOUSE</span></button>
     <div id="waveBanner"><div class="wb1" id="wb1"></div><div class="wb2" id="wb2"></div><div class="wb3" id="wb3"></div></div>
 
     <div id="joyZone" aria-label="Movement joystick">
@@ -1608,6 +1737,11 @@ const I18N = {
     msBtnClaim: 'CLAIM +{s}', msTodo: 'IN PROGRESS', msDone: 'READY TO CLAIM', msClaimed: 'CLAIMED',
     rwToastWelcome: 'WELCOME BONUS · +{s} SCRAP', rwToastDaily: 'DAY {n} CHECK-IN · +{s} SCRAP', rwToastMission: 'MISSION CLAIMED · +{s} SCRAP', rwToastAlready: 'Already claimed.', rwToastToday: 'Already claimed today — come back tomorrow.',
     msToastDone: 'MISSION COMPLETE — CLAIM IT IN REWARDS',
+    /* v4.4 — PC desktop keycap bar + pointer lock */
+    pkMove: 'Move', pkFire: 'Fire', pkSlash: 'Slash', pkUlt: 'Overdrive', pkDash: 'Dash', pkReload: 'Reload', pkWeapons: 'Weapons', pkPing: 'Ping', pkMap: 'Map', pkPause: 'Pause',
+    lockMouse: 'LOCK MOUSE', mouseLocked: 'MOUSE LOCKED · ESC',
+    lockMouseHint: 'Lock the mouse for free FPS aim — Esc releases and pauses. Drag-to-aim still works without it.',
+    mouseLockedHint: 'Mouse locked — press Esc to release and pause.',
   },
   ko: {
     kicker: '시즌 1 · 제로 아워', titleSub: '만화체 좀비 액션 서바이벌',
@@ -1756,6 +1890,11 @@ const I18N = {
     msBtnClaim: '+{s} 받기', msTodo: '진행 중', msDone: '수령 가능', msClaimed: '수령 완료',
     rwToastWelcome: '웰컴 보너스 · +{s} 고철', rwToastDaily: '{n}일차 출석 · +{s} 고철', rwToastMission: '미션 보상 수령 · +{s} 고철', rwToastAlready: '이미 수령했습니다.', rwToastToday: '오늘은 이미 수령했습니다 — 내일 다시 오세요.',
     msToastDone: '미션 완료 — 보상 탭에서 받으세요',
+    /* v4.4 — PC desktop keycap bar + pointer lock */
+    pkMove: '이동', pkFire: '발사', pkSlash: '베기', pkUlt: '오버드라이브', pkDash: '대시', pkReload: '재장전', pkWeapons: '무기', pkPing: '핑', pkMap: '맵', pkPause: '일시정지',
+    lockMouse: '마우스 락', mouseLocked: '마우스 락 · ESC',
+    lockMouseHint: '마우스를 잠가 FPS 자유 조준 — Esc로 해제하고 일시정지합니다. 락 없이 드래그 조준도 됩니다.',
+    mouseLockedHint: '마우스 잠김 — Esc로 해제하고 일시정지합니다.',
   }
 };
 
@@ -1775,7 +1914,7 @@ const HELP = {
     sections: [
       { ic: '🕹', h: 'QUICK CONTROLS', items: [
         '<b>1P ▸ 3P</b> — switch first-person (FPS) and third-person view anytime.',
-        '<b>Move / Aim</b> — left joystick moves, drag anywhere to aim (desktop: WASD + mouse).',
+        '<b>Move / Aim</b> — left joystick moves, drag anywhere to aim (desktop: WASD + mouse · click the view or LOCK MOUSE for free pointer-lock aim, Esc releases).',
         '<b>FIRE / SLASH / DASH</b> — fire the equipped gun, swing the plasma katana, dash-roll with brief invincibility (<b>Space</b>).',
         '<b>PING</b> — tap ◎ PING (or <b>G</b>) to mark a target; Team Battle bots respond to it.',
         '<b>M</b> or tap the minimap — open the tactical full map (3 sectors, gates, hostiles).',
@@ -1817,7 +1956,7 @@ const HELP = {
     sections: [
       { ic: '🕹', h: '빠른 조작', items: [
         '<b>1P ▸ 3P</b> — 1인칭(FPS)과 3인칭 시점을 언제든 전환합니다.',
-        '<b>이동 / 조준</b> — 왼쪽 조이스틱으로 이동, 화면을 드래그해 조준 (PC: WASD + 마우스).',
+        '<b>이동 / 조준</b> — 왼쪽 조이스틱으로 이동, 화면을 드래그해 조준 (PC: WASD + 마우스 · 화면 클릭 또는 LOCK MOUSE로 자유 조준, Esc 해제).',
         '<b>FIRE / SLASH / DASH</b> — 장착 총 발사, 플라즈마 카타나 베기, 짧은 무적 대시 (<b>Space</b>).',
         '<b>PING</b> — ◎ PING(또는 <b>G</b>)으로 목표를 표시하면 팀 배틀 봇이 반응합니다.',
         '<b>M</b> 또는 미니맵 탭 — 전술 전체 맵(3구역, 게이트, 적)을 엽니다.',
@@ -7410,6 +7549,7 @@ function ultVfxOn(){
   const wp = document.getElementById('weaponPill'); if (wp) wp.classList.add('ult');
   const uh = document.getElementById('ultHint'); if (uh) uh.classList.remove('on');
   const ub = document.getElementById('btnUlt'); if (ub) { ub.classList.remove('ready'); ub.classList.add('active'); }
+  { const pkq = document.getElementById('pkQ'); if (pkq) { pkq.classList.remove('ready'); pkq.classList.add('active'); } }
   lastHud.ultOn = true;
 }
 function ultVfxOff(){
@@ -7418,6 +7558,7 @@ function ultVfxOff(){
   const cr = document.getElementById('crosshair'); if (cr) cr.classList.remove('ult');
   const wp = document.getElementById('weaponPill'); if (wp) wp.classList.remove('ult');
   const ub = document.getElementById('btnUlt'); if (ub) ub.classList.remove('active');
+  { const pkq = document.getElementById('pkQ'); if (pkq) pkq.classList.remove('active'); }
   lastHud.ultOn = false;
 }
 
@@ -8067,6 +8208,7 @@ function clearRunEntities(){
 GAME.startRun = function(mode, chapterIdx){
   C.loadSessionProfile && 0;
   ensureHero();
+  if (document.pointerLockElement) { try { document.exitPointerLock(); } catch (e) {} }
   clearRunEntities();
   clearTeam();
   S.mode = mode; S.chapterIdx = chapterIdx || 0;
@@ -8158,6 +8300,7 @@ GAME.die = die;
 function endRun(victoryFlag){
   if (S.resultShown) return;
   S.resultShown = true; S.over = true;
+  if (document.pointerLockElement) { try { document.exitPointerLock(); } catch (e) {} }
   S.waveActive = false;
   const P = C.profile, lang = P.settings.lang, I = D.I18N[lang];
   const mode = S.mode, ch = S.chapter;
@@ -8342,6 +8485,7 @@ GAME.abandonRun = function(){
 GAME.toLobby = function(){
   clearRunEntities();
   clearTeam();
+  if (document.pointerLockElement) { try { document.exitPointerLock(); } catch (e) {} }
   S.screen = 'lobby'; S.mode = null; S.chapter = null; S.hitT = 0; S.moveAmt = 0; S.diff = null; S.diffLabel = '';
   if (vmRoot) vmRoot.visible = false;
   applyFov();
@@ -8377,6 +8521,8 @@ GAME.togglePause = function(force){
   S.paused = force == null ? !S.paused : !!force;
   document.getElementById('pauseModal').hidden = !S.paused;
   if (S.paused) { document.getElementById('pauseSub').textContent = (S.chapter ? S.chapter.ep : (S.mode || '').toUpperCase()) + ' · WAVE ' + (S.waveIdx + 1) + (S.waveTotal !== Infinity ? '/' + S.waveTotal : ''); }
+  /* v4.4: pausing from desktop mouse-lock releases the cursor for the pause menu buttons */
+  if (S.paused && document.pointerLockElement) { try { document.exitPointerLock(); } catch (e) {} }
   input.firing = false; hero.firing = false;
 };
 
@@ -8557,6 +8703,7 @@ function updateHudDom(){
     $('ultRing').style.setProperty('--p', (hero.ultT > 0 ? Math.round(hero.ultT / ULT_TIME * 100) : ultP) + '%');
     $('btnUlt').classList.toggle('ready', ultP >= 100 && hero.ultT <= 0);
     $('btnUlt').classList.toggle('active', hero.ultT > 0);
+    { const pkq = document.getElementById('pkQ'); if (pkq) { pkq.classList.toggle('ready', ultP >= 100 && hero.ultT <= 0); pkq.classList.toggle('active', hero.ultT > 0); } }
     $('ultSub').textContent = hero.ultT > 0 ? Math.ceil(hero.ultT) + 's' : (ultP >= 100 ? 'READY' : ultP + '%');
   }
   /* v4.3.1 — READY tooltip badge above the OVERDRIVE button (exact real effect numbers) */
@@ -8826,7 +8973,7 @@ function toggleFullMap(force){
   if (S.mapOpen === want) return want;
   S.mapOpen = want;
   const fm = document.getElementById('fullMap'); if (fm) fm.hidden = !want;
-  if (want) { input.firing = false; hero.firing = false; SFX.play('ui'); drawFullMap(); }
+  if (want) { input.firing = false; hero.firing = false; SFX.play('ui'); drawFullMap(); if (document.pointerLockElement) { try { document.exitPointerLock(); } catch (e) {} } }
   else SFX.play('tap');
   return want;
 }
@@ -9017,7 +9164,12 @@ GAME.setKey = function(k, down){
   else if (k === '1' || k === '2' || k === '3' || k === '4') {
     const id = D.WEAPON_ORDER[parseInt(k, 10) - 1];
     if (C.profile.weapons[id].unlocked !== false) { setEquippedWeapon(id); }
-  } else if (k === 'escape' || k === 'p') { if (S.mapOpen) toggleFullMap(false); else GAME.togglePause(); }
+  } else if (k === 'escape' || k === 'p') {
+    if (S.mapOpen) toggleFullMap(false);
+    else if (k === 'escape' && document.pointerLockElement) { try { document.exitPointerLock(); } catch (e) {} } /* v4.4: Esc releases pointer lock → pointerlockchange pauses cleanly */
+    else if (S.paused && (performance.now() - (window.__dlzPlPauseAt || 0)) < 450) { /* ignore the duplicate Esc that follows a pointer-lock release */ }
+    else GAME.togglePause();
+  }
 };
 /* v4.2 — first-person view toggle + look input */
 GAME.setView = function(v){
@@ -9193,7 +9345,7 @@ GAME.getState = function(){
     fps: fpsVal, freeze: S.freeze, timeScale: S.timeScale,
     audio: SFX.state(), three: window.THREE ? window.THREE.REVISION : null, ctxLost: window.__ctxLost || 0,
     heroModel: hero.inst ? (hero.inst.isGLB ? 'glb' : 'procedural') : null,
-    view: S.view, fpsYaw: S.fpsYaw, fpsPitch: S.fpsPitch, pitch: hero.pitch,
+    view: S.view, fpsYaw: S.fpsYaw, fpsPitch: S.fpsPitch, pitch: hero.pitch, plock: !!document.pointerLockElement,
     /* v4.3: multi-zone map state */
     zone: S.zone, zoneId: MAP.zones[S.zone].id, zoneState: S.zoneState, capture: Math.round(S.capture || 0), inRing: !!S.inRing,
     gates: [MAP.gateBlocking(0) ? 'closed' : 'open', MAP.gateBlocking(1) ? 'closed' : 'open'],
@@ -9277,6 +9429,12 @@ const U = {
   rankFilter: 'global', ladderBase: null, liveTick: null,
 };
 const P = () => C.profile;
+/* v4.4 — PC desktop pointer-lock state (shared with the resume button, view toggle & HUD pill) */
+const PL = { locked: false };
+let requestMouseLock = function(){ return false; };
+function desktopAimEligible(){
+  try { return window.matchMedia('(pointer:fine)').matches && window.matchMedia('(hover:hover)').matches && window.innerWidth >= 900 && !document.documentElement.classList.contains('touch-active'); } catch (e) { return false; }
+}
 function lang(){ return P().settings.lang; }
 function T(key, vars){ const dict = D.I18N[lang()] || D.I18N.en; const s = dict[key] != null ? dict[key] : D.I18N.en[key]; return C.fmt(s == null ? key : s, vars); }
 function L(en, ko){ return lang() === 'ko' ? ko : en; }
@@ -9311,6 +9469,7 @@ function applyStaticI18n(){
   $('langEn').className = lg === 'en' ? 'on' : 'off';
   $('langKo').className = lg === 'ko' ? 'on' : 'off';
   syncAudioBtns();
+  try { syncPlBtn(); } catch (e) {}
 }
 
 /* =====================================================================
@@ -10391,17 +10550,57 @@ function bindControls(){
   bindButtonHold($('btnUlt'), () => GAME.inputHooks.ult());
   const gl = $('gl');
   let lookId = null, lookX = 0, lookY = 0;
+  /* v4.4 — desktop pointer lock: click the view (or the LOCK MOUSE pill) for free mouse-look in 1P.
+     movementX/Y are scaled by the same aim sensitivity as drag-to-aim. If the browser declines the
+     lock (iframe sandbox, headless, old browser) drag-to-aim + arrow keys keep working unchanged. */
+  document.addEventListener('pointerlockchange', () => {
+    const on = document.pointerLockElement === gl;
+    const was = PL.locked;
+    PL.locked = on;
+    if (on) lookId = null;
+    syncPlBtn();
+    if (!on && was) {
+      const S = GAME.S;
+      if (S.screen === 'game' && !S.paused && !S.resultShown && !S.mapOpen && !S.over && !S.inDialogue && S.view === '1p') {
+        /* Esc released the lock → pause cleanly with the RESUME option */
+        window.__dlzPlPauseAt = performance.now();
+        try { GAME.togglePause(true); } catch (e) {}
+      }
+    }
+  });
+  document.addEventListener('pointerlockerror', () => { PL.locked = false; syncPlBtn(); });
+  document.addEventListener('mousemove', e => {
+    if (document.pointerLockElement !== gl) return;
+    const S = GAME.S;
+    if (S.screen !== 'game' || S.paused || S.view !== '1p' || S.resultShown || S.mapOpen) return;
+    const mx = e.movementX || 0, my = e.movementY || 0;
+    if (mx || my) GAME.addLook(mx, my);
+  });
+  { const bl = $('btnLockMouse'); if (bl) bl.addEventListener('click', () => {
+      SFX.init(); SFX.play('tap');
+      if (document.pointerLockElement === gl) { try { document.exitPointerLock(); } catch (e) {} }
+      else requestMouseLock();
+    }); }
   gl.addEventListener('pointerdown', e => {
     SFX.init();
     /* v4.3 QoL: middle-click = tactical ping (desktop), like CS/OW quick-ping */
     if (e.pointerType === 'mouse' && e.button === 1) { if (GAME.S.screen === 'game' && GAME.ping) GAME.ping(); e.preventDefault(); return; }
     if (GAME.S.screen === 'game' && GAME.S.view === '1p') {
-      /* v4.2 first-person: drag anywhere on the view rotates yaw/pitch (touch + mouse, no pointer lock) */
+      /* v4.2 first-person: drag anywhere on the view rotates yaw/pitch (touch + mouse fallback) */
       if (e.pointerType === 'mouse' && e.button !== 0) return;
+      e.preventDefault();
+      if (e.pointerType === 'mouse') {
+        const locked = document.pointerLockElement === gl;
+        if (!locked) {
+          requestMouseLock(); /* graceful: if declined, the drag-look below still aims */
+          lookId = e.pointerId; lookX = e.clientX; lookY = e.clientY;
+          try { gl.setPointerCapture(lookId); } catch (err) {}
+        }
+        GAME.inputHooks.fireDown();
+        return;
+      }
       lookId = e.pointerId; lookX = e.clientX; lookY = e.clientY;
       try { gl.setPointerCapture(lookId); } catch (err) {}
-      if (e.pointerType === 'mouse') GAME.inputHooks.fireDown();
-      e.preventDefault();
       return;
     }
     if (e.pointerType !== 'mouse' || e.button !== 0) return;
@@ -10409,6 +10608,7 @@ function bindControls(){
     if (GAME.S.screen === 'game') GAME.inputHooks.fireDown();
   });
   gl.addEventListener('pointermove', e => {
+    if (document.pointerLockElement === gl) return; /* pointer-lock aim arrives via document mousemove (movementX/Y) */
     if (GAME.S.view === '1p' && GAME.S.screen === 'game') {
       if (lookId !== null && e.pointerId === lookId) {
         GAME.addLook(e.clientX - lookX, e.clientY - lookY);
@@ -10425,6 +10625,29 @@ function bindControls(){
   window.addEventListener('pointerup', endLook);
   window.addEventListener('pointercancel', endLook);
   gl.addEventListener('contextmenu', e => e.preventDefault());
+  requestMouseLock = function(){
+    if (!gl || document.pointerLockElement === gl) return true;
+    if (!desktopAimEligible()) return false;
+    const S = GAME.S;
+    if (S.screen !== 'game' || S.paused || S.resultShown || S.mapOpen || S.inDialogue || S.over) return false;
+    if (typeof gl.requestPointerLock !== 'function') return false;
+    try {
+      const pr = gl.requestPointerLock();
+      if (pr && typeof pr.catch === 'function') pr.catch(() => { PL.locked = false; syncPlBtn(); });
+      return true;
+    } catch (e) { PL.locked = false; syncPlBtn(); return false; }
+  };
+  syncPlBtn();
+}
+/* v4.4 — sync the LOCK MOUSE pill (text, glow, pressed state) with the real pointer-lock state */
+function syncPlBtn(){
+  const b = $('btnLockMouse'); if (!b) return;
+  const on = !!PL.locked;
+  b.classList.toggle('on', on);
+  b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  b.title = T(on ? 'mouseLockedHint' : 'lockMouseHint');
+  b.setAttribute('aria-label', T(on ? 'mouseLocked' : 'lockMouse'));
+  const lb = b.querySelector('.lk-t'); if (lb) lb.textContent = T(on ? 'mouseLocked' : 'lockMouse');
 }
 
 /* =====================================================================
@@ -10496,6 +10719,8 @@ UI.onViewChange = function(){
   if (b) { b.textContent = GAME.S.view === '1p' ? '1P ▸ 3P' : '3P ▸ 1P'; b.setAttribute('aria-label', T('viewToggleAria')); b.title = GAME.S.view === '1p' ? T('viewHint1p') : T('viewHint3p'); }
   const cr = $('crosshair');
   if (cr) cr.style.display = (GAME.S.screen === 'game' && GAME.S.view === '1p') ? 'block' : 'none';
+  const lm = $('btnLockMouse'); if (lm) lm.hidden = !(GAME.S.view === '1p');
+  if (GAME.S.view !== '1p' && document.pointerLockElement) { try { document.exitPointerLock(); } catch (e) {} }
   const tags = $('allyTags'); if (tags) tags.style.display = GAME.S.view === '1p' ? 'none' : 'block';
 };
 UI.onRunStart = function(){ UI.onViewChange(); const dc = $('diffChip'); if (dc) { dc.hidden = !GAME.S.diffLabel; dc.textContent = GAME.S.diffLabel || ''; } };
@@ -10632,7 +10857,7 @@ function bindUi(){
 
   // HUD pause
   $('btnPause').addEventListener('click', () => { SFX.play('tap'); GAME.togglePause(true); });
-  $('btnResume').addEventListener('click', () => { SFX.play('tap'); GAME.togglePause(false); });
+  $('btnResume').addEventListener('click', () => { SFX.play('tap'); GAME.togglePause(false); if (GAME.S.view === '1p' && desktopAimEligible()) { try { requestMouseLock(); } catch (e) {} } });
   $('btnRetryPause').addEventListener('click', () => { SFX.play('tap'); GAME.togglePause(false); GAME.retry(); });
   $('btnQuit').addEventListener('click', () => { SFX.play('tap'); quitToLobby(); });
 
@@ -10715,6 +10940,8 @@ function bindUi(){
   const wake = () => { SFX.init(); SFX.setMuted(!!P().settings.muted); SFX.setMusic(P().settings.music !== false); SFX.setMusicMode(GAME.S && GAME.S.screen === 'game' ? 'combat' : 'lobby'); };
   window.addEventListener('pointerdown', wake, { once: false, passive: true });
   window.addEventListener('keydown', wake, { passive: true });
+  /* v4.4: a real touch on a hybrid laptop re-enables the touch controls for the session */
+  document.addEventListener('touchstart', () => { try { document.documentElement.classList.add('touch-active'); } catch (e) {} }, { passive: true });
 
   // visibility auto-pause
   document.addEventListener('visibilitychange', () => {

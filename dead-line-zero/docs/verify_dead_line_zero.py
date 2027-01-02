@@ -2262,6 +2262,288 @@ def check_v431_audit(browser):
     c.close()
 
 
+# =====================================================================
+# v4.4 — PC DESKTOP WEB OPTIMIZATION (widescreen lobby, keycap bar, pointer lock, fixed STARTER DROP badge)
+# =====================================================================
+V44_LOBBY_JS = r"""(()=>{
+  const bx=s=>{ const e=document.querySelector(s); if(!e) return null; const cs=getComputedStyle(e); if(cs.display==='none'||cs.visibility==='hidden'||parseFloat(cs.opacity)===0) return null; const r=e.getBoundingClientRect(); if(r.width<1||r.height<1) return null; return {sel:s,l:+r.left.toFixed(1),t:+r.top.toFixed(1),r:+r.right.toFixed(1),b:+r.bottom.toFixed(1)}; };
+  const inter=(a,b)=>{ if(!a||!b) return null; const ox=Math.min(a.r,b.r)-Math.max(a.l,b.l), oy=Math.min(a.b,b.b)-Math.max(a.t,b.t); return (ox>0.5&&oy>0.5)?[a.sel,b.sel,+ox.toFixed(1),+oy.toFixed(1)]:null; };
+  const inView=b=>!!b && b.l>=-0.5 && b.t>=-0.5 && b.r<=innerWidth+0.5 && b.b<=innerHeight+0.5;
+  const left=['#titleLockup .title-main','#titleLockup .title-sub','#btnStory','#btnRanked','#btnEndless','#btnTeam','#wpnCard','#btnLoadout','#btnShop','#btnSquad','#btnRewards','#btnAccount2','.lob-foot'].map(bx).filter(Boolean);
+  const hero=bx('#desktopHero'); const hi=document.querySelector('#desktopHero img');
+  let fit=null;
+  if(hero&&hi&&hi.naturalWidth){ const r=hi.getBoundingClientRect(); const cs=getComputedStyle(hi); const pW=+(hero.r-hero.l).toFixed(1), pH=+(hero.b-hero.t).toFixed(1); const dw=Math.min(pW, pH*(hi.naturalWidth/hi.naturalHeight)), dh=dw*(hi.naturalHeight/hi.naturalWidth); fit={ natW:hi.naturalWidth, natH:hi.naturalHeight, obj:cs.objectFit, drawnW:+dw.toFixed(1), drawnH:+dh.toFixed(1), panelW:pW, panelH:pH, fitInside: dw<=pW+1 && dh<=pH+1 }; }
+  const hitsHero=hero?left.map(b=>inter(b,hero)).filter(Boolean):null;
+  const top=['#btnAccount','#btnNickPrompt','#btnHelp','#lobLpChip','#langToggle','#btnMute'].map(bx).filter(Boolean);
+  const topOver=[]; for(let i=0;i<top.length;i++) for(let j=i+1;j<top.length;j++){ const x=inter(top[i],top[j]); if(x) topOver.push(x); }
+  const q=s=>{const e=document.querySelector(s); return e? {sw:e.scrollWidth,cw:e.clientWidth,sh:e.scrollHeight,ch:e.clientHeight}:null; };
+  const heroArt=document.querySelector('#lobbyArt img');
+  return { vp:[innerWidth,innerHeight], lang:window.__DLZ.state().profile.lang,
+    mq960: matchMedia('(min-width:960px) and (hover:hover) and (pointer:fine)').matches,
+    hero, fit, hitsHero, leftN:left.length, leftInView:left.every(inView), leftMaxR: Math.round(Math.max(...left.map(b=>b.r))), heroL: hero?Math.round(hero.l):null,
+    topOver, topInView: top.every(inView), name:q('#lobCallsign'), lv:q('#lobLevel'),
+    heroArtTf: heroArt? getComputedStyle(heroArt).objectPosition : null,
+    scroll:[document.documentElement.scrollWidth, innerWidth], overflowOK: document.documentElement.scrollWidth<=innerWidth+1,
+    colW: Math.round(document.querySelector('.lob-col').getBoundingClientRect().width) };
+})()"""
+
+V44_HUD_JS = r"""(()=>{
+  const bx=s=>{ const e=document.querySelector(s); if(!e) return null; const cs=getComputedStyle(e); if(cs.display==='none'||cs.visibility==='hidden'||el_hidden(e)) return null; const r=e.getBoundingClientRect(); if(r.width<1||r.height<1) return null; return {sel:s,l:+r.left.toFixed(1),t:+r.top.toFixed(1),r:+r.right.toFixed(1),b:+r.bottom.toFixed(1)}; };
+  function el_hidden(e){ return !!e.hidden; }
+  const inter=(a,b)=>{ if(!a||!b) return null; const ox=Math.min(a.r,b.r)-Math.max(a.l,b.l), oy=Math.min(a.b,b.b)-Math.max(a.t,b.t); return (ox>0.5&&oy>0.5)?[a.sel,b.sel,+ox.toFixed(1),+oy.toFixed(1)]:null; };
+  const inView=b=>!!b && b.l>=-0.5 && b.t>=-0.5 && b.r<=innerWidth+0.5 && b.b<=innerHeight+0.5;
+  const disp=s=>{const e=document.querySelector(s); if(!e) return null; const cs=getComputedStyle(e); return (cs.display==='none'||el_hidden(e))?'none':cs.display;};
+  const topSel=['#btnPause','.hp-wrap','#waveLabel','.hud-combo','#hudRankChip','#scoreVal','#scrapChip','#diffChip','#btnViewToggle','#objBar','#btnPing','#btnMusic'];
+  const top=topSel.map(bx).filter(Boolean);
+  const topOver=[]; for(let i=0;i<top.length;i++) for(let j=i+1;j<top.length;j++){ const x=inter(top[i],top[j]); if(x) topOver.push(x); }
+  const mm=bx('#minimapWrap'); const mmc=document.getElementById('minimap'); const mmr=mmc.getBoundingClientRect();
+  const pc=bx('#pcKeys'); const wp=bx('#weaponPill'); const lock=bx('#btnLockMouse'); const hint=bx('#ultHint'); const ban=bx('#ultBanner'); const boss=bx('#bossBar'); const kf=bx('#killFeed'); const cross=bx('#crosshair');
+  const els=[pc,wp,lock,mm,hint,ban,boss,kf,cross].filter(Boolean);
+  const lowOver=[]; for(let i=0;i<els.length;i++) for(let j=i+1;j<els.length;j++){ const x=inter(els[i],els[j]); if(x) lowOver.push(x); }
+  const kb=[...document.querySelectorAll('#pcKeys .pk')].map(e=>(e.innerText||'').replace(/\s+/g,' ').trim());
+  const pkq=document.getElementById('pkQ');
+  const obj=bx('#objBar'); const wpn=bx('#weaponPill');
+  const hintEl=document.getElementById('ultHint');
+  return { vp:[innerWidth,innerHeight], lang:window.__DLZ.state().profile.lang,
+    disp:{ fire:disp('#btnFire'), joy:disp('#joyZone'), slash:disp('#btnSlash'), dash:disp('#btnDash'), ult:disp('#btnUlt'), keys:disp('#pcKeys'), lock:disp('#btnLockMouse'), pcKeysEl: getComputedStyle(document.getElementById('pcKeys')).display },
+    topOver, topInView: top.every(inView), lowOver, elsInView: els.every(inView),
+    pc, wp, lock, mm, mmSize:[+mmr.width.toFixed(1), +mmr.height.toFixed(1)], cross, hint, ban, boss, kf,
+    pcClip: pc? (document.getElementById('pcKeys').scrollWidth<=document.getElementById('pcKeys').clientWidth+1 && document.getElementById('pcKeys').scrollHeight<=document.getElementById('pcKeys').clientHeight+1):null,
+    kb, pkqCls: pkq? pkq.className : '', lockTxt: (document.querySelector('#btnLockMouse .lk-t')||{}).textContent, lockHidden: document.getElementById('btnLockMouse').hidden,
+    objCenter: obj? +(((obj.l+obj.r)/2)-innerWidth/2).toFixed(1) : null, wpCenter: wpn? +(((wpn.l+wpn.r)/2)-innerWidth/2).toFixed(1) : null, pcCenter: pc? +(((pc.l+pc.r)/2)-innerWidth/2).toFixed(1) : null, bossCenter: boss? +(((boss.l+boss.r)/2)-innerWidth/2).toFixed(1) : null,
+    hintOn: !!hintEl.classList.contains('on') && getComputedStyle(hintEl).display!=='none', hintTxt: (hintEl.innerText||'').replace(/\s+/g,' ').trim(),
+    ultReady: !!window.__DLZ.state().ultReady, ultActive: !!window.__DLZ.state().ultActive,
+    text: (document.getElementById('hud').innerText||'').replace(/\s+/g,' ').trim() };
+})()"""
+
+V44_BADGE_JS = r"""(()=>{
+  const e=document.querySelector('.rw-drop'); if(!e) return {err:'no badge'};
+  const r=e.getBoundingClientRect(); const cs=getComputedStyle(e);
+  return { txt:(e.textContent||'').trim(), disp:cs.display, align:cs.alignItems, padT:cs.paddingTop, padB:cs.paddingBottom, padL:cs.paddingLeft, padR:cs.paddingRight, lh:cs.lineHeight, fs:cs.fontSize, ws:cs.whiteSpace,
+    sw:e.scrollWidth, cw:e.clientWidth, sh:e.scrollHeight, ch:e.clientHeight, w:+r.width.toFixed(1), h:+r.height.toFixed(1), inView: r.left>=0 && r.right<=innerWidth && r.top>=0 && r.bottom<=innerHeight };
+})()"""
+
+
+def v44_lobby_assert(rep, lang, label):
+    vp = [int(v) for v in label.split("x")]
+    fit = rep.get("fit") or {}
+    nm, lv = rep.get("name") or {}, rep.get("lv") or {}
+    ok = (rep.get("mq960") is True and rep.get("hero") is not None and rep.get("hitsHero") == []
+          and fit.get("obj") == "contain" and fit.get("natW") == 720 and fit.get("natH") == 1280
+          and fit.get("fitInside") is True and (fit.get("drawnW") or 0) >= 300 and (fit.get("drawnH") or 0) >= 500
+          and rep.get("leftInView") is True and rep.get("leftN", 0) >= 12
+          and rep.get("leftMaxR", 9999) < (rep.get("heroL") or 0)
+          and rep.get("topOver") == [] and rep.get("topInView") is True
+          and nm and nm.get("sw", 99) <= nm.get("cw", 0) + 1 and nm.get("sh", 99) <= nm.get("ch", 0) + 1
+          and lv and lv.get("sw", 99) <= lv.get("cw", 0) + 1 and lv.get("sh", 99) <= lv.get("ch", 0) + 1
+          and rep.get("overflowOK") is True and rep.get("vp") == vp and rep.get("lang") == lang)
+    check(f"v4.4 desktop lobby: {label} {lang.upper()} — 2-column hero: left column (title/CTA/weapon/dock/foot) cleanly in view, right panel shows the FULL portrait art (contain, 720×1280, unobstructed), top bar 0 overlap/clip", ok, rep)
+    return ok
+
+
+def v44_hud_assert(rep, lang, label, need_hint=False):
+    vp = [int(v) for v in label.split("x")]
+    d = rep.get("disp") or {}
+    kb = rep.get("kb") or []
+    near4 = lambda x: x is not None and abs(x) <= 4
+    kb_ok = (len(kb) == 10 and any(x.startswith("WASD") for x in kb) and any(x.startswith("LMB") for x in kb) and any(x.startswith("E ") for x in kb)
+             and any(x.startswith("Q ") for x in kb) and any(x.startswith("Space") for x in kb) and any(x.startswith("R ") for x in kb)
+             and any(x.startswith("1–4") for x in kb) and any(x.startswith("G ") for x in kb) and any(x.startswith("M ") for x in kb) and any(x.startswith("Esc") for x in kb))
+    ok = (d.get("fire") == "none" and d.get("joy") == "none" and d.get("slash") == "none" and d.get("dash") == "none" and d.get("ult") == "none"
+          and d.get("pcKeysEl") == "flex" and d.get("lock") in ("inline-flex", "flex") and kb_ok and rep.get("pcClip") is True
+          and rep.get("topOver") == [] and rep.get("topInView") is True and rep.get("lowOver") == [] and rep.get("elsInView") is True
+          and rep.get("mmSize") == [132, 132] and rep.get("mm") is not None and rep.get("mm")["l"] < 60 and rep.get("mm")["b"] > rep.get("vp", [0, 0])[1] - 60
+          and near4(rep.get("objCenter")) and near4(rep.get("wpCenter")) and near4(rep.get("pcCenter"))
+          and (rep.get("boss") is None or near4(rep.get("bossCenter")))
+          and (not need_hint or (rep.get("hintOn") is True and "1.2×" in (rep.get("hintTxt") or "")))
+          and rep.get("vp") == vp and rep.get("lang") == lang)
+    check(f"v4.4 PC HUD: {label} {lang.upper()} — touch circles hidden, 10-key PC keycap bar + weapon pill bottom-center, 132×132 minimap corner, top-center objective, LOCK MOUSE pill; 0 overlap/clip", ok, rep)
+    return ok
+
+
+def check_v44_desktop(browser):
+    """v4.4 — desktop 1280×720 / 1440×900 / 960×720: widescreen lobby, PC keycap bar, pointer lock + fallback, EN 0-Hangul, KO switch."""
+    # ---------- A) widescreen lobby at 3 desktop widths, EN ----------
+    c = browser.new_context(viewport={"width": 1280, "height": 720}, device_scale_factor=1, locale="en-US")
+    pg = c.new_page(); pg.set_default_timeout(15000)
+    errs = []
+    pg.on("console", lambda m: errs.append("console." + m.type + ": " + m.text[:180]) if m.type == "error" else None)
+    pg.on("pageerror", lambda e: errs.append("pageerror: " + str(e)[:220]))
+    pg.goto(URL, wait_until="load", timeout=60000); pg.wait_for_timeout(700)
+    try: pg.wait_for_function("window.__DLZ && window.__DLZ.state && window.__DLZ.state().screen === 'lobby'", timeout=20000)
+    except Exception: pass
+    pg.wait_for_timeout(250)
+    pg.evaluate("""(()=>{ const C=window.__DLZ.core; const p=C.profile; p.name='GUEST'; p.guest=true; p.nickname=''; p.nicknameSet=false; p.xp=2640; p.lp=645; C.saveProfile(); window.__DLZ.actions.setLang('en'); })()""")
+    pg.wait_for_timeout(450)
+    for vw, vh in [(1280, 720), (1440, 900), (960, 720)]:
+        pg.set_viewport_size({"width": vw, "height": vh}); pg.wait_for_timeout(380)
+        v44_lobby_assert(pg.evaluate(V44_LOBBY_JS), "en", f"{vw}x{vh}")
+        aud = pg.evaluate(V431_AUDIT_JS % '"#screenLobby"')
+        check(f"v4.4 desktop lobby: EN {vw}x{vh} — 0 horizontal/vertical clip across every chip, pill, dock button and text block", aud == [], aud[:6])
+        frd = pg.evaluate(FACE_JS)
+        check(f"v4.4 desktop lobby: EN {vw}x{vh} — title/lobby copy never covers the protagonist face (FACE_JS) and the full face stays in view", frd.get("inView") is True and frd.get("hits") == [], frd)
+    # ---------- B) desktop 1P combat at 1280×720 & 1440×900 ----------
+    for vw, vh in [(1280, 720), (1440, 900)]:
+        pg.set_viewport_size({"width": vw, "height": vh}); pg.wait_for_timeout(300)
+        pg.evaluate("document.getElementById('btnRanked').click()"); row2_wait_ranked(pg)
+        pg.wait_for_timeout(450)
+        pg.evaluate("(()=>{ const g=window.__DLZ.game; g.debug.clearQueue(); g.debug.killAll(); g.debug.setHp(120); })()"); pg.wait_for_timeout(300)
+        v44_hud_assert(pg.evaluate(V44_HUD_JS), "en", f"{vw}x{vh}")
+        aud = pg.evaluate(V431_AUDIT_JS % '"#hud"')
+        check(f"v4.4 PC HUD: EN {vw}x{vh} — 0 horizontal/vertical clip across the whole HUD (keycaps, pill, minimap, lock pill, chips)", aud == [], aud[:6])
+        # boss bar → top-center & unobtrusive
+        v431_feed_and_boss(pg, "en", True)
+        pg.evaluate("window.__DLZ.game.debug.giveUlt()")
+        try: pg.wait_for_function("window.__DLZ.state().ultReady === true && document.getElementById('ultHint').classList.contains('on')", timeout=8000)
+        except Exception: pass
+        pg.wait_for_timeout(280)
+        r_ready = pg.evaluate(V44_HUD_JS)
+        v44_hud_assert(r_ready, "en", f"{vw}x{vh}", need_hint=True)
+        ok_ready = ("ready" in (r_ready.get("pkqCls") or "").split() and "active" not in (r_ready.get("pkqCls") or "").split())
+        check(f"v4.4 PC HUD: EN {vw}x{vh} — OVERDRIVE at 100%: the Q keycap glows READY (#pkQ.ready) + exact-effect tooltip centered above the keycap bar, 0 overlap", ok_ready and r_ready.get("hintOn") is True and r_ready.get("topOver") == [] and r_ready.get("lowOver") == [], (r_ready.get("pkqCls"), r_ready.get("lowOver"), r_ready.get("hintTxt")))
+        pg.evaluate("window.__DLZ.game.tryUlt()")
+        try: pg.wait_for_function("window.__DLZ.state().ultActive === true && document.getElementById('ultBanner').classList.contains('on') && document.getElementById('pkQ').classList.contains('active')", timeout=8000)
+        except Exception: pass
+        pg.wait_for_timeout(220)
+        r_act = pg.evaluate(V44_HUD_JS)
+        ok_act = ("active" in (r_act.get("pkqCls") or "").split() and "ready" not in (r_act.get("pkqCls") or "").split() and r_act.get("hintOn") is False and r_act.get("lowOver") == [] and r_act.get("topOver") == [])
+        check(f"v4.4 PC HUD: EN {vw}x{vh} — OVERDRIVE ACTIVE: Q keycap burns active, banner shows, tooltip hides, 0 overlap with keycap bar/minimap/pill/lock", ok_act, (r_act.get("pkqCls"), r_act.get("lowOver"), r_act.get("topOver")))
+        v431_wait_ult_end(pg)
+        pg.wait_for_timeout(200)
+        try: pg.wait_for_function("!document.getElementById('pkQ').classList.contains('active') && !document.getElementById('pkQ').classList.contains('ready')", timeout=5000)
+        except Exception: pass
+        r_end = pg.evaluate(V44_HUD_JS)
+        check(f"v4.4 PC HUD: EN {vw}x{vh} — OVERDRIVE ends cleanly: Q keycap returns to idle, banner/tooltip off", "ready" not in (r_end.get("pkqCls") or "").split() and "active" not in (r_end.get("pkqCls") or "").split() and r_end.get("hintOn") is False, r_end.get("pkqCls"))
+        v431_clear_feed_boss(pg)
+        if vw == 1280:
+            # EN 0-Hangul across HUD incl. keycap bar + lock pill
+            t = pg.evaluate(EN_TEXT_JS); a = pg.evaluate(EN_ATTR_JS)
+            kb_en = r_ready.get("kb") or []
+            check("v4.4 EN audit: 1280x720 desktop combat HUD + PC keycap bar + LOCK MOUSE pill — 0 Hangul in visible text & aria/title", t["ok"] and a["ok"] and "WASD Move" in kb_en and "Q Overdrive" in kb_en and "Esc Pause" in kb_en and r_ready.get("lockTxt") == "LOCK MOUSE", (t.get("samples"), a.get("bad"), kb_en))
+            # KO switch → keycaps localized, back to EN → 0 stale Hangul
+            pg.evaluate("window.__DLZ.actions.setLang('ko')"); pg.wait_for_timeout(400)
+            krep = pg.evaluate(V44_HUD_JS)
+            ko_ok = any("이동" in x for x in (krep.get("kb") or [])) and any("오버드라이브" in x for x in (krep.get("kb") or [])) and krep.get("pcClip") is True
+            pg.evaluate("window.__DLZ.actions.setLang('en')"); pg.wait_for_timeout(400)
+            erep = pg.evaluate(V44_HUD_JS)
+            en_ok = any(x.startswith("WASD Move") for x in (erep.get("kb") or [])) and not any(('\uac00' <= ch <= '\ud7af') for ch in ((erep.get("kb") or []) and ''.join(erep.get("kb"))))
+            check("v4.4 i18n: desktop KO localizes the PC keycap bar (이동/오버드라이브…), switching back to EN leaves 0 Hangul on the keycaps", ko_ok and en_ok, (krep.get("kb"), erep.get("kb")))
+        pg.evaluate("window.__DLZ.game.togglePause(true)"); pg.wait_for_timeout(220)
+        pg.evaluate("document.getElementById('btnQuit').click()"); pg.wait_for_timeout(500)
+
+    # ---------- C) pointer lock: click-to-lock, free look, sensitivity scaling, Esc pause + RESUME, decline fallback ----------
+    pg.set_viewport_size({"width": 1280, "height": 720}); pg.wait_for_timeout(300)
+    pg.evaluate("window.__DLZ.actions.setLang('en')"); pg.wait_for_timeout(350)
+    pg.evaluate("document.getElementById('btnRanked').click()"); row2_wait_ranked(pg); pg.wait_for_timeout(450)
+    pg.evaluate("(()=>{ const g=window.__DLZ.game; g.debug.clearQueue(); g.debug.killAll(); g.debug.setHp(120); g.debug.setTimeScale(2); })()"); pg.wait_for_timeout(250)
+    # baseline: not locked, pill shows LOCK MOUSE
+    r0 = pg.evaluate("({pl: !!document.pointerLockElement, plock: window.__DLZ.state().plock, cls: document.getElementById('btnLockMouse').className, txt: (document.querySelector('#btnLockMouse .lk-t')||{}).textContent, hidden: document.getElementById('btnLockMouse').hidden})")
+    pg.mouse.click(640, 390); pg.wait_for_timeout(450)
+    p1 = pg.evaluate("({pl: !!document.pointerLockElement, same: document.pointerLockElement === document.getElementById('gl'), plock: window.__DLZ.state().plock, cls: document.getElementById('btnLockMouse').className, txt: (document.querySelector('#btnLockMouse .lk-t')||{}).textContent})")
+    check("v4.4 pointer lock: desktop 1280x720 EN — clicking the 1P canvas requests & acquires Pointer Lock on #gl, the pill flips to MOUSE LOCKED · ESC (pressed)", r0.get("pl") is False and r0.get("txt") == "LOCK MOUSE" and p1.get("pl") is True and p1.get("same") is True and p1.get("plock") is True and "on" in (p1.get("cls") or "").split() and p1.get("txt") == "MOUSE LOCKED · ESC", (r0, p1))
+    # free look via movementX/Y at sens 1.0 — 160px sweep (640→700→800)
+    pg.evaluate("window.__DLZ.game.debug.setYaw(1.0); window.__DLZ.game.debug.setPitch(0);"); pg.wait_for_timeout(150)
+    y0 = pg.evaluate("window.__DLZ.state().fpsYaw"); pt0 = pg.evaluate("window.__DLZ.state().fpsPitch")
+    pg.mouse.move(700, 410); pg.mouse.move(800, 410); pg.wait_for_timeout(200)
+    y1 = pg.evaluate("window.__DLZ.state().fpsYaw"); pt1 = pg.evaluate("window.__DLZ.state().fpsPitch")
+    dyAW = y1 - y0; dP1 = pt1 - pt0
+    # sensitivity 2.0 via the settings slider → the same 160px sweep must rotate ~2×
+    pg.evaluate("(()=>{ const sl=document.getElementById('setSens'); sl.value='2'; sl.dispatchEvent(new Event('input',{bubbles:true})); })()"); pg.wait_for_timeout(200)
+    sens_now = pg.evaluate("window.__DLZ.state().qol.sens")
+    pg.evaluate("window.__DLZ.game.debug.setYaw(1.0); window.__DLZ.game.debug.setPitch(0);"); pg.wait_for_timeout(150)
+    pg.mouse.move(880, 410); pg.mouse.move(960, 410); pg.wait_for_timeout(200)
+    y2 = pg.evaluate("window.__DLZ.state().fpsYaw")
+    dyAW2 = y2 - 1.0
+    ratio = (dyAW2 / dyAW) if abs(dyAW) > 1e-6 else 0
+    look_ok = abs(dyAW) > 0.3 and abs(dP1) > 0.02 and sens_now == 2 and abs(dyAW2) > 0.6 and 1.75 <= ratio <= 2.25
+    check("v4.4 pointer lock: free mouse-look — movementX rotates yaw smoothly (drag-free), movementY pitches, and the saved AIM SENSITIVITY slider (1.0× → 2.0×) doubles the same 160px sweep", look_ok, (round(dyAW, 4), round(dP1, 4), round(dyAW2, 4), round(ratio, 3), sens_now))
+    # vertical movement pitches (movementY) at sens 2
+    pg.mouse.move(1000, 470); pg.wait_for_timeout(180)
+    pit_now = pg.evaluate("window.__DLZ.state().fpsPitch")
+    check("v4.4 pointer lock: movementY pitches the 1P camera up/down (clamped) while locked", abs(pit_now) > 0.05, round(pit_now, 4))
+    # Esc releases cleanly and pauses with RESUME
+    pg.keyboard.press("Escape"); pg.wait_for_timeout(420)
+    esc = pg.evaluate("({pl: !!document.pointerLockElement, paused: window.__DLZ.state().paused, modal: !document.getElementById('pauseModal').hidden, resume: (document.getElementById('btnResume')||{}).textContent, cls: document.getElementById('btnLockMouse').className, txt: (document.querySelector('#btnLockMouse .lk-t')||{}).textContent})")
+    check("v4.4 pointer lock: Esc releases Pointer Lock cleanly, pauses the run and shows the pause modal with a crisp RESUME option (pill back to LOCK MOUSE)", esc.get("pl") is False and esc.get("paused") is True and esc.get("modal") is True and esc.get("resume") == "RESUME" and "on" not in (esc.get("cls") or "").split() and esc.get("txt") == "LOCK MOUSE", esc)
+    # RESUME click re-locks
+    pg.click("#btnResume"); pg.wait_for_timeout(480)
+    res = pg.evaluate("({pl: !!document.pointerLockElement, paused: window.__DLZ.state().paused, modal: !document.getElementById('pauseModal').hidden, cls: document.getElementById('btnLockMouse').className})")
+    check("v4.4 pointer lock: clicking RESUME unpauses and re-acquires Pointer Lock in the same click gesture (no extra click needed)", res.get("paused") is False and res.get("modal") is False and res.get("pl") is True and "on" in (res.get("cls") or "").split(), res)
+    # decline fallback: fake a rejected requestPointerLock, RESUME → drag-to-aim still works, no errors
+    pg.keyboard.press("Escape"); pg.wait_for_timeout(400)
+    pg.evaluate("(()=>{ const gl=document.getElementById('gl'); gl.__origRPL = gl.requestPointerLock; gl.requestPointerLock = function(){ return Promise.reject(new DOMException('denied by test','SecurityError')); }; })()")
+    pg.evaluate("window.__DLZ.actions.setLang('en'); window.__DLZ.game.debug.setYaw(1.0);"); pg.wait_for_timeout(100)
+    pg.click("#btnResume"); pg.wait_for_timeout(450)
+    dec = pg.evaluate("({pl: !!document.pointerLockElement, paused: window.__DLZ.state().paused, cls: document.getElementById('btnLockMouse').className, txt: (document.querySelector('#btnLockMouse .lk-t')||{}).textContent})")
+    yb = pg.evaluate("window.__DLZ.state().fpsYaw"); pb = pg.evaluate("window.__DLZ.state().fpsPitch")
+    pg.mouse.move(600, 400); pg.mouse.down(); pg.mouse.move(720, 430, steps=6); pg.wait_for_timeout(120); pg.mouse.up(); pg.wait_for_timeout(250)
+    ya = pg.evaluate("window.__DLZ.state().fpsYaw"); pa = pg.evaluate("window.__DLZ.state().fpsPitch")
+    drag_delta = ya - yb
+    # arrow-key look still works too
+    pg.keyboard.down("ArrowLeft"); pg.wait_for_timeout(320); pg.keyboard.up("ArrowLeft"); pg.wait_for_timeout(120)
+    yak = pg.evaluate("window.__DLZ.state().fpsYaw")
+    pg.evaluate("(()=>{ const gl=document.getElementById('gl'); if (gl.__origRPL) { gl.requestPointerLock = gl.__origRPL; delete gl.__origRPL; } })()")
+    check("v4.4 pointer lock fallback: when Pointer Lock is declined/rejected the game never throws — drag-to-aim still rotates the view, arrow keys still aim, pill stays LOCK MOUSE, run keeps playing", dec.get("pl") is False and dec.get("paused") is False and dec.get("txt") == "LOCK MOUSE" and "on" not in (dec.get("cls") or "").split() and abs(drag_delta) > 0.25 and abs(ya - 1.0) < 0.01 + abs(drag_delta) and abs(yak - ya) > 0.1 and len(errs) == 0, (dec, round(drag_delta, 4), round(yak - ya, 4), errs[:3]))
+    pg.evaluate("window.__DLZ.game.togglePause(true)"); pg.wait_for_timeout(200)
+    pg.evaluate("document.getElementById('btnQuit').click()"); pg.wait_for_timeout(450)
+    check("v4.4 desktop: lobby + ranked session ended with zero console/page errors", len(errs) == 0, errs[:4])
+    c.close()
+
+
+def check_v44_mobile(browser):
+    """v4.4 — mobile 390×844 regression: touch controls still visible, no pointer lock on touch, keycaps/lock pill hidden, crisp STARTER DROP badge."""
+    c = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=1, has_touch=True, is_mobile=True, locale="en-US")
+    pg = c.new_page(); pg.set_default_timeout(15000)
+    errs = []
+    pg.on("console", lambda m: errs.append("console." + m.type + ": " + m.text[:180]) if m.type == "error" else None)
+    pg.on("pageerror", lambda e: errs.append("pageerror: " + str(e)[:220]))
+    pg.goto(URL, wait_until="load", timeout=60000); pg.wait_for_timeout(700)
+    try: pg.wait_for_function("window.__DLZ && window.__DLZ.state && window.__DLZ.state().screen === 'lobby'", timeout=20000)
+    except Exception: pass
+    pg.wait_for_timeout(250)
+    pg.evaluate("""(()=>{ const C=window.__DLZ.core; const p=C.profile; p.name='GUEST'; p.guest=true; p.nickname=''; p.nicknameSet=false; p.xp=2640; p.lp=645; C.saveProfile(); window.__DLZ.actions.setLang('en'); })()""")
+    pg.wait_for_timeout(450)
+    tb = pg.evaluate(V431_TOPBAR_JS)
+    v431_topbar_assert(tb, "en", "390x844")
+    aud = pg.evaluate(V431_AUDIT_JS % '"#screenLobby"')
+    check("v4.4 mobile regression: EN 390x844 lobby — GUEST/LV.23 top bar intact, 0 clip/overflow, touch controls still enabled (mobile CSS unaffected)", aud == [] and pg.evaluate("getComputedStyle(document.getElementById('desktopHero')).display") == "none", aud[:5])
+    # STARTER DROP badge fix
+    pg.click("#btnRewards"); pg.wait_for_timeout(450)
+    bd = pg.evaluate(V44_BADGE_JS)
+    badge_ok = (bd.get("txt") == "STARTER DROP" and bd.get("disp") == "inline-flex" and bd.get("align") == "center"
+                and bd.get("padT") == "3px" and bd.get("padB") == "3px" and bd.get("padL") == "8px" and bd.get("padR") == "8px"
+                and bd.get("ws") == "nowrap" and 0 < float(bd.get("lh", "99").replace("px", "")) <= float(bd.get("fs", "0").replace("px", "")) * 1.2
+                and bd.get("sw", 99) <= bd.get("cw", 0) + 1 and bd.get("sh", 99) <= bd.get("ch", 0) + 1 and bd.get("inView") is True and bd.get("h", 0) >= 14)
+    check("v4.4 rewards badge: EN 390x844 — STARTER DROP pill is crisp: inline-flex + centered, padding 3px 8px, line-height 1.1, nowrap, zero clip, inside viewport", badge_ok, bd)
+    audr = pg.evaluate(V431_AUDIT_JS % '"#rewardsModal"')
+    check("v4.4 rewards badge: EN 390x844 REWARDS modal — 0 horizontal/vertical clipping after the badge padding change", audr == [], audr[:5])
+    pg.evaluate("document.querySelector('[data-close=\"rewardsModal\"]').click()"); pg.wait_for_timeout(300)
+    # mobile combat: touch controls visible, keycap bar + lock pill hidden, touch tap never locks pointer
+    pg.evaluate("document.getElementById('btnRanked').click()"); row2_wait_ranked(pg); pg.wait_for_timeout(450)
+    pg.evaluate("(()=>{ const g=window.__DLZ.game; g.debug.clearQueue(); g.debug.killAll(); g.debug.setHp(120); })()"); pg.wait_for_timeout(250)
+    md = pg.evaluate("""(()=>{ const d=s=>{const e=document.querySelector(s); if(!e) return null; const cs=getComputedStyle(e); return (cs.display==='none')?'none':cs.display;}; return { fire:d('#btnFire'), joy:d('#joyZone'), slash:d('#btnSlash'), dash:d('#btnDash'), ult:d('#btnUlt'), keys:d('#pcKeys'), lock:d('#btnLockMouse'), hero:d('#desktopHero'), mmW: Math.round(document.getElementById('minimap').getBoundingClientRect().width) }; })()""")
+    y0 = pg.evaluate("window.__DLZ.state().fpsYaw")
+    pg.touchscreen.tap(200, 420); pg.wait_for_timeout(350)
+    tap = pg.evaluate("({pl: !!document.pointerLockElement, plock: window.__DLZ.state().plock, paused: window.__DLZ.state().paused})")
+    check("v4.4 mobile regression: EN 390x844 1P combat — virtual joystick + FIRE/SLASH/DASH/OVERDRIVE STILL visible, PC keycap bar & LOCK MOUSE pill hidden, minimap stays 88px, and a touch tap NEVER requests Pointer Lock", md.get("fire") == "flex" and md.get("joy") == "block" and md.get("slash") == "flex" and md.get("dash") == "flex" and md.get("ult") == "flex" and md.get("keys") == "none" and md.get("lock") == "none" and md.get("hero") == "none" and md.get("mmW") == 88 and tap.get("pl") is False and tap.get("plock") is False and tap.get("paused") is False, (md, tap))
+    pg.evaluate("window.__DLZ.game.debug.giveUlt()")
+    try: pg.wait_for_function("window.__DLZ.state().ultReady === true && document.getElementById('ultHint').classList.contains('on')", timeout=8000)
+    except Exception: pass
+    pg.wait_for_timeout(250)
+    u1 = pg.evaluate("({ready: document.getElementById('btnUlt').classList.contains('ready'), hint: document.getElementById('ultHint').classList.contains('on'), hintTxt:(document.getElementById('ultHint').innerText||'').replace(/\\s+/g,' ').trim()})")
+    pg.evaluate("window.__DLZ.game.tryUlt()"); pg.wait_for_timeout(300)
+    u2 = pg.evaluate("({active: document.getElementById('btnUlt').classList.contains('active'), banner: document.getElementById('ultBanner').classList.contains('on'), vfx: document.getElementById('ultVfx').classList.contains('on')})")
+    check("v4.4 mobile regression: EN 390x844 OVERDRIVE intact on phone — button READY glow + tooltip at 100%, ACTIVE banner + VFX on trigger (desktop Q-keycap path never replaces the mobile button)", u1.get("ready") is True and u1.get("hint") is True and "1.2×" in (u1.get("hintTxt") or "") and u2.get("active") is True and u2.get("banner") is True and u2.get("vfx") is True, (u1, u2))
+    v431_wait_ult_end(pg)
+    check("v4.4 mobile: 390x844 regression session ended with zero console/page errors", len(errs) == 0, errs[:4])
+    c.close()
+
+
+def check_v44_only(browser):
+    check_v44_desktop(browser)
+    check_v44_mobile(browser)
+
+
 def write_report():
     passed = sum(1 for r in RESULTS if r["ok"]); total = len(RESULTS)
     print(f"\n==== {passed}/{total} checks passed ({PART}) ====")
@@ -2303,25 +2585,39 @@ def run_v431_only():
     os._exit(0 if ok else 1)
 
 
+def run_v44_only():
+    """v4.4-only pass: PC desktop web optimization (widescreen lobby, keycap bar, pointer lock, STARTER DROP badge) + mobile regression."""
+    httpd = serve() if len(ARGS) == 0 else None
+    with sync_playwright() as p:
+        b = p.chromium.launch(args=["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--disable-dev-shm-usage", "--no-sandbox"])
+        check_v44_only(b)
+        b.close()
+    if httpd: httpd.shutdown()
+    ok = write_report()
+    os._exit(0 if ok else 1)
+
+
 def main():
+    if PART == "v44":
+        run_v44_only()
     if PART == "v431":
         run_v431_only()
     if PART == "v43":
         run_v43_part()
     if PART == "all":
-        # run the core, v4.3 and v4.3.1 passes in child processes, then merge all records
+        # run the core, v4.3, v4.3.1 and v4.4 passes in child processes, then merge all records
         import subprocess
-        core_json = "/workspace/tmp/dlz_verify_core.json"; v43_json = "/workspace/tmp/dlz_verify_v43.json"; v431_json = "/workspace/tmp/dlz_verify_v431.json"
-        for part, fp in (("core", core_json), ("v43", v43_json), ("v431", v431_json)):
+        core_json = "/workspace/tmp/dlz_verify_core.json"; v43_json = "/workspace/tmp/dlz_verify_v43.json"; v431_json = "/workspace/tmp/dlz_verify_v431.json"; v44_json = "/workspace/tmp/dlz_verify_v44.json"
+        for part, fp in (("core", core_json), ("v43", v43_json), ("v431", v431_json), ("v44", v44_json)):
             env = dict(os.environ); env["DLZ_PART"] = part; env["DLZ_RESULT"] = fp
             subprocess.call([sys.executable, os.path.abspath(__file__)] + sys.argv[1:], env=env)
         merged = []
-        for fp in (core_json, v43_json, v431_json):
+        for fp in (core_json, v43_json, v431_json, v44_json):
             try: merged += json.load(open(fp, encoding="utf-8")).get("results", [])
             except Exception as e: print("merge: missing", fp, e)
         passed = sum(1 for r in merged if r["ok"]); total = len(merged)
         fails = [r for r in merged if not r["ok"]]
-        print(f"\n==== {passed}/{total} checks passed (core + v4.3 + v4.3.1) ====")
+        print(f"\n==== {passed}/{total} checks passed (core + v4.3 + v4.3.1 + v4.4) ====")
         for f in fails: print(" -", f["name"], "|", f["detail"])
         with open(RESULT_JSON, "w", encoding="utf-8") as f:
             json.dump({"url": URL, "passed": passed, "total": total, "results": merged}, f, indent=1, ensure_ascii=False)
