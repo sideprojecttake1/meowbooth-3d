@@ -1,0 +1,193 @@
+{
+ "url": "https://sideprojecttake1.github.io/meowbooth-3d/dead-line-zero/index.html?dpr=1",
+ "part": "v44",
+ "passed": 37,
+ "total": 37,
+ "results": [
+  {
+   "name": "v4.4 desktop lobby: 1280x720 EN — 2-column hero: left column (title/CTA/weapon/dock/foot) cleanly in view, right panel shows the FULL portrait art (contain, 720×1280, unobstructed), top bar 0 overlap/clip",
+   "ok": true,
+   "detail": "{'vp': [1280, 720], 'lang': 'en', 'mq960': True, 'hero': {'sel': '#desktopHero', 'l': 570, 't': 22, 'r': 1251.8, 'b': 698}, 'fit': {'natW': 720, 'natH': 1280, 'obj': 'contain', 'drawnW': 380.3, 'drawnH': 676, 'panelW': 681.8, 'panelH': 676, 'fitInside': True}, 'hitsHero': [], 'leftN': 13, 'leftInView': True, 'leftMaxR': 560, 'heroL': 570, 'topOver': [], 'topInView': True, 'name': {'sw': 53, 'cw': "
+  },
+  {
+   "name": "v4.4 desktop lobby: EN 1280x720 — 0 horizontal/vertical clip across every chip, pill, dock button and text block",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "v4.4 desktop lobby: EN 1280x720 — title/lobby copy never covers the protagonist face (FACE_JS) and the full face stays in view",
+   "ok": true,
+   "detail": "{'hits': [], 'inView': True, 'face': {'l': 579, 't': 185, 'r': 842, 'b': 510}, 'vw': 1280, 'vh': 720, 'op': '50% 15%', 'nboxes': 69}"
+  },
+  {
+   "name": "v4.4 desktop lobby: 1440x900 EN — 2-column hero: left column (title/CTA/weapon/dock/foot) cleanly in view, right panel shows the FULL portrait art (contain, 720×1280, unobstructed), top bar 0 overlap/clip",
+   "ok": true,
+   "detail": "{'vp': [1440, 900], 'lang': 'en', 'mq960': True, 'hero': {'sel': '#desktopHero', 'l': 570, 't': 22, 'r': 1408.3, 'b': 878}, 'fit': {'natW': 720, 'natH': 1280, 'obj': 'contain', 'drawnW': 481.5, 'drawnH': 856, 'panelW': 838.3, 'panelH': 856, 'fitInside': True}, 'hitsHero': [], 'leftN': 13, 'leftInView': True, 'leftMaxR': 560, 'heroL': 570, 'topOver': [], 'topInView': True, 'name': {'sw': 53, 'cw': "
+  },
+  {
+   "name": "v4.4 desktop lobby: EN 1440x900 — 0 horizontal/vertical clip across every chip, pill, dock button and text block",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "v4.4 desktop lobby: EN 1440x900 — title/lobby copy never covers the protagonist face (FACE_JS) and the full face stays in view",
+   "ok": true,
+   "detail": "{'hits': [], 'inView': True, 'face': {'l': 651, 't': 222, 'r': 947, 'b': 587}, 'vw': 1440, 'vh': 900, 'op': '50% 15%', 'nboxes': 69}"
+  },
+  {
+   "name": "v4.4 desktop lobby: 960x720 EN — 2-column hero: left column (title/CTA/weapon/dock/foot) cleanly in view, right panel shows the FULL portrait art (contain, 720×1280, unobstructed), top bar 0 overlap/clip",
+   "ok": true,
+   "detail": "{'vp': [960, 720], 'lang': 'en', 'mq960': True, 'hero': {'sel': '#desktopHero', 'l': 432.4, 't': 22, 'r': 938.9, 'b': 698}, 'fit': {'natW': 720, 'natH': 1280, 'obj': 'contain', 'drawnW': 380.3, 'drawnH': 676, 'panelW': 506.5, 'panelH': 676, 'fitInside': True}, 'hitsHero': [], 'leftN': 13, 'leftInView': True, 'leftMaxR': 422, 'heroL': 432, 'topOver': [], 'topInView': True, 'name': {'sw': 45, 'cw': "
+  },
+  {
+   "name": "v4.4 desktop lobby: EN 960x720 — 0 horizontal/vertical clip across every chip, pill, dock button and text block",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "v4.4 desktop lobby: EN 960x720 — title/lobby copy never covers the protagonist face (FACE_JS) and the full face stays in view",
+   "ok": true,
+   "detail": "{'hits': [], 'inView': True, 'face': {'l': 434, 't': 164, 'r': 632, 'b': 408}, 'vw': 960, 'vh': 720, 'op': '50% 15%', 'nboxes': 69}"
+  },
+  {
+   "name": "v4.4 PC HUD: 1280x720 EN — touch circles hidden, 10-key PC keycap bar + weapon pill bottom-center, 132×132 minimap corner, top-center objective, LOCK MOUSE pill; 0 overlap/clip",
+   "ok": true,
+   "detail": "{'vp': [1280, 720], 'lang': 'en', 'disp': {'fire': 'none', 'joy': 'none', 'slash': 'none', 'dash': 'none', 'ult': 'none', 'keys': 'flex', 'lock': 'flex', 'pcKeysEl': 'flex'}, 'topOver': [], 'topInView': True, 'lowOver': [], 'elsInView': True, 'pc': {'sel': '#pcKeys', 'l': 315, 't': 647, 'r': 965, 'b': 676}, 'wp': {'sel': '#weaponPill', 'l': 534.1, 't': 683, 'r': 745.9, 'b': 710}, 'lock': {'sel': '"
+  },
+  {
+   "name": "v4.4 PC HUD: EN 1280x720 — 0 horizontal/vertical clip across the whole HUD (keycaps, pill, minimap, lock pill, chips)",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "v4.4 PC HUD: 1280x720 EN — touch circles hidden, 10-key PC keycap bar + weapon pill bottom-center, 132×132 minimap corner, top-center objective, LOCK MOUSE pill; 0 overlap/clip",
+   "ok": true,
+   "detail": "{'vp': [1280, 720], 'lang': 'en', 'disp': {'fire': 'none', 'joy': 'none', 'slash': 'none', 'dash': 'none', 'ult': 'none', 'keys': 'flex', 'lock': 'flex', 'pcKeysEl': 'flex'}, 'topOver': [], 'topInView': True, 'lowOver': [], 'elsInView': True, 'pc': {'sel': '#pcKeys', 'l': 315, 't': 647, 'r': 965, 'b': 676}, 'wp': {'sel': '#weaponPill', 'l': 534.1, 't': 683, 'r': 745.9, 'b': 710}, 'lock': {'sel': '"
+  },
+  {
+   "name": "v4.4 PC HUD: EN 1280x720 — OVERDRIVE at 100%: the Q keycap glows READY (#pkQ.ready) + exact-effect tooltip centered above the keycap bar, 0 overlap",
+   "ok": true,
+   "detail": "('pk ready', [], 'OVERDRIVE READY 1.2× DMG · 1.55× FIRE RATE 55 SHOCKWAVE · 5.5s · DASH CD −30% MOVE SPEED +12% · SLASH RATE +25%')"
+  },
+  {
+   "name": "v4.4 PC HUD: EN 1280x720 — OVERDRIVE ACTIVE: Q keycap burns active, banner shows, tooltip hides, 0 overlap with keycap bar/minimap/pill/lock",
+   "ok": true,
+   "detail": "('pk active', [], [])"
+  },
+  {
+   "name": "v4.4 PC HUD: EN 1280x720 — OVERDRIVE ends cleanly: Q keycap returns to idle, banner/tooltip off",
+   "ok": true,
+   "detail": "pk"
+  },
+  {
+   "name": "v4.4 EN audit: 1280x720 desktop combat HUD + PC keycap bar + LOCK MOUSE pill — 0 Hangul in visible text & aria/title",
+   "ok": true,
+   "detail": "([], [], ['WASD Move', 'LMB Fire', 'E Slash', 'Q Overdrive', 'Space Dash', 'R Reload', '1–4 Weapons', 'G Ping', 'M Map', 'Esc Pause'])"
+  },
+  {
+   "name": "v4.4 i18n: desktop KO localizes the PC keycap bar (이동/오버드라이브…), switching back to EN leaves 0 Hangul on the keycaps",
+   "ok": true,
+   "detail": "(['WASD 이동', 'LMB 발사', 'E 베기', 'Q 오버드라이브', 'Space 대시', 'R 재장전', '1–4 무기', 'G 핑', 'M 맵', 'Esc 일시정지'], ['WASD Move', 'LMB Fire', 'E Slash', 'Q Overdrive', 'Space Dash', 'R Reload', '1–4 Weapons', 'G Ping', 'M Map', 'Esc Pause'])"
+  },
+  {
+   "name": "v4.4 PC HUD: 1440x900 EN — touch circles hidden, 10-key PC keycap bar + weapon pill bottom-center, 132×132 minimap corner, top-center objective, LOCK MOUSE pill; 0 overlap/clip",
+   "ok": true,
+   "detail": "{'vp': [1440, 900], 'lang': 'en', 'disp': {'fire': 'none', 'joy': 'none', 'slash': 'none', 'dash': 'none', 'ult': 'none', 'keys': 'flex', 'lock': 'flex', 'pcKeysEl': 'flex'}, 'topOver': [], 'topInView': True, 'lowOver': [], 'elsInView': True, 'pc': {'sel': '#pcKeys', 'l': 395, 't': 827, 'r': 1045, 'b': 856}, 'wp': {'sel': '#weaponPill', 'l': 614.1, 't': 863, 'r': 825.9, 'b': 890}, 'lock': {'sel': "
+  },
+  {
+   "name": "v4.4 PC HUD: EN 1440x900 — 0 horizontal/vertical clip across the whole HUD (keycaps, pill, minimap, lock pill, chips)",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "v4.4 PC HUD: 1440x900 EN — touch circles hidden, 10-key PC keycap bar + weapon pill bottom-center, 132×132 minimap corner, top-center objective, LOCK MOUSE pill; 0 overlap/clip",
+   "ok": true,
+   "detail": "{'vp': [1440, 900], 'lang': 'en', 'disp': {'fire': 'none', 'joy': 'none', 'slash': 'none', 'dash': 'none', 'ult': 'none', 'keys': 'flex', 'lock': 'flex', 'pcKeysEl': 'flex'}, 'topOver': [], 'topInView': True, 'lowOver': [], 'elsInView': True, 'pc': {'sel': '#pcKeys', 'l': 395, 't': 827, 'r': 1045, 'b': 856}, 'wp': {'sel': '#weaponPill', 'l': 614.1, 't': 863, 'r': 825.9, 'b': 890}, 'lock': {'sel': "
+  },
+  {
+   "name": "v4.4 PC HUD: EN 1440x900 — OVERDRIVE at 100%: the Q keycap glows READY (#pkQ.ready) + exact-effect tooltip centered above the keycap bar, 0 overlap",
+   "ok": true,
+   "detail": "('pk ready', [], 'OVERDRIVE READY 1.2× DMG · 1.55× FIRE RATE 55 SHOCKWAVE · 5.5s · DASH CD −30% MOVE SPEED +12% · SLASH RATE +25%')"
+  },
+  {
+   "name": "v4.4 PC HUD: EN 1440x900 — OVERDRIVE ACTIVE: Q keycap burns active, banner shows, tooltip hides, 0 overlap with keycap bar/minimap/pill/lock",
+   "ok": true,
+   "detail": "('pk active', [], [])"
+  },
+  {
+   "name": "v4.4 PC HUD: EN 1440x900 — OVERDRIVE ends cleanly: Q keycap returns to idle, banner/tooltip off",
+   "ok": true,
+   "detail": "pk"
+  },
+  {
+   "name": "v4.4 pointer lock: desktop 1280x720 EN — clicking the 1P canvas requests & acquires Pointer Lock on #gl, the pill flips to MOUSE LOCKED · ESC (pressed)",
+   "ok": true,
+   "detail": "({'pl': False, 'plock': False, 'cls': '', 'txt': 'LOCK MOUSE', 'hidden': False}, {'pl': True, 'same': True, 'plock': True, 'cls': 'on', 'txt': 'MOUSE LOCKED · ESC'})"
+  },
+  {
+   "name": "v4.4 pointer lock: free mouse-look — movementX rotates yaw smoothly (drag-free), movementY pitches, and the saved AIM SENSITIVITY slider (1.0× → 2.0×) doubles the same 160px sweep",
+   "ok": true,
+   "detail": "(-0.672, -0.064, -1.344, 2.0, 2)"
+  },
+  {
+   "name": "v4.4 pointer lock: movementY pitches the 1P camera up/down (clamped) while locked",
+   "ok": true,
+   "detail": "-0.384"
+  },
+  {
+   "name": "v4.4 pointer lock: Esc releases Pointer Lock cleanly, pauses the run and shows the pause modal with a crisp RESUME option (pill back to LOCK MOUSE)",
+   "ok": true,
+   "detail": "{'pl': False, 'paused': True, 'modal': True, 'resume': 'RESUME', 'cls': '', 'txt': 'LOCK MOUSE'}"
+  },
+  {
+   "name": "v4.4 pointer lock: clicking RESUME unpauses and re-acquires Pointer Lock in the same click gesture (no extra click needed)",
+   "ok": true,
+   "detail": "{'pl': True, 'paused': False, 'modal': False, 'cls': 'on'}"
+  },
+  {
+   "name": "v4.4 pointer lock fallback: when Pointer Lock is declined/rejected the game never throws — drag-to-aim still rotates the view, arrow keys still aim, pill stays LOCK MOUSE, run keeps playing",
+   "ok": true,
+   "detail": "({'pl': False, 'paused': False, 'cls': '', 'txt': 'LOCK MOUSE'}, -1.008, 0.21, [])"
+  },
+  {
+   "name": "v4.4 desktop: lobby + ranked session ended with zero console/page errors",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "v4.3.1 QA audit: 390x844 EN real GUEST · LV.23 · BRONZE II 45 LP state — profile chip text fully inside (no clip H/V), ✎+?+LP+EN/KO+mute 0 overlap, BGM pill padded",
+   "ok": true,
+   "detail": "{'vp': [390, 844], 'over': [], 'allInView': True, 'els': ['#btnAccount:8-44', '#btnNickPrompt:13-39', '#btnHelp:8-44', '#lobLpChip:12-40', '#langToggle:8-44', '#btnMute:8-44'], 'chip': {'sel': '#btnAccount', 'l': 5, 't': 8, 'r': 101, 'b': 44}, 'name': {'txt': 'GUEST', 'sw': 45, 'cw': 45, 'sh': 15, 'ch': 15, 'ell': 'ellipsis', 'vis': True}, 'lv': {'txt': 'LV.23 · LOCAL', 'sw': 65, 'cw': 65, 'sh': 1"
+  },
+  {
+   "name": "v4.4 mobile regression: EN 390x844 lobby — GUEST/LV.23 top bar intact, 0 clip/overflow, touch controls still enabled (mobile CSS unaffected)",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "v4.4 rewards badge: EN 390x844 — STARTER DROP pill is crisp: inline-flex + centered, padding 3px 8px, line-height 1.1, nowrap, zero clip, inside viewport",
+   "ok": true,
+   "detail": "{'txt': 'STARTER DROP', 'disp': 'inline-flex', 'align': 'center', 'padT': '3px', 'padB': '3px', 'padL': '8px', 'padR': '8px', 'lh': '8.8px', 'fs': '8px', 'ws': 'nowrap', 'sw': 81, 'cw': 81, 'sh': 15, 'ch': 15, 'w': 80.8, 'h': 14.8, 'inView': True}"
+  },
+  {
+   "name": "v4.4 rewards badge: EN 390x844 REWARDS modal — 0 horizontal/vertical clipping after the badge padding change",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "v4.4 mobile regression: EN 390x844 1P combat — virtual joystick + FIRE/SLASH/DASH/OVERDRIVE STILL visible, PC keycap bar & LOCK MOUSE pill hidden, minimap stays 88px, and a touch tap NEVER requests Pointer Lock",
+   "ok": true,
+   "detail": "({'fire': 'flex', 'joy': 'block', 'slash': 'flex', 'dash': 'flex', 'ult': 'flex', 'keys': 'none', 'lock': 'none', 'hero': 'none', 'mmW': 88}, {'pl': False, 'plock': False, 'paused': False})"
+  },
+  {
+   "name": "v4.4 mobile regression: EN 390x844 OVERDRIVE intact on phone — button READY glow + tooltip at 100%, ACTIVE banner + VFX on trigger (desktop Q-keycap path never replaces the mobile button)",
+   "ok": true,
+   "detail": "({'ready': True, 'hint': True, 'hintTxt': 'OVERDRIVE READY 1.2× DMG · 1.55× FIRE RATE 55 SHOCKWAVE · 5.5s · DASH CD −30% MOVE SPEED +12% · SLASH RATE +25%'}, {'active': True, 'banner': True, 'vfx': True})"
+  },
+  {
+   "name": "v4.4 mobile: 390x844 regression session ended with zero console/page errors",
+   "ok": true,
+   "detail": "[]"
+  }
+ ]
+}
