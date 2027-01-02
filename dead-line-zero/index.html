@@ -3692,19 +3692,20 @@ G.project = function(x, y, z){
 };
 
 G.ctxEvents = { lost: 0, restored: 0 };
-let ctxLostTimer = null, ctxReloadTimer = null;
+let ctxLostTimer = null, ctxReloadTimer = null, ctxRetryTimers = [];
 canvas.addEventListener('webglcontextlost', function(e){
   G.ctxEvents.lost++; e.preventDefault();
   clearTimeout(ctxLostTimer); clearTimeout(ctxReloadTimer);
-  // ask the browser to give the context back, then fall back to a soft reload (progress is saved locally)
-  ctxLostTimer = setTimeout(function(){
-    try { if (G.ctxEvents.restored < G.ctxEvents.lost && G.renderer && G.renderer.forceContextRestore) G.renderer.forceContextRestore(); } catch (err) {}
-  }, 650);
+  ctxRetryTimers.forEach(clearTimeout); ctxRetryTimers = [];
+  /* ask the browser to give the context back — retry a few times, then fall back to a soft reload (progress is saved locally) */
+  const tryRestore = function(){ try { if (G.ctxEvents.restored < G.ctxEvents.lost && G.renderer && G.renderer.forceContextRestore) G.renderer.forceContextRestore(); } catch (err) {} };
+  ctxLostTimer = setTimeout(tryRestore, 500);
+  [1800, 4200, 8000].forEach(function(d){ ctxRetryTimers.push(setTimeout(tryRestore, d)); });
   ctxReloadTimer = setTimeout(function(){
     try { if (G.ctxEvents.restored < G.ctxEvents.lost) location.reload(); } catch (err) {}
-  }, 5000);
+  }, 14000);
 }, false);
-canvas.addEventListener('webglcontextrestored', function(){ G.ctxEvents.restored++; clearTimeout(ctxLostTimer); clearTimeout(ctxReloadTimer); }, false);
+canvas.addEventListener('webglcontextrestored', function(){ G.ctxEvents.restored++; clearTimeout(ctxLostTimer); clearTimeout(ctxReloadTimer); ctxRetryTimers.forEach(clearTimeout); ctxRetryTimers = []; }, false);
 
 G.camShake = 0;
 G.addShake = function(a){ G.camShake = Math.min(1.4, G.camShake + a); };
