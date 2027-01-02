@@ -236,6 +236,9 @@ html[lang="ko"] .title-ko{ display:block; }
 .hud-top button{ pointer-events:auto; }
 .hud-row{ display:flex; align-items:center; gap:5px; min-width:0; }
 .hud-row1{ align-items:center; }
+/* v4.2.1: row 2 is grouped (2a = rank/score/scrap, 2b = difficulty chip + 1P/3P toggle).
+   On wide screens the groups are display:contents so all five sit on ONE row as before. */
+.hud-row2a, .hud-row2b{ display:contents; }
 #btnPause{ width:36px; height:36px; flex:none; }
 .hp-wrap{ flex:1 1 80px; min-width:0; display:flex; align-items:center; }
 .hp-bar{ position:relative; width:100%; height:20px; background:rgba(11,13,20,.88); border:2px solid var(--paper); box-shadow:2px 2px 0 #05060a; overflow:hidden; transform:skewX(-10deg); }
@@ -583,6 +586,29 @@ html[data-preview="1"] #toasts .toast{ max-width:92vw; padding:2px 9px; font-siz
   .hud-row1 #waveLabel{ margin-left:auto; }
   .hud-row2 #scoreVal{ max-width:260px; margin:0 auto; }
 }
+/* v4.2.1 — narrow screens: the five row-2 readouts cannot share one 344-396px line, so the
+   rank/score/scrap trio keeps line 1 and the difficulty chip + 1P/3P toggle drop to a clean
+   compact 2nd line. Nothing shrinks below its text -> zero overlap, zero clipping. */
+@media (max-width:719px){
+  .hud-row2{ flex-direction:column; align-items:stretch; gap:4px; }
+  .hud-row2a{ display:flex; align-items:center; gap:5px; min-width:0; }
+  .hud-row2b{ display:flex; align-items:center; gap:5px; min-width:0; }
+  .hud-row2b #btnViewToggle{ margin-left:auto; }
+  /* everything pinned below the top HUD moves down with it */
+  #bossBar{ top:calc(108px + var(--sat)); }
+  #killFeed{ top:calc(122px + var(--sat)); }
+  #ultHint{ top:calc(152px + var(--sat)); }
+  #toasts{ top:calc(116px + var(--sat)); }
+}
+@media (max-width:420px){
+  .hud-row2a, .hud-row2b{ gap:4px; }
+  .hud-rank{ font-size:9.5px; padding:0 6px; gap:3px; }
+  .hud-rank #hudLv, .hud-rank #hudLp{ font-size:9.5px; }
+  #scoreVal{ font-size:18px; }
+  #scrapChip{ font-size:10px; padding:0 6px; gap:4px; }
+  #diffChip{ padding:0 6px; }
+  #btnViewToggle{ padding:0 6px; }
+}
 @media (max-height:700px){
   .title-main{ font-size:clamp(46px,15vw,80px); }
   .lob-cta .btn{ min-height:46px; font-size:19px; }
@@ -607,7 +633,7 @@ html[data-preview="1"] #toasts .toast{ max-width:92vw; padding:2px 9px; font-siz
 #crosshair.hit .ch-x{ animation:hitx .24s ease-out; }
 @keyframes hitx{ 0%{ opacity:1; transform:scale(.6); } 55%{ opacity:1; transform:scale(1.05); } 100%{ opacity:0; transform:scale(1.3); } }
 #btnViewToggle{ flex:none; height:24px; font-family:var(--f-disp); font-weight:900; font-size:10px; letter-spacing:.05em; padding:0 7px; background:var(--crimson); color:#fff; border:1.5px solid #05060a; box-shadow:2px 2px 0 #05060a; }
-#diffChip{ flex:0 1 auto; min-width:0; max-width:104px; height:24px; font-size:9px; padding:0 6px; font-family:var(--f-mono); font-weight:700; color:#ffd9a8; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+#diffChip{ flex:0 1 auto; min-width:0; max-width:170px; height:24px; font-size:9px; padding:0 6px; font-family:var(--f-mono); font-weight:700; color:#ffd9a8; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 #killFeed{ position:absolute; left:8px; top:calc(98px + var(--sat)); display:flex; flex-direction:column; gap:3px; z-index:8; pointer-events:none !important; max-width:72%; }
 .kf{ font-family:var(--f-mono); font-size:9.5px; font-weight:700; padding:2px 6px; background:rgba(11,13,20,.82); border-left:3px solid #7fe0ff; color:#e9e7df; text-shadow:1px 1px 0 #000; animation:toastin .18s; }
 .kf.me{ border-left-color:var(--amber); } .kf.out{ opacity:0; transition:opacity .3s; }
@@ -799,11 +825,15 @@ html[data-preview="1"] #toasts .toast{ max-width:92vw; padding:2px 9px; font-siz
         </div>
       </div>
       <div class="hud-row hud-row2">
-        <span class="chip hud-rank" id="hudRankChip"><span>LV.<b id="hudLv">1</b></span><span id="hudLp">◆ 0 LP</span></span>
-        <div id="scoreVal">000000</div>
-        <span class="chip" id="scrapChip">⚙ <b id="scrapVal">0</b></span>
-        <span class="chip" id="diffChip" hidden></span>
-        <button type="button" class="chip" id="btnViewToggle" aria-label="Switch first-person / third-person view">1P</button>
+        <div class="hud-row2a">
+          <span class="chip hud-rank" id="hudRankChip"><span>LV.<b id="hudLv">1</b></span><span id="hudLp">◆ 0 LP</span></span>
+          <div id="scoreVal">000000</div>
+          <span class="chip" id="scrapChip">⚙ <b id="scrapVal">0</b></span>
+        </div>
+        <div class="hud-row2b">
+          <span class="chip" id="diffChip" hidden></span>
+          <button type="button" class="chip" id="btnViewToggle" aria-label="Switch first-person / third-person view">1P</button>
+        </div>
       </div>
     </div>
     <div id="killFeed"></div>
@@ -7079,7 +7109,10 @@ function updateHudDom(){
   const hpTxt = Math.ceil(hero.hp) + ' / ' + hero.maxHp;
   if (lastHud.hp !== hpTxt) { lastHud.hp = hpTxt; $('hpText').textContent = hpTxt; }
   const lvTxt = String(C.levelFromXp(P.xp));
-  if (lastHud.lv !== lvTxt) { lastHud.lv = lvTxt; $('hudLv').textContent = lvTxt; $('hudLp').textContent = '◆ ' + C.rankLabel(P.lp, P.settings.lang); }
+  /* v4.2.1: the LP label now refreshes whenever the rank text changes (not only on level-up), so the
+     row-2 rank chip never shows a stale LP value after a promotion / new ranked run */
+  const lpTxt = '◆ ' + C.rankLabel(P.lp, P.settings.lang);
+  if (lastHud.lv !== lvTxt || lastHud.lp !== lpTxt) { lastHud.lv = lvTxt; lastHud.lp = lpTxt; $('hudLv').textContent = lvTxt; $('hudLp').textContent = lpTxt; }
   const modeLbl = S.chapter ? S.chapter.ep : (S.mode === 'ranked' ? 'RANKED' : S.mode === 'team' ? I.teamOver : 'ENDLESS');
   const isTeam = S.mode === 'team';
   const waveTxt = modeLbl + ' · ' + (isTeam ? I.teamWave : I.wave) + ' ' + (S.waveIdx + 1) + (S.waveTotal !== Infinity && S.waveTotal > 0 ? '/' + S.waveTotal : '');

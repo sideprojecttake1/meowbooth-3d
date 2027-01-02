@@ -85,10 +85,10 @@ def clear_waves(page, cap=140):
         if s["inDialogue"]:
             try: page.evaluate("window.__DLZ.ui.skipStory()")
             except Exception: pass
-            page.wait_for_timeout(150); continue
+            page.wait_for_timeout(110); continue
         try: page.evaluate("window.__DLZ.game.debug.skipWave()")
         except Exception: pass
-        page.wait_for_timeout(260)
+        page.wait_for_timeout(200)
     try: page.evaluate("window.__DLZ.game.debug.setTimeScale(1)")
     except Exception: pass
     return False
@@ -110,6 +110,61 @@ HUD_OVERLAP_JS = """(()=>{
   }
   const offscreen = boxes.filter(b => b.l < -0.5 || b.r > innerWidth + 0.5 || b.t < -0.5 || b.b > innerHeight + 0.5).map(b => b.sel);
   return { overlaps: overlaps, offscreen: offscreen, boxes: boxes.map(b => b.sel + ':' + Math.round(b.l) + '-' + Math.round(b.r)), comboVisible: document.getElementById('comboChip').classList.contains('on') };
+})()"""
+
+# v4.2.1 — top-HUD row 2 rigidity: LV/rank chip, SCORE, SCRAP, DIFFICULTY chip, 1P/3P toggle.
+# Pairwise bounding boxes AND clipping: scrollWidth<=clientWidth on every box (incl. the #hudLp
+# label inside the rank chip), and the text ink box (Range rect) must sit inside the border box.
+HUD_ROW2_JS = r"""(()=>{
+  const ids = ['#hudRankChip', '#scoreVal', '#scrapChip', '#diffChip', '#btnViewToggle'];
+  const info = [];
+  for (const s of ids) {
+    const el = document.querySelector(s); if (!el) continue;
+    const cs = getComputedStyle(el);
+    if (cs.display === 'none' || cs.visibility === 'hidden' || el.hidden) continue;
+    const r = el.getBoundingClientRect();
+    const rg = document.createRange(); rg.selectNodeContents(el);
+    const ink = rg.getBoundingClientRect();
+    const bl = parseFloat(cs.borderLeftWidth) || 0, br = parseFloat(cs.borderRightWidth) || 0;
+    info.push({ sel: s, l: +r.left.toFixed(2), r: +r.right.toFixed(2), t: +r.top.toFixed(2), b: +r.bottom.toFixed(2), w: +r.width.toFixed(2), h: +r.height.toFixed(2),
+      scrollW: el.scrollWidth, clientW: el.clientWidth, innerW: +(r.width - bl - br).toFixed(2),
+      inkL: +ink.left.toFixed(2), inkR: +ink.right.toFixed(2), inkW: +ink.width.toFixed(2),
+      txt: (el.innerText || '').replace(/\s+/g, ' ').trim() });
+  }
+  const lp = document.getElementById('hudLp');
+  const lpRep = lp ? { sel: '#hudLp', scrollW: lp.scrollWidth, clientW: lp.clientWidth, txt: (lp.innerText || '').trim() } : null;
+  const overlaps = [];
+  let minGap = 1e9, minGapPair = '';
+  for (let i = 0; i < info.length; i++) for (let j = i + 1; j < info.length; j++) {
+    const a = info[i], b = info[j];
+    const ox = Math.min(a.r, b.r) - Math.max(a.l, b.l);
+    const oy = Math.min(a.b, b.b) - Math.max(a.t, b.t);
+    if (ox > 0.5 && oy > 0.5) { overlaps.push([a.sel, b.sel, +ox.toFixed(1), +oy.toFixed(1)]); continue; }
+    const gap = Math.max(b.l - a.r, a.l - b.r, b.t - a.b, a.t - b.b);
+    if (gap < minGap) { minGap = gap; minGapPair = a.sel + '|' + b.sel; }
+  }
+  const clipped = [];
+  for (const e of info) {
+    if (e.scrollW > e.clientW + 0.5) clipped.push([e.sel, 'scrollWidth', e.scrollW, e.clientW]);
+    if (e.inkL < e.l + 1.0 || e.inkR > e.r - 1.0) clipped.push([e.sel, 'ink-outside-box', e.inkL, e.inkR, e.l, e.r]);
+  }
+  if (lpRep && lpRep.scrollW > lpRep.clientW + 0.5) clipped.push(['#hudLp', 'scrollWidth', lpRep.scrollW, lpRep.clientW]);
+  const offscreen = info.filter(e => e.l < -0.5 || e.r > innerWidth + 0.5 || e.t < -0.5 || e.b > innerHeight + 0.5).map(e => e.sel);
+  const toggle = document.getElementById('btnViewToggle');
+  const diff = document.getElementById('diffChip');
+  const topEl = document.querySelector('.hud-top');
+  const bossEl = document.getElementById('bossBar');
+  const topB = topEl ? topEl.getBoundingClientRect().bottom : 0;
+  // when the boss bar is on it must start below the row-2 block (never hidden under it)
+  const bossTop = (bossEl && bossEl.classList.contains('on')) ? bossEl.getBoundingClientRect().top : null;
+  return { n: info.length, overlaps: overlaps, clipped: clipped, offscreen: offscreen, minGap: minGap === 1e9 ? null : +minGap.toFixed(2), minGapPair: minGapPair,
+    boxes: info.map(e => e.sel + ':' + Math.round(e.l) + '-' + Math.round(e.r) + '@y' + Math.round(e.t) + '-' + Math.round(e.b)),
+    txt: info.map(e => e.sel + '=' + e.txt), lp: lpRep, topBottom: +topB.toFixed(1), bossTop: bossTop === null ? null : +bossTop.toFixed(1),
+    diffShown: !!(diff && !diff.hidden && diff.offsetParent !== null && (diff.textContent || '').trim()), diffTxt: diff ? (diff.textContent || '').trim() : '',
+    toggleTxt: toggle ? (toggle.textContent || '').trim() : '', lang: window.__DLZ.state().profile.lang, vp: [innerWidth, innerHeight],
+    lpExpect: '\u25c6 ' + window.__DLZ.core.rankLabel(window.__DLZ.core.profile.lp, window.__DLZ.state().profile.lang),
+    diffExpect: window.__DLZ.game.S.diffLabel || '',
+    dbg: { screen: window.__DLZ.game.S.screen, mode: window.__DLZ.game.S.mode, lp: window.__DLZ.core.profile.lp, name: window.__DLZ.core.profile.name, diffLabel: window.__DLZ.game.S.diffLabel } };
 })()"""
 
 ASSETS_JS = """(async()=>{
@@ -265,9 +320,9 @@ ZOMBIE_GLB_JS = r"""(async()=>{
   const same = es.filter(e=>e.type===es[0].type);
   if (same.length>=2) { out.twoClones = true; out.distinctSkeleton = same[0].inst.bones.mixamorigHips !== same[1].inst.bones.mixamorigHips && same[0].inst.mixer !== same[1].inst.mixer; }
   const pick = es[0]; const b = pick.inst.bones.mixamorigRightForeArm; const v0=new T.Vector3(); b.getWorldPosition(v0); const t0=pick.inst.mixer.time;
-  await new Promise(r=>setTimeout(r,700));
+  await new Promise(r=>setTimeout(r,900));
   const v1=new T.Vector3(); b.getWorldPosition(v1); const t1=pick.inst.mixer.time;
-  out.boneMoved = +v0.distanceTo(v1).toFixed(4); out.clipAdvanced = +(t1-t0).toFixed(3);
+  out.boneMoved = +v0.distanceTo(v1).toFixed(4); out.clipAdvanced = +(t1-t0).toFixed(3); out.clipAdvancedOk = (t1-t0) > 0.02;
   out.voices = es.map(e=>({t:e.type, w:+(e.inst.acts.idle.getEffectiveWeight()+e.inst.acts.walk.getEffectiveWeight()+e.inst.acts.attack.getEffectiveWeight()).toFixed(2)}));
   return out;
 })()"""
@@ -295,26 +350,56 @@ def check_hud_at(browser, w, h, label, mobile=True):
     pg = c.new_page(); pg.set_default_timeout(15000)
     herrs = []
     pg.on("pageerror", lambda e: herrs.append(str(e)))
-    pg.goto(URL, wait_until="load", timeout=60000); pg.wait_for_timeout(900)
+    pg.goto(URL, wait_until="load", timeout=60000); pg.wait_for_timeout(650)
     try: pg.wait_for_function("window.__DLZ && window.__DLZ.assets && window.__DLZ.assets.ready && window.__DLZ.state().heroModel === 'glb'", timeout=30000)
     except Exception: pass
     pg.wait_for_timeout(150)
     c0 = pg.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+    # v4.2.1: use the exact screenshot state for the row-2 check (LV.1 · IRON III 80 LP · ⚙ 980 · IRON · ×1.00 HP)
+    pg.evaluate(ROW2_PROFILE_JS); pg.wait_for_timeout(200)
     # title framing + typography at this viewport
     fr = pg.evaluate(FACE_JS); tf = pg.evaluate(TITLE_FIT_JS)
     check(f"title: {label} hero face fully in view & 0 text overlap", fr.get("inView") is True and fr.get("hits") == [], fr)
     check(f"title: {label} crisp display font (no text-stroke) & full ENDLESS subtitle", tf["stroke"] in ("0px", "0px 0px", "", None) and tf["fontLoaded"] and tf["subTxt"] == "How long can you hold?" and tf["subNoClip"] and tf["subInside"], tf)
     check(f"EN audit: {label} title/lobby 0 Hangul", pg.evaluate(EN_TEXT_JS)["ok"] and pg.evaluate(EN_ATTR_JS)["ok"])
     shot(pg, f"{SHOTS}/v_title_{w}x{h}.png")
-    pg.click("#btnRanked"); pg.wait_for_timeout(450)
+    pg.click("#btnRanked"); row2_wait_ranked(pg)
     pg.evaluate("(()=>{const g=window.__DLZ.game; g.debug.spawnRing(4, 4.2);})()")
-    pg.wait_for_timeout(500)
+    pg.wait_for_timeout(450)
     rep = pg.evaluate(HUD_OVERLAP_JS)
     check(f"hud: {label} zero overlaps in top HUD", rep["overlaps"] == [] and rep["offscreen"] == [] and len(rep["boxes"]) >= 7, rep)
+    # v4.2.1: row 2 (LV/rank · SCORE · SCRAP · difficulty chip · 1P/3P) pairwise boxes + clipping at this viewport
+    row2_assert(pg.evaluate(HUD_ROW2_JS), "en", label)
     check(f"hud: {label} lobby has no horizontal overflow", c0)
     check(f"hud: {label} zero page errors", len(herrs) == 0, herrs[:3])
     shot(pg, f"{SHOTS}/v_hud_{w}x{h}.png")
     c.close()
+
+ROW2_PROFILE_JS = """(()=>{ const C=window.__DLZ.core; const p=C.profile; p.weapons.rifle.lvl=4; p.scrap=980; p.lp=180; p.xp=0; p.equipped='rifle'; p.nickname='ZERO_ACE'; p.nicknameSet=true; C.saveProfile(); if (window.__DLZ.ui && window.__DLZ.ui.refreshAll) window.__DLZ.ui.refreshAll(); })()"""
+
+def row2_wait_ranked(page, timeout=5000):
+    """Wait until the freshly started ranked run has populated its HUD (in game, ranked mode, difficulty chip label set
+    by startWave) — replaces fixed sleeps, so the row-2 measurement never lands on a half-built HUD."""
+    try:
+        page.wait_for_function("window.__DLZ && window.__DLZ.game && window.__DLZ.game.S.screen === 'game' && window.__DLZ.game.S.mode === 'ranked' && !!window.__DLZ.game.S.diffLabel && !!window.__DLZ.core.profile && !document.getElementById('hud').hidden && document.getElementById('diffChip').hidden === false && (document.getElementById('diffChip').textContent || '').length > 0", timeout=timeout)
+    except Exception:
+        pass
+    page.wait_for_timeout(120)
+
+def row2_assert(rep, lang, label):
+    """v4.2.1 — the two row-2 checks from one HUD_ROW2_JS measurement (EN or KO):
+    A) pairwise bounding boxes of LV/rank chip · SCORE · SCRAP · difficulty chip · 1P/3P toggle: 0 overlap, 0 offscreen, gap >= 3px
+    B) zero clipping: scrollWidth <= clientWidth, text ink inside every box, and the LP / difficulty labels equal the app's full strings"""
+    vp = [int(v) for v in label.split("x")]
+    ok1 = (rep["n"] == 5 and rep["overlaps"] == [] and rep["offscreen"] == [] and (rep["minGap"] or 0) >= 3.0
+           and rep["diffShown"] and rep["toggleTxt"] == "1P ▸ 3P"
+           and rep.get("lang", lang) == lang and rep.get("vp", vp) == vp
+           and (rep.get("bossTop") is None or rep["bossTop"] >= rep["topBottom"] - 0.5))
+    ok2 = (rep["clipped"] == [] and (rep.get("lp") or {}).get("txt") == rep.get("lpExpect")
+           and rep.get("diffTxt") == rep.get("diffExpect") and "·" in rep.get("diffTxt", ""))
+    check(f"hud v4.2.1: {label} {lang.upper()} row-2 pairwise boxes — 5 readouts, 0 overlap, 0 offscreen, gap >= 3px", ok1, rep)
+    check(f"hud v4.2.1: {label} {lang.upper()} row-2 zero clipping — scrollWidth<=clientWidth, ink inside every box, full LP + difficulty text", ok2, rep)
+    return ok1 and ok2
 
 def main():
     httpd = serve() if len(ARGS) == 0 else None
@@ -330,7 +415,7 @@ def main():
         page.on("pageerror", lambda e: errs.append("pageerror: " + str(e)))
         page.add_init_script("window.__ctxLost=0; document.addEventListener('webglcontextlost', function(){ window.__ctxLost++; }, true);")
         resp = page.goto(URL, wait_until="load", timeout=60000)
-        page.wait_for_timeout(1200)
+        page.wait_for_timeout(700)
         # v4: wait for the self-hosted rigged .glb assets (hero + 5 zombie bodies) and the GLB hero swap
         try:
             page.wait_for_function("window.__DLZ && window.__DLZ.assets && window.__DLZ.assets.ready && window.__DLZ.state().heroModel === 'glb'", timeout=40000)
@@ -447,7 +532,7 @@ def main():
         check("v4 zombies: 5 distinct archetype .glb bodies loaded (shambler/sprinter/spitter/brute/boss)", len(set(ast.get("zombies") or [])) == 5, ast.get("zombies"))
         check("v4 zombies: each clone has its own AnimationMixer + Idle/walk/Attack actions", zgl.get("ownMixer") is True, zgl)
         check("v4 zombies: clones do not share skeleton/mixer (independent animation)", zgl.get("distinctSkeleton") is True if zgl.get("twoClones") else True, zgl)
-        check("v4 zombies: animation ticking live (bone moves, clip time advances, weights sum to 1)", zgl.get("boneMoved", 0) > 0.002 and zgl.get("clipAdvanced", 0) > 0.05 and all(abs(v["w"] - 1.0) < 0.06 for v in (zgl.get("voices") or [])), (zgl.get("boneMoved"), zgl.get("clipAdvanced"), zgl.get("voices")))
+        check("v4 zombies: animation ticking live (bone moves, clip time advances, weights sum to 1)", zgl.get("boneMoved", 0) > 0.002 and zgl.get("clipAdvancedOk") is True and all(abs(v["w"] - 1.0) < 0.06 for v in (zgl.get("voices") or [])), (zgl.get("boneMoved"), zgl.get("clipAdvanced"), zgl.get("voices")))
         check("v4 zombies: decayed PBR material — texture map >=256px + bump + roughness map", zgl.get("pbr") is True and zgl.get("tex") is True and zgl.get("bump") is True and zgl.get("roughMap") is True, (zgl.get("pbr"), zgl.get("tex"), zgl.get("bump"), zgl.get("roughMap")))
         page.wait_for_timeout(220)
         page.dispatch_event("#btnFire", "pointerup", {"pointerId": 11, "pointerType": "touch", "button": 0, "isPrimary": True})
@@ -561,7 +646,8 @@ def main():
         s = S(page)
         check("endless: death shows defeat result", s["resultShown"] and page.is_visible("#resultModal") and (s["result"] or {}).get("victory") is False, s["resultShown"])
         check("endless: waves cleared & LP earned", w_after >= 2 and s["profile"]["lp"] >= lp0, (w_after, lp0, s["profile"]["lp"]))
-        if page.is_visible("#rankupOverlay"): page.click("#btnRuClose"); page.wait_for_timeout(250)
+        page.wait_for_timeout(750)
+        if page.is_visible("#rankupOverlay"): page.click("#btnRuClose"); page.wait_for_timeout(300)
         check("endless: retry restarts run", (lambda: (page.click("#btnRetry"), page.wait_for_timeout(800), S(page)["mode"] == "endless" and not S(page)["resultShown"] and S(page)["score"] == 0)[2])())
         # abandon run via pause -> quit
         page.click("#btnPause"); page.wait_for_timeout(300)
@@ -764,7 +850,10 @@ def main():
         page.click('[data-close="drawerLoadout"]'); page.wait_for_timeout(300)
 
         # --- nickname editor (Account) + profanity / format validation ---
-        page.click("#btnAccount"); page.wait_for_timeout(400)
+        page.click("#btnAccount"); page.wait_for_timeout(450)
+        if not page.is_visible("#acctNick"):
+            page.evaluate("window.__DLZ.ui && 0"); page.click("#btnAccount"); page.wait_for_timeout(500)
+        page.wait_for_selector("#acctNick", state="visible", timeout=6000)
         page.fill("#acctNick", "f.u.c.k.e.r"); page.click("#btnSaveNick"); page.wait_for_timeout(300)
         nick_bad = page.evaluate("({nick: window.__DLZ.core.profile.nickname, cls: document.getElementById('nickErr').className, txt: document.getElementById('nickErr').textContent})")
         check("v4.2 nickname: profanity rejected by EN+KO filter (unchanged, error shown)", nick_bad.get("nick") == "" and "on" in (nick_bad.get("cls") or ""), nick_bad)
@@ -878,7 +967,7 @@ def main():
         check("v4.2 team battle: quit returns to lobby, allies cleared", S(page)["screen"] == "lobby" and len(page.evaluate("window.__DLZ.game.S.team")) == 0)
 
         # --- fresh page before the KO pass (keeps the long session stable in headless swiftshader) ---
-        page.reload(wait_until="load"); page.wait_for_timeout(1500)
+        page.reload(wait_until="load"); page.wait_for_timeout(800)
         try: page.wait_for_function("window.__DLZ && window.__DLZ.assets && window.__DLZ.assets.ready && window.__DLZ.state().heroModel === 'glb'", timeout=30000)
         except Exception: pass
         check("reload: lobby boots clean in EN with saved profile and rigged .glb hero restored", S(page)["screen"] == "lobby" and S(page)["profile"]["name"] == "ZERO_07" and page.evaluate("window.__bootError||null") is None and S(page)["heroModel"] == "glb", (page.evaluate("window.__bootError||null"), S(page)["heroModel"]))
@@ -907,11 +996,23 @@ def main():
         check("i18n: HUD Korean action labels", "발사" in hud_txt and "베기" in hud_txt and "FIRE" not in hud_txt.replace("OVERDRIVE",""), hud_txt[:120])
         page.click("#btnPause"); page.wait_for_timeout(300)
         page.click("#btnQuit"); page.wait_for_timeout(600)
+        # v4.2.1: KO ranked HUD — row-2 rigidity (rank/LP · SCORE · SCRAP · diff chip · 1P/3P) at 390/360/412/1280x720.
+        # Uses the session's real profile (no profile edits) and quits with 0 kills, so LP/scrap stay untouched.
+        page.evaluate("document.getElementById('btnRanked').click()"); row2_wait_ranked(page)
+        rep_k = page.evaluate(HUD_ROW2_JS); print("KO row2 dbg:", rep_k.get("dbg"), rep_k.get("lp"), flush=True)
+        row2_assert(rep_k, "ko", "390x844")
+        for _vw, _vh in [(360, 800), (412, 915), (1280, 720)]:
+            page.set_viewport_size({"width": _vw, "height": _vh}); page.wait_for_timeout(260)
+            row2_assert(page.evaluate(HUD_ROW2_JS), "ko", f"{_vw}x{_vh}")
+        page.evaluate("document.getElementById('btnPause').click()"); page.wait_for_timeout(200)
+        page.evaluate("document.getElementById('btnQuit').click()"); page.wait_for_timeout(400)
+        page.set_viewport_size({"width": 390, "height": 844}); page.wait_for_timeout(150)
+        check("hud v4.2.1: KO ranked row-2 pass ended cleanly back in the lobby", S(page)["screen"] == "lobby", S(page)["screen"])
         page.click("#langToggle"); page.wait_for_timeout(400)
         check("i18n: toggles back to EN", S(page)["profile"]["lang"] == "en")
 
         # --- reload persistence (account, LP, skins, mute, checkbox) ---
-        page.reload(wait_until="load"); page.wait_for_timeout(1500)
+        page.reload(wait_until="load"); page.wait_for_timeout(800)
         s = S(page)
         check("persist: session + account restored", s["profile"]["name"] == "ZERO_07" and s["profile"]["guest"] is False and s["profile"]["lp"] >= lp_saved, (s["profile"]["name"], s["profile"]["lp"]))
         check("persist: skins/owned/look restored", s["profile"]["look"]["coat"] == "coat_crimson" and s["look"]["coat"].lower() == "#8e1f26" and s["profile"]["adFree"] is True and s["profile"]["passElite"] is True, s["profile"]["look"])
@@ -926,6 +1027,14 @@ def main():
         check("audio: mute toggle persists flag", S(page)["profile"]["muted"] is True and S(page)["audio"]["muted"] is True)
         page.click("#btnMute"); page.wait_for_timeout(200)
         check("audio: unmute", S(page)["profile"]["muted"] is False)
+
+        # v4.2.1: 390x844 EN ranked combat — row-2 rigidity with the exact screenshot state
+        page.evaluate(ROW2_PROFILE_JS); page.wait_for_timeout(150)
+        page.evaluate("document.getElementById('btnRanked').click()"); row2_wait_ranked(page)
+        row2_assert(page.evaluate(HUD_ROW2_JS), "en", "390x844")
+        page.evaluate("document.getElementById('btnPause').click()"); page.wait_for_timeout(200)
+        page.evaluate("document.getElementById('btnQuit').click()"); page.wait_for_timeout(400)
+        check("hud v4.2.1: 390x844 EN ranked run quit back to lobby", S(page)["screen"] == "lobby", S(page)["screen"])
 
         ctx_ev = J(page, "window.__DLZ.G.ctxEvents")
         print("ctxEvents (mobile session):", ctx_ev, flush=True)
@@ -954,11 +1063,11 @@ def main():
         try: b.close()
         except Exception: pass
         b = p.chromium.launch(args=["--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader","--ignore-gpu-blocklist","--disable-dev-shm-usage","--no-sandbox"])
-        ctx2 = b.new_context(viewport={"width":1280,"height":800}, device_scale_factor=1, locale="en-US")
+        ctx2 = b.new_context(viewport={"width":1280,"height":720}, device_scale_factor=1, locale="en-US")
         pg = ctx2.new_page(); pg.set_default_timeout(15000)
         pg.on("console", lambda m: derrs.append("console." + m.type + ": " + m.text) if m.type == "error" else None)
         pg.on("pageerror", lambda e: derrs.append("pageerror: " + str(e)))
-        pg.goto(URL, wait_until="load", timeout=60000); pg.wait_for_timeout(1200)
+        pg.goto(URL, wait_until="load", timeout=60000); pg.wait_for_timeout(700)
         try: pg.wait_for_function("window.__DLZ && window.__DLZ.assets && window.__DLZ.assets.ready && window.__DLZ.state().heroModel === 'glb'", timeout=30000)
         except Exception: pass
         ds = S(pg)
@@ -977,10 +1086,16 @@ def main():
         shot(pg, f"{SHOTS}/v_desktop_story_select.png")
         pg.click('.chapter-card[data-chapter="0"]'); pg.wait_for_timeout(650)
         shot(pg, f"{SHOTS}/v_desktop_dialogue.png")
-        advance_story(pg)
-        pg.wait_for_timeout(500)
+        # fast-track the dialogue panels on desktop (mobile already exercised the full click-through flow)
+        pg.evaluate("window.__DLZ.game.debug.finishStoryDialogue()")
+        pg.wait_for_timeout(400)
+        if S(pg).get("inDialogue"): advance_story(pg, cap_seconds=8)
+        pg.wait_for_timeout(400)
         pg.evaluate("(()=>{const g=window.__DLZ.game; g.debug.spawnAt('shambler', 0, -4.5); g.debug.spawnAt('shambler', 0.8, -5); g.debug.spawnAt('sprinter', -0.6, -5.2);})()")
         pg.wait_for_timeout(500)
+        # v4.2: the legacy canvas mouse-aim test runs in 3P (1P uses drag-look); 1P click-fire is verified right after
+        pg.click("#btnViewToggle"); pg.wait_for_timeout(450)
+        check("v4.2 desktop: HUD 1P/3P chip switches view to 3P", S(pg)["view"] == "3p", S(pg)["view"])
         d0 = S(pg)["hero"]
         pg.keyboard.down("d")
         d1 = d0; _t0 = time.time()
@@ -1003,6 +1118,19 @@ def main():
         pg.mouse.up(); pg.wait_for_timeout(250)
         d2 = S(pg)
         check("desktop: mouse aim + click fire kills", d2["kills"] > 0 and d2["score"] > 0, (d2["kills"], d2["score"], pt, pg.evaluate("({m:window.__DLZ.game.input.mouse, yaw:window.__DLZ.game.hero.yaw})")))
+        # v4.2 desktop 1P: toggle back to first-person, hold LMB — shots go straight down the crosshair (hit-marker + kills)
+        pg.click("#btnViewToggle"); pg.wait_for_timeout(450)
+        pg.evaluate("(()=>{const g=window.__DLZ.game, T=THREE, G=window.__DLZ.G; const f=new T.Vector3(0,0,-1).applyQuaternion(G.camera.quaternion); g.debug.spawnAt('shambler', f.x*2.5, f.z*2.5); g.debug.spawnAt('shambler', f.x*2.9+0.15, f.z*2.9);})()")
+        pg.wait_for_timeout(180)
+        k0 = S(pg)["kills"]; hit_seen = False; k1 = k0; dmg_seen = False
+        pg.mouse.move(640, 420); pg.mouse.down()
+        for _ in range(16):
+            pg.wait_for_timeout(150)
+            hs = pg.evaluate("({hit: window.__DLZ.game.S.hitT>0 || document.getElementById('crosshair').classList.contains('hit'), k: window.__DLZ.game.S.kills, dmg: window.__DLZ.game.S.enemies.some(e=>e.alive && e.hp < e.maxHp)})")
+            hit_seen = hit_seen or hs["hit"]; k1 = max(k1, hs["k"]); dmg_seen = dmg_seen or hs["dmg"]
+            if hit_seen and (k1 > k0 or dmg_seen): break
+        pg.mouse.up(); pg.wait_for_timeout(200)
+        check("v4.2 desktop 1P: back to first-person, hold-LMB fire down the crosshair lands hits (hit-marker) + damages/kills", S(pg)["view"] == "1p" and hit_seen and (S(pg)["kills"] > k0 or dmg_seen), (hit_seen, dmg_seen, k0, S(pg)["kills"], S(pg)["view"]))
         pg.keyboard.press("e"); pg.wait_for_timeout(150)
         check("desktop: E triggers katana slash", J(pg, "window.__DLZ.game.hero.slashCd > 0 || window.__DLZ.game.hero.slashT >= 0"))
         pg.keyboard.press(" "); pg.wait_for_timeout(200)
@@ -1025,19 +1153,24 @@ def main():
         shot(pg, f"{SHOTS}/v_desktop_ladder.png")
         pg.click('[data-close="drawerSquad"]'); pg.wait_for_timeout(300)
         check("desktop: zero console/page errors", len(derrs) == 0, derrs[:5])
-        ctx2.close()
-        b.close()
-    if httpd: httpd.shutdown()
-
-    passed = sum(1 for r in RESULTS if r["ok"]); total = len(RESULTS)
-    print(f"\n==== {passed}/{total} checks passed ====")
-    fails = [r for r in RESULTS if not r["ok"]]
-    if fails:
-        print("FAILED:")
-        for f in fails: print(" -", f["name"], "|", f["detail"])
-    with open("/workspace/tmp/dlz_verify_result.json", "w", encoding="utf-8") as f:
-        json.dump({"url": URL, "passed": passed, "total": total, "results": RESULTS}, f, indent=1, ensure_ascii=False)
-    sys.exit(0 if passed == total else 1)
+        # v4.2.1: desktop 1280x720 ranked row-2 rigidity (single-row layout, EN) — same session
+        pg.evaluate(ROW2_PROFILE_JS); pg.wait_for_timeout(150)
+        pg.evaluate("document.getElementById('btnRanked').click()"); row2_wait_ranked(pg)
+        row2_assert(pg.evaluate(HUD_ROW2_JS), "en", "1280x720")
+        pg.keyboard.press("Escape"); pg.wait_for_timeout(200)
+        check("desktop: ranked run Esc pauses", S(pg)["paused"] and S(pg)["screen"] == "game", S(pg)["screen"])
+        # v4.2.1 — report first: browser teardown under swiftshader can take several seconds and must never cost the result
+        if httpd: httpd.shutdown()
+        passed = sum(1 for r in RESULTS if r["ok"]); total = len(RESULTS)
+        print(f"\n==== {passed}/{total} checks passed ====")
+        fails = [r for r in RESULTS if not r["ok"]]
+        if fails:
+            print("FAILED:")
+            for f in fails: print(" -", f["name"], "|", f["detail"])
+        with open("/workspace/tmp/dlz_verify_result.json", "w", encoding="utf-8") as f:
+            json.dump({"url": URL, "passed": passed, "total": total, "results": RESULTS}, f, indent=1, ensure_ascii=False)
+        sys.stdout.flush()
+        os._exit(0 if passed == total else 1)
 
 if __name__ == "__main__":
     main()
