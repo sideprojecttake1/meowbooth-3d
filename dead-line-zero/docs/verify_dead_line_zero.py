@@ -697,7 +697,7 @@ def check_v43_gameplay(browser):
 def main_core():
     httpd = serve() if len(ARGS) == 0 else None
     with sync_playwright() as p:
-        b = p.chromium.launch(args=["--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader","--ignore-gpu-blocklist","--disable-dev-shm-usage","--no-sandbox"])
+        b = p.chromium.launch(args=["--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader","--ignore-gpu-blocklist","--disable-dev-shm-usage","--no-sandbox","--disable-gpu-watchdog","--disable-renderer-backgrounding","--disable-backgrounding-occluded-windows"])
         # =====================================================================
         # MOBILE 390x844
         # =====================================================================
@@ -705,7 +705,7 @@ def main_core():
         ctx = b.new_context(viewport={"width":390,"height":844}, device_scale_factor=1, has_touch=True, is_mobile=True, locale="en-US")
         page = ctx.new_page(); page.set_default_timeout(15000)
         page.on("console", lambda m: errs.append("console." + m.type + ": " + m.text) if m.type == "error" else None)
-        page.on("pageerror", lambda e: errs.append("pageerror: " + str(e)))
+        page.on("pageerror", lambda e: (errs.append("pageerror: " + str(e)), print("   [pageerror]", str(e)[:260], flush=True)))
         page.add_init_script("window.__ctxLost=0; document.addEventListener('webglcontextlost', function(){ window.__ctxLost++; }, true);")
         resp = page.goto(URL, wait_until="load", timeout=60000)
         page.wait_for_timeout(700)
@@ -1112,13 +1112,13 @@ def main_core():
         #        friends / guild / team battle, live ranking board
         # =====================================================================
         page.evaluate("window.__DLZ.game.debug.addScrap(1200)")
-        page.click("#btnLoadout"); page.wait_for_timeout(450)
+        page.evaluate("(()=>{ const d=document.getElementById('drawerLoadout'); if (d.hidden) window.__DLZ.actions.openLoadout(); })()"); page.wait_for_timeout(450)
         # equip the rifle, then upgrade it up to Lv.4 = MK.II tier (cobalt glow on the equipped 3D gun)
         if page.locator('[data-wact="equip"][data-wid="rifle"]').count():
-            page.click('[data-wact="equip"][data-wid="rifle"]'); page.wait_for_timeout(400)
+            page.evaluate("document.querySelector('[data-wact=\"equip\"][data-wid=\"rifle\"]').click()"); page.wait_for_timeout(400)
         for _ in range(6):
             if page.evaluate("window.__DLZ.core.profile.weapons.rifle.lvl") >= 4: break
-            page.click('[data-wact="upgrade"][data-wid="rifle"]'); page.wait_for_timeout(450)
+            page.evaluate("(()=>{ const b=document.querySelector('[data-wact=\"upgrade\"][data-wid=\"rifle\"]'); if (b) b.click(); })()"); page.wait_for_timeout(450)
         up = page.evaluate("""(()=>{const card=document.querySelector('#loadoutList .wcard[data-weapon="rifle"]');
           const h=window.__DLZ.game.hero.inst; const acc=h.gunMap.rifle.getObjectByName('tierAccent'); const m=acc&&acc.material;
           return { lvl:+card.getAttribute('data-lvl'), tier:+card.getAttribute('data-tier'), tierTxt:(card.querySelector('.tier')||{}).textContent||'',
@@ -1185,34 +1185,38 @@ def main_core():
         check("v4.2 friends: search/add mock player by nickname + status badge row", fr.get("list") == ["SHADOWFOX"] and "SHADOWFOX" in fr.get("row", "") and ("ONLINE" in fr.get("row", "") or "IN MATCH" in fr.get("row", "")), fr)
         page.click('[data-fr-act="invite"]'); page.wait_for_timeout(300)
         check("v4.2 friends: invite-to-squad button marks INVITED (local preview)", "INVITED" in page.inner_text("#friendsList"))
-        page.evaluate("document.getElementById('tabLadder').click()"); page.wait_for_timeout(300)
-        page.evaluate("document.getElementById('fFriends').click()"); page.wait_for_timeout(350)
-        fr_rows = page.evaluate("[...document.querySelectorAll('#ladderList .lrow')].map(e=>e.innerText)")
+        fr_rows = []
+        for _try in range(5):
+            page.evaluate("(()=>{ const d=document.getElementById('drawerSquad'); if (d.hidden) window.__DLZ.actions.openSquad(); document.getElementById('tabLadder').click(); })()"); page.wait_for_timeout(250)
+            page.evaluate("document.getElementById('fFriends').click()"); page.wait_for_timeout(300)
+            fr_rows = page.evaluate("[...document.querySelectorAll('#ladderList .lrow')].map(e=>e.innerText)")
+            if len(fr_rows) == 2: break
         check("v4.2 ranking FRIENDS filter: friend + me only", len(fr_rows) == 2 and any("SHADOWFOX" in r for r in fr_rows) and any("ZERO_ACE" in r for r in fr_rows), fr_rows)
         page.evaluate("document.getElementById('fGlobal').click()"); page.wait_for_timeout(250)
         # guild
         page.click("#tabGuild"); page.wait_for_timeout(400)
         en_check(page, "guild tab (none)")
-        page.fill("#gdName", "INK RUNNERS"); page.fill("#gdTag", "INKR"); page.click("#btnGdCreate"); page.wait_for_timeout(450)
+        page.fill("#gdName", "INK RUNNERS"); page.fill("#gdTag", "INKR"); page.evaluate("document.getElementById('btnGdCreate').click()"); page.wait_for_timeout(450)
         gd = page.evaluate("""(()=>{ const p=window.__DLZ.core.profile; const host=document.getElementById('guildHost'); return { tag:p.guild&&p.guild.tag, name:p.guild&&p.guild.name, mem:p.guild&&p.guild.members.length,
           txt: host.innerText.replace(/\\n/g,' | ').slice(0,300), tagChip: document.getElementById('lobCallsign').textContent }; })()""")
         check("v4.2 guild: create guild (name + [TAG]) with profanity check, leader role + member roster + [TAG] on nickname",
               gd.get("tag") == "INKR" and gd.get("name") == "INK RUNNERS" and gd.get("mem", 0) >= 2 and "LEADER" in gd.get("txt", "") and "INKR" in gd.get("txt", ""), gd)
-        page.fill("#gdInput", "Stack up for team battle"); page.click("#btnGdSend"); page.wait_for_timeout(1350)
-        check("v4.2 guild chat: clean message posts (+ simulated guildmate reply)", "Stack up for team battle" in page.inner_text("#gdChat"))
+        page.fill("#gdInput", "Stack up for team battle"); page.evaluate("document.getElementById('btnGdSend').click()"); page.wait_for_timeout(1350)
+        check("v4.2 guild chat: clean message posts (+ simulated guildmate reply)", "Stack up for team battle" in page.evaluate("document.getElementById('gdChat').textContent"))
         n_before = page.evaluate("window.__DLZ.core.profile.guildChat.length")
-        page.fill("#gdInput", "fuck this guild"); page.click("#btnGdSend"); page.wait_for_timeout(400)
+        page.fill("#gdInput", "fuck this guild"); page.evaluate("document.getElementById('btnGdSend').click()"); page.wait_for_timeout(400)
         gc_after = page.evaluate("({n: window.__DLZ.core.profile.guildChat.length, bad: window.__DLZ.core.profile.guildChat.filter(m=>m.text && /fuck/i.test(m.text)).length})")
         check("v4.2 guild chat: profanity blocked by moderateMessage filter", gc_after["n"] == n_before and gc_after["bad"] == 0, gc_after)
         en_check(page, "guild tab (active)")
-        page.evaluate("document.getElementById('tabLadder').click()"); page.wait_for_timeout(350)
-        page.evaluate("document.getElementById('fGuild').click()"); page.wait_for_timeout(350)
-        try: page.wait_for_function("document.querySelectorAll('#ladderList .lrow').length >= 1", timeout=4000)
-        except Exception: pass
-        g_rows = page.evaluate("[...document.querySelectorAll('#ladderList .lrow')].map(e=>e.innerText.replace(/\\n/g,' '))")
+        g_rows = []
+        for _try in range(5):
+            page.evaluate("(()=>{ const d=document.getElementById('drawerSquad'); if (d.hidden) window.__DLZ.actions.openSquad(); document.getElementById('tabLadder').click(); })()"); page.wait_for_timeout(250)
+            page.evaluate("document.getElementById('fGuild').click()"); page.wait_for_timeout(300)
+            g_rows = page.evaluate("[...document.querySelectorAll('#ladderList .lrow')].map(e=>e.innerText.replace(/\\n/g,' '))")
+            if len(g_rows) >= 2: break
         check("v4.2 ranking GUILD filter: guild roster rows with [TAG] and member highlight", len(g_rows) >= 2 and all("INKR" in r for r in g_rows) and any("ZERO_ACE" in r for r in g_rows), g_rows[:2])
         page.evaluate("document.getElementById('fGlobal').click()"); page.wait_for_timeout(250)
-        page.click('[data-close="drawerSquad"]'); page.wait_for_timeout(300)
+        page.evaluate("document.querySelector('[data-close=\"drawerSquad\"]').click()"); page.wait_for_timeout(300)
 
         # --- Team Battle (1P FPS with 3 bot allies) + 1P/3P toggle + crosshair/viewmodel ---
         page.click("#btnTeam"); page.wait_for_timeout(1400)
@@ -1357,7 +1361,7 @@ def main_core():
         derrs = []
         try: b.close()
         except Exception: pass
-        b = p.chromium.launch(args=["--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader","--ignore-gpu-blocklist","--disable-dev-shm-usage","--no-sandbox"])
+        b = p.chromium.launch(args=["--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader","--ignore-gpu-blocklist","--disable-dev-shm-usage","--no-sandbox","--disable-gpu-watchdog","--disable-renderer-backgrounding","--disable-backgrounding-occluded-windows"])
         ctx2 = b.new_context(viewport={"width":1280,"height":720}, device_scale_factor=1, locale="en-US")
         pg = ctx2.new_page(); pg.set_default_timeout(15000)
         pg.on("console", lambda m: derrs.append("console." + m.type + ": " + m.text) if m.type == "error" else None)

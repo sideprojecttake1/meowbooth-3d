@@ -1,7 +1,10 @@
 {
- "url": "https://sideprojecttake1.github.io/meowbooth-3d/dead-line-zero/index.html?dpr=1&v=421",
- "passed": 258,
- "total": 258,
+ "url": "https://sideprojecttake1.github.io/meowbooth-3d/dead-line-zero/index.html?dpr=1&v=43",
+ "passed": 342,
+ "total": 342,
+ "commit": "f33e1ee7f2a25340b1e1a3a282f1161cc57f0054",
+ "build_md5": "96e4ed7d290a13a75b080c22da9212d5",
+ "date": "2027-01-01",
  "results": [
   {
    "name": "mobile: HTTP 200",
@@ -11,7 +14,7 @@
   {
    "name": "v4 assets: 6 rigged .glb models loaded (hero + 5 zombie bodies), 0 errors",
    "ok": true,
-   "detail": "{'ready': True, 'hero': True, 'zombies': ['shambler', 'spitter', 'sprinter', 'boss', 'brute'], 'errors': [], 'ms': 3457, 'heroModel': 'glb', 'heroSkinned': 2, 'heroClips': ['Idle', 'Run', 'TPose', 'Walk'], 'zInfo': {'shambler': {'clip': ['Zombie Attack', 'Zombie Drag', 'Zombie Idle', 'Zombie Reach', 'Zombie Shamble'], 'skinned': 1, 'verts': 7550}, 'sprinter': {'clip': ['Zombie Attack', 'Zombie Dra"
+   "detail": "{'ready': True, 'hero': True, 'zombies': ['shambler', 'sprinter', 'boss', 'spitter', 'brute'], 'errors': [], 'ms': 424, 'heroModel': 'glb', 'heroSkinned': 2, 'heroClips': ['Idle', 'Run', 'TPose', 'Walk'], 'zInfo': {'shambler': {'clip': ['Zombie Attack', 'Zombie Drag', 'Zombie Idle', 'Zombie Reach', 'Zombie Shamble'], 'skinned': 1, 'verts': 7550}, 'sprinter': {'clip': ['Zombie Attack', 'Zombie Drag"
   },
   {
    "name": "v4 assets: hero swapped to rigged .glb",
@@ -41,7 +44,7 @@
   {
    "name": "boot: WebGL renders",
    "ok": true,
-   "detail": "{'calls': 15, 'tris': 13260}"
+   "detail": "{'calls': 27, 'tris': 17440}"
   },
   {
    "name": "boot: default lang EN",
@@ -81,7 +84,7 @@
   {
    "name": "title: 390x844 hero face 100% in view & no text touches hair/eyes",
    "ok": true,
-   "detail": "{'hits': [], 'inView': True, 'face': {'l': 172, 't': 212, 'r': 270, 'b': 333}, 'vw': 390, 'vh': 844, 'op': '50% 0%', 'nboxes': 56}"
+   "detail": "{'hits': [], 'inView': True, 'face': {'l': 172, 't': 217, 'r': 270, 'b': 337}, 'vw': 390, 'vh': 844, 'op': '50% 0%', 'nboxes': 66}"
   },
   {
    "name": "title: crisp bold display font, no fractured text-stroke",
@@ -251,27 +254,27 @@
   {
    "name": "v4 zombies: every live enemy is a rigged .glb SkinnedMesh clone (SkeletonUtils)",
    "ok": true,
-   "detail": "['spitter', 'brute', 'shambler', 'shambler', 'shambler', 'shambler']"
+   "detail": "['shambler', 'spitter', 'brute', 'shambler', 'shambler', 'shambler', 'shambler']"
   },
   {
    "name": "v4 zombies: 5 distinct archetype .glb bodies loaded (shambler/sprinter/spitter/brute/boss)",
    "ok": true,
-   "detail": "['shambler', 'spitter', 'sprinter', 'boss', 'brute']"
+   "detail": "['shambler', 'sprinter', 'boss', 'spitter', 'brute']"
   },
   {
    "name": "v4 zombies: each clone has its own AnimationMixer + Idle/walk/Attack actions",
    "ok": true,
-   "detail": "{'n': 6, 'types': ['spitter', 'brute', 'shambler', 'shambler', 'shambler', 'shambler'], 'isGLB': [True, True, True, True, True, True], 'skinned': [1, 1, 1, 1, 1, 1], 'mixers': 6, 'roots': 6, 'pbr': True, 'tex': True, 'bump': True, 'roughMap': True, 'ownMixer': True, 'boneMoved': 0.1424, 'clipAdvanced': 0.267, 'clipAdvancedOk': True, 'voices': [{'t': 'spitter', 'w': 1}, {'t': 'brute', 'w': 1}, {'t'"
+   "detail": "{'n': 7, 'types': ['shambler', 'spitter', 'brute', 'shambler', 'shambler', 'shambler', 'shambler'], 'isGLB': [True, True, True, True, True, True, True], 'skinned': [1, 1, 1, 1, 1, 1, 1], 'mixers': 7, 'roots': 7, 'pbr': True, 'tex': True, 'bump': True, 'roughMap': True, 'ownMixer': True, 'twoClones': True, 'distinctSkeleton': True, 'boneMoved': 0.1988, 'clipAdvanced': 0.267, 'clipAdvancedOk': True,"
   },
   {
    "name": "v4 zombies: clones do not share skeleton/mixer (independent animation)",
    "ok": true,
-   "detail": "{'n': 6, 'types': ['spitter', 'brute', 'shambler', 'shambler', 'shambler', 'shambler'], 'isGLB': [True, True, True, True, True, True], 'skinned': [1, 1, 1, 1, 1, 1], 'mixers': 6, 'roots': 6, 'pbr': True, 'tex': True, 'bump': True, 'roughMap': True, 'ownMixer': True, 'boneMoved': 0.1424, 'clipAdvanced': 0.267, 'clipAdvancedOk': True, 'voices': [{'t': 'spitter', 'w': 1}, {'t': 'brute', 'w': 1}, {'t'"
+   "detail": "{'n': 7, 'types': ['shambler', 'spitter', 'brute', 'shambler', 'shambler', 'shambler', 'shambler'], 'isGLB': [True, True, True, True, True, True, True], 'skinned': [1, 1, 1, 1, 1, 1, 1], 'mixers': 7, 'roots': 7, 'pbr': True, 'tex': True, 'bump': True, 'roughMap': True, 'ownMixer': True, 'twoClones': True, 'distinctSkeleton': True, 'boneMoved': 0.1988, 'clipAdvanced': 0.267, 'clipAdvancedOk': True,"
   },
   {
    "name": "v4 zombies: animation ticking live (bone moves, clip time advances, weights sum to 1)",
    "ok": true,
-   "detail": "(0.1424, 0.267, [{'t': 'spitter', 'w': 1}, {'t': 'brute', 'w': 1}, {'t': 'shambler', 'w': 1}, {'t': 'shambler', 'w': 1}, {'t': 'shambler', 'w': 1}, {'t': 'shambler', 'w': 1}])"
+   "detail": "(0.1988, 0.267, [{'t': 'shambler', 'w': 1}, {'t': 'spitter', 'w': 1}, {'t': 'brute', 'w': 1}, {'t': 'shambler', 'w': 1}, {'t': 'shambler', 'w': 1}, {'t': 'shambler', 'w': 1}, {'t': 'shambler', 'w': 1}])"
   },
   {
    "name": "v4 zombies: decayed PBR material — texture map >=256px + bump + roughness map",
@@ -286,12 +289,12 @@
   {
    "name": "combat: shots kill enemies & score rises",
    "ok": true,
-   "detail": "(3, 389)"
+   "detail": "(2, 271)"
   },
   {
    "name": "combat: HP dropped or enemy damage applied",
    "ok": true,
-   "detail": "(120, 15)"
+   "detail": "(112, 12)"
   },
   {
    "name": "combat: katana slash executed",
@@ -301,7 +304,7 @@
   {
    "name": "combat: katana slash damages/kills close enemy",
    "ok": true,
-   "detail": "(3, 4)"
+   "detail": "(2, 4)"
   },
   {
    "name": "hud: 390x844 zero bounding-box overlaps in top HUD",
@@ -311,7 +314,7 @@
   {
    "name": "dash: moves hero & starts cooldown",
    "ok": true,
-   "detail": "(4.110700000000092, 2.2332999999999963)"
+   "detail": "(1.5227499999999994, 2.35)"
   },
   {
    "name": "dash: afterimage ghosts spawned/exist",
@@ -591,7 +594,7 @@
   {
    "name": "chat: strike 3 auto-mutes",
    "ok": true,
-   "detail": "{'strikes': 3, 'mutedUntil': 1798859831297}"
+   "detail": "{'strikes': 3, 'mutedUntil': 1798869897676}"
   },
   {
    "name": "chat: mute warning banner shows timer",
@@ -721,7 +724,7 @@
   {
    "name": "preview: close-up turntable camera (hero within 4 units)",
    "ok": true,
-   "detail": "3.47"
+   "detail": "3.24"
   },
   {
    "name": "preview: tapping a skin chip recolours the 3D hero live",
@@ -731,7 +734,7 @@
   {
    "name": "preview: toast never overlaps the rigged hero's head/face/chest (tiny bottom pill)",
    "ok": true,
-   "detail": "{'toasts': [{'t': 695, 'b': 713, 'l': 91, 'r': 299, 'txt': 'PRODIGY WHITE applied to you'}], 'head': [195, 196], 'chest': [195, 396], 'blocked': [], 'vh': 844, 'bottomEdge': True}"
+   "detail": "{'toasts': [{'t': 688, 'b': 704, 'l': 99, 'r': 291, 'txt': 'PRODIGY WHITE applied to you'}], 'head': [195, 186], 'chest': [195, 395], 'blocked': [], 'vh': 844, 'bottomEdge': True}"
   },
   {
    "name": "preview: EN audit — 3D hero preview 0 Hangul",
@@ -746,17 +749,17 @@
   {
    "name": "v4.2 upgrade UI: 10 level pips filled to LV.4 + MK.II tier badge + BEFORE→AFTER stat delta preview",
    "ok": true,
-   "detail": "{'lvl': 4, 'tier': 1, 'tierTxt': 'MK.II', 'pips': 10, 'pipsOn': 4, 'delta': '→ 22 (+1)', 'float': 'UPGRADED! MK.II · LV.4', 'flash': True, 'nextTxt': 'NEXT MK.III · LV.5', 'heroTier': 1, 'accEm': 0.75, 'accCol': '4c8dff', 'sfxCreated': True, 'overflow': True}"
+   "detail": "{'lvl': 4, 'tier': 1, 'tierTxt': 'MK.II', 'pips': 10, 'pipsOn': 4, 'delta': '→ 22 (+1 · +5%)', 'float': 'UPGRADED! MK.II · LV.4', 'flash': True, 'nextTxt': 'NEXT MK.III · LV.5', 'heroTier': 1, 'accEm': 0.75, 'accCol': '4c8dff', 'sfxCreated': True, 'overflow': True}"
   },
   {
    "name": "v4.2 upgrade UI: flash/pulse + floating 'UPGRADED! MK.II' confirmation on the weapon card",
    "ok": true,
-   "detail": "{'lvl': 4, 'tier': 1, 'tierTxt': 'MK.II', 'pips': 10, 'pipsOn': 4, 'delta': '→ 22 (+1)', 'float': 'UPGRADED! MK.II · LV.4', 'flash': True, 'nextTxt': 'NEXT MK.III · LV.5', 'heroTier': 1, 'accEm': 0.75, 'accCol': '4c8dff', 'sfxCreated': True, 'overflow': True}"
+   "detail": "{'lvl': 4, 'tier': 1, 'tierTxt': 'MK.II', 'pips': 10, 'pipsOn': 4, 'delta': '→ 22 (+1 · +5%)', 'float': 'UPGRADED! MK.II · LV.4', 'flash': True, 'nextTxt': 'NEXT MK.III · LV.5', 'heroTier': 1, 'accEm': 0.75, 'accCol': '4c8dff', 'sfxCreated': True, 'overflow': True}"
   },
   {
    "name": "v4.2 upgrade: SFX path live (WebAudio created) and 3D gun tier accent evolved to cobalt MK.II glow",
    "ok": true,
-   "detail": "{'lvl': 4, 'tier': 1, 'tierTxt': 'MK.II', 'pips': 10, 'pipsOn': 4, 'delta': '→ 22 (+1)', 'float': 'UPGRADED! MK.II · LV.4', 'flash': True, 'nextTxt': 'NEXT MK.III · LV.5', 'heroTier': 1, 'accEm': 0.75, 'accCol': '4c8dff', 'sfxCreated': True, 'overflow': True}"
+   "detail": "{'lvl': 4, 'tier': 1, 'tierTxt': 'MK.II', 'pips': 10, 'pipsOn': 4, 'delta': '→ 22 (+1 · +5%)', 'float': 'UPGRADED! MK.II · LV.4', 'flash': True, 'nextTxt': 'NEXT MK.III · LV.5', 'heroTier': 1, 'accEm': 0.75, 'accCol': '4c8dff', 'sfxCreated': True, 'overflow': True}"
   },
   {
    "name": "EN audit: loadout upgrade panel — 0 Hangul in visible text",
@@ -771,7 +774,7 @@
   {
    "name": "v4.2 SFX: upgrade chime ×10 tiers + error buzz + equip + weapon fire/slash play with zero errors",
    "ok": true,
-   "detail": "{'ok': True, 'st': {'created': True, 'running': True, 'muted': False, 'unlocked': True}}"
+   "detail": "{'ok': True, 'st': {'created': True, 'running': True, 'muted': False, 'unlocked': True, 'music': True, 'musicMode': 'lobby', 'bgm': True, 'bgmTimer': True, 'musicGain': 0.62}}"
   },
   {
    "name": "v4.2 nickname: profanity rejected by EN+KO filter (unchanged, error shown)",
@@ -931,7 +934,7 @@
   {
    "name": "v4.2 FPS: SLASH sweeps the katana viewmodel across the screen",
    "ok": true,
-   "detail": "[{'v': False, 'ry': 3.1478012640457758}, {'v': False, 'ry': 3.141592653589793}, {'v': False, 'ry': 3.142628795873783}, {'v': True, 'ry': 3.457151477119173}]"
+   "detail": "[{'v': False, 'ry': 3.1458644198890235}, {'v': False, 'ry': 3.141592653589793}, {'v': True, 'ry': 3.149580904314112}, {'v': False, 'ry': 2.278048535942758}]"
   },
   {
    "name": "v4.2 view toggle: 3P restores hero body + crosshair off + gun still parented to mixamorigRightHand",
@@ -986,47 +989,47 @@
   {
    "name": "i18n: HUD Korean action labels",
    "ok": true,
-   "detail": "⏸\n100 / 100\nEP.1 · WAVE 1/3\nSTYLE —\nLV.1\n◆ 0 LP\n000000\n⚙\n0\n1P ▸ 3P\nTACTICAL RIFLE\n30 / 30\n웨이브 1/3\n⚔\n베기\n💨\n대시\nRDY\n⚡\n오버드라이브"
+   "detail": "⏸\n100 / 100\nEP.1 · WAVE 1/3\nSTYLE —\nLV.1\n◆ 0 LP\n000000\n⚙\n0\n1P ▸ 3P\nA · CLEAR HOSTILES\n◎ PING\n♪ BGM 켜짐\nSEC A\nA\nTACTICAL R"
   },
   {
    "name": "hud v4.2.1: 390x844 KO row-2 pairwise boxes — 5 readouts, 0 overlap, 0 offscreen, gap >= 3px",
    "ok": true,
-   "detail": "{'n': 5, 'overlaps': [], 'clipped': [], 'offscreen': [], 'minGap': 4, 'minGapPair': '#hudRankChip|#scoreVal', 'boxes': ['#hudRankChip:8-149@y47-71', '#scoreVal:153-326@y50-68', '#scrapChip:330-382@y47-71', '#diffChip:8-106@y75-99', '#btnViewToggle:330-382@y75-99'], 'txt': ['#hudRankChip=LV.1 ◆ 아이언 IV · 0 LP', '#scoreVal=000000', '#scrapChip=⚙ 1218', '#diffChip=아이언 · ×1.00 HP', '#btnViewToggle=1P ▸"
+   "detail": "{'n': 5, 'overlaps': [], 'clipped': [], 'offscreen': [], 'minGap': 4, 'minGapPair': '#hudRankChip|#scoreVal', 'boxes': ['#hudRankChip:8-149@y47-71', '#scoreVal:153-326@y50-68', '#scrapChip:330-382@y47-71', '#diffChip:8-106@y75-99', '#btnViewToggle:330-382@y75-99'], 'txt': ['#hudRankChip=LV.1 ◆ 아이언 IV · 0 LP', '#scoreVal=000000', '#scrapChip=⚙ 1215', '#diffChip=아이언 · ×1.00 HP', '#btnViewToggle=1P ▸"
   },
   {
    "name": "hud v4.2.1: 390x844 KO row-2 zero clipping — scrollWidth<=clientWidth, ink inside every box, full LP + difficulty text",
    "ok": true,
-   "detail": "{'n': 5, 'overlaps': [], 'clipped': [], 'offscreen': [], 'minGap': 4, 'minGapPair': '#hudRankChip|#scoreVal', 'boxes': ['#hudRankChip:8-149@y47-71', '#scoreVal:153-326@y50-68', '#scrapChip:330-382@y47-71', '#diffChip:8-106@y75-99', '#btnViewToggle:330-382@y75-99'], 'txt': ['#hudRankChip=LV.1 ◆ 아이언 IV · 0 LP', '#scoreVal=000000', '#scrapChip=⚙ 1218', '#diffChip=아이언 · ×1.00 HP', '#btnViewToggle=1P ▸"
+   "detail": "{'n': 5, 'overlaps': [], 'clipped': [], 'offscreen': [], 'minGap': 4, 'minGapPair': '#hudRankChip|#scoreVal', 'boxes': ['#hudRankChip:8-149@y47-71', '#scoreVal:153-326@y50-68', '#scrapChip:330-382@y47-71', '#diffChip:8-106@y75-99', '#btnViewToggle:330-382@y75-99'], 'txt': ['#hudRankChip=LV.1 ◆ 아이언 IV · 0 LP', '#scoreVal=000000', '#scrapChip=⚙ 1215', '#diffChip=아이언 · ×1.00 HP', '#btnViewToggle=1P ▸"
   },
   {
    "name": "hud v4.2.1: 360x800 KO row-2 pairwise boxes — 5 readouts, 0 overlap, 0 offscreen, gap >= 3px",
    "ok": true,
-   "detail": "{'n': 5, 'overlaps': [], 'clipped': [], 'offscreen': [], 'minGap': 4, 'minGapPair': '#hudRankChip|#scoreVal', 'boxes': ['#hudRankChip:8-149@y47-71', '#scoreVal:153-296@y50-68', '#scrapChip:300-352@y47-71', '#diffChip:8-106@y75-99', '#btnViewToggle:300-352@y75-99'], 'txt': ['#hudRankChip=LV.1 ◆ 아이언 IV · 0 LP', '#scoreVal=000000', '#scrapChip=⚙ 1218', '#diffChip=아이언 · ×1.00 HP', '#btnViewToggle=1P ▸"
+   "detail": "{'n': 5, 'overlaps': [], 'clipped': [], 'offscreen': [], 'minGap': 4, 'minGapPair': '#hudRankChip|#scoreVal', 'boxes': ['#hudRankChip:8-149@y47-71', '#scoreVal:153-296@y50-68', '#scrapChip:300-352@y47-71', '#diffChip:8-106@y75-99', '#btnViewToggle:300-352@y75-99'], 'txt': ['#hudRankChip=LV.1 ◆ 아이언 IV · 0 LP', '#scoreVal=000000', '#scrapChip=⚙ 1215', '#diffChip=아이언 · ×1.00 HP', '#btnViewToggle=1P ▸"
   },
   {
    "name": "hud v4.2.1: 360x800 KO row-2 zero clipping — scrollWidth<=clientWidth, ink inside every box, full LP + difficulty text",
    "ok": true,
-   "detail": "{'n': 5, 'overlaps': [], 'clipped': [], 'offscreen': [], 'minGap': 4, 'minGapPair': '#hudRankChip|#scoreVal', 'boxes': ['#hudRankChip:8-149@y47-71', '#scoreVal:153-296@y50-68', '#scrapChip:300-352@y47-71', '#diffChip:8-106@y75-99', '#btnViewToggle:300-352@y75-99'], 'txt': ['#hudRankChip=LV.1 ◆ 아이언 IV · 0 LP', '#scoreVal=000000', '#scrapChip=⚙ 1218', '#diffChip=아이언 · ×1.00 HP', '#btnViewToggle=1P ▸"
+   "detail": "{'n': 5, 'overlaps': [], 'clipped': [], 'offscreen': [], 'minGap': 4, 'minGapPair': '#hudRankChip|#scoreVal', 'boxes': ['#hudRankChip:8-149@y47-71', '#scoreVal:153-296@y50-68', '#scrapChip:300-352@y47-71', '#diffChip:8-106@y75-99', '#btnViewToggle:300-352@y75-99'], 'txt': ['#hudRankChip=LV.1 ◆ 아이언 IV · 0 LP', '#scoreVal=000000', '#scrapChip=⚙ 1215', '#diffChip=아이언 · ×1.00 HP', '#btnViewToggle=1P ▸"
   },
   {
    "name": "hud v4.2.1: 412x915 KO row-2 pairwise boxes — 5 readouts, 0 overlap, 0 offscreen, gap >= 3px",
    "ok": true,
-   "detail": "{'n': 5, 'overlaps': [], 'clipped': [], 'offscreen': [], 'minGap': 4, 'minGapPair': '#hudRankChip|#scoreVal', 'boxes': ['#hudRankChip:8-149@y47-71', '#scoreVal:153-348@y50-68', '#scrapChip:352-404@y47-71', '#diffChip:8-106@y75-99', '#btnViewToggle:352-404@y75-99'], 'txt': ['#hudRankChip=LV.1 ◆ 아이언 IV · 0 LP', '#scoreVal=000000', '#scrapChip=⚙ 1218', '#diffChip=아이언 · ×1.00 HP', '#btnViewToggle=1P ▸"
+   "detail": "{'n': 5, 'overlaps': [], 'clipped': [], 'offscreen': [], 'minGap': 4, 'minGapPair': '#hudRankChip|#scoreVal', 'boxes': ['#hudRankChip:8-149@y47-71', '#scoreVal:153-348@y50-68', '#scrapChip:352-404@y47-71', '#diffChip:8-106@y75-99', '#btnViewToggle:352-404@y75-99'], 'txt': ['#hudRankChip=LV.1 ◆ 아이언 IV · 0 LP', '#scoreVal=000000', '#scrapChip=⚙ 1215', '#diffChip=아이언 · ×1.00 HP', '#btnViewToggle=1P ▸"
   },
   {
    "name": "hud v4.2.1: 412x915 KO row-2 zero clipping — scrollWidth<=clientWidth, ink inside every box, full LP + difficulty text",
    "ok": true,
-   "detail": "{'n': 5, 'overlaps': [], 'clipped': [], 'offscreen': [], 'minGap': 4, 'minGapPair': '#hudRankChip|#scoreVal', 'boxes': ['#hudRankChip:8-149@y47-71', '#scoreVal:153-348@y50-68', '#scrapChip:352-404@y47-71', '#diffChip:8-106@y75-99', '#btnViewToggle:352-404@y75-99'], 'txt': ['#hudRankChip=LV.1 ◆ 아이언 IV · 0 LP', '#scoreVal=000000', '#scrapChip=⚙ 1218', '#diffChip=아이언 · ×1.00 HP', '#btnViewToggle=1P ▸"
+   "detail": "{'n': 5, 'overlaps': [], 'clipped': [], 'offscreen': [], 'minGap': 4, 'minGapPair': '#hudRankChip|#scoreVal', 'boxes': ['#hudRankChip:8-149@y47-71', '#scoreVal:153-348@y50-68', '#scrapChip:352-404@y47-71', '#diffChip:8-106@y75-99', '#btnViewToggle:352-404@y75-99'], 'txt': ['#hudRankChip=LV.1 ◆ 아이언 IV · 0 LP', '#scoreVal=000000', '#scrapChip=⚙ 1215', '#diffChip=아이언 · ×1.00 HP', '#btnViewToggle=1P ▸"
   },
   {
    "name": "hud v4.2.1: 1280x720 KO row-2 pairwise boxes — 5 readouts, 0 overlap, 0 offscreen, gap >= 3px",
    "ok": true,
-   "detail": "{'n': 5, 'overlaps': [], 'clipped': [], 'offscreen': [], 'minGap': 5, 'minGapPair': '#scrapChip|#diffChip', 'boxes': ['#hudRankChip:14-160@y47-71', '#scoreVal:474-734@y50-69', '#scrapChip:1049-1105@y47-71', '#diffChip:1110-1209@y47-71', '#btnViewToggle:1214-1266@y47-71'], 'txt': ['#hudRankChip=LV.1 ◆ 아이언 IV · 0 LP', '#scoreVal=000000', '#scrapChip=⚙ 1218', '#diffChip=아이언 · ×1.00 HP', '#btnViewTogg"
+   "detail": "{'n': 5, 'overlaps': [], 'clipped': [], 'offscreen': [], 'minGap': 5, 'minGapPair': '#scrapChip|#diffChip', 'boxes': ['#hudRankChip:14-160@y47-71', '#scoreVal:474-734@y50-69', '#scrapChip:1049-1105@y47-71', '#diffChip:1110-1209@y47-71', '#btnViewToggle:1214-1266@y47-71'], 'txt': ['#hudRankChip=LV.1 ◆ 아이언 IV · 0 LP', '#scoreVal=000000', '#scrapChip=⚙ 1215', '#diffChip=아이언 · ×1.00 HP', '#btnViewTogg"
   },
   {
    "name": "hud v4.2.1: 1280x720 KO row-2 zero clipping — scrollWidth<=clientWidth, ink inside every box, full LP + difficulty text",
    "ok": true,
-   "detail": "{'n': 5, 'overlaps': [], 'clipped': [], 'offscreen': [], 'minGap': 5, 'minGapPair': '#scrapChip|#diffChip', 'boxes': ['#hudRankChip:14-160@y47-71', '#scoreVal:474-734@y50-69', '#scrapChip:1049-1105@y47-71', '#diffChip:1110-1209@y47-71', '#btnViewToggle:1214-1266@y47-71'], 'txt': ['#hudRankChip=LV.1 ◆ 아이언 IV · 0 LP', '#scoreVal=000000', '#scrapChip=⚙ 1218', '#diffChip=아이언 · ×1.00 HP', '#btnViewTogg"
+   "detail": "{'n': 5, 'overlaps': [], 'clipped': [], 'offscreen': [], 'minGap': 5, 'minGapPair': '#scrapChip|#diffChip', 'boxes': ['#hudRankChip:14-160@y47-71', '#scoreVal:474-734@y50-69', '#scrapChip:1049-1105@y47-71', '#diffChip:1110-1209@y47-71', '#btnViewToggle:1214-1266@y47-71'], 'txt': ['#hudRankChip=LV.1 ◆ 아이언 IV · 0 LP', '#scoreVal=000000', '#scrapChip=⚙ 1215', '#diffChip=아이언 · ×1.00 HP', '#btnViewTogg"
   },
   {
    "name": "hud v4.2.1: KO ranked row-2 pass ended cleanly back in the lobby",
@@ -1051,7 +1054,7 @@
   {
    "name": "persist: chat mute status restored",
    "ok": true,
-   "detail": "{'strikes': 3, 'mutedUntil': 1798859831297}"
+   "detail": "{'strikes': 3, 'mutedUntil': 1798869897676}"
   },
   {
    "name": "persist: weapon unlock/equip/level restored",
@@ -1091,12 +1094,12 @@
   {
    "name": "persist: renderer still drawing frames after reload",
    "ok": true,
-   "detail": "({'calls': 15, 'tris': 13260}, 69, 79)"
+   "detail": "({'calls': 26, 'tris': 17438}, 130, 133)"
   },
   {
    "name": "mobile: WebGL context healthy or recovered",
    "ok": true,
-   "detail": "({'lost': 0, 'restored': 0}, 69, 79)"
+   "detail": "({'lost': 0, 'restored': 0}, 130, 133)"
   },
   {
    "name": "mobile: zero console/page errors",
@@ -1106,7 +1109,7 @@
   {
    "name": "title: 360x800 hero face fully in view & 0 text overlap",
    "ok": true,
-   "detail": "{'hits': [], 'inView': True, 'face': {'l': 159, 't': 210, 'r': 251, 'b': 324}, 'vw': 360, 'vh': 800, 'op': '50% 0%', 'nboxes': 59}"
+   "detail": "{'hits': [], 'inView': True, 'face': {'l': 159, 't': 211, 'r': 250, 'b': 324}, 'vw': 360, 'vh': 800, 'op': '50% 0%', 'nboxes': 69}"
   },
   {
    "name": "title: 360x800 crisp display font (no text-stroke) & full ENDLESS subtitle",
@@ -1146,7 +1149,7 @@
   {
    "name": "title: 412x915 hero face fully in view & 0 text overlap",
    "ok": true,
-   "detail": "{'hits': [], 'inView': True, 'face': {'l': 182, 't': 231, 'r': 287, 'b': 361}, 'vw': 412, 'vh': 915, 'op': '50% 0%', 'nboxes': 55}"
+   "detail": "{'hits': [], 'inView': True, 'face': {'l': 182, 't': 232, 'r': 287, 'b': 362}, 'vw': 412, 'vh': 915, 'op': '50% 0%', 'nboxes': 65}"
   },
   {
    "name": "title: 412x915 crisp display font (no text-stroke) & full ENDLESS subtitle",
@@ -1186,7 +1189,7 @@
   {
    "name": "desktop: boots & renders",
    "ok": true,
-   "detail": "{'calls': 20, 'tris': 13786}"
+   "detail": "{'calls': 30, 'tris': 17994}"
   },
   {
    "name": "desktop: rigged .glb hero active (SkinnedMesh + mixer) and drawing",
@@ -1196,7 +1199,7 @@
   {
    "name": "title: 1280x720 hero face fully in view & 0 text overlap",
    "ok": true,
-   "detail": "{'hits': [], 'inView': True, 'face': {'l': 579, 't': 187, 'r': 841, 'b': 510}, 'vw': 1280, 'vh': 720, 'op': '50% 15%', 'nboxes': 54}"
+   "detail": "{'hits': [], 'inView': True, 'face': {'l': 579, 't': 188, 'r': 840, 'b': 510}, 'vw': 1280, 'vh': 720, 'op': '50% 15%', 'nboxes': 64}"
   },
   {
    "name": "title: 1280x720 crisp display font (no text-stroke) & full ENDLESS subtitle",
@@ -1216,7 +1219,7 @@
   {
    "name": "desktop: game camera framing wider (hero visible)",
    "ok": true,
-   "detail": "[806, 228]"
+   "detail": "[815, 225]"
   },
   {
    "name": "v4.2 desktop: HUD 1P/3P chip switches view to 3P",
@@ -1226,17 +1229,17 @@
   {
    "name": "desktop: WASD moves hero",
    "ok": true,
-   "detail": "(0, 0.61)"
+   "detail": "(0, 0.7112599999999911)"
   },
   {
    "name": "desktop: mouse aim + click fire kills",
    "ok": true,
-   "detail": "(2, 274, [626, 192], {'m': {'x': 647, 'y': 215, 'active': True, 't': 5.466799999999981, 'worldX': 0.6959684599187113, 'worldZ': -2.6407920346578546}, 'yaw': 3.1116155654533735})"
+   "detail": "(2, 274, [622, 189], {'m': {'x': 591, 'y': 281, 'active': True, 't': 9.132812000000019, 'worldX': 0.1252382522243115, 'worldZ': 0.7343417769906218}, 'yaw': 3.574937016534958})"
   },
   {
    "name": "v4.2 desktop 1P: back to first-person, hold-LMB fire down the crosshair lands hits (hit-marker) + damages/kills",
    "ok": true,
-   "detail": "(True, True, 2, 3, '1p')"
+   "detail": "(True, True, 2, 2, '1p')"
   },
   {
    "name": "desktop: E triggers katana slash",
@@ -1261,7 +1264,7 @@
   {
    "name": "hud: 1280x720 zero bounding-box overlaps in top HUD",
    "ok": true,
-   "detail": "{'overlaps': [], 'offscreen': [], 'boxes': ['#btnPause:14-50', '.hp-wrap:55-355', '#waveLabel:1075-1187', '.hud-combo:1192-1266', '#hudRankChip:14-156', '#scoreVal:531-791', '#scrapChip:1165-1209', '#btnViewToggle:1214-1266'], 'comboVisible': True}"
+   "detail": "{'overlaps': [], 'offscreen': [], 'boxes': ['#btnPause:14-50', '.hp-wrap:55-355', '#waveLabel:1074-1186', '.hud-combo:1191-1266', '#hudRankChip:14-156', '#scoreVal:531-791', '#scrapChip:1165-1209', '#btnViewToggle:1214-1266'], 'comboVisible': True}"
   },
   {
    "name": "desktop: Esc pauses",
@@ -1292,6 +1295,429 @@
    "name": "desktop: ranked run Esc pauses",
    "ok": true,
    "detail": "game"
+  },
+  {
+   "name": "v4.3 hud: 390x844 EN minimap + objective row never overlap HUD chips/crosshair/joystick/buttons; minimap canvas painted; objective text complete",
+   "ok": true,
+   "detail": "{'vp': [390, 844], 'lang': 'en', 'mm': {'sel': '#minimapWrap', 'l': 294, 't': 134, 'r': 382, 'b': 236, 'w': 88, 'h': 102}, 'mmc': {'sel': '#minimap', 'l': 294, 't': 134, 'r': 382, 'b': 222, 'w': 88, 'h': 88}, 'obj': {'sel': '#objBar', 'l': 8, 't': 104, 'r': 151.6, 'b': 128, 'w': 143.6, 'h': 24}, 'pingB': {'sel': '#btnPing', 'l': 257.9, 't': 104, 'r': 310.1, 'b': 128, 'w': 52.2, 'h': 24}, 'musB': {"
+  },
+  {
+   "name": "v4.3 hud: 360x800 EN minimap + objective row never overlap HUD chips/crosshair/joystick/buttons; minimap canvas painted; objective text complete",
+   "ok": true,
+   "detail": "{'vp': [360, 800], 'lang': 'en', 'mm': {'sel': '#minimapWrap', 'l': 264, 't': 134, 'r': 352, 'b': 236, 'w': 88, 'h': 102}, 'mmc': {'sel': '#minimap', 'l': 264, 't': 134, 'r': 352, 'b': 222, 'w': 88, 'h': 88}, 'obj': {'sel': '#objBar', 'l': 8, 't': 104, 'r': 151.6, 'b': 128, 'w': 143.6, 'h': 24}, 'pingB': {'sel': '#btnPing', 'l': 227.9, 't': 104, 'r': 280.1, 'b': 128, 'w': 52.2, 'h': 24}, 'musB': {"
+  },
+  {
+   "name": "v4.3 hud: 412x915 EN minimap + objective row never overlap HUD chips/crosshair/joystick/buttons; minimap canvas painted; objective text complete",
+   "ok": true,
+   "detail": "{'vp': [412, 915], 'lang': 'en', 'mm': {'sel': '#minimapWrap', 'l': 316, 't': 134, 'r': 404, 'b': 236, 'w': 88, 'h': 102}, 'mmc': {'sel': '#minimap', 'l': 316, 't': 134, 'r': 404, 'b': 222, 'w': 88, 'h': 88}, 'obj': {'sel': '#objBar', 'l': 8, 't': 104, 'r': 151.6, 'b': 128, 'w': 143.6, 'h': 24}, 'pingB': {'sel': '#btnPing', 'l': 279.9, 't': 104, 'r': 332.1, 'b': 128, 'w': 52.2, 'h': 24}, 'musB': {"
+  },
+  {
+   "name": "v4.3 hud: 1280x720 EN minimap + objective row never overlap HUD chips/crosshair/joystick/buttons; minimap canvas painted; objective text complete",
+   "ok": true,
+   "detail": "{'vp': [1280, 720], 'lang': 'en', 'mm': {'sel': '#minimapWrap', 'l': 1184, 't': 134, 'r': 1272, 'b': 236, 'w': 88, 'h': 102}, 'mmc': {'sel': '#minimap', 'l': 1184, 't': 134, 'r': 1272, 'b': 222, 'w': 88, 'h': 88}, 'obj': {'sel': '#objBar', 'l': 14, 't': 76, 'r': 157.6, 'b': 100, 'w': 143.6, 'h': 24}, 'pingB': {'sel': '#btnPing', 'l': 1141.9, 't': 76, 'r': 1194.1, 'b': 100, 'w': 52.2, 'h': 24}, 'mu"
+  },
+  {
+   "name": "EN audit: v4.3 combat HUD + minimap (EN) — 0 Hangul in visible text",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "EN audit: v4.3 combat HUD + minimap (EN) — 0 Hangul in aria/title/placeholder/alt + <title>",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "v4.3 full map: EN tap on minimap opens the tactical overlay (painted canvas, 3-sector map fits, CLOSE visible + tappable)",
+   "ok": true,
+   "detail": "(True, 226304, {'zone': 'SEC A · SUBWAY GATE', 'obj': 'A · CLEAR HOSTILES', 'title': 'TACTICAL MAP', 'close': [125, 685, 140, 40], 'cv': [167, 506], 'cvIn': True, 'closeIn': True, 'open': True, 'overflow': True, 'st': 'A · CLEAR HOSTILES'})"
+  },
+  {
+   "name": "EN audit: v4.3 tactical full map (EN) — 0 Hangul in visible text",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "EN audit: v4.3 tactical full map (EN) — 0 Hangul in aria/title/placeholder/alt + <title>",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "v4.3 full map: EN CLOSE hides the overlay and resumes the run",
+   "ok": true,
+   "detail": "(False, 'game')"
+  },
+  {
+   "name": "v4.3 full map: EN M key toggles the tactical overlay",
+   "ok": true,
+   "detail": "(True, True, False, False)"
+  },
+  {
+   "name": "v4.3 full map: EN overlay pauses the run while open",
+   "ok": true,
+   "detail": "(2.016600000000001, 2.016600000000001)"
+  },
+  {
+   "name": "v4.3: EN viewport session ended cleanly with zero page errors",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "v4.3 hud: 390x844 KO minimap + objective row never overlap HUD chips/crosshair/joystick/buttons; minimap canvas painted; objective text complete",
+   "ok": true,
+   "detail": "{'vp': [390, 844], 'lang': 'ko', 'mm': {'sel': '#minimapWrap', 'l': 294, 't': 134, 'r': 382, 'b': 236, 'w': 88, 'h': 102}, 'mmc': {'sel': '#minimap', 'l': 294, 't': 134, 'r': 382, 'b': 222, 'w': 88, 'h': 88}, 'obj': {'sel': '#objBar', 'l': 8, 't': 104, 'r': 98.6, 'b': 128, 'w': 90.6, 'h': 24}, 'pingB': {'sel': '#btnPing', 'l': 255.9, 't': 104, 'r': 308.1, 'b': 128, 'w': 52.2, 'h': 24}, 'musB': {'s"
+  },
+  {
+   "name": "v4.3 hud: 360x800 KO minimap + objective row never overlap HUD chips/crosshair/joystick/buttons; minimap canvas painted; objective text complete",
+   "ok": true,
+   "detail": "{'vp': [360, 800], 'lang': 'ko', 'mm': {'sel': '#minimapWrap', 'l': 264, 't': 134, 'r': 352, 'b': 236, 'w': 88, 'h': 102}, 'mmc': {'sel': '#minimap', 'l': 264, 't': 134, 'r': 352, 'b': 222, 'w': 88, 'h': 88}, 'obj': {'sel': '#objBar', 'l': 8, 't': 104, 'r': 98.6, 'b': 128, 'w': 90.6, 'h': 24}, 'pingB': {'sel': '#btnPing', 'l': 225.9, 't': 104, 'r': 278.1, 'b': 128, 'w': 52.2, 'h': 24}, 'musB': {'s"
+  },
+  {
+   "name": "v4.3 hud: 412x915 KO minimap + objective row never overlap HUD chips/crosshair/joystick/buttons; minimap canvas painted; objective text complete",
+   "ok": true,
+   "detail": "{'vp': [412, 915], 'lang': 'ko', 'mm': {'sel': '#minimapWrap', 'l': 316, 't': 134, 'r': 404, 'b': 236, 'w': 88, 'h': 102}, 'mmc': {'sel': '#minimap', 'l': 316, 't': 134, 'r': 404, 'b': 222, 'w': 88, 'h': 88}, 'obj': {'sel': '#objBar', 'l': 8, 't': 104, 'r': 98.6, 'b': 128, 'w': 90.6, 'h': 24}, 'pingB': {'sel': '#btnPing', 'l': 277.9, 't': 104, 'r': 330.1, 'b': 128, 'w': 52.2, 'h': 24}, 'musB': {'s"
+  },
+  {
+   "name": "v4.3 hud: 1280x720 KO minimap + objective row never overlap HUD chips/crosshair/joystick/buttons; minimap canvas painted; objective text complete",
+   "ok": true,
+   "detail": "{'vp': [1280, 720], 'lang': 'ko', 'mm': {'sel': '#minimapWrap', 'l': 1184, 't': 134, 'r': 1272, 'b': 236, 'w': 88, 'h': 102}, 'mmc': {'sel': '#minimap', 'l': 1184, 't': 134, 'r': 1272, 'b': 222, 'w': 88, 'h': 88}, 'obj': {'sel': '#objBar', 'l': 14, 't': 76, 'r': 104.6, 'b': 100, 'w': 90.6, 'h': 24}, 'pingB': {'sel': '#btnPing', 'l': 1139.9, 't': 76, 'r': 1192.1, 'b': 100, 'w': 52.2, 'h': 24}, 'mus"
+  },
+  {
+   "name": "v4.3 i18n: KO objective row localizes to Korean",
+   "ok": true,
+   "detail": "A · 적 제거"
+  },
+  {
+   "name": "v4.3 full map: KO tap on minimap opens the tactical overlay (painted canvas, 3-sector map fits, CLOSE visible + tappable)",
+   "ok": true,
+   "detail": "(True, 226304, {'zone': 'SEC A · 지하철 게이트', 'obj': 'A · 적 제거', 'title': '전술 맵', 'close': [125, 685, 140, 40], 'cv': [167, 506], 'cvIn': True, 'closeIn': True, 'open': True, 'overflow': True, 'st': 'A · 적 제거'})"
+  },
+  {
+   "name": "v4.3 i18n: KO full-map title + labels are Korean",
+   "ok": true,
+   "detail": "전술 맵"
+  },
+  {
+   "name": "v4.3 full map: KO CLOSE hides the overlay and resumes the run",
+   "ok": true,
+   "detail": "(False, 'game')"
+  },
+  {
+   "name": "v4.3 full map: KO M key toggles the tactical overlay",
+   "ok": true,
+   "detail": "(True, True, False, False)"
+  },
+  {
+   "name": "v4.3 full map: KO overlay pauses the run while open",
+   "ok": true,
+   "detail": "(1.9999000000000002, 1.9999000000000002)"
+  },
+  {
+   "name": "v4.3: KO viewport session ended cleanly with zero page errors",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "v4.3 map: ranked starts in Sector A with both blast gates closed + minimap live",
+   "ok": true,
+   "detail": "(0, ['closed', 'closed'], {'w': 176, 'h': 176, 'cx': 88, 'cy': 88, 'scale': 3.667, 'yaw': 3.1416, 'px': 0, 'pz': 2, 'arrowX': 88, 'arrowY': 88, 'drawn': 19, 'enemies': 0, 'ping': None})"
+  },
+  {
+   "name": "v4.3 minimap: canvas renders non-empty geometry",
+   "ok": true,
+   "detail": "30976"
+  },
+  {
+   "name": "v4.3 minimap: player arrow + FOV cone rotate with camera yaw (canvas redraws)",
+   "ok": true,
+   "detail": "(3.1416, 4.0416)"
+  },
+  {
+   "name": "v4.3 minimap: tracks player movement (arrow recentres, map scrolls)",
+   "ok": true,
+   "detail": "(-3.5, -6)"
+  },
+  {
+   "name": "v4.3 collision: cover wall blocks walking straight through it (no clipping)",
+   "ok": true,
+   "detail": "{'x': -7.6, 'z': -4.63, 'yaw': 3.141592653589793, 'hp': 120}"
+  },
+  {
+   "name": "v4.3 collision: diagonal push slides along the wall (never sticks on a corner)",
+   "ok": true,
+   "detail": "{'x': -6.394488319301599, 'z': -4.63, 'yaw': 2.541592653589793, 'hp': 120}"
+  },
+  {
+   "name": "v4.3 gate: closed gate A blocks the chokepoint (player cannot skip Sector A)",
+   "ok": true,
+   "detail": "({'x': 3.6111650025177766e-16, 'z': -21.229999999999997, 'yaw': 3.141592653589793, 'hp': 120}, 0)"
+  },
+  {
+   "name": "v4.3 line-of-fire: bullet ray stops at chest-high cover (~2.05u) and at a closed gate slab (~27u)",
+   "ok": true,
+   "detail": "(2.05, 26.65)"
+  },
+  {
+   "name": "v4.3 line-of-fire: 1P shots are stopped by the flank-lane cover wall (enemy behind it unharmed)",
+   "ok": true,
+   "detail": "(34, 34)"
+  },
+  {
+   "name": "v4.3 line-of-fire: clear shot in the open still hits (damage/kill)",
+   "ok": true,
+   "detail": "(34, 2)"
+  },
+  {
+   "name": "v4.3 steering: zombie behind a cover wall steers around it and reaches the hero (never stuck)",
+   "ok": true,
+   "detail": "{'x': -6.46, 'z': -8.04, 'd': 1.78, 'hp': 120}"
+  },
+  {
+   "name": "v4.3 verticality: walkable ramp smoothly raises the player and reaches the elevated sniper deck (y≈3.2)",
+   "ok": true,
+   "detail": "([0.26, 0.47, 0.96, 1.21, 1.47], 3.029, {'x': 12.5, 'z': -41.306219999999975, 'yaw': 3.141592653589793, 'hp': 120})"
+  },
+  {
+   "name": "v4.3 verticality: deck railing blocks walking off the elevated edge",
+   "ok": true,
+   "detail": "({'x': 8.47, 'z': -41.62, 'yaw': -1.5707963267948966, 'hp': 120}, 3.2)"
+  },
+  {
+   "name": "v4.3 zone A: clearing the sector wave starts the capture objective (HUD row switches to CAPTURE)",
+   "ok": true,
+   "detail": "('capture', 'A · CLEAR & CAPTURE 0%', 0)"
+  },
+  {
+   "name": "v4.3 zone A: objective row shows the live capture prompt + state",
+   "ok": true,
+   "detail": "{'txt': 'A · CLEAR & CAPTURE 0%', 'st': 'capture'}"
+  },
+  {
+   "name": "EN audit: v4.3 capture objective (EN) — 0 Hangul in visible text",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "EN audit: v4.3 capture objective (EN) — 0 Hangul in aria/title/placeholder/alt + <title>",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "v4.3 zone A: standing inside the cyan ring pushes capture 0%→100% and opens Gate A",
+   "ok": true,
+   "detail": "(100, ['open', 'closed'], [0, 0, 4, 8], [95, 100, 100])"
+  },
+  {
+   "name": "v4.3 zone A: objective row switches to PROCEED TO B",
+   "ok": true,
+   "detail": "▸ PROCEED TO B"
+  },
+  {
+   "name": "v4.3 zone A: blast gate A visually slides open (animation progress → 1)",
+   "ok": true,
+   "detail": "0.95"
+  },
+  {
+   "name": "v4.3 zone A→B: walking through the opened gate advances the player into Sector B (wave slice 2/5 starts)",
+   "ok": true,
+   "detail": "(1, 'waves', {'x': 6.723310927318967e-16, 'z': -24.690000000000037, 'yaw': 3.141592653589793, 'hp': 120}, 2)"
+  },
+  {
+   "name": "v4.3 minimap: zone label follows the player into Sector B",
+   "ok": true,
+   "detail": "SEC B\nW2/5"
+  },
+  {
+   "name": "v4.3 zone B→C: capture + Gate B advance into Sector C (ZERO-POINT HELIPAD) and clearing the map wins the run",
+   "ok": true,
+   "detail": "(True, True, 2, True)"
+  },
+  {
+   "name": "v4.3 endless: full map open — both gates open from the start, endless objective shown",
+   "ok": true,
+   "detail": "(['open', 'open'], 'A · ENDLESS · WAVE 1')"
+  },
+  {
+   "name": "v4.3 endless: hero roams freely from Sector A through B into Sector C",
+   "ok": true,
+   "detail": "(1, 2)"
+  },
+  {
+   "name": "v4.3 team battle: capture opens Gate A and all 3 BOT allies follow the player through it into Sector B",
+   "ok": true,
+   "detail": "(True, 1, [{'x': 2, 'z': -23.4}, {'x': -2.2, 'z': -23.7}, {'x': 0.2, 'z': -27.1}])"
+  },
+  {
+   "name": "v4.3: gameplay session ended cleanly with zero console/page errors",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "v4.3 lobby: equipped-weapon armory quick-card sits in the lobby (icon, name, tier, level, POWER/DPS, tap CTA) and fits the viewport",
+   "ok": true,
+   "detail": "{'txt': 'TACTICAL RIFLE STD LV.1 POWER / DPS 131 TAP TO UPGRADE / SWAP ▸', 'inView': True, 'h': 50, 'w': 366, 'pow': '131'}"
+  },
+  {
+   "name": "EN audit: v4.3 lobby weapon armory card (EN) — 0 Hangul in visible text",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "EN audit: v4.3 lobby weapon armory card (EN) — 0 Hangul in aria/title/placeholder/alt + <title>",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "v4.3 armory panel: POWER/DPS bar + EQUIP vs EQUIPPED delta + DMG before→after % preview on all 4 weapon cards",
+   "ok": true,
+   "detail": "[{'w': 'rifle', 'pow': 'POWER / DPS 131 EQUIPPED', 'dmg': 'DMG 16 → 18 (+2 · +13%)'}, {'w': 'shotgun', 'pow': 'POWER / DPS —', 'dmg': 'DMG 12'}]"
+  },
+  {
+   "name": "v4.3 armory: EQUIP swaps the weapon live — badge flash, hero gun model swaps to the rail pistol, EQUIPPED tag moves and the rifle card shows its EQUIP delta",
+   "ok": true,
+   "detail": "('187', {'w': 'rail', 'badge': 'POWER UP!', 'heroEq': 'rail', 'gun': {'rifle': False, 'rail': True}, 'pow': '187', 'railTag': 'EQUIPPED', 'rifleRow': 'EQUIP -30%'})"
+  },
+  {
+   "name": "v4.3 armory: UPGRADE raises the live POWER/DPS number and re-fires the POWER UP! badge",
+   "ok": true,
+   "detail": "('187', {'lvl': 2, 'pow': '213', 'badge': 'POWER UP!'})"
+  },
+  {
+   "name": "v4.3 lobby: equipped-weapon card shows the upgraded rail pistol (name + LV.2 + new POWER) as soon as the armory closes",
+   "ok": true,
+   "detail": "RAIL PISTOL STD LV.2 POWER / DPS 213 TAP TO UPGRADE / SWAP ▸"
+  },
+  {
+   "name": "v4.3 audio audit: all 32 SFX cues + equip/upgrade/error play with zero exceptions and the AudioContext is unlocked + running",
+   "ok": true,
+   "detail": "{'thrown': [], 'st': {'created': True, 'running': True, 'muted': False, 'unlocked': True, 'music': True, 'musicMode': 'lobby', 'bgm': True, 'bgmTimer': True, 'musicGain': 0.606}}"
+  },
+  {
+   "name": "v4.3 BGM: lobby toggle silences the procedural music (persisted) and syncs the button label",
+   "ok": true,
+   "detail": "({'created': True, 'running': True, 'muted': False, 'unlocked': True, 'music': True, 'musicMode': 'lobby', 'bgm': True, 'bgmTimer': True, 'musicGain': 0.613}, {'m': False, 'st': {'created': True, 'running': True, 'muted': False, 'unlocked': True, 'music': False, 'musicMode': 'lobby', 'bgm': True, 'bgmTimer': True, 'musicGain': 0.058}, 'txt': '♪ BGM OFF'})"
+  },
+  {
+   "name": "v4.3 BGM: toggling back restores the music gain and label",
+   "ok": true,
+   "detail": "{'m': True, 'st': {'created': True, 'running': True, 'muted': False, 'unlocked': True, 'music': True, 'musicMode': 'lobby', 'bgm': True, 'bgmTimer': True, 'musicGain': 0.323}, 'txt': '♪ BGM ON'}"
+  },
+  {
+   "name": "v4.3 audio: master mute gates SFX + BGM together and restores cleanly",
+   "ok": true,
+   "detail": "({'muted': True, 'st': {'created': True, 'running': True, 'muted': True, 'unlocked': True, 'music': True, 'musicMode': 'lobby', 'bgm': True, 'bgmTimer': True, 'musicGain': 0.059}, 'b': '♪ BGM ON', 'icon': '🔇'}, {'muted': False, 'st': {'created': True, 'running': True, 'muted': False, 'unlocked': True, 'music': True, 'musicMode': 'lobby', 'bgm': True, 'bgmTimer': True, 'musicGain': 0.378}})"
+  },
+  {
+   "name": "v4.3 rig audit: hero GLB — 49-bone rig animated (Idle clip advances, no T-pose), gun bone-attached to mixamorigRightHand, soles grounded",
+   "ok": true,
+   "detail": "({'isGLB': True, 'skinned': 2, 'clips': ['Idle', 'Run', 'TPose', 'Walk'], 'gunParent': 'mixamorigRightHand', 'idleW': 1, 'mt': 0.966, 'bboxMinY': -0.005}, {'mt': 1.116})"
+  },
+  {
+   "name": "v4.3 rig audit: two-hand weapon hold — right palm on the grip + left palm on the handguard IK for rifle / shotgun / rail pistol",
+   "ok": true,
+   "detail": "{'rifle': {'r': 0.13, 'l': 0.001, 'par': 'mixamorigRightHand', 'vis': True, 'eq': 'rifle'}, 'shotgun': {'r': 0.121, 'l': 0.001, 'par': 'mixamorigRightHand', 'vis': True, 'eq': 'shotgun'}, 'rail': {'r': 0.11, 'l': 0.001, 'par': 'mixamorigRightHand', 'vis': True, 'eq': 'rail'}}"
+  },
+  {
+   "name": "v4.3 rig audit: all 5 zombie GLBs — Idle/walk/attack weights sum to 1 and advance, eye-glow sprites parented to mixamorigHead (2 per archetype), soles grounded within 5 cm",
+   "ok": true,
+   "detail": "[{'type': 'shambler', 'glb': True, 'w': 1, 'mt': 0.167, 'eyes': 2, 'eyeParent': ['mixamorigHead', 'mixamorigHead'], 'headBone': True, 'sole': {'minY': 0.024, 'n': 1510}}, {'type': 'sprinter', 'glb': True, 'w': 1, 'mt': 0.167, 'eyes': 2, 'eyeParent': ['mixamorigHead', 'mixamorigHead'], 'headBone': True, 'sole': {'minY': 0.029, 'n': 1615}}, {'type': 'spitter', 'glb': True, 'w': 1, 'mt': 0.167, 'eyes"
+  },
+  {
+   "name": "v4.3 QoL: Ranked victory shows an itemized LP breakdown (Base / Accuracy / Clear Speed / Damage-Kills / No-Death / Streak) that sums EXACTLY to the applied LP delta",
+   "ok": true,
+   "detail": "(16, [{'key': 'lpBase', 'v': 8}, {'key': 'lpAccuracy', 'v': 2}, {'key': 'lpSpeed', 'v': 3}, {'key': 'lpCombat', 'v': 1}, {'key': 'lpNoDeath', 'v': 2}, {'key': 'lpStreak', 'v': 0}, {'key': 'lpSum', 'v': 16, 'sum': True}], {'hidden': False, 'sum': '16', 'rows': 7, 'recapHidden': True, 'txt': 'Base LP +8 LP Accuracy +2 LP Clear Speed +3 LP Damage / Kills +1 LP No-Death +2 LP Win Streak 0 LP TOTAL LP "
+  },
+  {
+   "name": "EN audit: v4.3 ranked result — LP breakdown (EN) — 0 Hangul in visible text",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "EN audit: v4.3 ranked result — LP breakdown (EN) — 0 Hangul in aria/title/placeholder/alt + <title>",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "v4.3 QoL: Ranked defeat shows a Death Recap — incoming damage per enemy archetype with % bars totaling 100% + one counter-tip",
+   "ok": true,
+   "detail": "({'total': 75, 'rows': [{'type': 'spitter', 'dmg': 30, 'pct': 41}, {'type': 'brute', 'dmg': 20, 'pct': 26}, {'type': 'sprinter', 'dmg': 15, 'pct': 20}, {'type': 'shambler', 'dmg': 10, 'pct': 13}], 'tipKey': 'tipSpitter'}, {'recapHidden': False, 'pct': '100', 'tip': 'COUNTER-TIP: Use cover against Spitter acid — break line of sight.', 'rows': 'TOTAL DAMAGE TAKEN 75 SPITTER 30 · 41% BRUTE 20 · 26% S"
+  },
+  {
+   "name": "v4.3 QoL: Loss Shield halves the ranked LP loss (uneven squad, client-side preview) and the loss breakdown (Base −10 + Shield +5) sums EXACTLY to the applied delta",
+   "ok": true,
+   "detail": "(-5, {'full': 10, 'shield': 5, 'pct': 50}, [{'key': 'lpLossBase', 'v': -10}, {'key': 'lpLossShield', 'v': 5}, {'key': 'lpSum', 'v': -5, 'sum': True}], {'recapHidden': False, 'pct': '100', 'tip': 'COUNTER-TIP: Use cover against Spitter acid — break line of sight.', 'rows': 'TOTAL DAMAGE TAKEN 75 SPITTER 30 · 41% BRUTE 20 · 26% SPRINTER 15 · 20% SHAMBLER 10 · 13%', 'lpHidden': False, 'lpSum': '-5', "
+  },
+  {
+   "name": "EN audit: v4.3 ranked defeat — Death Recap + LP breakdown (EN) — 0 Hangul in visible text",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "EN audit: v4.3 ranked defeat — Death Recap + LP breakdown (EN) — 0 Hangul in aria/title/placeholder/alt + <title>",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "v4.3 QoL: Ranked HQ shows the Anti-Grief / Loss Shield rule card (3-strike mute · AI backfill · −50% LP loss) labelled as a client-side preview rule",
+   "ok": true,
+   "detail": "{'act': '1', 'txt': 'ANTI-GRIEF · LOSS SHIELD 3-STRIKE MUTE · AI BACKFILL −50% LP LOSS ON UNEVEN SQUAD ACTIVE · CLIENT-SIDE RULE Preview client-side rule until Supabase goes live. Last defeat: shield absorbed −5 LP'}"
+  },
+  {
+   "name": "EN audit: v4.3 ranked HQ loss shield card (EN) — 0 Hangul in visible text",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "EN audit: v4.3 ranked HQ loss shield card (EN) — 0 Hangul in aria/title/placeholder/alt + <title>",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "EN audit: v4.3 pause settings block (EN) — 0 Hangul in visible text",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "EN audit: v4.3 pause settings block (EN) — 0 Hangul in aria/title/placeholder/alt + <title>",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "v4.3 QoL: crosshair style (DOT) + colour (CYAN) + aim sensitivity 1.5× apply live to the 1P crosshair DOM and to drag/arrow aim (exact 1.5× ratio)",
+   "ok": true,
+   "detail": "({'set': {'lang': 'en', 'muted': False, 'music': True, 'view': '1p', 'crosshairStyle': 'dot', 'crosshairColor': 'cyan', 'sens': 1.5}, 'cls': 'style-dot', 'data': ['dot', 'cyan'], 'chc': '#3fe8ff', 'txt': '1.5×', 'on': ['dot'], 'col': ['cyan']}, {'d15': 0.63, 'd10': 0.42, 'ratio': 1.5})"
+  },
+  {
+   "name": "v4.3 QoL: crosshair style/colour + aim sensitivity + equipped armory weapon persist in localStorage after reload and apply to the DOM at boot",
+   "ok": true,
+   "detail": "{'set': {'lang': 'en', 'muted': False, 'music': True, 'view': '1p', 'crosshairStyle': 'dot', 'crosshairColor': 'cyan', 'sens': 1.5}, 'data': ['dot', 'cyan'], 'chc': '#3fe8ff', 'card': 'RAIL PISTOL STD LV.2 POWER / DPS 213 TAP TO UPGRADE / SWAP ▸'}"
+  },
+  {
+   "name": "v4.3 QoL: PING aiming at an enemy fires a red FOCUS ping — 3D beacon ring visible + minimap marker + state",
+   "ok": true,
+   "detail": "({'type': 'focus', 'x': 0.09, 'z': -10.84, 'targetUid': 2}, {'ping': {'type': 'focus', 'x': 0.08, 'z': -10.09, 't': 4.15, 'targetUid': 2}, 'mm': 'focus', 'vis': True, 'col': 'ff5a4d'})"
+  },
+  {
+   "name": "v4.3 QoL: PING on the floor fires a cyan MOVE/GROUP ping — 3D beacon + pulsing icon on the minimap",
+   "ok": true,
+   "detail": "({'type': 'move', 'x': -0.0, 'z': -2.39, 'targetUid': None}, {'mm': 'move', 'vis': True, 'col': '3fe8ff', 'ping': {'type': 'move', 'x': -0.0, 'z': -2.39, 't': 4.9, 'targetUid': None}})"
+  },
+  {
+   "name": "v4.3 QoL: G key fires a ping too, and the ping beacon + minimap marker expire cleanly",
+   "ok": true,
+   "detail": "({'type': 'move', 'x': 0, 'z': -2.38, 't': 4.93, 'targetUid': None}, {'p': None, 'v': False})"
+  },
+  {
+   "name": "v4.3 QoL: Team Battle — the 3 BOT allies actually respond to a MOVE/GROUP ping by moving toward it",
+   "ok": true,
+   "detail": "({'type': 'move', 'x': -0.0, 'z': -15.16, 'targetUid': None}, [2.55, 1.38, -1.2], [0.39, -0.77, -3.35])"
+  },
+  {
+   "name": "v4.3: QoL session ended with zero console/page errors",
+   "ok": true,
+   "detail": "[]"
   }
- ]
+ ],
+ "mode": "v4.3 — multi-zone map A→B→C, minimap + full map, lobby armory card + POWER/DPS, procedural BGM, QoL (LP breakdown / death recap / ping / crosshair & aim settings / loss shield), audio + rigging audit fixes",
+ "core_checks": 258,
+ "v43_checks": 84
 }
