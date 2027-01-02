@@ -1,7 +1,7 @@
 {
- "url": "https://sideprojecttake1.github.io/meowbooth-3d/dead-line-zero/index.html",
- "passed": 239,
- "total": 239,
+ "url": "https://sideprojecttake1.github.io/meowbooth-3d/dead-line-zero/index.html?dpr=1&v=421",
+ "passed": 258,
+ "total": 258,
  "results": [
   {
    "name": "mobile: HTTP 200",
@@ -11,7 +11,7 @@
   {
    "name": "v4 assets: 6 rigged .glb models loaded (hero + 5 zombie bodies), 0 errors",
    "ok": true,
-   "detail": "{'ready': True, 'hero': True, 'zombies': ['shambler', 'sprinter', 'boss', 'spitter', 'brute'], 'errors': [], 'ms': 3274, 'heroModel': 'glb', 'heroSkinned': 2, 'heroClips': ['Idle', 'Run', 'TPose', 'Walk'], 'zInfo': {'shambler': {'clip': ['Zombie Attack', 'Zombie Drag', 'Zombie Idle', 'Zombie Reach', 'Zombie Shamble'], 'skinned': 1, 'verts': 7550}, 'sprinter': {'clip': ['Zombie Attack', 'Zombie Dra"
+   "detail": "{'ready': True, 'hero': True, 'zombies': ['shambler', 'spitter', 'sprinter', 'boss', 'brute'], 'errors': [], 'ms': 3457, 'heroModel': 'glb', 'heroSkinned': 2, 'heroClips': ['Idle', 'Run', 'TPose', 'Walk'], 'zInfo': {'shambler': {'clip': ['Zombie Attack', 'Zombie Drag', 'Zombie Idle', 'Zombie Reach', 'Zombie Shamble'], 'skinned': 1, 'verts': 7550}, 'sprinter': {'clip': ['Zombie Attack', 'Zombie Dra"
   },
   {
    "name": "v4 assets: hero swapped to rigged .glb",
@@ -81,7 +81,7 @@
   {
    "name": "title: 390x844 hero face 100% in view & no text touches hair/eyes",
    "ok": true,
-   "detail": "{'hits': [], 'inView': True, 'face': {'l': 172, 't': 215, 'r': 270, 'b': 335}, 'vw': 390, 'vh': 844, 'op': '50% 0%', 'nboxes': 56}"
+   "detail": "{'hits': [], 'inView': True, 'face': {'l': 172, 't': 212, 'r': 270, 'b': 333}, 'vw': 390, 'vh': 844, 'op': '50% 0%', 'nboxes': 56}"
   },
   {
    "name": "title: crisp bold display font, no fractured text-stroke",
@@ -256,22 +256,22 @@
   {
    "name": "v4 zombies: 5 distinct archetype .glb bodies loaded (shambler/sprinter/spitter/brute/boss)",
    "ok": true,
-   "detail": "['shambler', 'sprinter', 'boss', 'spitter', 'brute']"
+   "detail": "['shambler', 'spitter', 'sprinter', 'boss', 'brute']"
   },
   {
    "name": "v4 zombies: each clone has its own AnimationMixer + Idle/walk/Attack actions",
    "ok": true,
-   "detail": "{'n': 6, 'types': ['spitter', 'brute', 'shambler', 'shambler', 'shambler', 'shambler'], 'isGLB': [True, True, True, True, True, True], 'skinned': [1, 1, 1, 1, 1, 1], 'mixers': 6, 'roots': 6, 'pbr': True, 'tex': True, 'bump': True, 'roughMap': True, 'ownMixer': True, 'boneMoved': 0.1556, 'clipAdvanced': 0.267, 'clipAdvancedOk': True, 'voices': [{'t': 'spitter', 'w': 1}, {'t': 'brute', 'w': 1}, {'t'"
+   "detail": "{'n': 6, 'types': ['spitter', 'brute', 'shambler', 'shambler', 'shambler', 'shambler'], 'isGLB': [True, True, True, True, True, True], 'skinned': [1, 1, 1, 1, 1, 1], 'mixers': 6, 'roots': 6, 'pbr': True, 'tex': True, 'bump': True, 'roughMap': True, 'ownMixer': True, 'boneMoved': 0.1424, 'clipAdvanced': 0.267, 'clipAdvancedOk': True, 'voices': [{'t': 'spitter', 'w': 1}, {'t': 'brute', 'w': 1}, {'t'"
   },
   {
    "name": "v4 zombies: clones do not share skeleton/mixer (independent animation)",
    "ok": true,
-   "detail": "{'n': 6, 'types': ['spitter', 'brute', 'shambler', 'shambler', 'shambler', 'shambler'], 'isGLB': [True, True, True, True, True, True], 'skinned': [1, 1, 1, 1, 1, 1], 'mixers': 6, 'roots': 6, 'pbr': True, 'tex': True, 'bump': True, 'roughMap': True, 'ownMixer': True, 'boneMoved': 0.1556, 'clipAdvanced': 0.267, 'clipAdvancedOk': True, 'voices': [{'t': 'spitter', 'w': 1}, {'t': 'brute', 'w': 1}, {'t'"
+   "detail": "{'n': 6, 'types': ['spitter', 'brute', 'shambler', 'shambler', 'shambler', 'shambler'], 'isGLB': [True, True, True, True, True, True], 'skinned': [1, 1, 1, 1, 1, 1], 'mixers': 6, 'roots': 6, 'pbr': True, 'tex': True, 'bump': True, 'roughMap': True, 'ownMixer': True, 'boneMoved': 0.1424, 'clipAdvanced': 0.267, 'clipAdvancedOk': True, 'voices': [{'t': 'spitter', 'w': 1}, {'t': 'brute', 'w': 1}, {'t'"
   },
   {
    "name": "v4 zombies: animation ticking live (bone moves, clip time advances, weights sum to 1)",
    "ok": true,
-   "detail": "(0.1556, 0.267, [{'t': 'spitter', 'w': 1}, {'t': 'brute', 'w': 1}, {'t': 'shambler', 'w': 1}, {'t': 'shambler', 'w': 1}, {'t': 'shambler', 'w': 1}, {'t': 'shambler', 'w': 1}])"
+   "detail": "(0.1424, 0.267, [{'t': 'spitter', 'w': 1}, {'t': 'brute', 'w': 1}, {'t': 'shambler', 'w': 1}, {'t': 'shambler', 'w': 1}, {'t': 'shambler', 'w': 1}, {'t': 'shambler', 'w': 1}])"
   },
   {
    "name": "v4 zombies: decayed PBR material — texture map >=256px + bump + roughness map",
@@ -306,12 +306,12 @@
   {
    "name": "hud: 390x844 zero bounding-box overlaps in top HUD",
    "ok": true,
-   "detail": "{'overlaps': [], 'offscreen': [], 'boxes': ['#btnPause:8-44', '.hp-wrap:49-185', '#waveLabel:190-302', '.hud-combo:307-382', '#hudRankChip:8-150', '#scoreVal:155-276', '#scrapChip:281-325', '#btnViewToggle:330-382'], 'comboVisible': True}"
+   "detail": "{'overlaps': [], 'offscreen': [], 'boxes': ['#btnPause:8-44', '.hp-wrap:49-185', '#waveLabel:190-302', '.hud-combo:307-382', '#hudRankChip:8-146', '#scoreVal:150-339', '#scrapChip:343-382', '#btnViewToggle:330-382'], 'comboVisible': True}"
   },
   {
    "name": "dash: moves hero & starts cooldown",
    "ok": true,
-   "detail": "(3.4855, 2.2500000000000004)"
+   "detail": "(4.110700000000092, 2.2332999999999963)"
   },
   {
    "name": "dash: afterimage ghosts spawned/exist",
@@ -591,7 +591,7 @@
   {
    "name": "chat: strike 3 auto-mutes",
    "ok": true,
-   "detail": "{'strikes': 3, 'mutedUntil': 1798855562094}"
+   "detail": "{'strikes': 3, 'mutedUntil': 1798859831297}"
   },
   {
    "name": "chat: mute warning banner shows timer",
@@ -731,7 +731,7 @@
   {
    "name": "preview: toast never overlaps the rigged hero's head/face/chest (tiny bottom pill)",
    "ok": true,
-   "detail": "{'toasts': [{'t': 696, 'b': 713, 'l': 91, 'r': 299, 'txt': 'PRODIGY WHITE applied to you'}], 'head': [195, 197], 'chest': [195, 396], 'blocked': [], 'vh': 844, 'bottomEdge': True}"
+   "detail": "{'toasts': [{'t': 695, 'b': 713, 'l': 91, 'r': 299, 'txt': 'PRODIGY WHITE applied to you'}], 'head': [195, 196], 'chest': [195, 396], 'blocked': [], 'vh': 844, 'bottomEdge': True}"
   },
   {
    "name": "preview: EN audit — 3D hero preview 0 Hangul",
@@ -926,12 +926,12 @@
   {
    "name": "v4.2 FPS fire: 1P shots hit via center-crosshair raycast (hit-marker flash) and score/kills rise",
    "ok": true,
-   "detail": "(True, 1, 2)"
+   "detail": "(True, 0, 2)"
   },
   {
    "name": "v4.2 FPS: SLASH sweeps the katana viewmodel across the screen",
    "ok": true,
-   "detail": "[{'v': False, 'ry': 3.146572070924859}, {'v': False, 'ry': 3.141592653589793}, {'v': False, 'ry': 3.148889634214292}, {'v': True, 'ry': 3.54747500653097}]"
+   "detail": "[{'v': False, 'ry': 3.1478012640457758}, {'v': False, 'ry': 3.141592653589793}, {'v': False, 'ry': 3.142628795873783}, {'v': True, 'ry': 3.457151477119173}]"
   },
   {
    "name": "v4.2 view toggle: 3P restores hero body + crosshair off + gun still parented to mixamorigRightHand",
@@ -989,6 +989,51 @@
    "detail": "⏸\n100 / 100\nEP.1 · WAVE 1/3\nSTYLE —\nLV.1\n◆ 0 LP\n000000\n⚙\n0\n1P ▸ 3P\nTACTICAL RIFLE\n30 / 30\n웨이브 1/3\n⚔\n베기\n💨\n대시\nRDY\n⚡\n오버드라이브"
   },
   {
+   "name": "hud v4.2.1: 390x844 KO row-2 pairwise boxes — 5 readouts, 0 overlap, 0 offscreen, gap >= 3px",
+   "ok": true,
+   "detail": "{'n': 5, 'overlaps': [], 'clipped': [], 'offscreen': [], 'minGap': 4, 'minGapPair': '#hudRankChip|#scoreVal', 'boxes': ['#hudRankChip:8-149@y47-71', '#scoreVal:153-326@y50-68', '#scrapChip:330-382@y47-71', '#diffChip:8-106@y75-99', '#btnViewToggle:330-382@y75-99'], 'txt': ['#hudRankChip=LV.1 ◆ 아이언 IV · 0 LP', '#scoreVal=000000', '#scrapChip=⚙ 1218', '#diffChip=아이언 · ×1.00 HP', '#btnViewToggle=1P ▸"
+  },
+  {
+   "name": "hud v4.2.1: 390x844 KO row-2 zero clipping — scrollWidth<=clientWidth, ink inside every box, full LP + difficulty text",
+   "ok": true,
+   "detail": "{'n': 5, 'overlaps': [], 'clipped': [], 'offscreen': [], 'minGap': 4, 'minGapPair': '#hudRankChip|#scoreVal', 'boxes': ['#hudRankChip:8-149@y47-71', '#scoreVal:153-326@y50-68', '#scrapChip:330-382@y47-71', '#diffChip:8-106@y75-99', '#btnViewToggle:330-382@y75-99'], 'txt': ['#hudRankChip=LV.1 ◆ 아이언 IV · 0 LP', '#scoreVal=000000', '#scrapChip=⚙ 1218', '#diffChip=아이언 · ×1.00 HP', '#btnViewToggle=1P ▸"
+  },
+  {
+   "name": "hud v4.2.1: 360x800 KO row-2 pairwise boxes — 5 readouts, 0 overlap, 0 offscreen, gap >= 3px",
+   "ok": true,
+   "detail": "{'n': 5, 'overlaps': [], 'clipped': [], 'offscreen': [], 'minGap': 4, 'minGapPair': '#hudRankChip|#scoreVal', 'boxes': ['#hudRankChip:8-149@y47-71', '#scoreVal:153-296@y50-68', '#scrapChip:300-352@y47-71', '#diffChip:8-106@y75-99', '#btnViewToggle:300-352@y75-99'], 'txt': ['#hudRankChip=LV.1 ◆ 아이언 IV · 0 LP', '#scoreVal=000000', '#scrapChip=⚙ 1218', '#diffChip=아이언 · ×1.00 HP', '#btnViewToggle=1P ▸"
+  },
+  {
+   "name": "hud v4.2.1: 360x800 KO row-2 zero clipping — scrollWidth<=clientWidth, ink inside every box, full LP + difficulty text",
+   "ok": true,
+   "detail": "{'n': 5, 'overlaps': [], 'clipped': [], 'offscreen': [], 'minGap': 4, 'minGapPair': '#hudRankChip|#scoreVal', 'boxes': ['#hudRankChip:8-149@y47-71', '#scoreVal:153-296@y50-68', '#scrapChip:300-352@y47-71', '#diffChip:8-106@y75-99', '#btnViewToggle:300-352@y75-99'], 'txt': ['#hudRankChip=LV.1 ◆ 아이언 IV · 0 LP', '#scoreVal=000000', '#scrapChip=⚙ 1218', '#diffChip=아이언 · ×1.00 HP', '#btnViewToggle=1P ▸"
+  },
+  {
+   "name": "hud v4.2.1: 412x915 KO row-2 pairwise boxes — 5 readouts, 0 overlap, 0 offscreen, gap >= 3px",
+   "ok": true,
+   "detail": "{'n': 5, 'overlaps': [], 'clipped': [], 'offscreen': [], 'minGap': 4, 'minGapPair': '#hudRankChip|#scoreVal', 'boxes': ['#hudRankChip:8-149@y47-71', '#scoreVal:153-348@y50-68', '#scrapChip:352-404@y47-71', '#diffChip:8-106@y75-99', '#btnViewToggle:352-404@y75-99'], 'txt': ['#hudRankChip=LV.1 ◆ 아이언 IV · 0 LP', '#scoreVal=000000', '#scrapChip=⚙ 1218', '#diffChip=아이언 · ×1.00 HP', '#btnViewToggle=1P ▸"
+  },
+  {
+   "name": "hud v4.2.1: 412x915 KO row-2 zero clipping — scrollWidth<=clientWidth, ink inside every box, full LP + difficulty text",
+   "ok": true,
+   "detail": "{'n': 5, 'overlaps': [], 'clipped': [], 'offscreen': [], 'minGap': 4, 'minGapPair': '#hudRankChip|#scoreVal', 'boxes': ['#hudRankChip:8-149@y47-71', '#scoreVal:153-348@y50-68', '#scrapChip:352-404@y47-71', '#diffChip:8-106@y75-99', '#btnViewToggle:352-404@y75-99'], 'txt': ['#hudRankChip=LV.1 ◆ 아이언 IV · 0 LP', '#scoreVal=000000', '#scrapChip=⚙ 1218', '#diffChip=아이언 · ×1.00 HP', '#btnViewToggle=1P ▸"
+  },
+  {
+   "name": "hud v4.2.1: 1280x720 KO row-2 pairwise boxes — 5 readouts, 0 overlap, 0 offscreen, gap >= 3px",
+   "ok": true,
+   "detail": "{'n': 5, 'overlaps': [], 'clipped': [], 'offscreen': [], 'minGap': 5, 'minGapPair': '#scrapChip|#diffChip', 'boxes': ['#hudRankChip:14-160@y47-71', '#scoreVal:474-734@y50-69', '#scrapChip:1049-1105@y47-71', '#diffChip:1110-1209@y47-71', '#btnViewToggle:1214-1266@y47-71'], 'txt': ['#hudRankChip=LV.1 ◆ 아이언 IV · 0 LP', '#scoreVal=000000', '#scrapChip=⚙ 1218', '#diffChip=아이언 · ×1.00 HP', '#btnViewTogg"
+  },
+  {
+   "name": "hud v4.2.1: 1280x720 KO row-2 zero clipping — scrollWidth<=clientWidth, ink inside every box, full LP + difficulty text",
+   "ok": true,
+   "detail": "{'n': 5, 'overlaps': [], 'clipped': [], 'offscreen': [], 'minGap': 5, 'minGapPair': '#scrapChip|#diffChip', 'boxes': ['#hudRankChip:14-160@y47-71', '#scoreVal:474-734@y50-69', '#scrapChip:1049-1105@y47-71', '#diffChip:1110-1209@y47-71', '#btnViewToggle:1214-1266@y47-71'], 'txt': ['#hudRankChip=LV.1 ◆ 아이언 IV · 0 LP', '#scoreVal=000000', '#scrapChip=⚙ 1218', '#diffChip=아이언 · ×1.00 HP', '#btnViewTogg"
+  },
+  {
+   "name": "hud v4.2.1: KO ranked row-2 pass ended cleanly back in the lobby",
+   "ok": true,
+   "detail": "lobby"
+  },
+  {
    "name": "i18n: toggles back to EN",
    "ok": true,
    "detail": ""
@@ -1006,12 +1051,12 @@
   {
    "name": "persist: chat mute status restored",
    "ok": true,
-   "detail": "{'strikes': 3, 'mutedUntil': 1798855562094}"
+   "detail": "{'strikes': 3, 'mutedUntil': 1798859831297}"
   },
   {
    "name": "persist: weapon unlock/equip/level restored",
    "ok": true,
-   "detail": "{'lvl': 2, 'xp': 3, 'unlocked': True}"
+   "detail": "{'lvl': 2, 'xp': 6, 'unlocked': True}"
   },
   {
    "name": "persist: chat input still disabled after reload",
@@ -1029,14 +1074,29 @@
    "detail": ""
   },
   {
+   "name": "hud v4.2.1: 390x844 EN row-2 pairwise boxes — 5 readouts, 0 overlap, 0 offscreen, gap >= 3px",
+   "ok": true,
+   "detail": "{'n': 5, 'overlaps': [], 'clipped': [], 'offscreen': [], 'minGap': 4, 'minGapPair': '#hudRankChip|#scoreVal', 'boxes': ['#hudRankChip:8-158@y47-71', '#scoreVal:162-332@y50-68', '#scrapChip:336-382@y47-71', '#diffChip:8-102@y75-99', '#btnViewToggle:330-382@y75-99'], 'txt': ['#hudRankChip=LV.1 ◆ IRON III · 80 LP', '#scoreVal=000000', '#scrapChip=⚙ 980', '#diffChip=IRON · ×1.00 HP', '#btnViewToggle=1"
+  },
+  {
+   "name": "hud v4.2.1: 390x844 EN row-2 zero clipping — scrollWidth<=clientWidth, ink inside every box, full LP + difficulty text",
+   "ok": true,
+   "detail": "{'n': 5, 'overlaps': [], 'clipped': [], 'offscreen': [], 'minGap': 4, 'minGapPair': '#hudRankChip|#scoreVal', 'boxes': ['#hudRankChip:8-158@y47-71', '#scoreVal:162-332@y50-68', '#scrapChip:336-382@y47-71', '#diffChip:8-102@y75-99', '#btnViewToggle:330-382@y75-99'], 'txt': ['#hudRankChip=LV.1 ◆ IRON III · 80 LP', '#scoreVal=000000', '#scrapChip=⚙ 980', '#diffChip=IRON · ×1.00 HP', '#btnViewToggle=1"
+  },
+  {
+   "name": "hud v4.2.1: 390x844 EN ranked run quit back to lobby",
+   "ok": true,
+   "detail": "lobby"
+  },
+  {
    "name": "persist: renderer still drawing frames after reload",
    "ok": true,
-   "detail": "({'calls': 14, 'tris': 12972}, 58, 63)"
+   "detail": "({'calls': 15, 'tris': 13260}, 69, 79)"
   },
   {
    "name": "mobile: WebGL context healthy or recovered",
    "ok": true,
-   "detail": "({'lost': 0, 'restored': 0}, 58, 63)"
+   "detail": "({'lost': 0, 'restored': 0}, 69, 79)"
   },
   {
    "name": "mobile: zero console/page errors",
@@ -1046,7 +1106,7 @@
   {
    "name": "title: 360x800 hero face fully in view & 0 text overlap",
    "ok": true,
-   "detail": "{'hits': [], 'inView': True, 'face': {'l': 159, 't': 210, 'r': 251, 'b': 323}, 'vw': 360, 'vh': 800, 'op': '50% 0%', 'nboxes': 59}"
+   "detail": "{'hits': [], 'inView': True, 'face': {'l': 159, 't': 210, 'r': 251, 'b': 324}, 'vw': 360, 'vh': 800, 'op': '50% 0%', 'nboxes': 59}"
   },
   {
    "name": "title: 360x800 crisp display font (no text-stroke) & full ENDLESS subtitle",
@@ -1061,7 +1121,17 @@
   {
    "name": "hud: 360x800 zero overlaps in top HUD",
    "ok": true,
-   "detail": "{'overlaps': [], 'offscreen': [], 'boxes': ['#btnPause:8-44', '.hp-wrap:49-145', '#waveLabel:150-289', '.hud-combo:294-352', '#hudRankChip:8-115', '#scoreVal:120-176', '#scrapChip:181-218', '#diffChip:223-295', '#btnViewToggle:300-352'], 'comboVisible': False}"
+   "detail": "{'overlaps': [], 'offscreen': [], 'boxes': ['#btnPause:8-44', '.hp-wrap:49-145', '#waveLabel:150-289', '.hud-combo:294-352', '#hudRankChip:8-158', '#scoreVal:162-302', '#scrapChip:306-352', '#diffChip:8-102', '#btnViewToggle:300-352'], 'comboVisible': False}"
+  },
+  {
+   "name": "hud v4.2.1: 360x800 EN row-2 pairwise boxes — 5 readouts, 0 overlap, 0 offscreen, gap >= 3px",
+   "ok": true,
+   "detail": "{'n': 5, 'overlaps': [], 'clipped': [], 'offscreen': [], 'minGap': 4, 'minGapPair': '#hudRankChip|#scoreVal', 'boxes': ['#hudRankChip:8-158@y47-71', '#scoreVal:162-302@y50-68', '#scrapChip:306-352@y47-71', '#diffChip:8-102@y75-99', '#btnViewToggle:300-352@y75-99'], 'txt': ['#hudRankChip=LV.1 ◆ IRON III · 80 LP', '#scoreVal=000000', '#scrapChip=⚙ 980', '#diffChip=IRON · ×1.00 HP', '#btnViewToggle=1"
+  },
+  {
+   "name": "hud v4.2.1: 360x800 EN row-2 zero clipping — scrollWidth<=clientWidth, ink inside every box, full LP + difficulty text",
+   "ok": true,
+   "detail": "{'n': 5, 'overlaps': [], 'clipped': [], 'offscreen': [], 'minGap': 4, 'minGapPair': '#hudRankChip|#scoreVal', 'boxes': ['#hudRankChip:8-158@y47-71', '#scoreVal:162-302@y50-68', '#scrapChip:306-352@y47-71', '#diffChip:8-102@y75-99', '#btnViewToggle:300-352@y75-99'], 'txt': ['#hudRankChip=LV.1 ◆ IRON III · 80 LP', '#scoreVal=000000', '#scrapChip=⚙ 980', '#diffChip=IRON · ×1.00 HP', '#btnViewToggle=1"
   },
   {
    "name": "hud: 360x800 lobby has no horizontal overflow",
@@ -1091,7 +1161,17 @@
   {
    "name": "hud: 412x915 zero overlaps in top HUD",
    "ok": true,
-   "detail": "{'overlaps': [], 'offscreen': [], 'boxes': ['#btnPause:8-44', '.hp-wrap:49-197', '#waveLabel:202-341', '.hud-combo:346-404', '#hudRankChip:8-138', '#scoreVal:143-213', '#scrapChip:218-255', '#diffChip:260-347', '#btnViewToggle:352-404'], 'comboVisible': False}"
+   "detail": "{'overlaps': [], 'offscreen': [], 'boxes': ['#btnPause:8-44', '.hp-wrap:49-197', '#waveLabel:202-341', '.hud-combo:346-404', '#hudRankChip:8-158', '#scoreVal:162-354', '#scrapChip:358-404', '#diffChip:8-102', '#btnViewToggle:352-404'], 'comboVisible': False}"
+  },
+  {
+   "name": "hud v4.2.1: 412x915 EN row-2 pairwise boxes — 5 readouts, 0 overlap, 0 offscreen, gap >= 3px",
+   "ok": true,
+   "detail": "{'n': 5, 'overlaps': [], 'clipped': [], 'offscreen': [], 'minGap': 4, 'minGapPair': '#hudRankChip|#scoreVal', 'boxes': ['#hudRankChip:8-158@y47-71', '#scoreVal:162-354@y50-68', '#scrapChip:358-404@y47-71', '#diffChip:8-102@y75-99', '#btnViewToggle:352-404@y75-99'], 'txt': ['#hudRankChip=LV.1 ◆ IRON III · 80 LP', '#scoreVal=000000', '#scrapChip=⚙ 980', '#diffChip=IRON · ×1.00 HP', '#btnViewToggle=1"
+  },
+  {
+   "name": "hud v4.2.1: 412x915 EN row-2 zero clipping — scrollWidth<=clientWidth, ink inside every box, full LP + difficulty text",
+   "ok": true,
+   "detail": "{'n': 5, 'overlaps': [], 'clipped': [], 'offscreen': [], 'minGap': 4, 'minGapPair': '#hudRankChip|#scoreVal', 'boxes': ['#hudRankChip:8-158@y47-71', '#scoreVal:162-354@y50-68', '#scrapChip:358-404@y47-71', '#diffChip:8-102@y75-99', '#btnViewToggle:352-404@y75-99'], 'txt': ['#hudRankChip=LV.1 ◆ IRON III · 80 LP', '#scoreVal=000000', '#scrapChip=⚙ 980', '#diffChip=IRON · ×1.00 HP', '#btnViewToggle=1"
   },
   {
    "name": "hud: 412x915 lobby has no horizontal overflow",
@@ -1116,7 +1196,7 @@
   {
    "name": "title: 1280x720 hero face fully in view & 0 text overlap",
    "ok": true,
-   "detail": "{'hits': [], 'inView': True, 'face': {'l': 579, 't': 198, 'r': 841, 'b': 522}, 'vw': 1280, 'vh': 800, 'op': '50% 15%', 'nboxes': 54}"
+   "detail": "{'hits': [], 'inView': True, 'face': {'l': 579, 't': 187, 'r': 841, 'b': 510}, 'vw': 1280, 'vh': 720, 'op': '50% 15%', 'nboxes': 54}"
   },
   {
    "name": "title: 1280x720 crisp display font (no text-stroke) & full ENDLESS subtitle",
@@ -1136,7 +1216,7 @@
   {
    "name": "desktop: game camera framing wider (hero visible)",
    "ok": true,
-   "detail": "[809, 266]"
+   "detail": "[806, 228]"
   },
   {
    "name": "v4.2 desktop: HUD 1P/3P chip switches view to 3P",
@@ -1146,17 +1226,17 @@
   {
    "name": "desktop: WASD moves hero",
    "ok": true,
-   "detail": "(0, 0.4062600000000133)"
+   "detail": "(0, 0.61)"
   },
   {
    "name": "desktop: mouse aim + click fire kills",
    "ok": true,
-   "detail": "(2, 274, [632, 215], {'m': {'x': 659, 'y': 241, 'active': True, 't': 5.3498999999999866, 'worldX': 0.6514256761365472, 'worldZ': -2.885841326575182}, 'yaw': 3.059452469977253})"
+   "detail": "(2, 274, [626, 192], {'m': {'x': 647, 'y': 215, 'active': True, 't': 5.466799999999981, 'worldX': 0.6959684599187113, 'worldZ': -2.6407920346578546}, 'yaw': 3.1116155654533735})"
   },
   {
    "name": "v4.2 desktop 1P: back to first-person, hold-LMB fire down the crosshair lands hits (hit-marker) + damages/kills",
    "ok": true,
-   "detail": "(True, True, 2, 2, '1p')"
+   "detail": "(True, True, 2, 3, '1p')"
   },
   {
    "name": "desktop: E triggers katana slash",
@@ -1191,12 +1271,27 @@
   {
    "name": "desktop: drawer centered panel",
    "ok": true,
-   "detail": "{'x': 360, 'w': 560, 'h': 704}"
+   "detail": "{'x': 360, 'w': 560, 'h': 634}"
   },
   {
    "name": "desktop: zero console/page errors",
    "ok": true,
    "detail": "[]"
+  },
+  {
+   "name": "hud v4.2.1: 1280x720 EN row-2 pairwise boxes — 5 readouts, 0 overlap, 0 offscreen, gap >= 3px",
+   "ok": true,
+   "detail": "{'n': 5, 'overlaps': [], 'clipped': [], 'offscreen': [], 'minGap': 5, 'minGapPair': '#scrapChip|#diffChip', 'boxes': ['#hudRankChip:14-169@y47-71', '#scoreVal:484-744@y50-69', '#scrapChip:1059-1109@y47-71', '#diffChip:1114-1209@y47-71', '#btnViewToggle:1214-1266@y47-71'], 'txt': ['#hudRankChip=LV.1 ◆ IRON III · 80 LP', '#scoreVal=000000', '#scrapChip=⚙ 980', '#diffChip=IRON · ×1.00 HP', '#btnViewT"
+  },
+  {
+   "name": "hud v4.2.1: 1280x720 EN row-2 zero clipping — scrollWidth<=clientWidth, ink inside every box, full LP + difficulty text",
+   "ok": true,
+   "detail": "{'n': 5, 'overlaps': [], 'clipped': [], 'offscreen': [], 'minGap': 5, 'minGapPair': '#scrapChip|#diffChip', 'boxes': ['#hudRankChip:14-169@y47-71', '#scoreVal:484-744@y50-69', '#scrapChip:1059-1109@y47-71', '#diffChip:1114-1209@y47-71', '#btnViewToggle:1214-1266@y47-71'], 'txt': ['#hudRankChip=LV.1 ◆ IRON III · 80 LP', '#scoreVal=000000', '#scrapChip=⚙ 980', '#diffChip=IRON · ×1.00 HP', '#btnViewT"
+  },
+  {
+   "name": "desktop: ranked run Esc pauses",
+   "ok": true,
+   "detail": "game"
   }
  ]
 }
