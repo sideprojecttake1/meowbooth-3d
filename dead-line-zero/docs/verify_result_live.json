@@ -1,7 +1,7 @@
 {
- "url": "https://sideprojecttake1.github.io/meowbooth-3d/dead-line-zero/?v=4",
- "passed": 196,
- "total": 196,
+ "url": "https://sideprojecttake1.github.io/meowbooth-3d/dead-line-zero/index.html",
+ "passed": 239,
+ "total": 239,
  "results": [
   {
    "name": "mobile: HTTP 200",
@@ -11,7 +11,7 @@
   {
    "name": "v4 assets: 6 rigged .glb models loaded (hero + 5 zombie bodies), 0 errors",
    "ok": true,
-   "detail": "{'ready': True, 'hero': True, 'zombies': ['sprinter', 'boss', 'spitter', 'brute', 'shambler'], 'errors': [], 'ms': 3886, 'heroModel': 'glb', 'heroSkinned': 2, 'heroClips': ['Idle', 'Run', 'TPose', 'Walk'], 'zInfo': {'shambler': {'clip': ['Zombie Attack', 'Zombie Drag', 'Zombie Idle', 'Zombie Reach', 'Zombie Shamble'], 'skinned': 1, 'verts': 7550}, 'sprinter': {'clip': ['Zombie Attack', 'Zombie Dra"
+   "detail": "{'ready': True, 'hero': True, 'zombies': ['shambler', 'sprinter', 'boss', 'spitter', 'brute'], 'errors': [], 'ms': 3274, 'heroModel': 'glb', 'heroSkinned': 2, 'heroClips': ['Idle', 'Run', 'TPose', 'Walk'], 'zInfo': {'shambler': {'clip': ['Zombie Attack', 'Zombie Drag', 'Zombie Idle', 'Zombie Reach', 'Zombie Shamble'], 'skinned': 1, 'verts': 7550}, 'sprinter': {'clip': ['Zombie Attack', 'Zombie Dra"
   },
   {
    "name": "v4 assets: hero swapped to rigged .glb",
@@ -41,7 +41,7 @@
   {
    "name": "boot: WebGL renders",
    "ok": true,
-   "detail": "{'calls': 14, 'tris': 13128}"
+   "detail": "{'calls': 15, 'tris': 13260}"
   },
   {
    "name": "boot: default lang EN",
@@ -81,7 +81,7 @@
   {
    "name": "title: 390x844 hero face 100% in view & no text touches hair/eyes",
    "ok": true,
-   "detail": "{'hits': [], 'inView': True, 'face': {'l': 172, 't': 211, 'r': 271, 'b': 333}, 'vw': 390, 'vh': 844, 'op': '50% 0%', 'nboxes': 54}"
+   "detail": "{'hits': [], 'inView': True, 'face': {'l': 172, 't': 215, 'r': 270, 'b': 335}, 'vw': 390, 'vh': 844, 'op': '50% 0%', 'nboxes': 56}"
   },
   {
    "name": "title: crisp bold display font, no fractured text-stroke",
@@ -256,22 +256,22 @@
   {
    "name": "v4 zombies: 5 distinct archetype .glb bodies loaded (shambler/sprinter/spitter/brute/boss)",
    "ok": true,
-   "detail": "['sprinter', 'boss', 'spitter', 'brute', 'shambler']"
+   "detail": "['shambler', 'sprinter', 'boss', 'spitter', 'brute']"
   },
   {
    "name": "v4 zombies: each clone has its own AnimationMixer + Idle/walk/Attack actions",
    "ok": true,
-   "detail": "{'n': 6, 'types': ['spitter', 'brute', 'shambler', 'shambler', 'shambler', 'shambler'], 'isGLB': [True, True, True, True, True, True], 'skinned': [1, 1, 1, 1, 1, 1], 'mixers': 6, 'roots': 6, 'pbr': True, 'tex': True, 'bump': True, 'roughMap': True, 'ownMixer': True, 'boneMoved': 0.0298, 'clipAdvanced': 0.254, 'voices': [{'t': 'spitter', 'w': 1}, {'t': 'brute', 'w': 1}, {'t': 'shambler', 'w': 1}, {"
+   "detail": "{'n': 6, 'types': ['spitter', 'brute', 'shambler', 'shambler', 'shambler', 'shambler'], 'isGLB': [True, True, True, True, True, True], 'skinned': [1, 1, 1, 1, 1, 1], 'mixers': 6, 'roots': 6, 'pbr': True, 'tex': True, 'bump': True, 'roughMap': True, 'ownMixer': True, 'boneMoved': 0.1556, 'clipAdvanced': 0.267, 'clipAdvancedOk': True, 'voices': [{'t': 'spitter', 'w': 1}, {'t': 'brute', 'w': 1}, {'t'"
   },
   {
    "name": "v4 zombies: clones do not share skeleton/mixer (independent animation)",
    "ok": true,
-   "detail": "{'n': 6, 'types': ['spitter', 'brute', 'shambler', 'shambler', 'shambler', 'shambler'], 'isGLB': [True, True, True, True, True, True], 'skinned': [1, 1, 1, 1, 1, 1], 'mixers': 6, 'roots': 6, 'pbr': True, 'tex': True, 'bump': True, 'roughMap': True, 'ownMixer': True, 'boneMoved': 0.0298, 'clipAdvanced': 0.254, 'voices': [{'t': 'spitter', 'w': 1}, {'t': 'brute', 'w': 1}, {'t': 'shambler', 'w': 1}, {"
+   "detail": "{'n': 6, 'types': ['spitter', 'brute', 'shambler', 'shambler', 'shambler', 'shambler'], 'isGLB': [True, True, True, True, True, True], 'skinned': [1, 1, 1, 1, 1, 1], 'mixers': 6, 'roots': 6, 'pbr': True, 'tex': True, 'bump': True, 'roughMap': True, 'ownMixer': True, 'boneMoved': 0.1556, 'clipAdvanced': 0.267, 'clipAdvancedOk': True, 'voices': [{'t': 'spitter', 'w': 1}, {'t': 'brute', 'w': 1}, {'t'"
   },
   {
    "name": "v4 zombies: animation ticking live (bone moves, clip time advances, weights sum to 1)",
    "ok": true,
-   "detail": "(0.0298, 0.254, [{'t': 'spitter', 'w': 1}, {'t': 'brute', 'w': 1}, {'t': 'shambler', 'w': 1}, {'t': 'shambler', 'w': 1}, {'t': 'shambler', 'w': 1}, {'t': 'shambler', 'w': 1}])"
+   "detail": "(0.1556, 0.267, [{'t': 'spitter', 'w': 1}, {'t': 'brute', 'w': 1}, {'t': 'shambler', 'w': 1}, {'t': 'shambler', 'w': 1}, {'t': 'shambler', 'w': 1}, {'t': 'shambler', 'w': 1}])"
   },
   {
    "name": "v4 zombies: decayed PBR material — texture map >=256px + bump + roughness map",
@@ -281,7 +281,7 @@
   {
    "name": "combat: FIRE consumes ammo",
    "ok": true,
-   "detail": "(30, 27)"
+   "detail": "(30, 28)"
   },
   {
    "name": "combat: shots kill enemies & score rises",
@@ -291,7 +291,7 @@
   {
    "name": "combat: HP dropped or enemy damage applied",
    "ok": true,
-   "detail": "(120, 17)"
+   "detail": "(120, 15)"
   },
   {
    "name": "combat: katana slash executed",
@@ -306,12 +306,12 @@
   {
    "name": "hud: 390x844 zero bounding-box overlaps in top HUD",
    "ok": true,
-   "detail": "{'overlaps': [], 'offscreen': [], 'boxes': ['#btnPause:8-44', '.hp-wrap:49-185', '#waveLabel:190-302', '.hud-combo:307-382', '#hudRankChip:8-150', '#scoreVal:155-334', '#scrapChip:339-382'], 'comboVisible': True}"
+   "detail": "{'overlaps': [], 'offscreen': [], 'boxes': ['#btnPause:8-44', '.hp-wrap:49-185', '#waveLabel:190-302', '.hud-combo:307-382', '#hudRankChip:8-150', '#scoreVal:155-276', '#scrapChip:281-325', '#btnViewToggle:330-382'], 'comboVisible': True}"
   },
   {
    "name": "dash: moves hero & starts cooldown",
    "ok": true,
-   "detail": "(3.5334500000000912, 2.283299999999996)"
+   "detail": "(3.4855, 2.2500000000000004)"
   },
   {
    "name": "dash: afterimage ghosts spawned/exist",
@@ -326,7 +326,7 @@
   {
    "name": "ult: OVERDRIVE active",
    "ok": true,
-   "detail": "(5.4, 4)"
+   "detail": "(5.5, 4)"
   },
   {
    "name": "pause: modal opens & freezes state",
@@ -414,14 +414,14 @@
    "detail": "('ranked', 5)"
   },
   {
-   "name": "ranked: cleared -> LP gained",
+   "name": "v4.2 ranked: cleared -> LoL-paced LP gain (+12 to +22 by tier/performance)",
    "ok": true,
-   "detail": "(True, 161)"
+   "detail": "(True, 16)"
   },
   {
-   "name": "ranked: LP applied",
+   "name": "v4.2 ranked: LP applied exactly, MMR moved, recent match recorded",
    "ok": true,
-   "detail": "(180, 341)"
+   "detail": "(180, 196, 16, 13, 2)"
   },
   {
    "name": "endless: starts",
@@ -436,7 +436,7 @@
   {
    "name": "endless: waves cleared & LP earned",
    "ok": true,
-   "detail": "(2, 341, 355)"
+   "detail": "(2, 196, 201)"
   },
   {
    "name": "endless: retry restarts run",
@@ -591,7 +591,7 @@
   {
    "name": "chat: strike 3 auto-mutes",
    "ok": true,
-   "detail": "{'strikes': 3, 'mutedUntil': 1798843498172}"
+   "detail": "{'strikes': 3, 'mutedUntil': 1798855562094}"
   },
   {
    "name": "chat: mute warning banner shows timer",
@@ -721,7 +721,7 @@
   {
    "name": "preview: close-up turntable camera (hero within 4 units)",
    "ok": true,
-   "detail": "3.5"
+   "detail": "3.47"
   },
   {
    "name": "preview: tapping a skin chip recolours the 3D hero live",
@@ -731,7 +731,7 @@
   {
    "name": "preview: toast never overlaps the rigged hero's head/face/chest (tiny bottom pill)",
    "ok": true,
-   "detail": "{'toasts': [{'t': 688, 'b': 704, 'l': 99, 'r': 291, 'txt': 'PRODIGY WHITE applied to you'}], 'head': [195, 200], 'chest': [195, 397], 'blocked': [], 'vh': 844, 'bottomEdge': True}"
+   "detail": "{'toasts': [{'t': 696, 'b': 713, 'l': 91, 'r': 299, 'txt': 'PRODIGY WHITE applied to you'}], 'head': [195, 197], 'chest': [195, 396], 'blocked': [], 'vh': 844, 'bottomEdge': True}"
   },
   {
    "name": "preview: EN audit — 3D hero preview 0 Hangul",
@@ -740,6 +740,211 @@
   },
   {
    "name": "preview: closing restores the lobby UI",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "v4.2 upgrade UI: 10 level pips filled to LV.4 + MK.II tier badge + BEFORE→AFTER stat delta preview",
+   "ok": true,
+   "detail": "{'lvl': 4, 'tier': 1, 'tierTxt': 'MK.II', 'pips': 10, 'pipsOn': 4, 'delta': '→ 22 (+1)', 'float': 'UPGRADED! MK.II · LV.4', 'flash': True, 'nextTxt': 'NEXT MK.III · LV.5', 'heroTier': 1, 'accEm': 0.75, 'accCol': '4c8dff', 'sfxCreated': True, 'overflow': True}"
+  },
+  {
+   "name": "v4.2 upgrade UI: flash/pulse + floating 'UPGRADED! MK.II' confirmation on the weapon card",
+   "ok": true,
+   "detail": "{'lvl': 4, 'tier': 1, 'tierTxt': 'MK.II', 'pips': 10, 'pipsOn': 4, 'delta': '→ 22 (+1)', 'float': 'UPGRADED! MK.II · LV.4', 'flash': True, 'nextTxt': 'NEXT MK.III · LV.5', 'heroTier': 1, 'accEm': 0.75, 'accCol': '4c8dff', 'sfxCreated': True, 'overflow': True}"
+  },
+  {
+   "name": "v4.2 upgrade: SFX path live (WebAudio created) and 3D gun tier accent evolved to cobalt MK.II glow",
+   "ok": true,
+   "detail": "{'lvl': 4, 'tier': 1, 'tierTxt': 'MK.II', 'pips': 10, 'pipsOn': 4, 'delta': '→ 22 (+1)', 'float': 'UPGRADED! MK.II · LV.4', 'flash': True, 'nextTxt': 'NEXT MK.III · LV.5', 'heroTier': 1, 'accEm': 0.75, 'accCol': '4c8dff', 'sfxCreated': True, 'overflow': True}"
+  },
+  {
+   "name": "EN audit: loadout upgrade panel — 0 Hangul in visible text",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "EN audit: loadout upgrade panel — 0 Hangul in aria/title/placeholder/alt + <title>",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "v4.2 SFX: upgrade chime ×10 tiers + error buzz + equip + weapon fire/slash play with zero errors",
+   "ok": true,
+   "detail": "{'ok': True, 'st': {'created': True, 'running': True, 'muted': False, 'unlocked': True}}"
+  },
+  {
+   "name": "v4.2 nickname: profanity rejected by EN+KO filter (unchanged, error shown)",
+   "ok": true,
+   "detail": "{'nick': '', 'cls': 'acct-err on', 'txt': 'Nickname needs 2–16 letters, digits, Korean, _ or space — no profanity.'}"
+  },
+  {
+   "name": "v4.2 nickname: length < 2 rejected",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "v4.2 nickname: valid nickname saved and shown on the lobby badge",
+   "ok": true,
+   "detail": "{'nick': 'ZERO_ACE', 'set': True, 'chip': 'ZERO_ACE'}"
+  },
+  {
+   "name": "EN audit: account nickname editor — 0 Hangul in visible text",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "EN audit: account nickname editor — 0 Hangul in aria/title/placeholder/alt + <title>",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "v4.2 ranking: RANKING / FRIENDS / GUILD / SQUAD CHAT tabs + GLOBAL / FRIENDS / GUILD filters",
+   "ok": true,
+   "detail": "{'tabs': ['RANKING', 'FRIENDS', 'GUILD', 'SQUAD CHAT'], 'filters': ['GLOBAL', 'FRIENDS', 'GUILD'], 'myRank': '#13 ZERO_ACE IRON IV · 0 / 100 LP · MMR 1000 · WIN RATE 0% 0 LP', 'rows': 13, 'mv': 13, 'live': 'LOCAL PREVIEW · LIVE TICK'}"
+  },
+  {
+   "name": "v4.2 ranking: pinned MY RANK card (nickname, tier, MMR, win rate) + 13 global rows with movement column",
+   "ok": true,
+   "detail": "{'tabs': ['RANKING', 'FRIENDS', 'GUILD', 'SQUAD CHAT'], 'filters': ['GLOBAL', 'FRIENDS', 'GUILD'], 'myRank': '#13 ZERO_ACE IRON IV · 0 / 100 LP · MMR 1000 · WIN RATE 0% 0 LP', 'rows': 13, 'mv': 13, 'live': 'LOCAL PREVIEW · LIVE TICK'}"
+  },
+  {
+   "name": "v4.2 ranking: local-preview LIVE TICK label shown",
+   "ok": true,
+   "detail": "LOCAL PREVIEW · LIVE TICK"
+  },
+  {
+   "name": "EN audit: ranked HQ live ranking — 0 Hangul in visible text",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "EN audit: ranked HQ live ranking — 0 Hangul in aria/title/placeholder/alt + <title>",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "v4.2 ranking: live tick nudges rival LP (board updates without a match)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "EN audit: friends tab — 0 Hangul in visible text",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "EN audit: friends tab — 0 Hangul in aria/title/placeholder/alt + <title>",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "v4.2 friends: unknown nickname rejected",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "v4.2 friends: search/add mock player by nickname + status badge row",
+   "ok": true,
+   "detail": "{'list': ['SHADOWFOX'], 'row': 'SHADOWFOX\\nPLATINUM I · 1980 LP\\nONLINE\\nINVITE\\nREMOVE'}"
+  },
+  {
+   "name": "v4.2 friends: invite-to-squad button marks INVITED (local preview)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "v4.2 ranking FRIENDS filter: friend + me only",
+   "ok": true,
+   "detail": "['1\\nSHADOWFOX\\nonline · PLATINUM I\\n—\\n1980 LP', '2\\nZERO_ACE ◀\\nYOU · IRON IV\\n—\\n0 LP']"
+  },
+  {
+   "name": "EN audit: guild tab (none) — 0 Hangul in visible text",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "EN audit: guild tab (none) — 0 Hangul in aria/title/placeholder/alt + <title>",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "v4.2 guild: create guild (name + [TAG]) with profanity check, leader role + member roster + [TAG] on nickname",
+   "ok": true,
+   "detail": "{'tag': 'INKR', 'name': 'INK RUNNERS', 'mem': 3, 'txt': 'INKR | INK RUNNERS | LEAVE GUILD | GUILD POINTS 0 · MEMBERS 3 · [INKR] ZERO_ACE | MEMBERS | MIRA_09 | 4 III · 1740 LP | OFFICER | LOCAL PREVIEW · BOT SQUAD | NEONRAIN | 3 II · 1490 LP | MEMBER | LOCAL PREVIEW · BOT SQUAD | ZERO_ACE ◀ | 0 IV · 0 LP | LEADER | SEND | SHADOWFOX | ALLY | Team battle ton', 'tagChip': '[INKR] ZERO_ACE'}"
+  },
+  {
+   "name": "v4.2 guild chat: clean message posts (+ simulated guildmate reply)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "v4.2 guild chat: profanity blocked by moderateMessage filter",
+   "ok": true,
+   "detail": "{'n': 5, 'bad': 0}"
+  },
+  {
+   "name": "EN audit: guild tab (active) — 0 Hangul in visible text",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "EN audit: guild tab (active) — 0 Hangul in aria/title/placeholder/alt + <title>",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "v4.2 ranking GUILD filter: guild roster rows with [TAG] and member highlight",
+   "ok": true,
+   "detail": "['1 MIRA_09 [INKR] officer · PLATINUM III — 1740 LP', '2 NEONRAIN [INKR] member · GOLD II — 1490 LP']"
+  },
+  {
+   "name": "v4.2 team battle: 3 BOT allies spawned, mode 'team', 4 waves, LOCAL PREVIEW labelled",
+   "ok": true,
+   "detail": "{'mode': 'team', 'view': '1p', 'team': ['BOT-1', 'BOT-2', 'BOT-3'], 'diffLabel': 'BRONZE · ×1.09 HP', 'waveLabel': 'TEAM BATTLE · TEAM WAVE 1/4', 'cross': 'block', 'heroVis': False, 'vmVis': True, 'vmGun': 5, 'camY': 1.6, 'fov': 74, 'allyTags': 3}"
+  },
+  {
+   "name": "v4.2 FPS: default 1P — camera at eye height 1.60, FOV 74, hero body hidden, crisp crosshair on, viewmodel gun visible",
+   "ok": true,
+   "detail": "{'mode': 'team', 'view': '1p', 'team': ['BOT-1', 'BOT-2', 'BOT-3'], 'diffLabel': 'BRONZE · ×1.09 HP', 'waveLabel': 'TEAM BATTLE · TEAM WAVE 1/4', 'cross': 'block', 'heroVis': False, 'vmVis': True, 'vmGun': 5, 'camY': 1.6, 'fov': 74, 'allyTags': 3}"
+  },
+  {
+   "name": "v4.2 rank difficulty: tier-scaled modifier shown in HUD chip (e.g. BRONZE · ×1.09 HP)",
+   "ok": true,
+   "detail": "BRONZE · ×1.09 HP"
+  },
+  {
+   "name": "EN audit: team battle HUD — 0 Hangul in visible text",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "EN audit: team battle HUD — 0 Hangul in aria/title/placeholder/alt + <title>",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "v4.2 FPS fire: 1P shots hit via center-crosshair raycast (hit-marker flash) and score/kills rise",
+   "ok": true,
+   "detail": "(True, 1, 2)"
+  },
+  {
+   "name": "v4.2 FPS: SLASH sweeps the katana viewmodel across the screen",
+   "ok": true,
+   "detail": "[{'v': False, 'ry': 3.146572070924859}, {'v': False, 'ry': 3.141592653589793}, {'v': False, 'ry': 3.148889634214292}, {'v': True, 'ry': 3.54747500653097}]"
+  },
+  {
+   "name": "v4.2 view toggle: 3P restores hero body + crosshair off + gun still parented to mixamorigRightHand",
+   "ok": true,
+   "detail": "{'view': '3p', 'heroVis': True, 'cross': 'none', 'gunParent': 'mixamorigRightHand', 'fov': 42}"
+  },
+  {
+   "name": "v4.2 view toggle: back to 1P (default)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "v4.2 team battle: quit returns to lobby, allies cleared",
    "ok": true,
    "detail": ""
   },
@@ -756,12 +961,12 @@
   {
    "name": "i18n: lobby strings in Korean",
    "ok": true,
-   "detail": "ZERO_07\nLv.1\n◆\n아이언 IV · 0 LP\nEN\nKO\n🔊\n시즌 1 · 제로 아워\nDEAD LINE\n:ZERO\n데드라인: 제로\n만화체 좀비 액션 서바이벌\n\n02:40. 마지막 막차는 떠났다. 봉쇄된 도시, 다"
+   "detail": "[INKR] ZERO_ACE\nLv.1\n◆\n아이언 IV · 0 LP\nEN\nKO\n🔊\n시즌 1 · 제로 아워\nDEAD LINE\n:ZERO\n데드라인: 제로\n만화체 좀비 액션 서바이벌\n\n02:40. 마지막 막차는 떠났다. 봉"
   },
   {
    "name": "i18n: tier name localized (아이언)",
    "ok": true,
-   "detail": "ZERO_07\nLv.1\n◆\n아이언 IV · 0 LP\nEN\nKO\n🔊\n시즌 1 · 제로 아워\nDEAD LINE\n:ZERO\n데드라인: 제로\n만화체 좀"
+   "detail": "[INKR] ZERO_ACE\nLv.1\n◆\n아이언 IV · 0 LP\nEN\nKO\n🔊\n시즌 1 · 제로 아워\nDEAD LINE\n:ZERO\n데드라인: "
   },
   {
    "name": "i18n: story select Korean titles",
@@ -781,7 +986,7 @@
   {
    "name": "i18n: HUD Korean action labels",
    "ok": true,
-   "detail": "⏸\n120 / 120\nEP.1 · 웨이브 1/3\nSTYLE —\nLV.1\n◆ 아이언 IV · 0 LP\n000000\n⚙\n430\n레일 피스톨\n8 / 8\n웨이브 1/3\n⚔\n베기\n💨\n대시\nRDY\n⚡\n오버드라이브\n0%\n◎\n발사"
+   "detail": "⏸\n100 / 100\nEP.1 · WAVE 1/3\nSTYLE —\nLV.1\n◆ 0 LP\n000000\n⚙\n0\n1P ▸ 3P\nTACTICAL RIFLE\n30 / 30\n웨이브 1/3\n⚔\n베기\n💨\n대시\nRDY\n⚡\n오버드라이브"
   },
   {
    "name": "i18n: toggles back to EN",
@@ -801,12 +1006,12 @@
   {
    "name": "persist: chat mute status restored",
    "ok": true,
-   "detail": "{'strikes': 3, 'mutedUntil': 1798843498172}"
+   "detail": "{'strikes': 3, 'mutedUntil': 1798855562094}"
   },
   {
    "name": "persist: weapon unlock/equip/level restored",
    "ok": true,
-   "detail": "{'lvl': 2, 'xp': 0, 'unlocked': True}"
+   "detail": "{'lvl': 2, 'xp': 3, 'unlocked': True}"
   },
   {
    "name": "persist: chat input still disabled after reload",
@@ -826,12 +1031,12 @@
   {
    "name": "persist: renderer still drawing frames after reload",
    "ok": true,
-   "detail": "({'calls': 13, 'tris': 12888}, 90, 98)"
+   "detail": "({'calls': 14, 'tris': 12972}, 58, 63)"
   },
   {
    "name": "mobile: WebGL context healthy or recovered",
    "ok": true,
-   "detail": "({'lost': 1, 'restored': 1}, 90, 98)"
+   "detail": "({'lost': 0, 'restored': 0}, 58, 63)"
   },
   {
    "name": "mobile: zero console/page errors",
@@ -841,7 +1046,7 @@
   {
    "name": "title: 360x800 hero face fully in view & 0 text overlap",
    "ok": true,
-   "detail": "{'hits': [], 'inView': True, 'face': {'l': 159, 't': 211, 'r': 250, 'b': 324}, 'vw': 360, 'vh': 800, 'op': '50% 0%', 'nboxes': 57}"
+   "detail": "{'hits': [], 'inView': True, 'face': {'l': 159, 't': 210, 'r': 251, 'b': 323}, 'vw': 360, 'vh': 800, 'op': '50% 0%', 'nboxes': 59}"
   },
   {
    "name": "title: 360x800 crisp display font (no text-stroke) & full ENDLESS subtitle",
@@ -856,7 +1061,7 @@
   {
    "name": "hud: 360x800 zero overlaps in top HUD",
    "ok": true,
-   "detail": "{'overlaps': [], 'offscreen': [], 'boxes': ['#btnPause:8-44', '.hp-wrap:49-145', '#waveLabel:150-289', '.hud-combo:294-352', '#hudRankChip:8-150', '#scoreVal:155-310', '#scrapChip:315-352'], 'comboVisible': False}"
+   "detail": "{'overlaps': [], 'offscreen': [], 'boxes': ['#btnPause:8-44', '.hp-wrap:49-145', '#waveLabel:150-289', '.hud-combo:294-352', '#hudRankChip:8-115', '#scoreVal:120-176', '#scrapChip:181-218', '#diffChip:223-295', '#btnViewToggle:300-352'], 'comboVisible': False}"
   },
   {
    "name": "hud: 360x800 lobby has no horizontal overflow",
@@ -871,7 +1076,7 @@
   {
    "name": "title: 412x915 hero face fully in view & 0 text overlap",
    "ok": true,
-   "detail": "{'hits': [], 'inView': True, 'face': {'l': 181, 't': 231, 'r': 287, 'b': 361}, 'vw': 412, 'vh': 915, 'op': '50% 0%', 'nboxes': 54}"
+   "detail": "{'hits': [], 'inView': True, 'face': {'l': 182, 't': 231, 'r': 287, 'b': 361}, 'vw': 412, 'vh': 915, 'op': '50% 0%', 'nboxes': 55}"
   },
   {
    "name": "title: 412x915 crisp display font (no text-stroke) & full ENDLESS subtitle",
@@ -886,7 +1091,7 @@
   {
    "name": "hud: 412x915 zero overlaps in top HUD",
    "ok": true,
-   "detail": "{'overlaps': [], 'offscreen': [], 'boxes': ['#btnPause:8-44', '.hp-wrap:49-197', '#waveLabel:202-341', '.hud-combo:346-404', '#hudRankChip:8-150', '#scoreVal:155-362', '#scrapChip:367-404'], 'comboVisible': False}"
+   "detail": "{'overlaps': [], 'offscreen': [], 'boxes': ['#btnPause:8-44', '.hp-wrap:49-197', '#waveLabel:202-341', '.hud-combo:346-404', '#hudRankChip:8-138', '#scoreVal:143-213', '#scrapChip:218-255', '#diffChip:260-347', '#btnViewToggle:352-404'], 'comboVisible': False}"
   },
   {
    "name": "hud: 412x915 lobby has no horizontal overflow",
@@ -901,7 +1106,7 @@
   {
    "name": "desktop: boots & renders",
    "ok": true,
-   "detail": "{'calls': 19, 'tris': 13654}"
+   "detail": "{'calls': 20, 'tris': 13786}"
   },
   {
    "name": "desktop: rigged .glb hero active (SkinnedMesh + mixer) and drawing",
@@ -911,7 +1116,7 @@
   {
    "name": "title: 1280x720 hero face fully in view & 0 text overlap",
    "ok": true,
-   "detail": "{'hits': [], 'inView': True, 'face': {'l': 579, 't': 199, 'r': 841, 'b': 522}, 'vw': 1280, 'vh': 800, 'op': '50% 15%', 'nboxes': 53}"
+   "detail": "{'hits': [], 'inView': True, 'face': {'l': 579, 't': 198, 'r': 841, 'b': 522}, 'vw': 1280, 'vh': 800, 'op': '50% 15%', 'nboxes': 54}"
   },
   {
    "name": "title: 1280x720 crisp display font (no text-stroke) & full ENDLESS subtitle",
@@ -931,17 +1136,27 @@
   {
    "name": "desktop: game camera framing wider (hero visible)",
    "ok": true,
-   "detail": "[819, 258]"
+   "detail": "[809, 266]"
+  },
+  {
+   "name": "v4.2 desktop: HUD 1P/3P chip switches view to 3P",
+   "ok": true,
+   "detail": "3p"
   },
   {
    "name": "desktop: WASD moves hero",
    "ok": true,
-   "detail": "(0, 0.5081300000000177)"
+   "detail": "(0, 0.4062600000000133)"
   },
   {
    "name": "desktop: mouse aim + click fire kills",
    "ok": true,
-   "detail": "(2, 274, [625, 206], {'m': {'x': 656, 'y': 240, 'active': True, 't': 5.9162000000000114, 'worldX': 0.7039189320529963, 'worldZ': -2.925381880025691}, 'yaw': 3.0752298358789596})"
+   "detail": "(2, 274, [632, 215], {'m': {'x': 659, 'y': 241, 'active': True, 't': 5.3498999999999866, 'worldX': 0.6514256761365472, 'worldZ': -2.885841326575182}, 'yaw': 3.059452469977253})"
+  },
+  {
+   "name": "v4.2 desktop 1P: back to first-person, hold-LMB fire down the crosshair lands hits (hit-marker) + damages/kills",
+   "ok": true,
+   "detail": "(True, True, 2, 2, '1p')"
   },
   {
    "name": "desktop: E triggers katana slash",
@@ -966,7 +1181,7 @@
   {
    "name": "hud: 1280x720 zero bounding-box overlaps in top HUD",
    "ok": true,
-   "detail": "{'overlaps': [], 'offscreen': [], 'boxes': ['#btnPause:14-50', '.hp-wrap:55-355', '#waveLabel:1075-1187', '.hud-combo:1192-1266', '#hudRankChip:14-156', '#scoreVal:559-819', '#scrapChip:1223-1266'], 'comboVisible': True}"
+   "detail": "{'overlaps': [], 'offscreen': [], 'boxes': ['#btnPause:14-50', '.hp-wrap:55-355', '#waveLabel:1075-1187', '.hud-combo:1192-1266', '#hudRankChip:14-156', '#scoreVal:531-791', '#scrapChip:1165-1209', '#btnViewToggle:1214-1266'], 'comboVisible': True}"
   },
   {
    "name": "desktop: Esc pauses",
