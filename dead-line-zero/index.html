@@ -132,9 +132,8 @@ html[lang="en"] .ko-only{ display:none !important; }
 .lob-top-l{ display:flex; align-items:center; gap:4px; min-width:0; flex:1; }
 .acct-chip{ display:flex; align-items:center; gap:6px; height:36px; padding:0 9px 0 5px; background:var(--hud-bg); border:1.5px solid var(--hud-line);
   color:var(--paper); backdrop-filter:blur(4px); max-width:150px; min-width:0; overflow:hidden; }
-.acct-chip .emblem{ width:26px; height:26px; flex:none; }
-.acct-chip .nm{ font-family:var(--f-disp); font-weight:900; font-size:14.5px; letter-spacing:.04em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:96px; }
-.acct-chip .lv{ font-family:var(--f-mono); font-size:10px; color:var(--amber); font-weight:700; }
+.acct-chip .emblem{ width:26px; height:26px; flex:none; }.acct-chip .nm{ font-family:var(--f-disp); font-weight:900; font-size:14.5px; line-height:1.22; letter-spacing:.04em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:96px; display:block; }
+.acct-chip .lv{ font-family:var(--f-mono); font-size:10px; line-height:1.3; color:var(--amber); font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:block; max-width:100%; }
 .lob-top-r{ display:flex; align-items:center; gap:4px; flex:none; }
 #lobLpChip{ font-size:10px; padding:0 6px; height:28px; gap:3px; }
 #lobLpChip b{ font-size:10.5px; }
@@ -270,7 +269,12 @@ html[lang="ko"] .title-ko{ display:block; }
 #objBar[data-state="gate"] .obj-dot, #objBar[data-state="done"] .obj-dot{ background:#57e389; }
 @keyframes objpulse{ 0%,100%{ opacity:1; transform:scale(1); } 50%{ opacity:.55; transform:scale(.8); } }
 
-#bossBar{ position:absolute; left:12px; right:112px; top:calc(106px + var(--sat)); display:none; }
+/* v4.3.1 — stacked sub-HUD: the boss bar (when active) and the kill feed flow from ONE anchor below
+   the HUD rows, so #killFeed always sits below #objBar and below #bossBar (never on top of either).
+   (Before, #killFeed was absolutely pinned at top:106px and its rule sat after the ≤719px media
+   query, so on phones the feed landed on the objective row.) */
+#hud > #subStack{ position:absolute; left:0; right:0; top:calc(106px + var(--sat)); display:flex; flex-direction:column; align-items:flex-start; gap:4px; z-index:8; pointer-events:none; }
+#bossBar{ display:none; align-self:stretch; margin:0 112px 0 12px; }
 #bossBar.on{ display:block; }
 #bossBar .boss-name{ display:flex; justify-content:space-between; align-items:baseline; font-family:var(--f-disp); font-weight:900; font-size:15px; letter-spacing:.12em; color:#ffd9cf; text-shadow:1.5px 1.5px 0 #05060a; margin-bottom:2px; }
 #bossBar .boss-name small{ font-family:var(--f-mono); font-size:10px; color:#ffb9a8; }
@@ -286,8 +290,16 @@ html[lang="ko"] .title-ko{ display:block; }
 .weapon-pill .pips{ display:flex; gap:2px; }
 .weapon-pill .pips i{ width:3px; height:12px; background:var(--amber); }
 .weapon-pill .pips i.off{ background:#3a4054; }
-#ultHint{ position:absolute; left:10px; top:calc(186px + var(--sat)); font-family:var(--f-mono); font-size:9.5px; color:#d8d0bd; opacity:.0; transition:opacity .3s; text-shadow:1px 1px 0 #000; }
-#ultHint.on{ opacity:.85; }
+/* v4.3.1 — OVERDRIVE: the old faint #ultHint line becomes a crisp READY tooltip badge anchored above
+   the OVERDRIVE button (effect numbers match the code: ULT_TIME 5.5s · DMG ×1.2 · fire rate ×1.55 ·
+   55 shockwave in 6.2u · dash CD ×0.7 · move speed ×1.12 · slash rate ×1.25). */
+#ultHint{ position:absolute; right:112px; top:auto; left:auto; bottom:calc(196px + var(--sab)); display:none; flex-direction:column; align-items:flex-end; gap:2px; max-width:236px; padding:5px 8px 5px 10px;
+  background:rgba(11,13,20,.94); border:2px solid var(--amber); box-shadow:3px 3px 0 #05060a, 0 0 16px rgba(255,160,70,.5); z-index:11; pointer-events:none; text-align:right; }
+#ultHint.on{ display:flex; animation:ulttipin .22s cubic-bezier(.2,1.3,.4,1); }
+#ultHint::after{ content:''; position:absolute; right:20px; bottom:-7px; width:10px; height:10px; background:#0e1017; border-right:2px solid var(--amber); border-bottom:2px solid var(--amber); transform:rotate(45deg); }
+#ultHint b{ font-family:var(--f-disp); font-weight:900; font-size:11.5px; letter-spacing:.08em; color:var(--amber); line-height:1; }
+#ultHint span{ font-family:var(--f-mono); font-size:8px; font-weight:700; color:#ffe9c9; letter-spacing:.01em; line-height:1.3; white-space:nowrap; }
+@keyframes ulttipin{ from{ opacity:0; transform:translateY(6px) scale(.92); } to{ opacity:1; transform:none; } }
 
 /* joystick */
 #joyZone{ position:absolute; left:0; bottom:0; width:52%; height:40%; pointer-events:auto; touch-action:none; z-index:11; }
@@ -313,10 +325,48 @@ html[lang="ko"] .title-ko{ display:block; }
 #btnDash{ right:28px; bottom:calc(122px + var(--sab)); width:62px; height:62px; background:radial-gradient(circle at 35% 30%, #7d90ad, #46556c 62%, #2c3646 100%); color:var(--paper); overflow:hidden; }
 #btnDash .cd{ position:absolute; inset:0; border-radius:50%; background:conic-gradient(rgba(6,8,13,.78) var(--p,0%), transparent 0); pointer-events:none; }
 #btnUlt{ right:112px; bottom:calc(118px + var(--sab)); width:72px; height:72px; background:radial-gradient(circle at 35% 30%, #3d3040, #1d1824 65%, #0e0c14 100%); color:var(--paper); overflow:hidden; }
+#btnUlt .lb{ font-size:9.5px; letter-spacing:.02em; white-space:nowrap; }
+#btnUlt .sub{ font-size:9px; line-height:1.2; }
 #btnUlt .ring{ position:absolute; inset:0; border-radius:50%; background:conic-gradient(var(--amber) var(--p,0%), rgba(255,255,255,.08) 0); -webkit-mask:radial-gradient(circle, transparent 0 62%, #000 64%); mask:radial-gradient(circle, transparent 0 62%, #000 64%); pointer-events:none; }
-#btnUlt.ready{ animation:ultpulse .8s infinite; background:radial-gradient(circle at 35% 30%, #ff9a55, #c8322f 60%, #5e161c 100%); color:#fff; border-color:#fff; }
-@keyframes ultpulse{ 0%,100%{ box-shadow:3px 4px 0 rgba(0,0,0,.55), 0 0 0 0 rgba(255,180,90,.75); } 50%{ box-shadow:3px 4px 0 rgba(0,0,0,.55), 0 0 0 9px rgba(255,180,90,0); } }
-#btnUlt.active{ background:radial-gradient(circle at 35% 30%, #fff, #ffb45a 50%, #c8322f 100%); color:var(--ink); }
+/* READY (100%): strong pulsing amber→crimson ring glow + bright READY tag on the button */
+#btnUlt.ready{ animation:ultpulse .7s infinite; background:radial-gradient(circle at 35% 30%, #ffd27a, #ff8a3d 46%, #c8322f 78%, #5e161c 100%); color:#fff; border-color:#fff; }
+#btnUlt.ready .ring{ background:conic-gradient(#fff var(--p,0%), rgba(255,255,255,.16) 0); }
+#btnUlt.ready .sub{ background:var(--amber); color:var(--ink); font-weight:900; padding:1px 5px; border-radius:2px; opacity:1; box-shadow:0 0 7px rgba(255,190,110,.95); }
+@keyframes ultpulse{ 0%,100%{ box-shadow:0 0 0 3px rgba(255,180,90,.75), 0 0 14px 3px rgba(255,120,60,.6), 3px 4px 0 rgba(0,0,0,.55); } 50%{ box-shadow:0 0 0 8px rgba(255,180,90,0), 0 0 28px 12px rgba(255,110,50,.9), 3px 4px 0 rgba(0,0,0,.55); } }
+/* ACTIVE: blazing white-gold core + steady glow */
+#btnUlt.active{ background:radial-gradient(circle at 35% 30%, #fff, #ffb45a 50%, #c8322f 100%); color:var(--ink); border-color:#fff; box-shadow:0 0 0 3px rgba(255,224,160,.85), 0 0 24px 8px rgba(255,140,60,.8), 3px 4px 0 rgba(0,0,0,.55); }
+#btnUlt.active .sub{ font-weight:900; opacity:1; }
+
+/* v4.3.1 — OVERDRIVE ACTIVE full-screen VFX: pulsing crimson-gold edge vignette + spinning comic speedlines,
+   one-shot radial shockwave ring on trigger, live duration banner with shrinking progress bar. */
+#ultVfx{ position:absolute; inset:0; pointer-events:none; z-index:6; display:none; }
+#ultVfx.on{ display:block; }
+#ultVfx::before{ content:''; position:absolute; inset:0; background:radial-gradient(ellipse at center, rgba(255,140,60,0) 40%, rgba(226,69,61,.24) 72%, rgba(255,178,96,.6) 100%); animation:ultvig .5s ease-in-out infinite alternate; }
+#ultVfx::after{ content:''; position:absolute; inset:-24%; background:repeating-conic-gradient(from 0deg, rgba(255,220,160,0) 0deg 7deg, rgba(255,220,160,.26) 7deg 8.4deg, rgba(226,69,61,0) 8.4deg 14deg); -webkit-mask:radial-gradient(circle at 50% 50%, transparent 0 28%, #000 74%); mask:radial-gradient(circle at 50% 50%, transparent 0 28%, #000 74%); animation:ultspin 8s linear infinite; opacity:.85; }
+@keyframes ultvig{ from{ opacity:.55; } to{ opacity:1; } }
+@keyframes ultspin{ from{ transform:rotate(0deg); } to{ transform:rotate(360deg); } }
+#ultBurst{ position:absolute; left:50%; top:50%; width:62vmax; height:62vmax; margin:-31vmax 0 0 -31vmax; border-radius:50%; pointer-events:none; z-index:6; display:none; border:8px solid rgba(255,196,120,.9); box-shadow:0 0 34px rgba(255,120,60,.85), inset 0 0 42px rgba(255,120,60,.55); }
+#ultBurst.go{ display:block; animation:ultburst .52s ease-out; }
+@keyframes ultburst{ 0%{ opacity:.95; transform:scale(.06); border-width:16px; } 65%{ opacity:.75; } 100%{ opacity:0; transform:scale(1); border-width:2px; } }
+#ultBanner{ position:absolute; left:50%; top:calc(148px + var(--sat)); transform:translateX(-50%); display:none; width:max-content; max-width:92vw; padding:5px 12px 6px; background:linear-gradient(180deg, rgba(52,18,14,.95), rgba(11,13,20,.95)); border:2px solid var(--amber); box-shadow:3px 3px 0 #05060a, 0 0 18px rgba(255,140,60,.55); z-index:12; pointer-events:none; text-align:center; }
+#ultBanner.on{ display:block; animation:ultbanin .2s ease-out; }
+#ultBanner .ub-t{ font-family:var(--f-disp); font-weight:900; font-size:12px; letter-spacing:.06em; color:#ffe2b0; line-height:1.1; white-space:nowrap; text-shadow:1px 1px 0 #05060a; }
+#ultBanner .ub-bar{ height:5px; margin-top:4px; background:rgba(255,255,255,.12); border:1px solid rgba(255,180,90,.55); overflow:hidden; }
+#ultBanner .ub-bar i{ display:block; height:100%; width:100%; background:linear-gradient(90deg,#ffb45a,#e2453d); }
+#ultBanner .ub-s{ margin-top:2px; font-family:var(--f-mono); font-size:8px; font-weight:700; color:#ffd9a8; letter-spacing:.04em; white-space:nowrap; }
+@keyframes ultbanin{ from{ opacity:0; transform:translate(-50%,-8px) scale(.94); } to{ opacity:1; transform:translate(-50%,0) scale(1); } }
+/* v4.3.1 QA: on ≤380px phones squeeze the weapon pill so it never tucks under the FIRE button (360×800) */
+@media (max-width:380px){
+  .weapon-pill{ gap:3px; padding:2px 5px; }
+  .weapon-pill .wname{ font-size:10px; letter-spacing:0; }
+  .weapon-pill .ammo{ font-size:9.5px; }
+  .weapon-pill .pips i{ width:2px; height:10px; }
+}
+/* temporary weapon pill + crosshair glow surge while Overdrive is active */
+#weaponPill.ult{ border-color:var(--amber); box-shadow:0 0 14px rgba(255,150,60,.7), inset 0 0 8px rgba(255,150,60,.28); }
+#weaponPill.ult .wname{ color:#ffe2b0; }
+#crosshair.ult i{ background:#ffd27a; box-shadow:0 0 0 1px rgba(5,7,12,.85), 0 0 8px 2px rgba(255,150,60,.9); }
+#crosshair.ult .ch-d{ background:#fff; box-shadow:0 0 10px 4px rgba(255,180,90,.95); }
 
 #waveBanner{ position:absolute; left:0; right:0; top:34%; z-index:14; display:flex; flex-direction:column; align-items:center; pointer-events:none; opacity:0; }
 #waveBanner.show{ animation:wb 1.9s ease-out forwards; }
@@ -594,7 +644,7 @@ html[data-preview="1"] #toasts .toast{ max-width:92vw; padding:2px 9px; font-siz
   #joyZone{ width:280px; height:260px; }
   #hud .hud-top{ left:14px; right:14px; }
   #minimapWrap{ right:14px; }
-  #killFeed{ max-width:60%; }
+  #hud > #subStack > #killFeed{ max-width:60%; margin-left:14px; }
   .hp-wrap{ flex:0 1 300px; }
   .hud-row1 #waveLabel{ margin-left:auto; }
   .hud-row2 #scoreVal{ max-width:260px; margin:0 auto; }
@@ -608,9 +658,10 @@ html[data-preview="1"] #toasts .toast{ max-width:92vw; padding:2px 9px; font-siz
   .hud-row2b{ display:flex; align-items:center; gap:5px; min-width:0; }
   .hud-row2b #btnViewToggle{ margin-left:auto; }
   /* everything pinned below the top HUD moves down with it (v4.3: 3 rows + minimap column) */
-  #bossBar{ top:calc(134px + var(--sat)); }
-  #killFeed{ top:calc(134px + var(--sat)); max-width:64%; }
-  #ultHint{ top:calc(246px + var(--sat)); }
+  #hud > #subStack{ top:calc(134px + var(--sat)); }
+  #ultBanner{ top:calc(260px + var(--sat)); }
+  #ultHint{ max-width:214px; }
+  #ultHint span{ font-size:7.5px; }
   #toasts{ top:calc(134px + var(--sat)); }
 }
 @media (max-width:420px){
@@ -647,8 +698,9 @@ html[data-preview="1"] #toasts .toast{ max-width:92vw; padding:2px 9px; font-siz
 @keyframes hitx{ 0%{ opacity:1; transform:scale(.6); } 55%{ opacity:1; transform:scale(1.05); } 100%{ opacity:0; transform:scale(1.3); } }
 #btnViewToggle{ flex:none; height:24px; font-family:var(--f-disp); font-weight:900; font-size:10px; letter-spacing:.05em; padding:0 7px; background:var(--crimson); color:#fff; border:1.5px solid #05060a; box-shadow:2px 2px 0 #05060a; }
 #diffChip{ flex:0 1 auto; min-width:0; max-width:170px; height:24px; font-size:9px; padding:0 6px; font-family:var(--f-mono); font-weight:700; color:#ffd9a8; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-#killFeed{ position:absolute; left:8px; top:calc(106px + var(--sat)); display:flex; flex-direction:column; gap:3px; z-index:8; pointer-events:none !important; max-width:64%; }
-.kf{ font-family:var(--f-mono); font-size:9.5px; font-weight:700; padding:2px 6px; background:rgba(11,13,20,.82); border-left:3px solid #7fe0ff; color:#e9e7df; text-shadow:1px 1px 0 #000; animation:toastin .18s; }
+#killFeed{ display:flex; flex-direction:column; gap:3px; max-width:64%; margin-left:8px; pointer-events:none !important; }
+.kf{ font-family:var(--f-mono); font-size:9.5px; font-weight:700; padding:2px 6px; background:rgba(11,13,20,.82); border-left:3px solid #7fe0ff; color:#e9e7df; text-shadow:1px 1px 0 #000; animation:kfin .18s; }
+@keyframes kfin{ from{ opacity:0; transform:translateX(-8px); } to{ opacity:1; transform:none; } }
 .kf.me{ border-left-color:var(--amber); } .kf.out{ opacity:0; transition:opacity .3s; }
 #allyTags{ position:absolute; inset:0; pointer-events:none !important; z-index:7; overflow:hidden; }
 .allyTag{ position:absolute; left:0; top:0; margin:-26px 0 0 -28px; width:56px; text-align:center; will-change:transform; }
@@ -784,7 +836,7 @@ html[data-preview="1"] #toasts .toast{ max-width:92vw; padding:2px 9px; font-siz
 .armory-badge{ position:absolute; left:50%; top:10px; transform:translate(-50%,-8px); z-index:6; pointer-events:none; font-family:var(--f-disp); font-weight:900; font-size:19px; letter-spacing:.06em; padding:3px 12px; background:#ffd24d; color:#14161f; border:2.5px solid #05060a; box-shadow:3px 3px 0 #05060a; opacity:0; white-space:nowrap; }
 .armory-badge.show{ animation:powbadge 1.25s ease-out forwards; }
 @keyframes powbadge{ 0%{ opacity:0; transform:translate(-50%,6px) scale(.7) rotate(-4deg); } 14%{ opacity:1; transform:translate(-50%,-8px) scale(1.12) rotate(-2deg); } 70%{ opacity:1; transform:translate(-50%,-8px) scale(1); } 100%{ opacity:0; transform:translate(-50%,-16px) scale(.96); } }
-#btnBgm{ height:24px; font-size:9.5px; padding:0 8px; font-family:var(--f-disp); font-weight:900; letter-spacing:.05em; background:rgba(10,12,18,.72); border-color:rgba(239,231,214,.28); color:#ffd9a8; }
+#btnBgm{ height:24px; font-size:9.5px; padding:0 11px 0 12px; font-family:var(--f-disp); font-weight:900; letter-spacing:.05em; background:rgba(10,12,18,.72); border-color:rgba(239,231,214,.28); color:#ffd9a8; }
 #btnBgm.off{ color:#8b93a6; }
 #btnBgm2{ min-width:96px; }
 #btnMusic{ flex:none; margin-left:auto; height:24px; padding:0 7px; font-family:var(--f-disp); font-weight:900; font-size:9px; letter-spacing:.04em; background:rgba(11,13,20,.88); color:#ffd9a8; border:1.5px solid var(--paper); box-shadow:2px 2px 0 #05060a; white-space:nowrap; }
@@ -838,6 +890,94 @@ html[data-preview="1"] #toasts .toast{ max-width:92vw; padding:2px 9px; font-siz
   .lob-mid{ gap:3px; padding-bottom:2px; }
   .title-tag{ margin-bottom:2px; }
 }
+/* =====================================================================
+   v4.3.1 — lobby `?` HELP button, REWARDS dock button + unclaimed badge,
+   Guide & FAQ modal, Rewards (Supply Drop) modal
+   ===================================================================== */
+#btnHelp{ flex:none; font-family:var(--f-disp); font-weight:900; font-size:19px; line-height:1; padding:0; }
+#btnHelp:active{ background:var(--ink3); }
+#btnRewards .bdg{ background:var(--amber); color:var(--ink); }
+.lob-dock{ grid-template-columns:repeat(5,minmax(0,1fr)); }
+@media (max-width:420px){
+  .lob-top{ padding-left:5px; padding-right:5px; gap:2px; }
+  .lob-top-l{ gap:2px; }
+  .lob-top-r{ gap:2px; }
+  #btnHelp{ width:30px; height:36px; font-size:16px; }
+  #btnNickPrompt{ margin-left:0 !important; width:22px !important; height:26px !important; font-size:10px !important; }
+  #lobLpChip{ font-size:8.5px; padding:0 4px; gap:2px; }
+  #lobLpChip b{ font-size:9.5px; }
+  .lang-btn{ padding:0 4px; font-size:10px; }
+  #btnMute{ width:34px; }
+  .acct-chip{ padding:0 5px 0 3px; gap:3px; }
+  .acct-chip .nm{ font-size:12.5px; max-width:64px; }
+  .acct-chip .lv{ font-size:9px; }
+  .acct-chip .emblem{ width:18px; height:18px; }
+  .dock-btn .lb{ font-size:11px; letter-spacing:.05em; }
+  .dock-btn .ico{ font-size:16px; }
+}
+/* v4.3.1 QA (real Android screenshot): on <=380px phones the top bar packs into TWO clean rows —
+   row 1 = profile chip + ✎ + ?, row 2 = LP chip + EN/KO + mute — so GUEST/LV.23/LOCAL and long LP
+   labels never crush, wrap or clip vertically (+23px header height still clears the hero face). */
+@media (max-width:380px){
+  .lob-top{ flex-wrap:wrap; row-gap:2px; padding-top:calc(5px + var(--sat)); }
+  .lob-top-l{ flex:1 1 100%; }
+  .lob-top-r{ flex:1 1 100%; justify-content:flex-end; }
+  .acct-chip{ height:32px; max-width:none; }
+  .acct-chip .nm{ max-width:170px; }
+  .acct-chip .lv{ font-size:9.5px; }
+  #btnHelp{ height:32px; }
+  #btnNickPrompt{ height:24px !important; }
+  #btnMute{ width:30px; height:28px; }
+  .lang-btn{ height:28px; }
+  #lobLpChip{ height:26px; }
+}
+.guide-card, .rewards-card{ width:min(100%,500px); }
+#helpModal, #rewardsModal{ background:rgba(5,6,10,.46); }
+.gd-sec{ background:var(--paper2); border:2px solid var(--ink); box-shadow:2px 2px 0 var(--ink); padding:8px 10px; margin-bottom:8px; }
+.gd-sec h4{ margin:0 0 5px; font-family:var(--f-disp); font-weight:900; font-size:15px; letter-spacing:.05em; color:var(--ink); display:flex; align-items:center; gap:6px; }
+.gd-sec h4 i{ font-style:normal; font-size:15px; }
+.gd-sec ul{ margin:0; padding-left:16px; }
+.gd-sec li{ font-size:11.5px; font-weight:600; line-height:1.42; margin:2px 0; color:#2a2c36; }
+.gd-sec li b{ color:var(--ink); font-weight:800; }
+.gd-faq{ margin-top:2px; }
+.gd-qa{ border-top:1px dashed #b9b09a; padding:5px 0 4px; }
+.gd-qa:first-child{ border-top:0; }
+.gd-qa b{ display:block; font-family:var(--f-disp); font-weight:900; font-size:12.5px; letter-spacing:.03em; color:var(--ink); line-height:1.2; }
+.gd-qa p{ margin:3px 0 0; font-size:11px; font-weight:600; line-height:1.45; color:#33343d; }
+.rw-top{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:9px; }
+.rw-scrap{ display:inline-flex; align-items:center; gap:5px; background:var(--ink); color:var(--paper); border:2px solid var(--ink); padding:4px 9px; font-family:var(--f-mono); font-weight:700; font-size:11px; }
+.rw-scrap b{ color:var(--amber); font-size:15px; }
+.rw-note{ font-family:var(--f-mono); font-size:7.5px; font-weight:700; color:#6a6354; letter-spacing:.03em; text-align:right; line-height:1.3; }
+.rw-sec{ background:var(--paper2); border:2px solid var(--ink); box-shadow:3px 3px 0 var(--ink); padding:9px 10px; margin-bottom:9px; position:relative; overflow:hidden; }
+.rw-sec h4{ margin:0; font-family:var(--f-disp); font-weight:900; font-size:16px; letter-spacing:.05em; display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+.rw-sec h4 .rw-sub{ font-family:var(--f-mono); font-size:7.5px; font-weight:700; color:#6a6354; letter-spacing:.03em; margin-left:auto; text-align:right; }
+.rw-desc{ font-size:11px; font-weight:600; color:#3a372f; margin:4px 0 7px; line-height:1.4; }
+.rw-welcome{ background:linear-gradient(120deg,#fff3d6 0%, #ffe1b0 55%, #ffd08a 100%); }
+.rw-welcome .rw-amt{ font-family:var(--f-disp); font-weight:900; font-size:30px; line-height:1; color:var(--crimson); text-shadow:1.5px 1.5px 0 #fff; margin:3px 0 4px; }
+.rw-drop{ display:inline-block; font-family:var(--f-mono); font-size:8px; font-weight:700; background:var(--ink); color:var(--amber); padding:2px 6px; letter-spacing:.05em; margin-left:5px; vertical-align:middle; }
+.rw-btn{ min-height:38px; padding:6px 12px; font-family:var(--f-disp); font-weight:900; font-size:14px; letter-spacing:.06em; border:2px solid var(--ink); box-shadow:2px 2px 0 var(--ink); background:var(--crimson); color:#fff; white-space:nowrap; }
+.rw-btn.amber{ background:var(--amber); color:var(--ink); }
+.rw-btn:active{ transform:translate(2px,2px); box-shadow:none; }
+.rw-btn[disabled]{ opacity:.55; filter:grayscale(.35); pointer-events:none; box-shadow:none; }
+.rw-days{ display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:3px; margin:6px 0 8px; }
+.rw-day{ border:1.5px solid var(--ink); background:#fffdf6; padding:4px 1px 3px; text-align:center; position:relative; }
+.rw-day small{ display:block; font-family:var(--f-mono); font-size:7px; font-weight:700; color:#6a6354; }
+.rw-day b{ display:block; font-family:var(--f-mono); font-size:10px; font-weight:800; color:var(--ink); }
+.rw-day.done{ background:var(--ink); }
+.rw-day.done small, .rw-day.done b{ color:var(--paper); }
+.rw-day.done::after{ content:'✓'; position:absolute; right:2px; top:1px; font-size:8px; color:var(--acid); }
+.rw-day.now{ background:var(--amber); box-shadow:0 0 0 2px rgba(255,180,90,.5); border-color:#05060a; }
+.rw-day.now small, .rw-day.now b{ color:var(--ink); }
+.rw-m{ display:flex; align-items:center; gap:7px; border-top:1px dashed #b9b09a; padding:6px 0; }
+.rw-m:first-of-type{ border-top:0; }
+.rw-m .rm-i{ width:26px; height:26px; flex:none; display:flex; align-items:center; justify-content:center; background:var(--ink); color:var(--amber); font-size:13px; }
+.rw-m .rm-t{ flex:1; min-width:0; }
+.rw-m .rm-t b{ display:block; font-family:var(--f-disp); font-weight:900; font-size:12.5px; letter-spacing:.03em; line-height:1.1; }
+.rw-m .rm-t small{ display:block; font-size:9.5px; font-weight:600; color:#5e584b; line-height:1.3; margin-top:1px; }
+.rw-m .rw-btn{ flex:none; min-height:32px; padding:3px 8px; font-size:11.5px; box-shadow:2px 2px 0 var(--ink); }
+.rw-m.claimed{ opacity:.68; }
+.rw-m.claimed .rw-btn{ background:#8a8474; color:#fff; opacity:.8; }
+.rw-welcome .rw-btn{ width:100%; min-height:44px; font-size:16px; }
 </style>
 </head>
 <body>
@@ -849,6 +989,8 @@ html[data-preview="1"] #toasts .toast{ max-width:92vw; padding:2px 9px; font-siz
   <div id="letterbox"></div>
   <div id="hitVignette"></div>
   <div id="lowHp"></div>
+  <div id="ultVfx"></div>
+  <div id="ultBurst"></div>
   <div id="inkFlash"></div>
   <div id="callouts"></div>
   <div id="toasts"></div>
@@ -868,6 +1010,7 @@ html[data-preview="1"] #toasts .toast{ max-width:92vw; padding:2px 9px; font-siz
           </span>
         </button>
         <button type="button" class="chip" id="btnNickPrompt" hidden aria-label="Nickname" title="Nickname" style="margin-left:5px;flex:none;background:var(--amber);color:#14161f;border-color:#05060a;font-family:var(--f-disp);font-weight:900;font-size:11px;height:26px;width:26px;padding:0;display:flex;align-items:center;justify-content:center">✎</button>
+        <button type="button" class="icon-btn" id="btnHelp" aria-label="How to play &amp; FAQ" title="How to play &amp; FAQ">?</button>
       </div>
       <div class="lob-top-r">
         <span class="chip" id="lobLpChip" title="Ranked tier"><span>◆</span><b id="lobLpTxt">Iron IV · 0 LP</b></span>
@@ -907,6 +1050,7 @@ html[data-preview="1"] #toasts .toast{ max-width:92vw; padding:2px 9px; font-siz
       <button type="button" class="dock-btn" id="btnLoadout"><span class="ico">🔫</span><span class="lb" data-i18n="dockLoadout">LOADOUT</span></button>
       <button type="button" class="dock-btn" id="btnShop"><span class="ico">🛒</span><span class="lb" data-i18n="dockShop">SHOP</span></button>
       <button type="button" class="dock-btn" id="btnSquad"><span class="ico">🏆</span><span class="lb" data-i18n="dockSquad">LADDER</span><span class="bdg" id="squadBadge" hidden>!</span></button>
+      <button type="button" class="dock-btn" id="btnRewards" aria-label="Rewards — welcome bonus, daily check-in, starter missions"><span class="ico">🎁</span><span class="lb" data-i18n="dockRewards">REWARDS</span><span class="bdg" id="rewardsBadge" hidden>1</span></button>
       <button type="button" class="dock-btn" id="btnAccount2"><span class="ico">👤</span><span class="lb" data-i18n="dockAccount">ACCOUNT</span></button>
     </nav>
     <div class="lob-foot">
@@ -973,11 +1117,14 @@ html[data-preview="1"] #toasts .toast{ max-width:92vw; padding:2px 9px; font-siz
       <canvas id="minimap" width="176" height="176"></canvas>
       <div id="minimapLabel"><b id="mmZone">SEC A</b><span id="mmObj">A</span></div>
     </div>
-    <div id="killFeed"></div>
+    <div id="ultBanner" aria-live="off"><div class="ub-t" id="ultBannerTxt">⚡ OVERDRIVE ACTIVE</div><div class="ub-bar"><i id="ultBannerFill"></i></div><div class="ub-s" id="ultBannerSub"></div></div>
     <div id="allyTags"></div>
-    <div id="bossBar">
-      <div class="boss-name"><span id="bossNameTxt">APEX TYRANT</span><small id="bossHpTxt">100%</small></div>
-      <div class="bar"><i id="bossFill"></i></div>
+    <div id="subStack">
+      <div id="bossBar">
+        <div class="boss-name"><span id="bossNameTxt">APEX TYRANT</span><small id="bossHpTxt">100%</small></div>
+        <div class="bar"><i id="bossFill"></i></div>
+      </div>
+      <div id="killFeed"></div>
     </div>
     <div id="ultHint"></div>
     <div class="weapon-pill" id="weaponPill">
@@ -1186,6 +1333,28 @@ html[data-preview="1"] #toasts .toast{ max-width:92vw; padding:2px 9px; font-siz
         <div class="acct-err" id="nickErr2"></div>
         <button type="button" class="btn dark sm wide" id="btnNickLater" style="margin-top:8px" data-i18n="nickSkip">LATER</button>
       </div>
+    </div>
+  </div>
+
+  <!-- =============== v4.3.1 GUIDE & FAQ MODAL =============== -->
+  <div class="modal" id="helpModal" hidden>
+    <div class="modal-card guide-card" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+      <div class="mc-head">
+        <div style="flex:1"><h3 id="helpTitle">GUIDE &amp; FAQ</h3><div class="sub" id="helpSub">HOW TO PLAY · CONTROLS · TIPS</div></div>
+        <button type="button" class="mc-x js-close" data-close="helpModal" aria-label="Close">✕</button>
+      </div>
+      <div class="mc-body" id="helpBody"></div>
+    </div>
+  </div>
+
+  <!-- =============== v4.3.1 REWARDS MODAL (welcome bonus · daily check-in · starter missions) =============== -->
+  <div class="modal" id="rewardsModal" hidden>
+    <div class="modal-card rewards-card" role="dialog" aria-modal="true" aria-labelledby="rwTitle">
+      <div class="mc-head">
+        <div style="flex:1"><h3 id="rwTitle">REWARDS</h3><div class="sub" id="rwSub">SUPPLY DROP · LOCAL PREVIEW · SAVED ON THIS DEVICE</div></div>
+        <button type="button" class="mc-x js-close" data-close="rewardsModal" aria-label="Close">✕</button>
+      </div>
+      <div class="mc-body" id="rwBody"></div>
     </div>
   </div>
 
@@ -1426,6 +1595,19 @@ const I18N = {
     armoryBadgeUp: 'POWER UP!', armoryBadgeSwap: 'WEAPON SWAPPED', armoryPowNow: 'POWER', armoryDpsUnit: 'DPS',
     bgmOn: '♪ BGM ON', bgmOff: '♪ BGM OFF', bgmAria: 'Background music toggle', musicOnToast: 'Music on', musicOffToast: 'Music off',
     loadoutSubArmory: 'ARMORY · POWER/DPS · SCRAP UPGRADES',
+    /* v4.3.1 — OVERDRIVE clarity, Guide & FAQ button, REWARDS (welcome bonus · daily check-in · starter missions) */
+    dockRewards: 'REWARDS', rewardsBadgeAria: 'Rewards — welcome bonus, daily check-in, starter missions', rewardsBtnTitle: 'Rewards & Supply Drop',
+    helpBtnAria: 'How to play & FAQ', helpBtnTitle: 'Guide & FAQ',
+    ultTipL1: '1.2× DMG · 1.55× FIRE RATE', ultTipL2: '55 SHOCKWAVE · 5.5s · DASH CD −30%', ultTipL3: 'MOVE SPEED +12% · SLASH RATE +25%',
+    ultBannerTxt: '⚡ OVERDRIVE ACTIVE · 1.2× DMG · 1.55× FIRE RATE', ultBannerSub: 'SHOCKWAVE 55 · DASH CD −30% · {t}S LEFT',
+    rwTitle: 'REWARDS', rwSub: 'SUPPLY DROP · LOCAL PREVIEW · SAVED ON THIS DEVICE', rwScrapLbl: 'SCRAP', rwPreviewNote: 'LOCAL PREVIEW — claims are stored in this browser only.',
+    rwWelcomeH: 'WELCOME BONUS', rwWelcomeSub: 'ONE-TIME STARTER DROP', rwWelcomeDesc: 'A one-time thank-you for enlisting: +500 Scrap plus the STARTER DROP badge. Usable right away in the Armory.', rwWelcomeBtn: 'CLAIM +500 SCRAP', rwWelcomeTag: 'STARTER DROP',
+    rwDailyH: '7-DAY DAILY CHECK-IN', rwDailySub: 'ONE CLAIM PER DAY · MISS A DAY AND THE STREAK RESETS', rwDay: 'DAY {n}', rwDailyBtn: 'CLAIM DAY {n} · +{s} SCRAP', rwDailyDone: 'CLAIMED TODAY · COME BACK TOMORROW', rwStreak: 'STREAK {n}', rwClaimed: 'CLAIMED',
+    rwMissionH: 'STARTER MISSIONS', rwMissionSub: 'TRACKED FROM REAL GAMEPLAY · ONE-TIME CLAIM EACH',
+    msClearA: 'Clear Sector A', msClearADesc: 'Finish the Sector A waves and capture the cyan ring.', msArmory: 'Upgrade or swap a weapon', msArmoryDesc: 'Upgrade any weapon or equip a different one in the Armory.', msPing: 'Send a tactical ping', msPingDesc: 'Tap ◎ PING (or press G) once during a run.',
+    msBtnClaim: 'CLAIM +{s}', msTodo: 'IN PROGRESS', msDone: 'READY TO CLAIM', msClaimed: 'CLAIMED',
+    rwToastWelcome: 'WELCOME BONUS · +{s} SCRAP', rwToastDaily: 'DAY {n} CHECK-IN · +{s} SCRAP', rwToastMission: 'MISSION CLAIMED · +{s} SCRAP', rwToastAlready: 'Already claimed.', rwToastToday: 'Already claimed today — come back tomorrow.',
+    msToastDone: 'MISSION COMPLETE — CLAIM IT IN REWARDS',
   },
   ko: {
     kicker: '시즌 1 · 제로 아워', titleSub: '만화체 좀비 액션 서바이벌',
@@ -1561,6 +1743,116 @@ const I18N = {
     armoryBadgeUp: '파괴력 상승!', armoryBadgeSwap: '무기 교체 완료', armoryPowNow: '파괴력', armoryDpsUnit: 'DPS',
     bgmOn: '♪ BGM 켜짐', bgmOff: '♪ BGM 꺼짐', bgmAria: '배경음악 토글', musicOnToast: '음악 켜짐', musicOffToast: '음악 꺼짐',
     loadoutSubArmory: '정비소 · 파괴력/DPS · 고철 강화',
+    /* v4.3.1 — 오버드라이브 안내, 게임 방법·FAQ 버튼, 보상(웰컴 보너스 · 일일 출석 · 스타터 미션) */
+    dockRewards: '보상', rewardsBadgeAria: '보상 — 웰컴 보너스, 일일 출석, 스타터 미션', rewardsBtnTitle: '보상 & 보급 상자',
+    helpBtnAria: '게임 방법 및 FAQ', helpBtnTitle: '게임 방법 & FAQ',
+    ultTipL1: '1.2× 공격력 · 1.55× 연사', ultTipL2: '충격파 55 · 5.5초 · 대시 쿨 −30%', ultTipL3: '이동속도 +12% · 베기 연사 +25%',
+    ultBannerTxt: '⚡ 오버드라이브 발동 · 1.2× 공격력 · 1.55× 연사', ultBannerSub: '충격파 55 · 대시 쿨 −30% · {t}초 남음',
+    rwTitle: '보상', rwSub: '보급 상자 · 로컬 프리뷰 · 이 기기에 저장', rwScrapLbl: '고철', rwPreviewNote: '로컬 프리뷰 — 수령 기록은 이 브라우저에만 저장됩니다.',
+    rwWelcomeH: '웰컴 보너스', rwWelcomeSub: '1회 한정 스타터 드롭', rwWelcomeDesc: '첫 합류 감사 보상: +500 고철과 STARTER DROP 배지. 정비소에서 바로 사용할 수 있습니다.', rwWelcomeBtn: '+500 고철 받기', rwWelcomeTag: 'STARTER DROP',
+    rwDailyH: '7일 일일 출석', rwDailySub: '하루 1회 수령 · 하루를 놓치면 연속 기록 초기화', rwDay: '{n}일차', rwDailyBtn: '{n}일차 받기 · +{s} 고철', rwDailyDone: '오늘 수령 완료 · 내일 다시 오세요', rwStreak: '연속 {n}일', rwClaimed: '수령 완료',
+    rwMissionH: '스타터 미션', rwMissionSub: '실제 플레이 기록으로 추적 · 각 1회 수령',
+    msClearA: 'A 구역 클리어', msClearADesc: 'A 구역 웨이브를 끝내고 청록색 링을 점령하세요.', msArmory: '무기 강화 또는 교체', msArmoryDesc: '정비소에서 무기를 강화하거나 다른 무기로 교체하세요.', msPing: '전술 핑 보내기', msPingDesc: '런 중 ◎ PING(또는 G)을 한 번 사용하세요.',
+    msBtnClaim: '+{s} 받기', msTodo: '진행 중', msDone: '수령 가능', msClaimed: '수령 완료',
+    rwToastWelcome: '웰컴 보너스 · +{s} 고철', rwToastDaily: '{n}일차 출석 · +{s} 고철', rwToastMission: '미션 보상 수령 · +{s} 고철', rwToastAlready: '이미 수령했습니다.', rwToastToday: '오늘은 이미 수령했습니다 — 내일 다시 오세요.',
+    msToastDone: '미션 완료 — 보상 탭에서 받으세요',
+  }
+};
+
+/* =====================================================================
+   v4.3.1 — REWARDS (welcome bonus · 7-day check-in · starter missions) + GUIDE & FAQ content
+   ===================================================================== */
+const WELCOME_SCRAP = 500;
+const DAILY_REWARDS = [60, 80, 100, 130, 160, 200, 300];
+const MISSIONS = [
+  { id: 'clearA', scrap: 150, ic: '🗺', titleKey: 'msClearA', descKey: 'msClearADesc' },
+  { id: 'armory', scrap: 120, ic: '🔫', titleKey: 'msArmory', descKey: 'msArmoryDesc' },
+  { id: 'ping', scrap: 100, ic: '◎', titleKey: 'msPing', descKey: 'msPingDesc' }
+];
+const HELP = {
+  en: {
+    title: 'GUIDE & FAQ', sub: 'HOW TO PLAY · CONTROLS · TIPS',
+    sections: [
+      { ic: '🕹', h: 'QUICK CONTROLS', items: [
+        '<b>1P ▸ 3P</b> — switch first-person (FPS) and third-person view anytime.',
+        '<b>Move / Aim</b> — left joystick moves, drag anywhere to aim (desktop: WASD + mouse).',
+        '<b>FIRE / SLASH / DASH</b> — fire the equipped gun, swing the plasma katana, dash-roll with brief invincibility (<b>Space</b>).',
+        '<b>PING</b> — tap ◎ PING (or <b>G</b>) to mark a target; Team Battle bots respond to it.',
+        '<b>M</b> or tap the minimap — open the tactical full map (3 sectors, gates, hostiles).',
+        '<b>Esc / P</b> — pause · <b>R</b> reload · <b>Q</b> or the ⚡ button fires OVERDRIVE when READY.'
+      ] },
+      { ic: '🗺', h: 'MAP PROGRESSION — SECTOR A → B → C', items: [
+        'Each sector: clear its hostile waves → the objective row switches to <b>CAPTURE</b>.',
+        'Stand in the <b>cyan ring</b> until capture hits 100% → the <b>blast gate</b> slides open → walk through it to the next sector.',
+        'Sector C holds the <b>APEX TYRANT</b> boss on the Zero-Point helipad. Clear all three sectors to win the run.',
+        'Endless Survival opens every gate from the start — roam all three sectors and hold as long as you can.'
+      ] },
+      { ic: '⚡', h: 'OVERDRIVE', items: [
+        'Charge the ring to <b>100%</b>: kills (+3.5, Brute +12, Boss +40), gun hits (+0.9), landed slashes (+4) and green pickups (+26%).',
+        'When it pulses <b>READY</b>, tap ⚡ OVERDRIVE: a radial shockwave hits everything within 6.2 m for <b>55</b> damage with heavy knockback.',
+        'For <b>5.5 seconds</b>: <b>1.2× damage</b>, <b>1.55× fire rate</b>, <b>+25% slash rate</b>, <b>+12% move speed</b> and <b>−30% dash cooldown</b>.'
+      ] },
+      { ic: '🔫', h: 'LOBBY ARMORY', items: [
+        'Tap the weapon card (or LOADOUT) to swap or upgrade weapons with <b>Scrap</b>.',
+        'Higher levels raise <b>POWER / DPS</b> and change the tier: STD → MK II → MK III → MK IV → APEX.',
+        'Earn Scrap from kills, cleared waves, run results and the <b>REWARDS</b> tab (welcome bonus, daily check-in, starter missions).'
+      ] },
+      { ic: '🏆', h: 'RANKED LP · LOSS SHIELD · TEAM BATTLE', items: [
+        '<b>Ranked Gauntlet</b> — 10 tiers × 4 divisions, 100 LP per division; wins +8–18 LP, losses −10–20 LP (0 LP floor).',
+        '<b>Loss Shield</b> — an uneven squad halves the ranked LP loss (−50%). <b>LOCAL PREVIEW</b> client-side rule for now.',
+        '<b>Team Battle</b> — a 4-player squad with 3 bot allies and shared score, plus Guild Points. <b>LOCAL PREVIEW</b>: no real multiplayer or cloud yet.'
+      ] }
+    ],
+    faqH: 'FAQ · 5 QUICK ANSWERS',
+    faq: [
+      { q: 'Why is the audio muted?', a: 'Browsers only allow sound after your first tap. Tap anywhere to unlock audio; then check the 🔊 button (master mute) and the ♪ BGM toggle. Both are saved on this device.' },
+      { q: 'Is my progress saved?', a: 'Yes — profile, LP, weapons, Scrap, claims and settings are saved in this browser (localStorage) on this device only. This is a LOCAL PREVIEW build; cloud sync comes with the Play Store release.' },
+      { q: 'How do I earn Scrap?', a: 'Kills drop Scrap, cleared waves and run results pay out (with a +20% bonus), and REWARDS pays a one-time Welcome Bonus, a 7-day daily check-in and 3 starter missions.' },
+      { q: 'Which mode should I start with?', a: 'Story is guided episode play. Ranked Gauntlet climbs the LP ladder. Endless opens the whole map for survival. Team Battle adds 3 bot allies — try Story or Endless first.' },
+      { q: 'Why does the lobby say LOCAL PREVIEW?', a: 'This build keeps accounts, rankings, purchases and rewards on this device (no server, no real payments). The Play Store build swaps in cloud accounts and Play Billing.' }
+    ]
+  },
+  ko: {
+    title: '게임 방법 & FAQ', sub: '조작 · 맵 공략 · 오버드라이브 · 보상',
+    sections: [
+      { ic: '🕹', h: '빠른 조작', items: [
+        '<b>1P ▸ 3P</b> — 1인칭(FPS)과 3인칭 시점을 언제든 전환합니다.',
+        '<b>이동 / 조준</b> — 왼쪽 조이스틱으로 이동, 화면을 드래그해 조준 (PC: WASD + 마우스).',
+        '<b>FIRE / SLASH / DASH</b> — 장착 총 발사, 플라즈마 카타나 베기, 짧은 무적 대시 (<b>Space</b>).',
+        '<b>PING</b> — ◎ PING(또는 <b>G</b>)으로 목표를 표시하면 팀 배틀 봇이 반응합니다.',
+        '<b>M</b> 또는 미니맵 탭 — 전술 전체 맵(3구역, 게이트, 적)을 엽니다.',
+        '<b>Esc / P</b> — 일시정지 · <b>R</b> 재장전 · <b>Q</b> 또는 ⚡ 버튼으로 OVERDRIVE 발동.'
+      ] },
+      { ic: '🗺', h: '맵 진행 — A → B → C 구역', items: [
+        '각 구역: 적 웨이브를 모두 제거하면 목표 표시가 <b>점령</b>으로 바뀝니다.',
+        '청록색 링 안에 서서 점령 100% → <b>차단 게이트</b>가 열리면 통과해 다음 구역으로 이동합니다.',
+        'C 구역 헬기장에는 <b>에이펙스 타이런트</b> 보스가 있습니다. 3개 구역을 모두 확보하면 승리합니다.',
+        '엔드리스는 모든 게이트가 처음부터 열려 있습니다 — 3개 구역을 오가며 버티세요.'
+      ] },
+      { ic: '⚡', h: '오버드라이브', items: [
+        '링을 <b>100%</b>까지 충전: 처치 (+3.5, 브루트 +12, 보스 +40), 총 명중 (+0.9), 베기 명중 (+4), 초록 픽업 (+26%).',
+        '<b>READY</b>로 맥동하면 ⚡ OVERDRIVE를 탭: 6.2m 내 모든 적에게 <b>55</b> 피해와 강한 넉백 충격파.',
+        '<b>5.5초</b> 동안: <b>공격력 1.2×</b>, <b>연사 1.55×</b>, <b>베기 연사 +25%</b>, <b>이동속도 +12%</b>, <b>대시 쿨다운 −30%</b>.'
+      ] },
+      { ic: '🔫', h: '로비 정비소', items: [
+        '무기 카드(또는 LOADOUT)를 탭해 <b>고철(Scrap)</b>로 무기를 교체·강화하세요.',
+        '레벨이 오르면 <b>파괴력 / DPS</b>가 올라가고 등급이 변합니다: STD → MK II → MK III → MK IV → APEX.',
+        '고철은 처치·웨이브 클리어·런 결과, 그리고 <b>보상(REWARDS)</b> 탭(웰컴 보너스, 일일 출석, 스타터 미션)에서 얻습니다.'
+      ] },
+      { ic: '🏆', h: '랭크드 LP · 손실 보호 · 팀 배틀', items: [
+        '<b>랭크드 건틀릿</b> — 10티어 × 4디비전, 디비전당 100 LP; 승리 +8–18 LP, 패배 −10–20 LP (0 LP 바닥).',
+        '<b>손실 보호</b> — 불균형 분대 시 랭크드 LP 손실 −50%. 현재는 <b>로컬 프리뷰</b> 클라이언트 규칙입니다.',
+        '<b>팀 배틀</b> — 봇 아군 3명과 4인 분대, 점수 공유 + 길드 포인트. <b>로컬 프리뷰</b>: 실제 멀티플레이·클라우드는 아직 없습니다.'
+      ] }
+    ],
+    faqH: 'FAQ · 빠른 답변 5',
+    faq: [
+      { q: '왜 소리가 안 날까요?', a: '브라우저는 첫 탭 이후에만 소리를 허용합니다. 화면을 한 번 탭하면 오디오가 열리고, 🔊(전체 음소거)와 ♪ BGM 토글을 확인하세요. 둘 다 이 기기에 저장됩니다.' },
+      { q: '진행 상황이 저장되나요?', a: '네 — 프로필, LP, 무기, 고철, 수령 기록, 설정은 이 브라우저(localStorage)에만 저장됩니다. 로컬 프리뷰 빌드이며 클라우드 동기화는 Play Store 출시와 함께 제공됩니다.' },
+      { q: '고철은 어떻게 모으나요?', a: '처치로 고철이 떨어지고, 웨이브 클리어·런 결과 보상(+20%), 그리고 보상 탭의 웰컴 보너스(1회)·7일 출석·스타터 미션 3개에서 받을 수 있습니다.' },
+      { q: '어떤 모드부터 시작하나요?', a: '스토리는 안내형 에피소드, 랭크드 건틀릿은 LP 래더, 엔드리스는 전체 맵 생존, 팀 배틀은 봇 아군 3명과 함께합니다. 스토리나 엔드리스부터 추천합니다.' },
+      { q: '로비에 LOCAL PREVIEW라고 뜨는 이유는?', a: '이 빌드는 계정·랭킹·구매·보상을 이 기기에만 보관합니다(서버·실결제 없음). Play Store 빌드에서 클라우드 계정과 Play Billing으로 전환됩니다.' }
+    ]
   }
 };
 
@@ -2014,7 +2306,8 @@ function moderateMessage(raw){
 window.DLZ_DATA = {
   I18N, PALETTES, CHAPTERS, STORY, WHO_META, WEAPON_ORDER, WEAPONS, WEAPON_MAX_LV, WEAPON_TIERS, WEAPON_TIER_STEP, weaponTier, weaponTierLv, RANK_BANDS, RANK_DIFF, LP_WIN_CAP, LP_STREAK_BONUS_CAP, MOCK_PLAYERS, FEATURED_GUILDS, GUILD_CHAT_SEED, DEFAULT_LOOK, SKINS, BUNDLES, PASS_TIERS,
   PASS_XP_PER_LEVEL, PASS_MAX_TIER, TIERS, DIVS, LP_PER_DIV, LP_PER_TIER, LP_MAX, LP_TOTAL_MAX, RIVALS, CHAT_SEED, CHAT_REPLIES,
-  EMBLEMS, EMBLEM_PICK, EMBLEM_COLORS, crestSVG, emblemSVG, storyArtSrc, storyArtInfo, STORY_ART, CHAPTER_ART, MIRA_PORTRAIT, moderateMessage, normalizeForModeration
+  EMBLEMS, EMBLEM_PICK, EMBLEM_COLORS, crestSVG, emblemSVG, storyArtSrc, storyArtInfo, STORY_ART, CHAPTER_ART, MIRA_PORTRAIT, moderateMessage, normalizeForModeration,
+  WELCOME_SCRAP, DAILY_REWARDS, MISSIONS, HELP
 };
 })();
 </script>
@@ -2118,7 +2411,7 @@ const SFX = (() => {
     ko(){ tone('square', 520, 260, 0.08, 0.12); tone('triangle', 260, 130, 0.16, 0.12, 0.06); noise(0.12, 0.14, 700, 200, 1, 'lowpass', 0.02); },
     hurt(){ tone('sawtooth', 150, 62, 0.22, 0.24); noise(0.14, 0.16, 300, 140, 1, 'lowpass'); },
     dash(){ noise(0.24, 0.26, 500, 2400, 1.4, 'bandpass'); tone('sine', 220, 520, 0.16, 0.07); },
-    ult(){ tone('sine', 110, 32, 1.0, 0.42); tone('sawtooth', 220, 55, 0.7, 0.16); noise(0.7, 0.3, 200, 3600, 0.8, 'bandpass'); tone('triangle', 880, 1760, 0.3, 0.08, 0.1); },
+    ult(){ tone('sine', 120, 30, 1.1, 0.46); tone('sawtooth', 220, 55, 0.7, 0.18); noise(0.7, 0.34, 180, 4200, 0.8, 'bandpass'); tone('triangle', 440, 880, 0.28, 0.1, 0.02); tone('triangle', 880, 1760, 0.3, 0.09, 0.1); tone('sawtooth', 55, 110, 0.9, 0.14, 0.05); noise(0.5, 0.22, 6000, 1200, 1.4, 'bandpass', 0.06); tone('square', 1320, 660, 0.18, 0.07, 0.22); },
     tierUp(){ [523, 659, 784, 1047].forEach((f, i) => { tone('triangle', f, f, 0.16, 0.13, i * 0.08); tone('square', f / 2, f / 2, 0.16, 0.04, i * 0.08); }); },
     strike(){ tone('sawtooth', 140, 90, 0.3, 0.2); noise(0.2, 0.14, 400, 200, 1, 'lowpass'); },
     coin(){ tone('sine', 1200, 1700, 0.06, 0.08); tone('sine', 1700, 2100, 0.08, 0.06, 0.05); },
@@ -2351,6 +2644,8 @@ function defaultProfile(name, emblem, pin){
     /* v4.2: nickname + LoL-paced ranked + social (local preview data) */
     nickname: '', nicknameSet: false, mmr: 1000, recent: [], ladderPrev: {},
     friends: [], guild: null, guildPoints: 0, guildChat: [],
+    /* v4.3.1: rewards — welcome bonus (one-time), 7-day daily check-in streak, starter missions */
+    rewards: { welcome: false, welcomeAt: 0, starterDrop: false, dailyStreak: 0, lastDaily: '', missions: {} },
   };
 }
 
@@ -2378,6 +2673,12 @@ function normalizeProfile(p){
   out.guild = (p.guild && typeof p.guild === 'object') ? p.guild : null;
   out.guildPoints = typeof p.guildPoints === 'number' ? p.guildPoints : 0;
   out.guildChat = Array.isArray(p.guildChat) ? p.guildChat : [];
+  out.rewards = Object.assign({ welcome: false, welcomeAt: 0, starterDrop: false, dailyStreak: 0, lastDaily: '', missions: {} }, p.rewards || {});
+  out.rewards.missions = Object.assign({}, out.rewards.missions || {});
+  out.rewards.welcome = !!out.rewards.welcome;
+  out.rewards.starterDrop = !!out.rewards.starterDrop;
+  out.rewards.dailyStreak = Math.max(0, out.rewards.dailyStreak | 0);
+  out.rewards.lastDaily = typeof out.rewards.lastDaily === 'string' ? out.rewards.lastDaily : '';
   out.rivals = p.rivals || {};
   out.chat = Array.isArray(p.chat) ? p.chat : [];
   out.cleared = p.cleared || {};
@@ -2666,6 +2967,72 @@ function syncGuildMe(){
 }
 function addGuildPoints(n){ if (!P.guild || !(n > 0)) return 0; P.guildPoints = (P.guildPoints || 0) + n; P.guild.points = (P.guild.points || 0) + n; syncGuildMe(); saveProfile(); return n; }
 
+/* =====================================================================
+   v4.3.1 — REWARDS: welcome bonus · 7-day daily check-in · starter missions
+   All claims are persisted in the profile (localStorage) — no double-claiming.
+   ===================================================================== */
+function pad2(n){ return (n < 10 ? '0' : '') + n; }
+function dayKey(d){ const t = d || new Date(); return t.getFullYear() + '-' + pad2(t.getMonth() + 1) + '-' + pad2(t.getDate()); }
+function prevDayKey(){ const t = new Date(); t.setDate(t.getDate() - 1); return dayKey(t); }
+function ensureRewards(p){
+  if (!p.rewards || typeof p.rewards !== 'object') p.rewards = {};
+  const r = p.rewards;
+  if (typeof r.welcome !== 'boolean') r.welcome = false;
+  if (typeof r.starterDrop !== 'boolean') r.starterDrop = false;
+  if (typeof r.dailyStreak !== 'number') r.dailyStreak = 0;
+  if (typeof r.lastDaily !== 'string') r.lastDaily = '';
+  if (!r.missions || typeof r.missions !== 'object') r.missions = {};
+  return r;
+}
+function rewardsState(profile){
+  const p = profile || P; const r = ensureRewards(p);
+  const today = dayKey();
+  const claimedToday = r.lastDaily === today;
+  const nextStreak = claimedToday ? Math.max(1, r.dailyStreak) : (r.lastDaily === prevDayKey() ? r.dailyStreak + 1 : 1);
+  const day = ((Math.max(1, nextStreak) - 1) % D.DAILY_REWARDS.length) + 1;
+  const missions = D.MISSIONS.map(m => { const st = r.missions[m.id] || {}; return { id: m.id, scrap: m.scrap, ic: m.ic, titleKey: m.titleKey, descKey: m.descKey, done: !!st.done, claimed: !!st.claimed }; });
+  const claimableM = missions.filter(m => m.done && !m.claimed).length;
+  const unclaimed = (r.welcome ? 0 : 1) + (claimedToday ? 0 : 1) + claimableM;
+  return { welcome: r.welcome, starterDrop: r.starterDrop, claimedToday: claimedToday, streak: r.dailyStreak, nextStreak: nextStreak, day: day, dayReward: D.DAILY_REWARDS[day - 1], cycle: D.DAILY_REWARDS.slice(), missions: missions, unclaimed: unclaimed, today: today };
+}
+function claimWelcome(){
+  const p = P; const r = ensureRewards(p);
+  if (r.welcome) return { ok: false, reason: 'claimed' };
+  r.welcome = true; r.welcomeAt = now(); r.starterDrop = true;
+  p.scrap = (p.scrap || 0) + D.WELCOME_SCRAP;
+  saveProfile();
+  return { ok: true, scrap: D.WELCOME_SCRAP };
+}
+function claimDaily(){
+  const p = P; const r = ensureRewards(p); const today = dayKey();
+  if (r.lastDaily === today) return { ok: false, reason: 'today' };
+  const streak = (r.lastDaily === prevDayKey()) ? r.dailyStreak + 1 : 1;
+  const day = ((Math.max(1, streak) - 1) % D.DAILY_REWARDS.length) + 1;
+  const reward = D.DAILY_REWARDS[day - 1];
+  r.dailyStreak = streak; r.lastDaily = today;
+  p.scrap = (p.scrap || 0) + reward;
+  saveProfile();
+  return { ok: true, day: day, scrap: reward, streak: streak };
+}
+function markMission(id){
+  if (!D.MISSIONS.some(m => m.id === id)) return false;
+  const r = ensureRewards(P); const st = r.missions[id] || (r.missions[id] = {});
+  if (st.done) return false;
+  st.done = true; st.doneAt = now();
+  saveProfile();
+  return true;
+}
+function claimMission(id){
+  const def = D.MISSIONS.find(m => m.id === id); if (!def) return { ok: false, reason: 'unknown' };
+  const r = ensureRewards(P); const st = r.missions[id] || (r.missions[id] = {});
+  if (!st.done) return { ok: false, reason: 'todo' };
+  if (st.claimed) return { ok: false, reason: 'claimed' };
+  st.claimed = true; st.claimedAt = now();
+  P.scrap = (P.scrap || 0) + def.scrap;
+  saveProfile();
+  return { ok: true, scrap: def.scrap };
+}
+
 window.DLZ_CORE = {
   clamp, lerp, rnd, fmt, fmtTime, esc, SFX,
   rankInfo, tierDisplayName, rankLabel, nextRankTarget, levelFromXp, xpIntoLevel,
@@ -2677,6 +3044,7 @@ window.DLZ_CORE = {
   skinById, deriveLook, ownSkin, ownEmblem, equipSkin, passLevel, passXpInto,
   muteRemaining, isMutedProfile, applyStrike, MUTE_MS,
   rivalLp, moveRivals, ladderRows, GUEST_KEY, KEY_ACCOUNTS, KEY_SESSION,
+  dayKey, prevDayKey, rewardsState, claimWelcome, claimDaily, markMission, claimMission,
   get profile(){ return P; }, set profile(v){ P = v; },
 };
 })();
@@ -6562,10 +6930,19 @@ function refreshLook(){
   if (hero.inst.setWeaponTier) hero.inst.setWeaponTier(hero.equipped, pwp ? pwp.lvl : 1);
   G._heroLook = lk;
 }
+/* v4.3.1 — starter mission hook: persisted in the profile via core; UI may toast when back in the lobby */
+function markMissionReward(id){
+  try {
+    const fresh = C.markMission(id);
+    if (fresh && window.DLZ_UI && window.DLZ_UI.onMissionDone) { try { window.DLZ_UI.onMissionDone(id); } catch (e) {} }
+  } catch (e) {}
+}
 function resetHeroForRun(){
   hero.pos.set(MAP.startX, 0, MAP.startZ); hero.yaw = MAP.startYaw; hero.hp = hero.maxHp = HERO_MAX_HP;
   hero.invuln = 0; hero.dashCd = 0; hero.dashT = 0; hero.fireCd = 0; hero.slashCd = 0; hero.slashT = -1;
   hero.ult = 0; hero.ultT = 0; hero.firing = false; hero.reloadT = 0;
+  /* v4.3.1: reset every Overdrive visual state so Retry / a new run always starts clean */
+  ultVfxOff();
   hero.equipped = C.profile.equipped || 'rifle';
   if (!C.profile.weapons[hero.equipped] || C.profile.weapons[hero.equipped].unlocked === false) hero.equipped = 'rifle';
   refreshLook();
@@ -6752,8 +7129,9 @@ function fireGun(){
   const w = hero.weapon;
   if (w.melee) { doSlash(); return; }
   if (S.view === '1p') { fireGun1P(); return; }
-  if (hero.fireCd > 0 || hero.reloadT > 0) return;
-  if (hero.ammo <= 0) { startReload(); return; }
+  if (hero.fireCd > 0) return;
+  if (hero.reloadT > 0) { if (hero.ammo <= 0) { SFX.play('empty'); hero.fireCd = 0.22; } return; }
+  if (hero.ammo <= 0) { SFX.play('empty'); hero.fireCd = 0.22; startReload(); return; }
   const ultOn = hero.ultT > 0;
   const rate = w.rate * (ultOn ? ULT_RATE_MULT : 1);
   hero.fireCd = 1 / rate;
@@ -6837,8 +7215,10 @@ function enemyHeight(e){ return e.type === 'boss' ? 4.4 : e.type === 'brute' ? 2
 const _fpO = new T.Vector3(), _fpF = new T.Vector3(), _fpD = new T.Vector3(), _fpR = new T.Vector3(), _fpU = new T.Vector3(), _fpQ = new T.Quaternion();
 function fireGun1P(){
   const w = hero.weapon;
-  if (hero.fireCd > 0 || hero.reloadT > 0) return;
-  if (hero.ammo <= 0) { startReload(); return; }
+  if (hero.fireCd > 0) return;
+  /* v4.3.1: dry-fire — trigger click on an empty mag (also while reloading), wires the 'empty' SFX cue */
+  if (hero.reloadT > 0) { if (hero.ammo <= 0) { SFX.play('empty'); hero.fireCd = 0.22; } return; }
+  if (hero.ammo <= 0) { SFX.play('empty'); hero.fireCd = 0.22; startReload(); return; }
   const ultOn = hero.ultT > 0;
   const rate = w.rate * (ultOn ? ULT_RATE_MULT : 1);
   hero.fireCd = 1 / rate;
@@ -7005,6 +7385,9 @@ function tryUlt(){
   G.spawnRing({ x: hero.pos.x, z: hero.pos.z, r0: 0.3, r1: 4.4, dur: 0.55, color: '#e2453d', opacity: 0.9 });
   G.aura.visible = true;
   document.getElementById('speedlines').classList.add('on');
+  /* v4.3.1 — immediate Overdrive ACTIVE VFX: shockwave ring burst, edge vignette + speedlines, banner, glow surge */
+  { const bu = document.getElementById('ultBurst'); if (bu) { bu.classList.remove('go'); void bu.offsetWidth; bu.classList.add('go'); } }
+  ultVfxOn();
   callout(hero.pos.x, 2.6, hero.pos.z, C.profile.settings.lang === 'ko' ? '오버드라이브!' : 'OVERDRIVE!', 'head');
   // shockwave damage
   for (let i = 0; i < S.enemies.length; i++) {
@@ -7012,6 +7395,30 @@ function tryUlt(){
     const dx = e.pos.x - hero.pos.x, dz = e.pos.z - hero.pos.z, d = Math.hypot(dx, dz);
     if (d < 6.2) damageEnemy(e, 55, { crit: false, dx: dx / (d || 1), dz: dz / (d || 1), knock: 7, weapon: 'katana', quiet: true });
   }
+}
+/* v4.3.1 — Overdrive ACTIVE DOM state (kept in one place so tryUlt, updateHudDom, reset and toLobby agree) */
+function ultVfxOn(){
+  const I = D.I18N[C.profile.settings.lang];
+  const vf = document.getElementById('ultVfx'); if (vf) vf.classList.add('on');
+  const bn = document.getElementById('ultBanner'); if (bn) {
+    bn.classList.add('on');
+    const bt = document.getElementById('ultBannerTxt'); if (bt) bt.textContent = I.ultBannerTxt;
+    const bs = document.getElementById('ultBannerSub'); if (bs) bs.textContent = C.fmt(I.ultBannerSub, { t: ULT_TIME.toFixed(1) });
+    const bf = document.getElementById('ultBannerFill'); if (bf) { bf._w = null; setW(bf, '100%'); }
+  }
+  const cr = document.getElementById('crosshair'); if (cr) cr.classList.add('ult');
+  const wp = document.getElementById('weaponPill'); if (wp) wp.classList.add('ult');
+  const uh = document.getElementById('ultHint'); if (uh) uh.classList.remove('on');
+  const ub = document.getElementById('btnUlt'); if (ub) { ub.classList.remove('ready'); ub.classList.add('active'); }
+  lastHud.ultOn = true;
+}
+function ultVfxOff(){
+  const vf = document.getElementById('ultVfx'); if (vf) vf.classList.remove('on');
+  const bn = document.getElementById('ultBanner'); if (bn) bn.classList.remove('on');
+  const cr = document.getElementById('crosshair'); if (cr) cr.classList.remove('ult');
+  const wp = document.getElementById('weaponPill'); if (wp) wp.classList.remove('ult');
+  const ub = document.getElementById('btnUlt'); if (ub) ub.classList.remove('active');
+  lastHud.ultOn = false;
 }
 
 function hurtHero(dmg, dx, dz, src){
@@ -7450,6 +7857,8 @@ function completeCapture(){
   }
   S.zoneState = 'gate';
   S.zonesCleared = S.zone + 1;
+  /* v4.3.1: starter mission — Clear Sector A (sector A waves finished + cyan ring captured) */
+  if (S.zone === 0) markMissionReward('clearA');
   MAP.setGate(S.zone, true, false);
   MAP.setObjective(S.zone, 'gate', 100);
   SFX.play('horn'); setTimeout(function(){ SFX.play('clank'); }, 420);
@@ -7905,6 +8314,7 @@ function endRun(victoryFlag){
   if (promoted || divUp) S.pendingRankup = { tier: afterRank.tier, div: afterRank.div, promoted: promoted, fromTier: beforeRank.tier };
   document.getElementById('letterbox').classList.remove('on');
   document.getElementById('speedlines').classList.remove('on');
+  ultVfxOff();
   UI().showResult(S.result);
   if (promoted || divUp) SFX.play('tierUp');
   if (victoryFlag) { try { SFX.play('victory'); } catch (e) {} }
@@ -7946,6 +8356,7 @@ GAME.toLobby = function(){
   document.getElementById('letterbox').classList.remove('on');
   document.getElementById('speedlines').classList.remove('on');
   document.getElementById('lowHp').classList.remove('on');
+  ultVfxOff();
   G.buildArena('barricade');
   MAP.resetGates(true, true); MAP.setObjective(-1, 'endless', 0); S.mapOpen = false;
   try { SFX.setMusicMode('lobby'); } catch (e) {}
@@ -8037,7 +8448,7 @@ function updateGame(dt, dtReal){
   }
   if (hero.ultT > 0) {
     hero.ultT -= dt;
-    if (hero.ultT <= 0) { hero.ultT = 0; G.aura.visible = false; if (hero.dashT <= 0) document.getElementById('speedlines').classList.remove('on'); }
+    if (hero.ultT <= 0) { hero.ultT = 0; G.aura.visible = false; ultVfxOff(); if (hero.dashT <= 0) document.getElementById('speedlines').classList.remove('on'); }
     else { G.aura.position.set(hero.pos.x, 0.09 + (hero.pos.y || 0), hero.pos.z); }
   }
   // slash progression
@@ -8138,6 +8549,8 @@ function updateHudDom(){
   const dcd = Math.round(hero.dashCd / DASH_CD * 100);
   if (lastHud.dcd !== dcd) { lastHud.dcd = dcd; $('dashCd').style.setProperty('--p', dcd + '%'); $('dashSub').textContent = dcd > 0 ? (hero.dashCd).toFixed(1) + 's' : 'RDY'; }
   // ult
+  const lgNow = P.settings.lang;
+  if (lastHud.lang !== lgNow) { lastHud.lang = lgNow; lastHud.ult = null; lastHud.ultOn = null; lastHud.ultHintOn = null; lastHud.ultSec = null; }
   const ultP = Math.round(hero.ult);
   if (lastHud.ult !== ultP || lastHud.ultOn !== (hero.ultT > 0)) {
     lastHud.ult = ultP; lastHud.ultOn = hero.ultT > 0;
@@ -8146,8 +8559,23 @@ function updateHudDom(){
     $('btnUlt').classList.toggle('active', hero.ultT > 0);
     $('ultSub').textContent = hero.ultT > 0 ? Math.ceil(hero.ultT) + 's' : (ultP >= 100 ? 'READY' : ultP + '%');
   }
-  if (ultP >= 100 && hero.ultT <= 0 && lastHud.ultHintOn !== true) { lastHud.ultHintOn = true; $('ultHint').textContent = I.ultReady; $('ultHint').classList.add('on'); }
-  else if ((ultP < 100 || hero.ultT > 0) && lastHud.ultHintOn !== false) { lastHud.ultHintOn = false; $('ultHint').classList.remove('on'); }
+  /* v4.3.1 — READY tooltip badge above the OVERDRIVE button (exact real effect numbers) */
+  if (ultP >= 100 && hero.ultT <= 0 && lastHud.ultHintOn !== true) {
+    lastHud.ultHintOn = true;
+    const uh = $('ultHint'); if (uh) { uh.innerHTML = '<b>' + C.esc(I.ultReady) + '</b><span>' + C.esc(I.ultTipL1) + '</span><span>' + C.esc(I.ultTipL2) + '</span><span>' + C.esc(I.ultTipL3) + '</span>'; uh.classList.add('on'); }
+  } else if ((ultP < 100 || hero.ultT > 0) && lastHud.ultHintOn !== false) {
+    lastHud.ultHintOn = false; $('ultHint').classList.remove('on');
+  }
+  /* v4.3.1 — ACTIVE state: live shrinking duration bar + seconds in the top-center banner */
+  if (hero.ultT > 0) {
+    const left = Math.max(0, hero.ultT);
+    const secTxt = left.toFixed(1);
+    if (lastHud.ultSec !== secTxt) {
+      lastHud.ultSec = secTxt;
+      const bs = $('ultBannerSub'); if (bs) bs.textContent = C.fmt(I.ultBannerSub, { t: secTxt });
+      setW($('ultBannerFill'), Math.max(0, Math.min(100, left / ULT_TIME * 100)).toFixed(1) + '%');
+    }
+  } else if (lastHud.ultSec !== null) { lastHud.ultSec = null; }
   // boss bar
   if (S.boss && S.boss.alive) {
     const bp = Math.max(0, S.boss.hp / S.boss.maxHp * 100);
@@ -8571,6 +8999,7 @@ GAME.ping = function(){
   }
   S.ping = ping;
   MAP.showPing(ping, S.timeReal);
+  markMissionReward('ping');
   return { type: ping.type, x: +ping.x.toFixed(2), z: +ping.z.toFixed(2), targetUid: ping.targetUid || null };
 };
 
@@ -8750,7 +9179,7 @@ GAME.getState = function(){
     over: S.over, resultShown: S.resultShown, wave: S.waveIdx + 1, waveTotal: S.waveTotal === Infinity ? -1 : S.waveTotal,
     waveActive: S.waveActive, enemies: S.enemies.filter(e => e.alive).length, enemiesTotal: S.enemies.length, boss: S.boss ? Math.round(S.boss.hp) : null,
     hp: Math.round(hero.hp), maxHp: hero.maxHp, score: S.score, kills: S.kills, combo: S.combo, bestCombo: S.bestCombo,
-    ult: Math.round(hero.ult), ultT: hero.ultT, ammo: hero.ammo, weapon: hero.equipped, reloadT: hero.reloadT, dashCd: hero.dashCd,
+    ult: Math.round(hero.ult), ultT: hero.ultT, ultReady: hero.ult >= 100 && hero.ultT <= 0, ultActive: hero.ultT > 0, ammo: hero.ammo, weapon: hero.equipped, reloadT: hero.reloadT, dashCd: hero.dashCd,
     scrapRun: S.scrapRun, xpRun: S.xpRun, wavesCleared: S.waveCleared || 0, time: S.time, timeReal: S.timeReal,
     hero: { x: hero.pos.x, z: hero.pos.z, yaw: hero.yaw, hp: Math.round(hero.hp) },
     look: G._heroLook ? Object.assign({}, G._heroLook) : null,
@@ -8907,7 +9336,99 @@ function renderLobby(){
     const pf = $('wpnCardPowFill'); if (pf) pf.style.width = weaponPowerPct(id, lvl) + '%';
     const wc = $('wpnCard'); if (wc) { wc.setAttribute('data-pow', String(pow)); wc.setAttribute('data-weapon', id); wc.setAttribute('data-tier', String(tier)); wc.setAttribute('data-lvl', String(lvl)); wc.setAttribute('aria-label', T('armoryCardAria') + ' · ' + (lg === 'ko' ? w.nameKo : w.nameEn) + ' · ' + T('powerLabel') + ' ' + pow); }
   }
+  refreshRewardsBadge();
 }
+
+/* =====================================================================
+   v4.3.1 — Guide & FAQ modal + REWARDS (welcome bonus · 7-day check-in · starter missions)
+   ===================================================================== */
+function refreshRewardsBadge(){
+  const b = $('rewardsBadge'); if (!b) return 0;
+  let n = 0; try { n = C.rewardsState(P()).unclaimed; } catch (e) { n = 0; }
+  b.hidden = n <= 0;
+  b.textContent = n > 9 ? '9+' : String(n);
+  const btn = $('btnRewards');
+  if (btn) { btn.title = T('rewardsBtnTitle'); btn.setAttribute('aria-label', T('rewardsBadgeAria') + (n > 0 ? ' · ' + n : '')); }
+  const hp = $('btnHelp'); if (hp) { hp.title = T('helpBtnTitle'); hp.setAttribute('aria-label', T('helpBtnAria')); }
+  return n;
+}
+function closeTopModals(){
+  ['helpModal', 'rewardsModal'].forEach(id => { const el = $(id); if (el) el.hidden = true; });
+}
+function renderHelp(){
+  const h = D.HELP[lang()] || D.HELP.en;
+  $('helpTitle').textContent = h.title; $('helpSub').textContent = h.sub;
+  const body = $('helpBody'); if (!body) return;
+  body.innerHTML = h.sections.map(s =>
+    '<div class="gd-sec"><h4><i>' + s.ic + '</i>' + C.esc(s.h) + '</h4><ul>' + s.items.map(it => '<li>' + it + '</li>').join('') + '</ul></div>'
+  ).join('') +
+  '<div class="gd-sec gd-faq"><h4><i>❓</i>' + C.esc(h.faqH) + '</h4>' + h.faq.map(f => '<div class="gd-qa"><b>' + C.esc(f.q) + '</b><p>' + C.esc(f.a) + '</p></div>').join('') + '</div>';
+}
+function openHelp(){ closeDrawers(); closeTopModals(); renderHelp(); $('helpModal').hidden = false; SFX.play('tap'); }
+function openRewards(){ closeDrawers(); closeTopModals(); renderRewards(); $('rewardsModal').hidden = false; SFX.play('tap'); }
+function renderRewards(){
+  const p = P(), st = C.rewardsState(p);
+  $('rwTitle').textContent = T('rwTitle'); $('rwSub').textContent = T('rwSub');
+  const body = $('rwBody'); if (!body) return;
+  const cyc = st.cycle, curDay = st.day;
+  const doneN = st.claimedToday ? curDay : Math.max(0, curDay - 1);
+  const days = cyc.map((s, i) => {
+    const d = i + 1, cls = d <= doneN ? 'done' : (d === curDay && !st.claimedToday ? 'now' : '');
+    return '<div class="rw-day ' + cls + '" data-day="' + d + '"><small>' + C.fmt(T('rwDay'), { n: d }) + '</small><b>+' + s + '</b></div>';
+  }).join('');
+  const welcome = '<div class="rw-sec rw-welcome" id="rwWelcome">' +
+    '<h4>🎁 ' + C.esc(T('rwWelcomeH')) + '<span class="rw-sub">' + C.esc(T('rwWelcomeSub')) + '</span></h4>' +
+    '<div class="rw-amt">+' + D.WELCOME_SCRAP + ' ' + C.esc(T('rwScrapLbl')) + '<span class="rw-drop">' + C.esc(T('rwWelcomeTag')) + '</span></div>' +
+    '<div class="rw-desc">' + C.esc(T('rwWelcomeDesc')) + '</div>' +
+    '<button type="button" class="rw-btn amber" data-rw="welcome" id="rwWelcomeBtn" ' + (st.welcome ? 'disabled' : '') + '>' + C.esc(st.welcome ? T('rwClaimed') : T('rwWelcomeBtn')) + '</button>' +
+    '</div>';
+  const daily = '<div class="rw-sec" id="rwDaily">' +
+    '<h4>📅 ' + C.esc(T('rwDailyH')) + '<span class="rw-sub">' + C.esc(T('rwDailySub')) + '</span></h4>' +
+    '<div class="rw-days" id="rwDays">' + days + '</div>' +
+    '<button type="button" class="rw-btn" data-rw="daily" id="rwDailyBtn" ' + (st.claimedToday ? 'disabled' : '') + '>' +
+      C.esc(st.claimedToday ? T('rwDailyDone') : C.fmt(T('rwDailyBtn'), { n: curDay, s: st.dayReward })) + '</button>' +
+    '</div>';
+  const ms = st.missions.map(m => {
+    const state = m.claimed ? 'claimed' : (m.done ? 'ready' : 'todo');
+    const btn = m.claimed ? '<button type="button" class="rw-btn" disabled>' + C.esc(T('rwClaimed')) + '</button>'
+      : m.done ? '<button type="button" class="rw-btn amber" data-rw="mission" data-mid="' + m.id + '">' + C.esc(C.fmt(T('msBtnClaim'), { s: m.scrap })) + '</button>'
+      : '<button type="button" class="rw-btn" disabled>' + C.esc(T('msTodo')) + '</button>';
+    return '<div class="rw-m ' + state + '" data-mission="' + m.id + '"><span class="rm-i">' + m.ic + '</span><span class="rm-t"><b>' + C.esc(T(m.titleKey)) + '</b><small>' + C.esc(T(m.descKey)) + '</small></span>' + btn + '</div>';
+  }).join('');
+  const missions = '<div class="rw-sec" id="rwMissions"><h4>🎯 ' + C.esc(T('rwMissionH')) + '<span class="rw-sub">' + C.esc(T('rwMissionSub')) + '</span></h4>' + ms + '</div>';
+  body.innerHTML = '<div class="rw-top"><span class="rw-scrap">⚙ <b id="rwScrap">' + p.scrap + '</b> ' + C.esc(T('rwScrapLbl')) + '</span><span class="rw-note">' + C.esc(T('rwPreviewNote')) + '</span></div>' + welcome + daily + missions;
+}
+function afterRewardChange(){
+  renderRewards(); refreshRewardsBadge(); renderLobby();
+  if (U.drawer === 'drawerLoadout') renderLoadout();
+  if (U.drawer === 'drawerShop') renderShop();
+}
+function handleRewardsClick(e){
+  const b = e.target.closest('[data-rw]'); if (!b) return;
+  const kind = b.getAttribute('data-rw');
+  if (kind === 'welcome') {
+    const r = C.claimWelcome();
+    if (r.ok) { SFX.init(); SFX.play('tierUp'); SFX.play('coin'); UI.toast(C.fmt(T('rwToastWelcome'), { s: r.scrap }), 'good'); }
+    else UI.toast(T('rwToastAlready'), 'bad');
+    afterRewardChange();
+  } else if (kind === 'daily') {
+    const r = C.claimDaily();
+    if (r.ok) { SFX.init(); SFX.play('tierUp'); SFX.play('coin'); UI.toast(C.fmt(T('rwToastDaily'), { n: r.day, s: r.scrap }), 'good'); }
+    else UI.toast(T('rwToastToday'), 'bad');
+    afterRewardChange();
+  } else if (kind === 'mission') {
+    const id = b.getAttribute('data-mid');
+    const r = C.claimMission(id);
+    if (r.ok) { SFX.init(); SFX.play('coin'); UI.toast(C.fmt(T('rwToastMission'), { s: r.scrap }), 'good'); }
+    else UI.toast(r.reason === 'todo' ? T('msTodo') : T('rwToastAlready'), 'bad');
+    afterRewardChange();
+  }
+}
+UI.onMissionDone = function(id){
+  refreshRewardsBadge();
+  void id;
+  if (GAME.S.screen === 'lobby') { SFX.play('coin'); UI.toast(T('msToastDone'), 'good'); }
+};
 
 function showScreen(name){
   $('screenLobby').hidden = name !== 'lobby';
@@ -9582,11 +10103,13 @@ function handleWeaponAct(act, id){
     const afterPow = weaponPower(id, pw.lvl);
     armoryBadge(afterPow > beforePow ? 1 : 0);
     UI.toast(T('weaponEquipped', { name: nm }), 'good');
+    { const fresh = C.markMission('armory'); if (fresh) UI.toast(T('msToastDone'), 'good'); refreshRewardsBadge(); }
   } else if (act === 'upgrade') {
     if (pw.lvl >= D.WEAPON_MAX_LV) { UI.toast(T('alreadyMax'), 'bad'); SFX.error(); return; }
     const cost = C.upgradeCost(id, pw.lvl);
     if (p.scrap < cost) { UI.toast(C.fmt(T('scrapShort'), { n: cost - p.scrap }), 'bad'); SFX.error(); shakeCard(id); return; }
     p.scrap -= cost; pw.lvl++; C.saveProfile(); GAME.refreshWeapon(); renderLoadout(); renderLobby();
+    { const fresh = C.markMission('armory'); if (fresh) UI.toast(T('msToastDone'), 'good'); refreshRewardsBadge(); }
     /* v4.2: layered upgrade SFX (bolt click + ascending tier chime) + flash / floating UPGRADED! badge */
     SFX.upgrade(pw.lvl);
     armoryBadge(1);
@@ -9987,6 +10510,8 @@ function refreshAll(){
   if (U.drawer === 'drawerShop') renderShop();
   if (U.drawer === 'drawerLoadout') renderLoadout();
   if (!$('acctModal').hidden) renderAccount();
+  if (!$('helpModal').hidden) renderHelp();
+  if (!$('rewardsModal').hidden) renderRewards();
   if (U.preview) renderPreviewBar();
   if (U.story) {
     const st = U.story; clearInterval(st.typing); st.typing = null;
@@ -10019,6 +10544,19 @@ function bindUi(){
   $('btnLoadout').addEventListener('click', () => openDrawer('drawerLoadout'));
   $('btnShop').addEventListener('click', () => openDrawer('drawerShop'));
   $('btnSquad').addEventListener('click', () => openDrawer('drawerSquad'));
+  { const bh = $('btnHelp'); if (bh) bh.addEventListener('click', () => { SFX.init(); SFX.play('tap'); openHelp(); }); }
+  { const br = $('btnRewards'); if (br) br.addEventListener('click', () => { SFX.init(); SFX.play('tap'); openRewards(); }); }
+  { const rw = $('rwBody'); if (rw) rw.addEventListener('click', handleRewardsClick); }
+  ['helpModal', 'rewardsModal'].forEach(id => {
+    const m = $(id); if (!m) return;
+    m.addEventListener('click', e => { if (e.target === m) { m.hidden = true; SFX.play('tap'); } });
+  });
+  window.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    let closed = false;
+    ['helpModal', 'rewardsModal'].forEach(id => { const m = $(id); if (m && !m.hidden) { m.hidden = true; closed = true; } });
+    if (closed) { SFX.play('tap'); e.stopPropagation(); }
+  }, true);
   $('btnAccount').addEventListener('click', openAccount);
   $('btnAccount2').addEventListener('click', openAccount);
   $('langToggle').addEventListener('click', toggleLang);
@@ -10037,7 +10575,9 @@ function bindUi(){
   // close buttons & shade
   document.querySelectorAll('.js-close').forEach(b => b.addEventListener('click', () => {
     const id = b.getAttribute('data-close');
-    if (id === 'acctModal') $('acctModal').hidden = true; else closeDrawers();
+    /* v4.3.1: modals close themselves (acct/nick/help/rewards — nickModal's ✕ was previously dead) */
+    if (id === 'acctModal' || id === 'nickModal' || id === 'helpModal' || id === 'rewardsModal') { const el = $(id); if (el) el.hidden = true; }
+    else closeDrawers();
     SFX.play('tap');
   }));
   $('drawerShade').addEventListener('click', closeDrawers);
@@ -10219,6 +10759,7 @@ window.__DLZ = {
     skipStory: () => UI.skipStory(), nextStory: () => UI.nextStory(),
     openShop: () => openDrawer('drawerShop'), openLoadout: () => openDrawer('drawerLoadout'), openSquad: () => openDrawer('drawerSquad'),
     setLang: setLang, closeDrawers: closeDrawers,
+    openHelp: openHelp, closeHelp: closeTopModals, openRewards: openRewards, renderRewards: renderRewards,
     openPreview: openPreview, closePreview: closePreview, previewSkin: previewSkin,
     toggleMap: (f) => GAME.toggleMap(f),
   },

@@ -1,0 +1,793 @@
+{
+ "url": "http://127.0.0.1:8772/index.html?dpr=1",
+ "passed": 157,
+ "total": 157,
+ "results": [
+  {
+   "name": "v4.3 hud: 390x844 EN minimap + objective row never overlap HUD chips/crosshair/joystick/buttons; minimap canvas painted; objective text complete",
+   "ok": true,
+   "detail": "{'vp': [390, 844], 'lang': 'en', 'mm': {'sel': '#minimapWrap', 'l': 294, 't': 134, 'r': 382, 'b': 236, 'w': 88, 'h': 102}, 'mmc': {'sel': '#minimap', 'l': 294, 't': 134, 'r': 382, 'b': 222, 'w': 88, 'h': 88}, 'obj': {'sel': '#objBar', 'l': 8, 't': 104, 'r': 151.6, 'b': 128, 'w': 143.6, 'h': 24}, 'pingB': {'sel': '#btnPing', 'l': 257.9, 't': 104, 'r': 310.1, 'b': 128, 'w': 52.2, 'h': 24}, 'musB': {"
+  },
+  {
+   "name": "v4.3.1 kill-feed: 390x844 EN visible kill-feed line sits BELOW the objective chip (0 overlap, gap>=2px) and below the boss bar when active — never collides with minimap/joystick/PING/MUSIC",
+   "ok": true,
+   "detail": "{'vp': [390, 844], 'lang': 'en', 'kf': {'sel': '#killFeed', 'l': 8, 't': 134, 'r': 173, 'b': 171}, 'kids': [{'l': 8, 't': 134, 'r': 173, 'b': 151, 'txt': 'YOU eliminated BRUTE'}, {'l': 8, 't': 154, 'r': 173, 'b': 171, 'txt': 'BOT-2 eliminated SHAMBLER'}], 'obj': {'sel': '#objBar', 'l': 8, 't': 104, 'r': 151.6, 'b': 128}, 'mm': {'sel': '#minimapWrap', 'l': 294, 't': 134, 'r': 382, 'b': 236}, 'joy':"
+  },
+  {
+   "name": "v4.3 hud: 360x800 EN minimap + objective row never overlap HUD chips/crosshair/joystick/buttons; minimap canvas painted; objective text complete",
+   "ok": true,
+   "detail": "{'vp': [360, 800], 'lang': 'en', 'mm': {'sel': '#minimapWrap', 'l': 264, 't': 134, 'r': 352, 'b': 236, 'w': 88, 'h': 102}, 'mmc': {'sel': '#minimap', 'l': 264, 't': 134, 'r': 352, 'b': 222, 'w': 88, 'h': 88}, 'obj': {'sel': '#objBar', 'l': 8, 't': 104, 'r': 151.6, 'b': 128, 'w': 143.6, 'h': 24}, 'pingB': {'sel': '#btnPing', 'l': 227.9, 't': 104, 'r': 280.1, 'b': 128, 'w': 52.2, 'h': 24}, 'musB': {"
+  },
+  {
+   "name": "v4.3.1 kill-feed: 360x800 EN visible kill-feed line sits BELOW the objective chip (0 overlap, gap>=2px) and below the boss bar when active — never collides with minimap/joystick/PING/MUSIC",
+   "ok": true,
+   "detail": "{'vp': [360, 800], 'lang': 'en', 'kf': {'sel': '#killFeed', 'l': 8, 't': 134, 'r': 173, 'b': 171}, 'kids': [{'l': 8, 't': 134, 'r': 173, 'b': 151, 'txt': 'YOU eliminated BRUTE'}, {'l': 8, 't': 154, 'r': 173, 'b': 171, 'txt': 'BOT-2 eliminated SHAMBLER'}], 'obj': {'sel': '#objBar', 'l': 8, 't': 104, 'r': 151.6, 'b': 128}, 'mm': {'sel': '#minimapWrap', 'l': 264, 't': 134, 'r': 352, 'b': 236}, 'joy':"
+  },
+  {
+   "name": "v4.3 hud: 412x915 EN minimap + objective row never overlap HUD chips/crosshair/joystick/buttons; minimap canvas painted; objective text complete",
+   "ok": true,
+   "detail": "{'vp': [412, 915], 'lang': 'en', 'mm': {'sel': '#minimapWrap', 'l': 316, 't': 134, 'r': 404, 'b': 236, 'w': 88, 'h': 102}, 'mmc': {'sel': '#minimap', 'l': 316, 't': 134, 'r': 404, 'b': 222, 'w': 88, 'h': 88}, 'obj': {'sel': '#objBar', 'l': 8, 't': 104, 'r': 151.6, 'b': 128, 'w': 143.6, 'h': 24}, 'pingB': {'sel': '#btnPing', 'l': 279.9, 't': 104, 'r': 332.1, 'b': 128, 'w': 52.2, 'h': 24}, 'musB': {"
+  },
+  {
+   "name": "v4.3.1 kill-feed: 412x915 EN visible kill-feed line sits BELOW the objective chip (0 overlap, gap>=2px) and below the boss bar when active — never collides with minimap/joystick/PING/MUSIC",
+   "ok": true,
+   "detail": "{'vp': [412, 915], 'lang': 'en', 'kf': {'sel': '#killFeed', 'l': 8, 't': 134, 'r': 173, 'b': 171}, 'kids': [{'l': 0, 't': 134, 'r': 165, 'b': 151, 'txt': 'YOU eliminated BRUTE'}, {'l': 0, 't': 154, 'r': 165, 'b': 171, 'txt': 'BOT-2 eliminated SHAMBLER'}], 'obj': {'sel': '#objBar', 'l': 8, 't': 104, 'r': 151.6, 'b': 128}, 'mm': {'sel': '#minimapWrap', 'l': 316, 't': 134, 'r': 404, 'b': 236}, 'joy':"
+  },
+  {
+   "name": "v4.3 hud: 1280x720 EN minimap + objective row never overlap HUD chips/crosshair/joystick/buttons; minimap canvas painted; objective text complete",
+   "ok": true,
+   "detail": "{'vp': [1280, 720], 'lang': 'en', 'mm': {'sel': '#minimapWrap', 'l': 1184, 't': 134, 'r': 1272, 'b': 236, 'w': 88, 'h': 102}, 'mmc': {'sel': '#minimap', 'l': 1184, 't': 134, 'r': 1272, 'b': 222, 'w': 88, 'h': 88}, 'obj': {'sel': '#objBar', 'l': 14, 't': 76, 'r': 157.6, 'b': 100, 'w': 143.6, 'h': 24}, 'pingB': {'sel': '#btnPing', 'l': 1141.9, 't': 76, 'r': 1194.1, 'b': 100, 'w': 52.2, 'h': 24}, 'mu"
+  },
+  {
+   "name": "v4.3.1 kill-feed: 1280x720 EN visible kill-feed line sits BELOW the objective chip (0 overlap, gap>=2px) and below the boss bar when active — never collides with minimap/joystick/PING/MUSIC",
+   "ok": true,
+   "detail": "{'vp': [1280, 720], 'lang': 'en', 'kf': {'sel': '#killFeed', 'l': 14, 't': 106, 'r': 179, 'b': 143}, 'kids': [{'l': 11.1, 't': 106, 'r': 176.1, 'b': 123, 'txt': 'YOU eliminated BRUTE'}, {'l': 11.1, 't': 126, 'r': 176.1, 'b': 143, 'txt': 'BOT-2 eliminated SHAMBLER'}], 'obj': {'sel': '#objBar', 'l': 14, 't': 76, 'r': 157.6, 'b': 100}, 'mm': {'sel': '#minimapWrap', 'l': 1184, 't': 134, 'r': 1272, 'b'"
+  },
+  {
+   "name": "EN audit: v4.3 combat HUD + minimap (EN) — 0 Hangul in visible text",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "EN audit: v4.3 combat HUD + minimap (EN) — 0 Hangul in aria/title/placeholder/alt + <title>",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "v4.3 full map: EN tap on minimap opens the tactical overlay (painted canvas, 3-sector map fits, CLOSE visible + tappable)",
+   "ok": true,
+   "detail": "(True, 226304, {'zone': 'SEC A · SUBWAY GATE', 'obj': 'A · CLEAR HOSTILES', 'title': 'TACTICAL MAP', 'close': [125, 685, 140, 40], 'cv': [167, 506], 'cvIn': True, 'closeIn': True, 'open': True, 'overflow': True, 'st': 'A · CLEAR HOSTILES'})"
+  },
+  {
+   "name": "EN audit: v4.3 tactical full map (EN) — 0 Hangul in visible text",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "EN audit: v4.3 tactical full map (EN) — 0 Hangul in aria/title/placeholder/alt + <title>",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "v4.3 full map: EN CLOSE hides the overlay and resumes the run",
+   "ok": true,
+   "detail": "(False, 'game')"
+  },
+  {
+   "name": "v4.3 full map: EN M key toggles the tactical overlay",
+   "ok": true,
+   "detail": "(True, True, False, False)"
+  },
+  {
+   "name": "v4.3 full map: EN overlay pauses the run while open",
+   "ok": true,
+   "detail": "(2.266500000000002, 2.266500000000002)"
+  },
+  {
+   "name": "v4.3: EN viewport session ended cleanly with zero page errors",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "v4.3 hud: 390x844 KO minimap + objective row never overlap HUD chips/crosshair/joystick/buttons; minimap canvas painted; objective text complete",
+   "ok": true,
+   "detail": "{'vp': [390, 844], 'lang': 'ko', 'mm': {'sel': '#minimapWrap', 'l': 294, 't': 134, 'r': 382, 'b': 236, 'w': 88, 'h': 102}, 'mmc': {'sel': '#minimap', 'l': 294, 't': 134, 'r': 382, 'b': 222, 'w': 88, 'h': 88}, 'obj': {'sel': '#objBar', 'l': 8, 't': 104, 'r': 98.6, 'b': 128, 'w': 90.6, 'h': 24}, 'pingB': {'sel': '#btnPing', 'l': 255.9, 't': 104, 'r': 308.1, 'b': 128, 'w': 52.2, 'h': 24}, 'musB': {'s"
+  },
+  {
+   "name": "v4.3.1 kill-feed: 390x844 KO visible kill-feed line sits BELOW the objective chip (0 overlap, gap>=2px) and below the boss bar when active — never collides with minimap/joystick/PING/MUSIC",
+   "ok": true,
+   "detail": "{'vp': [390, 844], 'lang': 'ko', 'kf': {'sel': '#killFeed', 'l': 8, 't': 134, 'r': 161, 'b': 171}, 'kids': [{'l': 8, 't': 134, 'r': 161, 'b': 151, 'txt': '내가 BRUTE 처치'}, {'l': 8, 't': 154, 'r': 161, 'b': 171, 'txt': 'BOT-2이(가) SHAMBLER 처치'}], 'obj': {'sel': '#objBar', 'l': 8, 't': 104, 'r': 98.6, 'b': 128}, 'mm': {'sel': '#minimapWrap', 'l': 294, 't': 134, 'r': 382, 'b': 236}, 'joy': {'sel': '#joy"
+  },
+  {
+   "name": "v4.3 hud: 360x800 KO minimap + objective row never overlap HUD chips/crosshair/joystick/buttons; minimap canvas painted; objective text complete",
+   "ok": true,
+   "detail": "{'vp': [360, 800], 'lang': 'ko', 'mm': {'sel': '#minimapWrap', 'l': 264, 't': 134, 'r': 352, 'b': 236, 'w': 88, 'h': 102}, 'mmc': {'sel': '#minimap', 'l': 264, 't': 134, 'r': 352, 'b': 222, 'w': 88, 'h': 88}, 'obj': {'sel': '#objBar', 'l': 8, 't': 104, 'r': 98.6, 'b': 128, 'w': 90.6, 'h': 24}, 'pingB': {'sel': '#btnPing', 'l': 225.9, 't': 104, 'r': 278.1, 'b': 128, 'w': 52.2, 'h': 24}, 'musB': {'s"
+  },
+  {
+   "name": "v4.3.1 kill-feed: 360x800 KO visible kill-feed line sits BELOW the objective chip (0 overlap, gap>=2px) and below the boss bar when active — never collides with minimap/joystick/PING/MUSIC",
+   "ok": true,
+   "detail": "{'vp': [360, 800], 'lang': 'ko', 'kf': {'sel': '#killFeed', 'l': 8, 't': 134, 'r': 161, 'b': 171}, 'kids': [{'l': 8, 't': 134, 'r': 161, 'b': 151, 'txt': '내가 BRUTE 처치'}, {'l': 8, 't': 154, 'r': 161, 'b': 171, 'txt': 'BOT-2이(가) SHAMBLER 처치'}], 'obj': {'sel': '#objBar', 'l': 8, 't': 104, 'r': 98.6, 'b': 128}, 'mm': {'sel': '#minimapWrap', 'l': 264, 't': 134, 'r': 352, 'b': 236}, 'joy': {'sel': '#joy"
+  },
+  {
+   "name": "v4.3 hud: 412x915 KO minimap + objective row never overlap HUD chips/crosshair/joystick/buttons; minimap canvas painted; objective text complete",
+   "ok": true,
+   "detail": "{'vp': [412, 915], 'lang': 'ko', 'mm': {'sel': '#minimapWrap', 'l': 316, 't': 134, 'r': 404, 'b': 236, 'w': 88, 'h': 102}, 'mmc': {'sel': '#minimap', 'l': 316, 't': 134, 'r': 404, 'b': 222, 'w': 88, 'h': 88}, 'obj': {'sel': '#objBar', 'l': 8, 't': 104, 'r': 98.6, 'b': 128, 'w': 90.6, 'h': 24}, 'pingB': {'sel': '#btnPing', 'l': 277.9, 't': 104, 'r': 330.1, 'b': 128, 'w': 52.2, 'h': 24}, 'musB': {'s"
+  },
+  {
+   "name": "v4.3.1 kill-feed: 412x915 KO visible kill-feed line sits BELOW the objective chip (0 overlap, gap>=2px) and below the boss bar when active — never collides with minimap/joystick/PING/MUSIC",
+   "ok": true,
+   "detail": "{'vp': [412, 915], 'lang': 'ko', 'kf': {'sel': '#killFeed', 'l': 8, 't': 134, 'r': 161, 'b': 171}, 'kids': [{'l': 0, 't': 134, 'r': 153, 'b': 151, 'txt': '내가 BRUTE 처치'}, {'l': 0, 't': 154, 'r': 153, 'b': 171, 'txt': 'BOT-2이(가) SHAMBLER 처치'}], 'obj': {'sel': '#objBar', 'l': 8, 't': 104, 'r': 98.6, 'b': 128}, 'mm': {'sel': '#minimapWrap', 'l': 316, 't': 134, 'r': 404, 'b': 236}, 'joy': {'sel': '#joy"
+  },
+  {
+   "name": "v4.3 hud: 1280x720 KO minimap + objective row never overlap HUD chips/crosshair/joystick/buttons; minimap canvas painted; objective text complete",
+   "ok": true,
+   "detail": "{'vp': [1280, 720], 'lang': 'ko', 'mm': {'sel': '#minimapWrap', 'l': 1184, 't': 134, 'r': 1272, 'b': 236, 'w': 88, 'h': 102}, 'mmc': {'sel': '#minimap', 'l': 1184, 't': 134, 'r': 1272, 'b': 222, 'w': 88, 'h': 88}, 'obj': {'sel': '#objBar', 'l': 14, 't': 76, 'r': 104.6, 'b': 100, 'w': 90.6, 'h': 24}, 'pingB': {'sel': '#btnPing', 'l': 1139.9, 't': 76, 'r': 1192.1, 'b': 100, 'w': 52.2, 'h': 24}, 'mus"
+  },
+  {
+   "name": "v4.3.1 kill-feed: 1280x720 KO visible kill-feed line sits BELOW the objective chip (0 overlap, gap>=2px) and below the boss bar when active — never collides with minimap/joystick/PING/MUSIC",
+   "ok": true,
+   "detail": "{'vp': [1280, 720], 'lang': 'ko', 'kf': {'sel': '#killFeed', 'l': 14, 't': 106, 'r': 167, 'b': 143}, 'kids': [{'l': 6, 't': 106, 'r': 159, 'b': 123, 'txt': '내가 BRUTE 처치'}, {'l': 6, 't': 126, 'r': 159, 'b': 143, 'txt': 'BOT-2이(가) SHAMBLER 처치'}], 'obj': {'sel': '#objBar', 'l': 14, 't': 76, 'r': 104.6, 'b': 100}, 'mm': {'sel': '#minimapWrap', 'l': 1184, 't': 134, 'r': 1272, 'b': 236}, 'joy': {'sel': "
+  },
+  {
+   "name": "v4.3 i18n: KO objective row localizes to Korean",
+   "ok": true,
+   "detail": "A · 적 제거"
+  },
+  {
+   "name": "v4.3 full map: KO tap on minimap opens the tactical overlay (painted canvas, 3-sector map fits, CLOSE visible + tappable)",
+   "ok": true,
+   "detail": "(True, 226304, {'zone': 'SEC A · 지하철 게이트', 'obj': 'A · 적 제거', 'title': '전술 맵', 'close': [125, 685, 140, 40], 'cv': [167, 506], 'cvIn': True, 'closeIn': True, 'open': True, 'overflow': True, 'st': 'A · 적 제거'})"
+  },
+  {
+   "name": "v4.3 i18n: KO full-map title + labels are Korean",
+   "ok": true,
+   "detail": "전술 맵"
+  },
+  {
+   "name": "v4.3 full map: KO CLOSE hides the overlay and resumes the run",
+   "ok": true,
+   "detail": "(False, 'game')"
+  },
+  {
+   "name": "v4.3 full map: KO M key toggles the tactical overlay",
+   "ok": true,
+   "detail": "(True, True, False, False)"
+  },
+  {
+   "name": "v4.3 full map: KO overlay pauses the run while open",
+   "ok": true,
+   "detail": "(1.9667, 1.9667)"
+  },
+  {
+   "name": "v4.3: KO viewport session ended cleanly with zero page errors",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "v4.3 map: ranked starts in Sector A with both blast gates closed + minimap live",
+   "ok": true,
+   "detail": "(0, ['closed', 'closed'], {'w': 176, 'h': 176, 'cx': 88, 'cy': 88, 'scale': 3.667, 'yaw': 3.1416, 'px': 0, 'pz': 2, 'arrowX': 88, 'arrowY': 88, 'drawn': 17, 'enemies': 0, 'ping': None})"
+  },
+  {
+   "name": "v4.3 minimap: canvas renders non-empty geometry",
+   "ok": true,
+   "detail": "30976"
+  },
+  {
+   "name": "v4.3 minimap: player arrow + FOV cone rotate with camera yaw (canvas redraws)",
+   "ok": true,
+   "detail": "(3.1416, 4.0416)"
+  },
+  {
+   "name": "v4.3 minimap: tracks player movement (arrow recentres, map scrolls)",
+   "ok": true,
+   "detail": "(-3.5, -6)"
+  },
+  {
+   "name": "v4.3 collision: cover wall blocks walking straight through it (no clipping)",
+   "ok": true,
+   "detail": "{'x': -7.6, 'z': -4.63, 'yaw': 3.141592653589793, 'hp': 120}"
+  },
+  {
+   "name": "v4.3 collision: diagonal push slides along the wall (never sticks on a corner)",
+   "ok": true,
+   "detail": "{'x': -6.222272364916114, 'z': -4.63, 'yaw': 2.541592653589793, 'hp': 120}"
+  },
+  {
+   "name": "v4.3 gate: closed gate A blocks the chokepoint (player cannot skip Sector A)",
+   "ok": true,
+   "detail": "({'x': 2.6146209161795986e-16, 'z': -21.229999999999997, 'yaw': 3.141592653589793, 'hp': 120}, 0)"
+  },
+  {
+   "name": "v4.3 line-of-fire: bullet ray stops at chest-high cover (~2.05u) and at a closed gate slab (~27u)",
+   "ok": true,
+   "detail": "(2.05, 26.65)"
+  },
+  {
+   "name": "v4.3 line-of-fire: 1P shots are stopped by the flank-lane cover wall (enemy behind it unharmed)",
+   "ok": true,
+   "detail": "(34, 34)"
+  },
+  {
+   "name": "v4.3 line-of-fire: clear shot in the open still hits (damage/kill)",
+   "ok": true,
+   "detail": "(34, 18)"
+  },
+  {
+   "name": "v4.3 steering: zombie behind a cover wall steers around it and reaches the hero (never stuck)",
+   "ok": true,
+   "detail": "{'x': -6.62, 'z': -8.26, 'd': 1.51, 'hp': 120}"
+  },
+  {
+   "name": "v4.3 verticality: walkable ramp smoothly raises the player and reaches the elevated sniper deck (y≈3.2)",
+   "ok": true,
+   "detail": "([0.17, 0.81, 0.89, 1.82, 2.16], 3.11, {'x': 12.5, 'z': -42.21756000000001, 'yaw': 3.141592653589793, 'hp': 120})"
+  },
+  {
+   "name": "v4.3 verticality: deck railing blocks walking off the elevated edge",
+   "ok": true,
+   "detail": "({'x': 8.47, 'z': -42.21756000000001, 'yaw': -1.5707963267948966, 'hp': 120}, 3.2)"
+  },
+  {
+   "name": "v4.3 zone A: clearing the sector wave starts the capture objective (HUD row switches to CAPTURE)",
+   "ok": true,
+   "detail": "('capture', 'A · CLEAR & CAPTURE 0%', 0)"
+  },
+  {
+   "name": "v4.3 zone A: objective row shows the live capture prompt + state",
+   "ok": true,
+   "detail": "{'txt': 'A · CLEAR & CAPTURE 0%', 'st': 'capture'}"
+  },
+  {
+   "name": "EN audit: v4.3 capture objective (EN) — 0 Hangul in visible text",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "EN audit: v4.3 capture objective (EN) — 0 Hangul in aria/title/placeholder/alt + <title>",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "v4.3 zone A: standing inside the cyan ring pushes capture 0%→100% and opens Gate A",
+   "ok": true,
+   "detail": "(100, ['open', 'closed'], [4, 8, 12, 16], [92, 96, 100])"
+  },
+  {
+   "name": "v4.3 zone A: objective row switches to PROCEED TO B",
+   "ok": true,
+   "detail": "▸ PROCEED TO B"
+  },
+  {
+   "name": "v4.3 zone A: blast gate A visually slides open (animation progress → 1)",
+   "ok": true,
+   "detail": "0.99"
+  },
+  {
+   "name": "v4.3 zone A→B: walking through the opened gate advances the player into Sector B (wave slice 2/5 starts)",
+   "ok": true,
+   "detail": "(1, 'waves', {'x': 7.097575235606325e-16, 'z': -24.99560999999998, 'yaw': 3.141592653589793, 'hp': 120}, 2)"
+  },
+  {
+   "name": "v4.3 minimap: zone label follows the player into Sector B",
+   "ok": true,
+   "detail": "SEC B\nW2/5"
+  },
+  {
+   "name": "v4.3 zone B→C: capture + Gate B advance into Sector C (ZERO-POINT HELIPAD) and clearing the map wins the run",
+   "ok": true,
+   "detail": "(True, True, 2, True)"
+  },
+  {
+   "name": "v4.3 endless: full map open — both gates open from the start, endless objective shown",
+   "ok": true,
+   "detail": "(['open', 'open'], 'A · ENDLESS · WAVE 1')"
+  },
+  {
+   "name": "v4.3 endless: hero roams freely from Sector A through B into Sector C",
+   "ok": true,
+   "detail": "(1, 2)"
+  },
+  {
+   "name": "v4.3 team battle: capture opens Gate A and all 3 BOT allies follow the player through it into Sector B",
+   "ok": true,
+   "detail": "(True, 1, [{'x': 2, 'z': -23.5}, {'x': -2.2, 'z': -23.8}, {'x': 0.2, 'z': -27.2}])"
+  },
+  {
+   "name": "v4.3: gameplay session ended cleanly with zero console/page errors",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "v4.3 lobby: equipped-weapon armory quick-card sits in the lobby (icon, name, tier, level, POWER/DPS, tap CTA) and fits the viewport",
+   "ok": true,
+   "detail": "{'txt': 'TACTICAL RIFLE STD LV.1 POWER / DPS 131 TAP TO UPGRADE / SWAP ▸', 'inView': True, 'h': 50, 'w': 366, 'pow': '131'}"
+  },
+  {
+   "name": "EN audit: v4.3 lobby weapon armory card (EN) — 0 Hangul in visible text",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "EN audit: v4.3 lobby weapon armory card (EN) — 0 Hangul in aria/title/placeholder/alt + <title>",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "v4.3 armory panel: POWER/DPS bar + EQUIP vs EQUIPPED delta + DMG before→after % preview on all 4 weapon cards",
+   "ok": true,
+   "detail": "[{'w': 'rifle', 'pow': 'POWER / DPS 131 EQUIPPED', 'dmg': 'DMG 16 → 18 (+2 · +13%)'}, {'w': 'shotgun', 'pow': 'POWER / DPS —', 'dmg': 'DMG 12'}]"
+  },
+  {
+   "name": "v4.3 armory: EQUIP swaps the weapon live — badge flash, hero gun model swaps to the rail pistol, EQUIPPED tag moves and the rifle card shows its EQUIP delta",
+   "ok": true,
+   "detail": "('187', {'w': 'rail', 'badge': 'POWER UP!', 'heroEq': 'rail', 'gun': {'rifle': False, 'rail': True}, 'pow': '187', 'railTag': 'EQUIPPED', 'rifleRow': 'EQUIP -30%'})"
+  },
+  {
+   "name": "v4.3 armory: UPGRADE raises the live POWER/DPS number and re-fires the POWER UP! badge",
+   "ok": true,
+   "detail": "('187', {'lvl': 2, 'pow': '213', 'badge': 'POWER UP!'})"
+  },
+  {
+   "name": "v4.3 lobby: equipped-weapon card shows the upgraded rail pistol (name + LV.2 + new POWER) as soon as the armory closes",
+   "ok": true,
+   "detail": "RAIL PISTOL STD LV.2 POWER / DPS 213 TAP TO UPGRADE / SWAP ▸"
+  },
+  {
+   "name": "v4.3 audio audit: all 32 SFX cues + equip/upgrade/error play with zero exceptions and the AudioContext is unlocked + running",
+   "ok": true,
+   "detail": "{'thrown': [], 'st': {'created': True, 'running': True, 'muted': False, 'unlocked': True, 'music': True, 'musicMode': 'lobby', 'bgm': True, 'bgmTimer': True, 'musicGain': 0.607}}"
+  },
+  {
+   "name": "v4.3 BGM: lobby toggle silences the procedural music (persisted) and syncs the button label",
+   "ok": true,
+   "detail": "({'created': True, 'running': True, 'muted': False, 'unlocked': True, 'music': True, 'musicMode': 'lobby', 'bgm': True, 'bgmTimer': True, 'musicGain': 0.614}, {'m': False, 'st': {'created': True, 'running': True, 'muted': False, 'unlocked': True, 'music': False, 'musicMode': 'lobby', 'bgm': True, 'bgmTimer': True, 'musicGain': 0.078}, 'txt': '♪ BGM OFF'})"
+  },
+  {
+   "name": "v4.3 BGM: toggling back restores the music gain and label",
+   "ok": true,
+   "detail": "{'m': True, 'st': {'created': True, 'running': True, 'muted': False, 'unlocked': True, 'music': True, 'musicMode': 'lobby', 'bgm': True, 'bgmTimer': True, 'musicGain': 0.327}, 'txt': '♪ BGM ON'}"
+  },
+  {
+   "name": "v4.3 audio: master mute gates SFX + BGM together and restores cleanly",
+   "ok": true,
+   "detail": "({'muted': True, 'st': {'created': True, 'running': True, 'muted': True, 'unlocked': True, 'music': True, 'musicMode': 'lobby', 'bgm': True, 'bgmTimer': True, 'musicGain': 0.057}, 'b': '♪ BGM ON', 'icon': '🔇'}, {'muted': False, 'st': {'created': True, 'running': True, 'muted': False, 'unlocked': True, 'music': True, 'musicMode': 'lobby', 'bgm': True, 'bgmTimer': True, 'musicGain': 0.363}})"
+  },
+  {
+   "name": "v4.3 rig audit: hero GLB — 49-bone rig animated (Idle clip advances, no T-pose), gun bone-attached to mixamorigRightHand, soles grounded",
+   "ok": true,
+   "detail": "({'isGLB': True, 'skinned': 2, 'clips': ['Idle', 'Run', 'TPose', 'Walk'], 'gunParent': 'mixamorigRightHand', 'idleW': 1, 'mt': 1.133, 'bboxMinY': -0.006}, {'mt': 1.233})"
+  },
+  {
+   "name": "v4.3 rig audit: two-hand weapon hold — right palm on the grip + left palm on the handguard IK for rifle / shotgun / rail pistol",
+   "ok": true,
+   "detail": "{'rifle': {'r': 0.13, 'l': 0.001, 'par': 'mixamorigRightHand', 'vis': True, 'eq': 'rifle'}, 'shotgun': {'r': 0.12, 'l': 0.001, 'par': 'mixamorigRightHand', 'vis': True, 'eq': 'shotgun'}, 'rail': {'r': 0.11, 'l': 0.001, 'par': 'mixamorigRightHand', 'vis': True, 'eq': 'rail'}}"
+  },
+  {
+   "name": "v4.3 rig audit: all 5 zombie GLBs — Idle/walk/attack weights sum to 1 and advance, eye-glow sprites parented to mixamorigHead (2 per archetype), soles grounded within 5 cm",
+   "ok": true,
+   "detail": "[{'type': 'shambler', 'glb': True, 'w': 1, 'mt': 0.15, 'eyes': 2, 'eyeParent': ['mixamorigHead', 'mixamorigHead'], 'headBone': True, 'sole': {'minY': 0.008, 'n': 1510}}, {'type': 'sprinter', 'glb': True, 'w': 1, 'mt': 0.15, 'eyes': 2, 'eyeParent': ['mixamorigHead', 'mixamorigHead'], 'headBone': True, 'sole': {'minY': 0.025, 'n': 1615}}, {'type': 'spitter', 'glb': True, 'w': 1, 'mt': 0.15, 'eyes': "
+  },
+  {
+   "name": "v4.3 QoL: Ranked victory shows an itemized LP breakdown (Base / Accuracy / Clear Speed / Damage-Kills / No-Death / Streak) that sums EXACTLY to the applied LP delta",
+   "ok": true,
+   "detail": "(16, [{'key': 'lpBase', 'v': 8}, {'key': 'lpAccuracy', 'v': 2}, {'key': 'lpSpeed', 'v': 3}, {'key': 'lpCombat', 'v': 1}, {'key': 'lpNoDeath', 'v': 2}, {'key': 'lpStreak', 'v': 0}, {'key': 'lpSum', 'v': 16, 'sum': True}], {'hidden': False, 'sum': '16', 'rows': 7, 'recapHidden': True, 'txt': 'Base LP +8 LP Accuracy +2 LP Clear Speed +3 LP Damage / Kills +1 LP No-Death +2 LP Win Streak 0 LP TOTAL LP "
+  },
+  {
+   "name": "EN audit: v4.3 ranked result — LP breakdown (EN) — 0 Hangul in visible text",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "EN audit: v4.3 ranked result — LP breakdown (EN) — 0 Hangul in aria/title/placeholder/alt + <title>",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "v4.3 QoL: Ranked defeat shows a Death Recap — incoming damage per enemy archetype with % bars totaling 100% + one counter-tip",
+   "ok": true,
+   "detail": "({'total': 75, 'rows': [{'type': 'spitter', 'dmg': 30, 'pct': 41}, {'type': 'brute', 'dmg': 20, 'pct': 26}, {'type': 'sprinter', 'dmg': 15, 'pct': 20}, {'type': 'shambler', 'dmg': 10, 'pct': 13}], 'tipKey': 'tipSpitter'}, {'recapHidden': False, 'pct': '100', 'tip': 'COUNTER-TIP: Use cover against Spitter acid — break line of sight.', 'rows': 'TOTAL DAMAGE TAKEN 75 SPITTER 30 · 41% BRUTE 20 · 26% S"
+  },
+  {
+   "name": "v4.3 QoL: Loss Shield halves the ranked LP loss (uneven squad, client-side preview) and the loss breakdown (Base −10 + Shield +5) sums EXACTLY to the applied delta",
+   "ok": true,
+   "detail": "(-5, {'full': 10, 'shield': 5, 'pct': 50}, [{'key': 'lpLossBase', 'v': -10}, {'key': 'lpLossShield', 'v': 5}, {'key': 'lpSum', 'v': -5, 'sum': True}], {'recapHidden': False, 'pct': '100', 'tip': 'COUNTER-TIP: Use cover against Spitter acid — break line of sight.', 'rows': 'TOTAL DAMAGE TAKEN 75 SPITTER 30 · 41% BRUTE 20 · 26% SPRINTER 15 · 20% SHAMBLER 10 · 13%', 'lpHidden': False, 'lpSum': '-5', "
+  },
+  {
+   "name": "EN audit: v4.3 ranked defeat — Death Recap + LP breakdown (EN) — 0 Hangul in visible text",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "EN audit: v4.3 ranked defeat — Death Recap + LP breakdown (EN) — 0 Hangul in aria/title/placeholder/alt + <title>",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "v4.3 QoL: Ranked HQ shows the Anti-Grief / Loss Shield rule card (3-strike mute · AI backfill · −50% LP loss) labelled as a client-side preview rule",
+   "ok": true,
+   "detail": "{'act': '1', 'txt': 'ANTI-GRIEF · LOSS SHIELD 3-STRIKE MUTE · AI BACKFILL −50% LP LOSS ON UNEVEN SQUAD ACTIVE · CLIENT-SIDE RULE Preview client-side rule until Supabase goes live. Last defeat: shield absorbed −5 LP'}"
+  },
+  {
+   "name": "EN audit: v4.3 ranked HQ loss shield card (EN) — 0 Hangul in visible text",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "EN audit: v4.3 ranked HQ loss shield card (EN) — 0 Hangul in aria/title/placeholder/alt + <title>",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "EN audit: v4.3 pause settings block (EN) — 0 Hangul in visible text",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "EN audit: v4.3 pause settings block (EN) — 0 Hangul in aria/title/placeholder/alt + <title>",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "v4.3 QoL: crosshair style (DOT) + colour (CYAN) + aim sensitivity 1.5× apply live to the 1P crosshair DOM and to drag/arrow aim (exact 1.5× ratio)",
+   "ok": true,
+   "detail": "({'set': {'lang': 'en', 'muted': False, 'music': True, 'view': '1p', 'crosshairStyle': 'dot', 'crosshairColor': 'cyan', 'sens': 1.5}, 'cls': 'style-dot', 'data': ['dot', 'cyan'], 'chc': '#3fe8ff', 'txt': '1.5×', 'on': ['dot'], 'col': ['cyan']}, {'d15': 0.63, 'd10': 0.42, 'ratio': 1.5})"
+  },
+  {
+   "name": "v4.3 QoL: crosshair style/colour + aim sensitivity + equipped armory weapon persist in localStorage after reload and apply to the DOM at boot",
+   "ok": true,
+   "detail": "{'set': {'lang': 'en', 'muted': False, 'music': True, 'view': '1p', 'crosshairStyle': 'dot', 'crosshairColor': 'cyan', 'sens': 1.5}, 'data': ['dot', 'cyan'], 'chc': '#3fe8ff', 'card': 'RAIL PISTOL STD LV.2 POWER / DPS 213 TAP TO UPGRADE / SWAP ▸'}"
+  },
+  {
+   "name": "v4.3 QoL: PING aiming at an enemy fires a red FOCUS ping — 3D beacon ring visible + minimap marker + state",
+   "ok": true,
+   "detail": "({'type': 'focus', 'x': 0.1, 'z': -11.02, 'targetUid': 2}, {'ping': {'type': 'focus', 'x': 0.09, 'z': -10.81, 't': 4.4, 'targetUid': 2}, 'mm': 'focus', 'vis': True, 'col': 'ff5a4d'})"
+  },
+  {
+   "name": "v4.3 QoL: PING on the floor fires a cyan MOVE/GROUP ping — 3D beacon + pulsing icon on the minimap",
+   "ok": true,
+   "detail": "({'type': 'move', 'x': 0, 'z': -2.38, 'targetUid': None}, {'mm': 'move', 'vis': True, 'col': '3fe8ff', 'ping': {'type': 'move', 'x': 0, 'z': -2.38, 't': 4.95, 'targetUid': None}})"
+  },
+  {
+   "name": "v4.3 QoL: G key fires a ping too, and the ping beacon + minimap marker expire cleanly",
+   "ok": true,
+   "detail": "({'type': 'move', 'x': 0, 'z': -2.39, 't': 4.9, 'targetUid': None}, {'p': None, 'v': False})"
+  },
+  {
+   "name": "v4.3 QoL: Team Battle — the 3 BOT allies actually respond to a MOVE/GROUP ping by moving toward it",
+   "ok": true,
+   "detail": "({'type': 'move', 'x': 0, 'z': -15.17, 'targetUid': None}, [2.76, 1.47, -0.99], [1.68, 0.4, -2.06])"
+  },
+  {
+   "name": "v4.3: QoL session ended with zero console/page errors",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "v4.3.1 lobby: EN `?` guide button + REWARDS dock button (unclaimed badge = 2) fit 390 & 360 with 0 overlap and no clipped label",
+   "ok": true,
+   "detail": "{'vw': 360, 'vh': 800, 'help': {'sel': '#btnHelp', 'l': 134, 't': 5, 'r': 164, 'b': 37}, 'rw': {'sel': '#btnRewards', 'l': 217.2, 't': 650, 'r': 279.6, 'b': 702}, 'helpTxt': '?', 'rwTxt': '🎁 REWARDS 2', 'helpAria': 'How to play & FAQ', 'rwAria': 'Rewards — welcome bonus, daily check-in, starter missions · 2', 'badge': {'hidden': False, 'txt': '2'}, 'topOver': [], 'dockOver': [], 'inView': True, 'r"
+  },
+  {
+   "name": "EN audit: v4.3.1 guide & FAQ (EN) — 0 Hangul in visible text",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "EN audit: v4.3.1 guide & FAQ (EN) — 0 Hangul in aria/title/placeholder/alt + <title>",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "v4.3.1 help: EN `?` opens the Guide & FAQ modal — controls, sector A→B→C, exact Overdrive effect, armory, ranked/loss shield/team + 5 FAQs incl. audio/save/scrap, fits viewport",
+   "ok": true,
+   "detail": "{'open': True, 'title': 'GUIDE & FAQ', 'sub': 'HOW TO PLAY · CONTROLS · TIPS', 'len': 3024, 'txt': '🕹 QUICK CONTROLS 1P ▸ 3P — switch first-person (FPS) and third-person view anytime. Move / Aim — left joystick moves, drag anywhere to aim (desktop: WASD + mouse). FIRE / SLASH / DASH — fire the equipped gun, swing the plasma katana, dash-roll with brief invincibility (Space). PING — tap ◎ PING (or "
+  },
+  {
+   "name": "v4.3.1 help: EN ✕ closes the Guide & FAQ modal (back to the lobby)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "v4.3.1 rewards: EN REWARDS modal opens — Welcome Bonus (+500) · 7-day check-in grid (Day 1 claimable) · 3 starter missions (in progress) · Scrap 0 · LOCAL PREVIEW note",
+   "ok": true,
+   "detail": "{'open': True, 'title': 'REWARDS', 'sub': 'SUPPLY DROP · LOCAL PREVIEW · SAVED ON THIS DEVICE', 'txt': '⚙ 0 SCRAP LOCAL PREVIEW — claims are stored in this browser only. 🎁 WELCOME BONUS ONE-TIME STARTER DROP +500 SCRAPSTARTER DROP A one-time thank-you for enlisting: +500 Scrap plus the STARTER DROP badge. Usable right away in the Armory. CLAIM +500 SCRAP 📅 7-DAY DAILY CHECK-IN ONE CLAIM PER DAY · "
+  },
+  {
+   "name": "v4.3.1 rewards: EN Welcome Bonus claims ONCE — +500 Scrap exact (0→500), button locks to CLAIMED, second claim rejected",
+   "ok": true,
+   "detail": "(0, 500, {'ok': False, 'reason': 'claimed', 'scrap': 500})"
+  },
+  {
+   "name": "v4.3.1 rewards: EN Day-1 check-in claims once — +60 Scrap (500→560), streak 1, day cell marked done, button locks (come back tomorrow), same-day re-claim rejected",
+   "ok": true,
+   "detail": "(560, 1, {'ok': False, 'reason': 'today', 'scrap': 560, 'streak': 1, 'last': '2027-01-02'})"
+  },
+  {
+   "name": "v4.3.1 rewards: EN reload — Welcome + Daily claims persist (Scrap 560, Welcome claimed, checked in today, streak 1), unclaimed badge clears to hidden, and both re-claims stay rejected after reload",
+   "ok": true,
+   "detail": "({'scrap': 560, 'welcome': True, 'claimedToday': True, 'streak': 1, 'unclaimed': 0, 'badgeHidden': True, 'badgeTxt': '0', 'toastN': 0}, {'a': False, 'd': False, 'scrap': 560})"
+  },
+  {
+   "name": "v4.3.1 rewards: EN starter mission 'Upgrade or swap a weapon' — real armory upgrade marks it READY (badge 1), claiming pays +120 Scrap exactly (560−70+120=610) and locks CLAIMED",
+   "ok": true,
+   "detail": "({'lv': 2, 'done': True, 'claimed': False, 'scrap': 490, 'badgeHidden': False, 'badgeTxt': '1'}, 610)"
+  },
+  {
+   "name": "v4.3.1 overdrive: 390x844 EN READY — pulsing glow + READY tag on the button + exact-effect tooltip above it (1.2× DMG · 1.55× rate · 55 shockwave · 5.5s), 0 overlap with HUD/buttons",
+   "ok": true,
+   "detail": "{'vp': [390, 844], 'lang': 'en', 'ult': 100, 'ultT': 0, 'ultReady': True, 'ultActive': False, 'btnCls': 'act-btn ready', 'subTxt': 'READY', 'hintOn': True, 'hintTxt': 'OVERDRIVE READY 1.2× DMG · 1.55× FIRE RATE 55 SHOCKWAVE · 5.5s · DASH CD −30% MOVE SPEED +12% · SLASH RATE +25%', 'hb': {'sel': '#ultHint', 'l': 91.2, 't': 595.7, 'r': 270.2, 'b': 651.6}, 'overHint': [], 'hintInView': True, 'hintGap"
+  },
+  {
+   "name": "v4.3.1 overdrive: 390x844 EN ACTIVE — full-screen VFX + top-centre banner (effect text) + shrinking duration bar + crosshair/weapon glow, 0 overlap with obj/killfeed/bossbar/minimap/crosshair/buttons",
+   "ok": true,
+   "detail": "{'vp': [390, 844], 'lang': 'en', 'ult': 0, 'ultT': 5.45, 'ultReady': False, 'ultActive': True, 'btnCls': 'act-btn active', 'subTxt': '6s', 'hintOn': False, 'hintTxt': 'OVERDRIVE READY1.2× DMG · 1.55× FIRE RATE55 SHOCKWAVE · 5.5s · DASH CD −30%MOVE SPEED +12% · SLASH RATE +25%', 'hb': None, 'overHint': None, 'hintInView': False, 'hintGapBtn': None, 'bannerOn': True, 'bannerTxt': '⚡ OVERDRIVE ACTIVE"
+  },
+  {
+   "name": "v4.3.1 overdrive: 360x800 EN READY — pulsing glow + READY tag on the button + exact-effect tooltip above it (1.2× DMG · 1.55× rate · 55 shockwave · 5.5s), 0 overlap with HUD/buttons",
+   "ok": true,
+   "detail": "{'vp': [360, 800], 'lang': 'en', 'ult': 100, 'ultT': 0, 'ultReady': True, 'ultActive': False, 'btnCls': 'act-btn ready', 'subTxt': 'READY', 'hintOn': True, 'hintTxt': 'OVERDRIVE READY 1.2× DMG · 1.55× FIRE RATE 55 SHOCKWAVE · 5.5s · DASH CD −30% MOVE SPEED +12% · SLASH RATE +25%', 'hb': {'sel': '#ultHint', 'l': 61.2, 't': 551.7, 'r': 240.2, 'b': 607.6}, 'overHint': [], 'hintInView': True, 'hintGap"
+  },
+  {
+   "name": "v4.3.1 overdrive: 360x800 EN ACTIVE — full-screen VFX + top-centre banner (effect text) + shrinking duration bar + crosshair/weapon glow, 0 overlap with obj/killfeed/bossbar/minimap/crosshair/buttons",
+   "ok": true,
+   "detail": "{'vp': [360, 800], 'lang': 'en', 'ult': 0, 'ultT': 5.4, 'ultReady': False, 'ultActive': True, 'btnCls': 'act-btn active', 'subTxt': '6s', 'hintOn': False, 'hintTxt': 'OVERDRIVE READY1.2× DMG · 1.55× FIRE RATE55 SHOCKWAVE · 5.5s · DASH CD −30%MOVE SPEED +12% · SLASH RATE +25%', 'hb': None, 'overHint': None, 'hintInView': False, 'hintGapBtn': None, 'bannerOn': True, 'bannerTxt': '⚡ OVERDRIVE ACTIVE "
+  },
+  {
+   "name": "v4.3.1 overdrive: 412x915 EN READY — pulsing glow + READY tag on the button + exact-effect tooltip above it (1.2× DMG · 1.55× rate · 55 shockwave · 5.5s), 0 overlap with HUD/buttons",
+   "ok": true,
+   "detail": "{'vp': [412, 915], 'lang': 'en', 'ult': 100, 'ultT': 0, 'ultReady': True, 'ultActive': False, 'btnCls': 'act-btn ready', 'subTxt': 'READY', 'hintOn': True, 'hintTxt': 'OVERDRIVE READY 1.2× DMG · 1.55× FIRE RATE 55 SHOCKWAVE · 5.5s · DASH CD −30% MOVE SPEED +12% · SLASH RATE +25%', 'hb': {'sel': '#ultHint', 'l': 113.2, 't': 666.7, 'r': 292.2, 'b': 722.6}, 'overHint': [], 'hintInView': True, 'hintGa"
+  },
+  {
+   "name": "v4.3.1 overdrive: 412x915 EN ACTIVE — full-screen VFX + top-centre banner (effect text) + shrinking duration bar + crosshair/weapon glow, 0 overlap with obj/killfeed/bossbar/minimap/crosshair/buttons",
+   "ok": true,
+   "detail": "{'vp': [412, 915], 'lang': 'en', 'ult': 0, 'ultT': 5.45, 'ultReady': False, 'ultActive': True, 'btnCls': 'act-btn active', 'subTxt': '6s', 'hintOn': False, 'hintTxt': 'OVERDRIVE READY1.2× DMG · 1.55× FIRE RATE55 SHOCKWAVE · 5.5s · DASH CD −30%MOVE SPEED +12% · SLASH RATE +25%', 'hb': None, 'overHint': None, 'hintInView': False, 'hintGapBtn': None, 'bannerOn': True, 'bannerTxt': '⚡ OVERDRIVE ACTIVE"
+  },
+  {
+   "name": "v4.3.1 overdrive: 1280x720 EN READY — pulsing glow + READY tag on the button + exact-effect tooltip above it (1.2× DMG · 1.55× rate · 55 shockwave · 5.5s), 0 overlap with HUD/buttons",
+   "ok": true,
+   "detail": "{'vp': [1280, 720], 'lang': 'en', 'ult': 100, 'ultT': 0, 'ultReady': True, 'ultActive': False, 'btnCls': 'act-btn ready', 'subTxt': 'READY', 'hintOn': True, 'hintTxt': 'OVERDRIVE READY 1.2× DMG · 1.55× FIRE RATE 55 SHOCKWAVE · 5.5s · DASH CD −30% MOVE SPEED +12% · SLASH RATE +25%', 'hb': {'sel': '#ultHint', 'l': 981.1, 't': 469.8, 'r': 1160.2, 'b': 527.5}, 'overHint': [], 'hintInView': True, 'hint"
+  },
+  {
+   "name": "v4.3.1 overdrive: 1280x720 EN ACTIVE — full-screen VFX + top-centre banner (effect text) + shrinking duration bar + crosshair/weapon glow, 0 overlap with obj/killfeed/bossbar/minimap/crosshair/buttons",
+   "ok": true,
+   "detail": "{'vp': [1280, 720], 'lang': 'en', 'ult': 0, 'ultT': 5.4, 'ultReady': False, 'ultActive': True, 'btnCls': 'act-btn active', 'subTxt': '6s', 'hintOn': False, 'hintTxt': 'OVERDRIVE READY1.2× DMG · 1.55× FIRE RATE55 SHOCKWAVE · 5.5s · DASH CD −30%MOVE SPEED +12% · SLASH RATE +25%', 'hb': None, 'overHint': None, 'hintInView': False, 'hintGapBtn': None, 'bannerOn': True, 'bannerTxt': '⚡ OVERDRIVE ACTIVE"
+  },
+  {
+   "name": "v4.3.1 overdrive: EN active duration bar shrinks live (5.5s countdown), then the VFX + banner + button state turn off cleanly when it ends",
+   "ok": true,
+   "detail": "((99.1, 91.8), {})"
+  },
+  {
+   "name": "v4.3.1 rewards: EN starter missions track REAL gameplay — a tactical ping marks 'Send a tactical ping' done, clearing + capturing Sector A marks 'Clear Sector A' done; claims pay exactly (ping +100, clearA +150) and cannot repeat",
+   "ok": true,
+   "detail": "({'done': True, 'claimed': False}, {'done': True, 'claimed': False, 'zoneState': 'gate', 'zone': 0}, {'before': 610, 'ping': {'ok': True, 'scrap': 100}, 'clearA': {'ok': True, 'scrap': 150}, 'after': 860, 'again': {'ok': False, 'reason': 'claimed'}})"
+  },
+  {
+   "name": "v4.3.1 QA: EN pause freezes the run clock + enemy timers (game time Δ=0 over 0.5s) and resume continues cleanly while the pause modal shows/hides",
+   "ok": true,
+   "detail": "({'t': 24.616300000000017, 'paused': True, 'modal': True}, 24.616300000000017, 24.616300000000017, 24.716300000000018)"
+  },
+  {
+   "name": "v4.3.1 QA: EN dry-fire — tapping FIRE with an empty magazine while reloading plays the 'empty' cue, fires 0 rounds, and never throws",
+   "ok": true,
+   "detail": "{'calls': ['empty'], 'ammo': 0, 'reloadT': 0.85, 'shotDelta': 0, 'fired': True, 'paused': False, 'dlg': False, 'mapOpen': False, 'over': False, 'screen': 'game', 'freeze': 0, 'hp': 120, 'firingNow': False}"
+  },
+  {
+   "name": "v4.3.1 QA: EN↔KO mid-match — switching to KO localizes the live HUD (wave label, objective, weapon, PING/BGM) and switching back to EN leaves 0 stale Hangul in the HUD",
+   "ok": true,
+   "detail": "({'wave': 'RANKED · 웨이브 1/5', 'obj': '▸ B 구역으로 이동', 'wpn': '택티컬 라이플', 'ping': '◎ PING', 'music': '♪ BGM 켜짐'}, {'wave': 'RANKED · WAVE 1/5', 'obj': '▸ PROCEED TO B', 'wpn': 'TACTICAL RIFLE', 'ping': '◎ PING', 'music': '♪ BGM ON', 'hint': 'OVERDRIVE READY1.2× DMG · 1.55× FIRE RATE55 SHOCKWAVE · 5.5s · DASH CD −30%MOVE SPEED +12% · SLASH RATE +25%'})"
+  },
+  {
+   "name": "v4.3.1 QA: EN death during Overdrive → Retry resets 100% cleanly (VFX/banner/crosshair/weapon glow off, boss bar off, kill feed empty, HP=120, ammo=full mag, ultT=0, Sector A waves, ping cleared)",
+   "ok": true,
+   "detail": "{'during': {'active': True, 'vfx': True, 'banner': True, 'ammo': 0}, 'dead': {'resultShown': True, 'vfx': False, 'banner': False}, 'after': {'screen': 'game', 'resultShown': False, 'over': False, 'hp': 120, 'maxHp': 120, 'ammo': 30, 'ultT': 0, 'ultActive': False, 'zone': 0, 'zoneState': 'waves', 'ping': None, 'vfx': False, 'banner': False, 'chUlt': False, 'wpUlt': False, 'bossOn': False, 'feedN': "
+  },
+  {
+   "name": "v4.3.1: EN lobby + ranked session ended with zero console/page errors",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "v4.3.1 lobby: KO `?` guide button + REWARDS dock button (unclaimed badge = 2) fit 390 & 360 with 0 overlap and no clipped label",
+   "ok": true,
+   "detail": "{'vw': 360, 'vh': 800, 'help': {'sel': '#btnHelp', 'l': 122, 't': 5, 'r': 152, 'b': 37}, 'rw': {'sel': '#btnRewards', 'l': 217.2, 't': 680, 'r': 279.6, 'b': 732}, 'helpTxt': '?', 'rwTxt': '🎁 보상 2', 'helpAria': '게임 방법 및 FAQ', 'rwAria': '보상 — 웰컴 보너스, 일일 출석, 스타터 미션 · 2', 'badge': {'hidden': False, 'txt': '2'}, 'topOver': [], 'dockOver': [], 'inView': True, 'rwClip': {'sw': 21, 'cw': 21}, 'helpClip': "
+  },
+  {
+   "name": "v4.3.1 help: KO `?` opens the Guide & FAQ modal — controls, sector A→B→C, exact Overdrive effect, armory, ranked/loss shield/team + 5 FAQs incl. audio/save/scrap, fits viewport",
+   "ok": true,
+   "detail": "{'open': True, 'title': '게임 방법 & FAQ', 'sub': '조작 · 맵 공략 · 오버드라이브 · 보상', 'len': 1721, 'txt': '🕹 빠른 조작 1P ▸ 3P — 1인칭(FPS)과 3인칭 시점을 언제든 전환합니다. 이동 / 조준 — 왼쪽 조이스틱으로 이동, 화면을 드래그해 조준 (PC: WASD + 마우스). FIRE / SLASH / DASH — 장착 총 발사, 플라즈마 카타나 베기, 짧은 무적 대시 (Space). PING — ◎ PING(또는 G)으로 목표를 표시하면 팀 배틀 봇이 반응합니다. M 또는 미니맵 탭 — 전술 전체 맵(3구역, 게이트, 적)을 엽니다. Esc / P — 일시정지 · R 재장전 · Q 또는 ⚡ 버튼으로 OVERDRIVE 발동. 🗺 맵 진행"
+  },
+  {
+   "name": "v4.3.1 help: KO ✕ closes the Guide & FAQ modal (back to the lobby)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "v4.3.1 rewards: KO REWARDS modal opens — Welcome Bonus (+500) · 7-day check-in grid (Day 1 claimable) · 3 starter missions (in progress) · Scrap 0 · LOCAL PREVIEW note",
+   "ok": true,
+   "detail": "{'open': True, 'title': '보상', 'sub': '보급 상자 · 로컬 프리뷰 · 이 기기에 저장', 'txt': '⚙ 0 고철 로컬 프리뷰 — 수령 기록은 이 브라우저에만 저장됩니다. 🎁 웰컴 보너스 1회 한정 스타터 드롭 +500 고철STARTER DROP 첫 합류 감사 보상: +500 고철과 STARTER DROP 배지. 정비소에서 바로 사용할 수 있습니다. +500 고철 받기 📅 7일 일일 출석 하루 1회 수령 · 하루를 놓치면 연속 기록 초기화 1일차 +60 2일차 +80 3일차 +100 4일차 +130 5일차 +160 6일차 +200 7일차 +300 1일차 받기 · +60 고철 🎯 스타터 미션 실제 플레이 기록으로 추적 · 각 1회 수령 🗺 A 구역 클리어 A 구역 웨이브를 끝내고"
+  },
+  {
+   "name": "v4.3.1 overdrive: 390x844 KO READY — pulsing glow + READY tag on the button + exact-effect tooltip above it (1.2× DMG · 1.55× rate · 55 shockwave · 5.5s), 0 overlap with HUD/buttons",
+   "ok": true,
+   "detail": "{'vp': [390, 844], 'lang': 'ko', 'ult': 100, 'ultT': 0, 'ultReady': True, 'ultActive': False, 'btnCls': 'act-btn ready', 'subTxt': 'READY', 'hintOn': True, 'hintTxt': '오버드라이브 준비 완료 1.2× 공격력 · 1.55× 연사 충격파 55 · 5.5초 · 대시 쿨 −30% 이동속도 +12% · 베기 연사 +25%', 'hb': {'sel': '#ultHint', 'l': 115, 't': 587.1, 'r': 278.1, 'b': 648}, 'overHint': [], 'hintInView': True, 'hintGapBtn': 6, 'bannerOn': False, 'bann"
+  },
+  {
+   "name": "v4.3.1 overdrive: 390x844 KO ACTIVE — full-screen VFX + top-centre banner (effect text) + shrinking duration bar + crosshair/weapon glow, 0 overlap with obj/killfeed/bossbar/minimap/crosshair/buttons",
+   "ok": true,
+   "detail": "{'vp': [390, 844], 'lang': 'ko', 'ult': 0, 'ultT': 5.45, 'ultReady': False, 'ultActive': True, 'btnCls': 'act-btn active', 'subTxt': '6s', 'hintOn': False, 'hintTxt': '오버드라이브 준비 완료1.2× 공격력 · 1.55× 연사충격파 55 · 5.5초 · 대시 쿨 −30%이동속도 +12% · 베기 연사 +25%', 'hb': None, 'overHint': None, 'hintInView': False, 'hintGapBtn': None, 'bannerOn': True, 'bannerTxt': '⚡ 오버드라이브 발동 · 1.2× 공격력 · 1.55× 연사 충격파 55 · 대시 쿨 "
+  },
+  {
+   "name": "v4.3.1 overdrive: 360x800 KO READY — pulsing glow + READY tag on the button + exact-effect tooltip above it (1.2× DMG · 1.55× rate · 55 shockwave · 5.5s), 0 overlap with HUD/buttons",
+   "ok": true,
+   "detail": "{'vp': [360, 800], 'lang': 'ko', 'ult': 100, 'ultT': 0, 'ultReady': True, 'ultActive': False, 'btnCls': 'act-btn ready', 'subTxt': 'READY', 'hintOn': True, 'hintTxt': '오버드라이브 준비 완료 1.2× 공격력 · 1.55× 연사 충격파 55 · 5.5초 · 대시 쿨 −30% 이동속도 +12% · 베기 연사 +25%', 'hb': {'sel': '#ultHint', 'l': 85.1, 't': 543.2, 'r': 248, 'b': 604}, 'overHint': [], 'hintInView': True, 'hintGapBtn': 6, 'bannerOn': False, 'banne"
+  },
+  {
+   "name": "v4.3.1 overdrive: 360x800 KO ACTIVE — full-screen VFX + top-centre banner (effect text) + shrinking duration bar + crosshair/weapon glow, 0 overlap with obj/killfeed/bossbar/minimap/crosshair/buttons",
+   "ok": true,
+   "detail": "{'vp': [360, 800], 'lang': 'ko', 'ult': 0, 'ultT': 5.45, 'ultReady': False, 'ultActive': True, 'btnCls': 'act-btn active', 'subTxt': '6s', 'hintOn': False, 'hintTxt': '오버드라이브 준비 완료1.2× 공격력 · 1.55× 연사충격파 55 · 5.5초 · 대시 쿨 −30%이동속도 +12% · 베기 연사 +25%', 'hb': None, 'overHint': None, 'hintInView': False, 'hintGapBtn': None, 'bannerOn': True, 'bannerTxt': '⚡ 오버드라이브 발동 · 1.2× 공격력 · 1.55× 연사 충격파 55 · 대시 쿨 "
+  },
+  {
+   "name": "v4.3.1 overdrive: 412x915 KO READY — pulsing glow + READY tag on the button + exact-effect tooltip above it (1.2× DMG · 1.55× rate · 55 shockwave · 5.5s), 0 overlap with HUD/buttons",
+   "ok": true,
+   "detail": "{'vp': [412, 915], 'lang': 'ko', 'ult': 100, 'ultT': 0, 'ultReady': True, 'ultActive': False, 'btnCls': 'act-btn ready', 'subTxt': 'READY', 'hintOn': True, 'hintTxt': '오버드라이브 준비 완료 1.2× 공격력 · 1.55× 연사 충격파 55 · 5.5초 · 대시 쿨 −30% 이동속도 +12% · 베기 연사 +25%', 'hb': {'sel': '#ultHint', 'l': 136.9, 't': 658, 'r': 300.2, 'b': 718.9}, 'overHint': [], 'hintInView': True, 'hintGapBtn': 6.1, 'bannerOn': False, '"
+  },
+  {
+   "name": "v4.3.1 overdrive: 412x915 KO ACTIVE — full-screen VFX + top-centre banner (effect text) + shrinking duration bar + crosshair/weapon glow, 0 overlap with obj/killfeed/bossbar/minimap/crosshair/buttons",
+   "ok": true,
+   "detail": "{'vp': [412, 915], 'lang': 'ko', 'ult': 0, 'ultT': 5.45, 'ultReady': False, 'ultActive': True, 'btnCls': 'act-btn active', 'subTxt': '6s', 'hintOn': False, 'hintTxt': '오버드라이브 준비 완료1.2× 공격력 · 1.55× 연사충격파 55 · 5.5초 · 대시 쿨 −30%이동속도 +12% · 베기 연사 +25%', 'hb': None, 'overHint': None, 'hintInView': False, 'hintGapBtn': None, 'bannerOn': True, 'bannerTxt': '⚡ 오버드라이브 발동 · 1.2× 공격력 · 1.55× 연사 충격파 55 · 대시 쿨 "
+  },
+  {
+   "name": "v4.3.1 overdrive: 1280x720 KO READY — pulsing glow + READY tag on the button + exact-effect tooltip above it (1.2× DMG · 1.55× rate · 55 shockwave · 5.5s), 0 overlap with HUD/buttons",
+   "ok": true,
+   "detail": "{'vp': [1280, 720], 'lang': 'ko', 'ult': 100, 'ultT': 0, 'ultReady': True, 'ultActive': False, 'btnCls': 'act-btn ready', 'subTxt': 'READY', 'hintOn': True, 'hintTxt': '오버드라이브 준비 완료 1.2× 공격력 · 1.55× 연사 충격파 55 · 5.5초 · 대시 쿨 −30% 이동속도 +12% · 베기 연사 +25%', 'hb': {'sel': '#ultHint', 'l': 1011.5, 't': 469.8, 'r': 1161.5, 'b': 527.5}, 'overHint': [], 'hintInView': True, 'hintGapBtn': 2.5, 'bannerOn': Fal"
+  },
+  {
+   "name": "v4.3.1 overdrive: 1280x720 KO ACTIVE — full-screen VFX + top-centre banner (effect text) + shrinking duration bar + crosshair/weapon glow, 0 overlap with obj/killfeed/bossbar/minimap/crosshair/buttons",
+   "ok": true,
+   "detail": "{'vp': [1280, 720], 'lang': 'ko', 'ult': 0, 'ultT': 5.4, 'ultReady': False, 'ultActive': True, 'btnCls': 'act-btn active', 'subTxt': '6s', 'hintOn': False, 'hintTxt': '오버드라이브 준비 완료1.2× 공격력 · 1.55× 연사충격파 55 · 5.5초 · 대시 쿨 −30%이동속도 +12% · 베기 연사 +25%', 'hb': None, 'overHint': None, 'hintInView': False, 'hintGapBtn': None, 'bannerOn': True, 'bannerTxt': '⚡ 오버드라이브 발동 · 1.2× 공격력 · 1.55× 연사 충격파 55 · 대시 쿨 "
+  },
+  {
+   "name": "v4.3.1 overdrive: KO active duration bar shrinks live (5.5s countdown), then the VFX + banner + button state turn off cleanly when it ends",
+   "ok": true,
+   "detail": "((99.1, 91.8), {})"
+  },
+  {
+   "name": "v4.3.1 rewards: KO starter missions track REAL gameplay — a tactical ping marks 'Send a tactical ping' done, clearing + capturing Sector A marks 'Clear Sector A' done; claims pay exactly (ping +100, clearA +150) and cannot repeat",
+   "ok": true,
+   "detail": "({'done': True, 'claimed': False}, {'done': True, 'claimed': False, 'zoneState': 'gate', 'zone': 0}, {'before': 0, 'ping': {'ok': True, 'scrap': 100}, 'clearA': {'ok': True, 'scrap': 150}, 'after': 250, 'again': {'ok': False, 'reason': 'claimed'}})"
+  },
+  {
+   "name": "v4.3.1: KO lobby + ranked session ended with zero console/page errors",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "v4.3.1 QA audit: 360x800 EN real GUEST · LV.23 · BRONZE II 45 LP state — profile chip text fully inside (no clip H/V), ✎+?+LP+EN/KO+mute 0 overlap, BGM pill padded",
+   "ok": true,
+   "detail": "{'vp': [360, 800], 'over': [], 'allInView': True, 'els': ['#btnAccount:5-37', '#btnNickPrompt:9-33', '#btnHelp:5-37', '#lobLpChip:40-66', '#langToggle:39-67', '#btnMute:39-67'], 'chip': {'sel': '#btnAccount', 'l': 5, 't': 5, 'r': 114, 'b': 37}, 'name': {'txt': 'GUEST', 'sw': 45, 'cw': 45, 'sh': 15, 'ch': 15, 'ell': 'ellipsis', 'vis': True}, 'lv': {'txt': 'LV.23 · LOCAL', 'sw': 78, 'cw': 78, 'sh': "
+  },
+  {
+   "name": "v4.3.1 QA audit: EN 360x800 lobby GUEST/LV.23 — 0 horizontal/vertical clip across every chip, pill, dock button and text block of the lobby",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "v4.3.1 QA audit: 390x844 EN real GUEST · LV.23 · BRONZE II 45 LP state — profile chip text fully inside (no clip H/V), ✎+?+LP+EN/KO+mute 0 overlap, BGM pill padded",
+   "ok": true,
+   "detail": "{'vp': [390, 844], 'over': [], 'allInView': True, 'els': ['#btnAccount:8-44', '#btnNickPrompt:13-39', '#btnHelp:8-44', '#lobLpChip:12-40', '#langToggle:8-44', '#btnMute:8-44'], 'chip': {'sel': '#btnAccount', 'l': 5, 't': 8, 'r': 101, 'b': 44}, 'name': {'txt': 'GUEST', 'sw': 45, 'cw': 45, 'sh': 15, 'ch': 15, 'ell': 'ellipsis', 'vis': True}, 'lv': {'txt': 'LV.23 · LOCAL', 'sw': 65, 'cw': 65, 'sh': 1"
+  },
+  {
+   "name": "v4.3.1 QA audit: EN 390x844 lobby GUEST/LV.23 — 0 horizontal/vertical clip across every chip, pill, dock button and text block of the lobby",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "v4.3.1 QA audit: 412x915 EN real GUEST · LV.23 · BRONZE II 45 LP state — profile chip text fully inside (no clip H/V), ✎+?+LP+EN/KO+mute 0 overlap, BGM pill padded",
+   "ok": true,
+   "detail": "{'vp': [412, 915], 'over': [], 'allInView': True, 'els': ['#btnAccount:8-44', '#btnNickPrompt:13-39', '#btnHelp:8-44', '#lobLpChip:12-40', '#langToggle:8-44', '#btnMute:8-44'], 'chip': {'sel': '#btnAccount', 'l': 5, 't': 8, 'r': 101, 'b': 44}, 'name': {'txt': 'GUEST', 'sw': 45, 'cw': 45, 'sh': 15, 'ch': 15, 'ell': 'ellipsis', 'vis': True}, 'lv': {'txt': 'LV.23 · LOCAL', 'sw': 65, 'cw': 65, 'sh': 1"
+  },
+  {
+   "name": "v4.3.1 QA audit: EN 412x915 lobby GUEST/LV.23 — 0 horizontal/vertical clip across every chip, pill, dock button and text block of the lobby",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "v4.3.1 QA audit: 1280x720 EN real GUEST · LV.23 · BRONZE II 45 LP state — profile chip text fully inside (no clip H/V), ✎+?+LP+EN/KO+mute 0 overlap, BGM pill padded",
+   "ok": true,
+   "detail": "{'vp': [1280, 720], 'over': [], 'allInView': True, 'els': ['#btnAccount:14-50', '#btnNickPrompt:19-45', '#btnHelp:14-50', '#lobLpChip:18-46', '#langToggle:14-50', '#btnMute:14-50'], 'chip': {'sel': '#btnAccount', 'l': 18, 't': 14, 'r': 144, 'b': 50}, 'name': {'txt': 'GUEST', 'sw': 53, 'cw': 53, 'sh': 18, 'ch': 18, 'ell': 'ellipsis', 'vis': True}, 'lv': {'txt': 'LV.23 · LOCAL', 'sw': 78, 'cw': 78, "
+  },
+  {
+   "name": "v4.3.1 QA audit: EN 1280x720 lobby GUEST/LV.23 — 0 horizontal/vertical clip across every chip, pill, dock button and text block",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "v4.3.1 QA audit: 360x800 KO real GUEST · LV.23 · BRONZE II 45 LP state — profile chip text fully inside (no clip H/V), ✎+?+LP+EN/KO+mute 0 overlap, BGM pill padded",
+   "ok": true,
+   "detail": "{'vp': [360, 800], 'over': [], 'allInView': True, 'els': ['#btnAccount:5-37', '#btnNickPrompt:9-33', '#btnHelp:5-37', '#lobLpChip:40-66', '#langToggle:39-67', '#btnMute:39-67'], 'chip': {'sel': '#btnAccount', 'l': 5, 't': 5, 'r': 102, 'b': 37}, 'name': {'txt': '게스트', 'sw': 38, 'cw': 38, 'sh': 15, 'ch': 15, 'ell': 'ellipsis', 'vis': True}, 'lv': {'txt': 'Lv.23 · 로컬', 'sw': 66, 'cw': 66, 'sh': 12, '"
+  },
+  {
+   "name": "v4.3.1 QA audit: KO 360x800 lobby GUEST/LV.23 — 0 horizontal/vertical clip across every chip, pill, dock button and text block of the lobby",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "v4.3.1 QA audit: 390x844 KO real GUEST · LV.23 · BRONZE II 45 LP state — profile chip text fully inside (no clip H/V), ✎+?+LP+EN/KO+mute 0 overlap, BGM pill padded",
+   "ok": true,
+   "detail": "{'vp': [390, 844], 'over': [], 'allInView': True, 'els': ['#btnAccount:8-44', '#btnNickPrompt:13-39', '#btnHelp:8-44', '#lobLpChip:12-40', '#langToggle:8-44', '#btnMute:8-44'], 'chip': {'sel': '#btnAccount', 'l': 5, 't': 8, 'r': 92, 'b': 44}, 'name': {'txt': '게스트', 'sw': 38, 'cw': 38, 'sh': 15, 'ch': 15, 'ell': 'ellipsis', 'vis': True}, 'lv': {'txt': 'Lv.23 · 로컬', 'sw': 56, 'cw': 56, 'sh': 12, 'ch"
+  },
+  {
+   "name": "v4.3.1 QA audit: KO 390x844 lobby GUEST/LV.23 — 0 horizontal/vertical clip across every chip, pill, dock button and text block of the lobby",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "v4.3.1 QA audit: 412x915 KO real GUEST · LV.23 · BRONZE II 45 LP state — profile chip text fully inside (no clip H/V), ✎+?+LP+EN/KO+mute 0 overlap, BGM pill padded",
+   "ok": true,
+   "detail": "{'vp': [412, 915], 'over': [], 'allInView': True, 'els': ['#btnAccount:8-44', '#btnNickPrompt:13-39', '#btnHelp:8-44', '#lobLpChip:12-40', '#langToggle:8-44', '#btnMute:8-44'], 'chip': {'sel': '#btnAccount', 'l': 5, 't': 8, 'r': 92, 'b': 44}, 'name': {'txt': '게스트', 'sw': 38, 'cw': 38, 'sh': 15, 'ch': 15, 'ell': 'ellipsis', 'vis': True}, 'lv': {'txt': 'Lv.23 · 로컬', 'sw': 56, 'cw': 56, 'sh': 12, 'ch"
+  },
+  {
+   "name": "v4.3.1 QA audit: KO 412x915 lobby GUEST/LV.23 — 0 horizontal/vertical clip across every chip, pill, dock button and text block of the lobby",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "v4.3.1 QA audit: 1280x720 KO real GUEST · LV.23 · BRONZE II 45 LP state — profile chip text fully inside (no clip H/V), ✎+?+LP+EN/KO+mute 0 overlap, BGM pill padded",
+   "ok": true,
+   "detail": "{'vp': [1280, 720], 'over': [], 'allInView': True, 'els': ['#btnAccount:14-50', '#btnNickPrompt:19-45', '#btnHelp:14-50', '#lobLpChip:18-46', '#langToggle:14-50', '#btnMute:14-50'], 'chip': {'sel': '#btnAccount', 'l': 18, 't': 14, 'r': 132, 'b': 50}, 'name': {'txt': '게스트', 'sw': 41, 'cw': 41, 'sh': 18, 'ch': 18, 'ell': 'ellipsis', 'vis': True}, 'lv': {'txt': 'Lv.23 · 로컬', 'sw': 66, 'cw': 66, 'sh':"
+  },
+  {
+   "name": "v4.3.1 QA audit: KO 1280x720 lobby GUEST/LV.23 — 0 horizontal/vertical clip across every chip, pill, dock button and text block",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "v4.3.1 QA audit: 360x800 EN real GUEST · LV.23 · BRONZE II 45 LP state — profile chip text fully inside (no clip H/V), ✎+?+LP+EN/KO+mute 0 overlap, BGM pill padded",
+   "ok": true,
+   "detail": "{'vp': [360, 800], 'over': [], 'allInView': True, 'els': ['#btnAccount:5-37', '#btnNickPrompt:0-0', '#btnHelp:5-37', '#lobLpChip:40-66', '#langToggle:39-67', '#btnMute:39-67'], 'chip': {'sel': '#btnAccount', 'l': 5, 't': 5, 'r': 166, 'b': 37}, 'name': {'txt': 'LONG_NICKNAME_16', 'sw': 130, 'cw': 130, 'sh': 15, 'ch': 15, 'ell': 'ellipsis', 'vis': True}, 'lv': {'txt': 'LV.99', 'sw': 30, 'cw': 30, 's"
+  },
+  {
+   "name": "v4.3.1 QA audit: EN 360x800 LV.99 + 16-char nickname (no pencil) — clean ellipsis inside the chip, 0 clip/overflow across the lobby",
+   "ok": true,
+   "detail": "([], {'txt': 'LONG_NICKNAME_16', 'sw': 130, 'cw': 130, 'sh': 15, 'ch': 15, 'ell': 'ellipsis', 'vis': True}, {'txt': 'LV.99', 'sw': 30, 'cw': 30, 'sh': 12, 'ch': 12, 'ell': 'ellipsis', 'vis': True})"
+  },
+  {
+   "name": "v4.3.1 QA audit: 390x844 EN real GUEST · LV.23 · BRONZE II 45 LP state — profile chip text fully inside (no clip H/V), ✎+?+LP+EN/KO+mute 0 overlap, BGM pill padded",
+   "ok": true,
+   "detail": "{'vp': [390, 844], 'over': [], 'allInView': True, 'els': ['#btnAccount:8-44', '#btnNickPrompt:0-0', '#btnHelp:8-44', '#lobLpChip:12-40', '#langToggle:8-44', '#btnMute:8-44'], 'chip': {'sel': '#btnAccount', 'l': 5, 't': 8, 'r': 100, 'b': 44}, 'name': {'txt': 'LONG_NICKNAME_16', 'sw': 130, 'cw': 64, 'sh': 15, 'ch': 15, 'ell': 'ellipsis', 'vis': True}, 'lv': {'txt': 'LV.99', 'sw': 25, 'cw': 25, 'sh':"
+  },
+  {
+   "name": "v4.3.1 QA audit: EN 390x844 LV.99 + 16-char nickname (no pencil) — clean ellipsis inside the chip, 0 clip/overflow across the lobby",
+   "ok": true,
+   "detail": "([], {'txt': 'LONG_NICKNAME_16', 'sw': 130, 'cw': 64, 'sh': 15, 'ch': 15, 'ell': 'ellipsis', 'vis': True}, {'txt': 'LV.99', 'sw': 25, 'cw': 25, 'sh': 12, 'ch': 12, 'ell': 'ellipsis', 'vis': True})"
+  },
+  {
+   "name": "v4.3.1 QA audit: EN 390x844 every modal & drawer (GUIDE & FAQ, REWARDS, ACCOUNT, LOADOUT/ARMORY, SHOP, RANKED HQ tabs) — 0 horizontal/vertical clipping inside",
+   "ok": true,
+   "detail": "{'help': [], 'rewards': [], 'account': [], 'loadout': [], 'shop': [], 'squad': []}"
+  },
+  {
+   "name": "v4.3.1 QA audit: 390x844 full combat HUD (combo + kill feed + boss bar + OVERDRIVE ready tooltip, then ACTIVE banner) — 0 overlap, 0 clip, OVERDRIVE label/sub fully inside the circle",
+   "ok": true,
+   "detail": "([], [], [], [], True, True, '6s')"
+  },
+  {
+   "name": "v4.3.1 QA audit: 360x800 full combat HUD (combo + kill feed + boss bar + OVERDRIVE ready tooltip, then ACTIVE banner) — 0 overlap, 0 clip, OVERDRIVE label/sub fully inside the circle",
+   "ok": true,
+   "detail": "([], [], [], [], True, True, '6s')"
+  },
+  {
+   "name": "v4.3.1 QA audit: 1280x720 full combat HUD (combo + kill feed + boss bar + OVERDRIVE ready tooltip, then ACTIVE banner) — 0 overlap, 0 clip, OVERDRIVE label/sub fully inside the circle",
+   "ok": true,
+   "detail": "([], [], [], [], True, True, '6s')"
+  },
+  {
+   "name": "v4.3.1 QA audit: EN audit run ended with zero console/page errors",
+   "ok": true,
+   "detail": "[]"
+  }
+ ],
+ "note": "v4.3.1 local run: v43 part (92 incl. 8 new kill-feed bounding-box checks) + v431 part (65 new checks). core part (258) unchanged from the v4.3 record; in this sandbox the long core session hits a Chromium/SwiftShader WebGL context loss at check ~185 (reproduced identically on the previous v4.3 build)."
+}

@@ -433,6 +433,127 @@ V43_HUD_JS = r"""(()=>{
 
 V43_CANVAS_JS = r"""(()=>{ try { const c = document.getElementById('%s'); if (!c) return 0; const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 8) n++; return n; } catch (e) { return 0; } })()"""
 
+# v4.3.1 — kill-feed placement: a visible kill-feed line (pushed through the game's own pushFeed)
+# must sit cleanly BELOW the objective chip, and below the boss bar when it is active — never
+# overlapping #objBar / #bossBar / #minimapWrap / #joyBase / PING / MUSIC and staying on-screen.
+V431_PUSH_JS = r"""(()=>{ const kf=document.getElementById('killFeed'); if(!kf) return 0; kf.innerHTML='';
+  const lang=window.__DLZ.state().profile.lang;
+  const dict=(window.__DLZ.data && window.__DLZ.data.I18N && window.__DLZ.data.I18N[lang])?window.__DLZ.data.I18N[lang]:null;
+  const txt=(dict&&dict.youElim)?dict.youElim.replace('{target}','BRUTE'):'YOU eliminated BRUTE';
+  const ally=(dict&&dict.allyElim)?dict.allyElim.replace('{who}','BOT-2').replace('{target}','SHAMBLER'):'BOT-2 eliminated SHAMBLER';
+  if(typeof pushFeed==='function'){ pushFeed(txt,'me'); pushFeed(ally,'ally'); }
+  else { const mk=(t,c)=>{const e=document.createElement('div'); e.className='kf '+c; e.textContent=t; kf.appendChild(e);}; mk(txt,'me'); mk(ally,'ally'); }
+  return kf.childElementCount; })()"""
+
+V431_KILLFEED_JS = r"""(()=>{
+  const box = s => { const el = document.querySelector(s); if (!el) return null; const cs = getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden' || el.hidden) return null; const r = el.getBoundingClientRect(); if (r.width < 1 || r.height < 1) return null; return { sel: s, l: +r.left.toFixed(1), t: +r.top.toFixed(1), r: +r.right.toFixed(1), b: +r.bottom.toFixed(1) }; };
+  const inter = (a, b) => { const ox = Math.min(a.r, b.r) - Math.max(a.l, b.l), oy = Math.min(a.b, b.b) - Math.max(a.t, b.t); return (ox > 0.5 && oy > 0.5) ? [a.sel, b.sel, +ox.toFixed(1), +oy.toFixed(1)] : null; };
+  const kfEl = document.getElementById('killFeed');
+  const kf = box('#killFeed'), obj = box('#objBar'), mm = box('#minimapWrap'), joy = box('#joyBase'), ping = box('#btnPing'), mus = box('#btnMusic');
+  const kids = kfEl ? [...kfEl.children].map(c => { const r = c.getBoundingClientRect(); return { l: +r.left.toFixed(1), t: +r.top.toFixed(1), r: +r.right.toFixed(1), b: +r.bottom.toFixed(1), txt: (c.textContent || '').trim() }; }) : [];
+  const targets = [obj, mm, joy, ping, mus].filter(Boolean);
+  const over = kf ? targets.map(t => inter(kf, t)).filter(Boolean) : ['NO_KILLFEED_BOX'];
+  const textOk = kids.length >= 1 && kids.every(k => k.txt.length > 0 && k.l >= -0.5 && k.r <= innerWidth + 0.5);
+  const belowObj = !!(kf && obj) && kf.t >= obj.b - 0.5;
+  const gapObj = (kf && obj) ? +(kf.t - obj.b).toFixed(1) : null;
+  const inView = !!kf && kf.l >= -0.5 && kf.t >= -0.5 && kf.r <= innerWidth + 0.5 && kf.b <= innerHeight + 0.5;
+  // boss bar active → the stacked sub-HUD pushes the kill feed below the boss bar too
+  const bb = document.getElementById('bossBar'); const hadBoss = bb ? bb.classList.contains('on') : false;
+  if (bb && !hadBoss) bb.classList.add('on');
+  const kf2 = box('#killFeed'), boss = box('#bossBar'), obj2 = box('#objBar');
+  const over2 = (kf2 && boss) ? [obj2, boss, box('#minimapWrap'), box('#joyBase'), box('#btnPing'), box('#btnMusic')].filter(Boolean).map(t => inter(kf2, t)).filter(Boolean) : ['NO_BOSS_OR_FEED'];
+  const belowBoss = !!(kf2 && boss) && kf2.t >= boss.b - 0.5;
+  const gapBoss = (kf2 && boss) ? +(kf2.t - boss.b).toFixed(1) : null;
+  const bossBelowObj = !boss || !obj2 || boss.t >= obj2.b - 0.5;
+  if (bb && !hadBoss) bb.classList.remove('on');
+  return { vp: [innerWidth, innerHeight], lang: window.__DLZ.state().profile.lang, kf, kids: kids.slice(0, 4), obj, mm, joy, ping, mus, over, textOk, belowObj, gapObj, inView, boss, kf2, over2, belowBoss, gapBoss, bossBelowObj };
+})()"""
+
+
+def v431_killfeed_assert(rep, lang, label):
+    """v4.3.1 — kill-feed bounding-box check: with real feed lines visible, #killFeed sits below #objBar
+    (gap >= 2px, 0 overlap with objBar / minimap / joystick / PING / MUSIC) and, with the boss bar on,
+    below #bossBar (gap >= 2px, 0 overlap), fully on-screen."""
+    vp = [int(v) for v in label.split("x")]
+    ok = (rep.get("kf") is not None and rep.get("textOk") is True and rep.get("over") == [] and rep.get("inView") is True
+          and rep.get("belowObj") is True and (rep.get("gapObj") or 0) >= 2.0
+          and rep.get("over2") == [] and rep.get("belowBoss") is True and (rep.get("gapBoss") or 0) >= 2.0
+          and rep.get("bossBelowObj") is True
+          and rep.get("lang") == lang and rep.get("vp") == vp)
+    check(f"v4.3.1 kill-feed: {label} {lang.upper()} visible kill-feed line sits BELOW the objective chip (0 overlap, gap>=2px) and below the boss bar when active — never collides with minimap/joystick/PING/MUSIC", ok, rep)
+    return ok
+
+# v4.3.1 — OVERDRIVE ready tooltip / active VFX banner geometry + state
+V431_OD_JS = r"""(()=>{
+  const box = (s, visOnly) => { const el = document.querySelector(s); if (!el) return null; const cs = getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden' || el.hidden) return null; if (visOnly && parseFloat(cs.opacity) === 0) return null; const r = el.getBoundingClientRect(); if (r.width < 1 || r.height < 1) return null; return { sel: s, l: +r.left.toFixed(1), t: +r.top.toFixed(1), r: +r.right.toFixed(1), b: +r.bottom.toFixed(1) }; };
+  const inter = (a, b) => { const ox = Math.min(a.r, b.r) - Math.max(a.l, b.l), oy = Math.min(a.b, b.b) - Math.max(a.t, b.t); return (ox > 0.5 && oy > 0.5) ? [a.sel, b.sel, +ox.toFixed(1), +oy.toFixed(1)] : null; };
+  const st = window.__DLZ.state();
+  const hint = document.getElementById('ultHint'), banner = document.getElementById('ultBanner'), btn = document.getElementById('btnUlt');
+  const hintOn = !!hint && hint.classList.contains('on') && getComputedStyle(hint).display !== 'none';
+  const bannerOn = !!banner && banner.classList.contains('on') && getComputedStyle(banner).display !== 'none';
+  const hb = hintOn ? box('#ultHint', false) : null, bb = bannerOn ? box('#ultBanner', false) : null;
+  const B = s => box(s);
+  const targets = ['#objBar', '#killFeed', '#bossBar', '#minimapWrap', '#joyBase', '#crosshair', '#btnUlt', '#btnDash', '#btnSlash', '#btnFire', '#weaponPill', '#btnPing', '#btnMusic'].map(B).filter(Boolean);
+  const overHint = hb ? targets.map(t => inter(hb, t)).filter(Boolean) : null;
+  const overBanner = bb ? [B('#objBar'), B('#killFeed'), B('#bossBar'), B('#minimapWrap'), B('#joyBase'), B('#crosshair'), B('#btnUlt'), B('#btnDash'), B('#btnSlash'), B('#btnFire'), B('#weaponPill'), B('#btnPing'), B('#btnMusic')].filter(Boolean).map(t => inter(bb, t)).filter(Boolean) : null;
+  const inView = b => !!b && b.l >= -0.5 && b.t >= -0.5 && b.r <= innerWidth + 0.5 && b.b <= innerHeight + 0.5;
+  const fillEl = document.getElementById('ultBannerFill');
+  const lb = btn ? btn.querySelector('.lb') : null; const sub = document.getElementById('ultSub');
+  return { vp: [innerWidth, innerHeight], lang: st.profile.lang, ult: Math.round(st.ult), ultT: +(+st.ultT).toFixed(2), ultReady: !!st.ultReady, ultActive: !!st.ultActive,
+    btnCls: btn ? btn.className : '', subTxt: sub ? sub.textContent : '',
+    hintOn, hintTxt: hint ? (hint.innerText || '').replace(/\s+/g, ' ').trim() : '', hb, overHint, hintInView: inView(hb), hintGapBtn: (hb && btn) ? +(btn.getBoundingClientRect().top - hb.b).toFixed(1) : null,
+    bannerOn, bannerTxt: banner ? (banner.innerText || '').replace(/\s+/g, ' ').trim() : '', bb, overBanner, bannerInView: inView(bb),
+    vfxOn: document.getElementById('ultVfx').classList.contains('on'), chUlt: document.getElementById('crosshair').classList.contains('ult'), wpUlt: document.getElementById('weaponPill').classList.contains('ult'),
+    fillPct: fillEl ? parseFloat(fillEl.style.width || '0') : null,
+    lbSW: lb ? lb.scrollWidth : null, lbCW: lb ? lb.clientWidth : null };
+})()"""
+
+
+def v431_overdrive_ready_assert(rep, lang, label):
+    vp = [int(v) for v in label.split("x")]
+    txt = rep.get("hintTxt") or ""
+    txt_ok = all(n in txt for n in ["1.2×", "1.55×", "55", "5.5"]) and (("READY" in txt) if lang == "en" else ("준비" in txt or "READY" in txt))
+    ok = (rep.get("ultReady") is True and "ready" in (rep.get("btnCls") or "") and "active" not in (rep.get("btnCls") or "")
+          and (rep.get("subTxt") or "").strip() == "READY"
+          and rep.get("hintOn") is True and txt_ok and rep.get("overHint") == [] and rep.get("hintInView") is True
+          and (rep.get("hintGapBtn") is not None and rep.get("hintGapBtn") >= 2.0)
+          and rep.get("bannerOn") is False and rep.get("vfxOn") is False
+          and rep.get("lbSW") is not None and rep.get("lbCW") is not None and rep.get("lbSW") <= rep.get("lbCW") + 0.5
+          and rep.get("vp") == vp and rep.get("lang") == lang)
+    check(f"v4.3.1 overdrive: {label} {lang.upper()} READY — pulsing glow + READY tag on the button + exact-effect tooltip above it (1.2× DMG · 1.55× rate · 55 shockwave · 5.5s), 0 overlap with HUD/buttons", ok, rep)
+    return ok
+
+
+def v431_overdrive_active_assert(rep, lang, label):
+    vp = [int(v) for v in label.split("x")]
+    txt = rep.get("bannerTxt") or ""
+    t_ok = (("OVERDRIVE ACTIVE" in txt and "1.2× DMG" in txt and "1.55× FIRE RATE" in txt) if lang == "en"
+            else ("오버드라이브" in txt and "1.2× 공격력" in txt and "1.55× 연사" in txt))
+    ok = (rep.get("ultActive") is True and "active" in (rep.get("btnCls") or "") and "ready" not in (rep.get("btnCls") or "")
+          and rep.get("bannerOn") is True and t_ok and rep.get("vfxOn") is True and rep.get("chUlt") is True and rep.get("wpUlt") is True
+          and rep.get("hintOn") is False and rep.get("overBanner") == [] and rep.get("bannerInView") is True
+          and rep.get("fillPct") is not None and 0 < rep.get("fillPct") <= 100
+          and rep.get("vp") == vp and rep.get("lang") == lang)
+    check(f"v4.3.1 overdrive: {label} {lang.upper()} ACTIVE — full-screen VFX + top-centre banner (effect text) + shrinking duration bar + crosshair/weapon glow, 0 overlap with obj/killfeed/bossbar/minimap/crosshair/buttons", ok, rep)
+    return ok
+
+
+V431_HELP_STATE_JS = r"""(()=>{ const m=document.getElementById('helpModal'); const c=m.querySelector('.modal-card'); const r=c.getBoundingClientRect(); const hb=document.getElementById('helpBody'); const t=(hb.innerText||'').replace(/\s+/g,' ').trim();
+  return { open: !m.hidden, title: document.getElementById('helpTitle').textContent, sub: document.getElementById('helpSub').textContent, len: t.length, txt: t, secs: hb.querySelectorAll('.gd-sec').length, qa: hb.querySelectorAll('.gd-qa').length,
+    hasControls: /1P/.test(t) && /PING/.test(t) && /Full Map|M\b/i.test(t) || /전체 맵|핑/.test(t), hasSectors: /A.*B.*C/.test(t) && /SECTOR|구역/i.test(t), hasOverdrive: /OVERDRIVE|오버드라이브/i.test(t) && /1\.2×/.test(t) 
+      && /1\.55×/.test(t), hasArmory: /ARMORY|정비소/i.test(t) && /POWER \/ DPS|파괴력 \/ DPS/.test(t), hasRanked: /Loss Shield|손실 보호/i.test(t) && /Team Battle|팀 배틀/i.test(t), hasPreview: /LOCAL PREVIEW|로컬 프리뷰/i.test(t),
+    hasAudioFaq: /audio muted|소리가 안 날까요/i.test(t), hasSaveFaq: /progress saved|저장되나요/i.test(t), hasScrapFaq: /earn Scrap|고철은 어떻게/i.test(t),
+    fits: r.left >= -0.5 && r.right <= innerWidth + 0.5 && r.top >= -0.5 && r.bottom <= innerHeight + 0.5, w: Math.round(r.width), h: Math.round(r.height), vw: innerWidth, vh: innerHeight }; })()"""
+
+V431_REWARDS_STATE_JS = r"""(()=>{ const m=document.getElementById('rewardsModal'); const c=m.querySelector('.modal-card'); const r=c.getBoundingClientRect(); const b=document.getElementById('rwBody');
+  const wb=document.getElementById('rwWelcomeBtn'), db=document.getElementById('rwDailyBtn');
+  return { open: !m.hidden, title: document.getElementById('rwTitle').textContent, sub: document.getElementById('rwSub').textContent, txt: (b.innerText||'').replace(/\s+/g,' ').trim(),
+    scrap: window.__DLZ.core.profile.scrap, scrapShown: (document.getElementById('rwScrap')||{}).textContent, badgeTxt: (document.getElementById('rewardsBadge')||{}).textContent, badgeHidden: (document.getElementById('rewardsBadge')||{}).hidden,
+    welcomeTxt: wb ? wb.textContent : '', welcomeDisabled: wb ? wb.disabled : null, dailyTxt: db ? db.textContent : '', dailyDisabled: db ? db.disabled : null,
+    days: b.querySelectorAll('#rwDays .rw-day').length, doneDays: b.querySelectorAll('#rwDays .rw-day.done').length, nowDays: b.querySelectorAll('#rwDays .rw-day.now').length,
+    missions: [...b.querySelectorAll('#rwMissions .rw-m')].map(x => ({ id: x.getAttribute('data-mission'), cls: x.className, btn: (x.querySelector('.rw-btn')||{}).textContent, disabled: !!(x.querySelector('.rw-btn')||{}).disabled })),
+    fits: r.left >= -0.5 && r.right <= innerWidth + 0.5 && r.top >= -0.5 && r.bottom <= innerHeight + 0.5, hasPreviewNote: /LOCAL PREVIEW|로컬 프리뷰/i.test(b.innerText||'') }; })()"""
+
 
 def v43_painted(pg, cid, need, tries=30):
     n = 0
@@ -474,6 +595,11 @@ def check_v43_viewports(browser, lang):
     for vw, vh in [(390, 844), (360, 800), (412, 915), (1280, 720)]:
         pg.set_viewport_size({"width": vw, "height": vh}); pg.wait_for_timeout(340)
         v43_hud_assert(pg.evaluate(V43_HUD_JS), lang, f"{vw}x{vh}")
+        # v4.3.1 — with a kill-feed line actually visible, the feed must sit below the objective chip
+        pg.evaluate(V431_PUSH_JS); pg.wait_for_timeout(240)
+        v431_killfeed_assert(pg.evaluate(V431_KILLFEED_JS), lang, f"{vw}x{vh}")
+        pg.evaluate("document.getElementById('killFeed').innerHTML=''; document.getElementById('bossBar').classList.remove('on');")
+        pg.wait_for_timeout(60)
     pg.set_viewport_size({"width": 390, "height": 844}); pg.wait_for_timeout(300)
     rep = pg.evaluate(V43_HUD_JS)
     if lang == "en":
@@ -794,7 +920,7 @@ def main_core():
         check("story: manhwa illustration img loaded (naturalWidth>0)", page.evaluate("(()=>{const i=document.getElementById('storyImg'); return !!i && i.complete && i.naturalWidth > 100 && String(i.getAttribute('src')).indexOf('assets/') === 0})()"))
         assets = page.evaluate(ASSETS_JS)
         check("assets: all 8 manhwa images load (naturalWidth>0)", all(a[1] > 100 and a[2] > 100 for a in assets), assets)
-        page.click("#btnStoryNext"); page.wait_for_timeout(150); page.click("#btnStoryNext"); page.wait_for_timeout(700)
+        page.evaluate("(()=>{ const b=document.getElementById('btnStoryNext'); b.click(); b.click(); })()"); page.wait_for_timeout(700)
         txt = page.inner_text("#storyText")
         check("story: beat 2 EN text + speaker", "Zero, can you hear me" in txt and "MIRA" in page.inner_text("#storySpeakerTxt"), txt[:60])
         check("story: speaker portrait chip visible", page.evaluate("(()=>{const p=document.getElementById('storyPortrait'); const i=document.getElementById('storyPortraitImg'); return p.classList.contains('on') && i.complete && i.naturalWidth > 50})()"))
@@ -1712,6 +1838,430 @@ def check_v43_qol(browser):
     c.close()
 
 
+def v431_wait_ult_end(pg, cap_s=45):
+    """Finish an active Overdrive quickly: boost game timeScale (headless swiftshader runs slow), wait for ultT<=0."""
+    try: pg.evaluate("window.__DLZ.game.S.timeScale = 12")
+    except Exception: pass
+    ended = False
+    for _ in range(int(cap_s * 4)):
+        try:
+            if pg.evaluate("window.__DLZ.state().ultT <= 0"): ended = True; break
+        except Exception: pass
+        pg.wait_for_timeout(250)
+    try: pg.evaluate("window.__DLZ.game.S.timeScale = 1")
+    except Exception: pass
+    pg.wait_for_timeout(220)
+    return ended
+
+
+def v431_feed_and_boss(pg, lang, boss=True):
+    pg.evaluate("""(o)=>{ const kf=document.getElementById('killFeed'); kf.innerHTML='';
+      const mk=(t,c)=>{ const e=document.createElement('div'); e.className='kf '+c; e.textContent=t; kf.appendChild(e); };
+      mk(o.lang==='ko'?'\ub0b4\uac00 BRUTE \ucc98\uce58':'YOU eliminated BRUTE','me'); mk('BOT-2 eliminated SHAMBLER','ally');
+      const bb=document.getElementById('bossBar'); if (bb && o.boss) bb.classList.add('on');
+    }""", {"lang": lang, "boss": bool(boss)})
+
+
+def v431_clear_feed_boss(pg):
+    pg.evaluate("(()=>{ document.getElementById('killFeed').innerHTML=''; const bb=document.getElementById('bossBar'); if (bb) bb.classList.remove('on'); })()")
+
+
+def check_v431_features(browser):
+    """v4.3.1 — Guide & FAQ modal, Rewards (welcome +500 once, 7-day daily check-in, starter missions, persisted),
+    OVERDRIVE READY tooltip + ACTIVE VFX/banner geometry at 360/390/412/1280 in EN & KO, mission hooks."""
+    for lang in ("en", "ko"):
+        c = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=1, has_touch=True, is_mobile=True, locale="en-US")
+        pg = c.new_page(); pg.set_default_timeout(15000)
+        errs = []
+        pg.on("console", lambda m: errs.append("console." + m.type + ": " + m.text[:180]) if m.type == "error" else None)
+        pg.on("pageerror", lambda e: errs.append("pageerror: " + str(e)[:220]))
+        pg.goto(URL, wait_until="load", timeout=60000); pg.wait_for_timeout(650)
+        try: pg.wait_for_function("window.__DLZ && window.__DLZ.state && window.__DLZ.state().screen === 'lobby'", timeout=20000)
+        except Exception: pass
+        pg.wait_for_timeout(200)
+        if lang == "ko":
+            pg.evaluate("document.getElementById('langToggle').click()"); pg.wait_for_timeout(450)
+
+        # ---------- A) lobby `?` + REWARDS button/badge (fit + zero overlap at 390 and 360) ----------
+        lob_ok = True; lob_rep = {}
+        for vw, vh in [(390, 844), (360, 800)]:
+            pg.set_viewport_size({"width": vw, "height": vh}); pg.wait_for_timeout(280)
+            lob_rep = pg.evaluate("""(()=>{ const bx=s=>{const e=document.querySelector(s); if(!e) return null; const r=e.getBoundingClientRect(); return {sel:s,l:+r.left.toFixed(1),t:+r.top.toFixed(1),r:+r.right.toFixed(1),b:+r.bottom.toFixed(1)};};
+              const inter=(a,b)=>{ const ox=Math.min(a.r,b.r)-Math.max(a.l,b.l), oy=Math.min(a.b,b.b)-Math.max(a.t,b.t); return (ox>0.5&&oy>0.5)?[a.sel,b.sel,+ox.toFixed(1),+oy.toFixed(1)]:null; };
+              const clip=s=>{const e=document.querySelector(s); return e? {sw:e.scrollWidth, cw:e.clientWidth}:null;};
+              const bh=bx('#btnHelp'), rb=bx('#btnRewards'), badge=document.getElementById('rewardsBadge');
+              const topOthers=['#btnAccount','#btnHelp','#lobLpChip','#langToggle','#btnMute'].map(bx).filter(Boolean);
+              const topOver=[]; for(let i=0;i<topOthers.length;i++) for(let j=i+1;j<topOthers.length;j++){ const x=inter(topOthers[i],topOthers[j]); if(x) topOver.push(x); }
+              const dock=['#btnLoadout','#btnShop','#btnSquad','#btnRewards','#btnAccount2'].map(bx).filter(Boolean);
+              const dockOver=[]; for(let i=0;i<dock.length;i++) for(let j=i+1;j<dock.length;j++){ const x=inter(dock[i],dock[j]); if(x) dockOver.push(x); }
+              const inV=b=>b && b.l>=-0.5 && b.r<=innerWidth+0.5 && b.t>=-0.5 && b.b<=innerHeight+0.5;
+              return { vw:innerWidth, vh:innerHeight, help:bx('#btnHelp'), rw:bx('#btnRewards'), helpTxt:(document.getElementById('btnHelp')||{}).textContent.trim(), rwTxt:(document.getElementById('btnRewards')||{}).innerText.replace(/\\s+/g,' ').trim(),
+                helpAria:(document.getElementById('btnHelp')||{}).getAttribute('aria-label')||'', rwAria:(document.getElementById('btnRewards')||{}).getAttribute('aria-label')||'',
+                badge:{hidden:badge?badge.hidden:null, txt:badge?badge.textContent:''}, topOver:topOver, dockOver:dockOver, inView: inV(bx('#btnHelp')) && inV(bx('#btnRewards')),
+                rwClip:clip('#btnRewards .lb'), helpClip:clip('#btnHelp'), overflow: document.documentElement.scrollWidth <= innerWidth + 1 }; })()""")
+            ok_v = (lob_rep["help"] is not None and lob_rep["rw"] is not None and lob_rep["inView"] and lob_rep["topOver"] == [] and lob_rep["dockOver"] == []
+                    and lob_rep["rw"]["b"] - lob_rep["rw"]["t"] >= 44 and lob_rep["help"]["b"] - lob_rep["help"]["t"] >= 30
+                    and lob_rep["rwClip"] and lob_rep["rwClip"]["sw"] <= lob_rep["rwClip"]["cw"] + 0.5 and lob_rep["helpClip"] and lob_rep["helpClip"]["sw"] <= lob_rep["helpClip"]["cw"] + 0.5
+                    and lob_rep["badge"]["hidden"] is False and lob_rep["badge"]["txt"] == "2" and lob_rep["overflow"])
+            if not ok_v: lob_ok = False; break
+        check(f"v4.3.1 lobby: {lang.upper()} `?` guide button + REWARDS dock button (unclaimed badge = 2) fit 390 & 360 with 0 overlap and no clipped label", lob_ok, lob_rep)
+        pg.set_viewport_size({"width": 390, "height": 844}); pg.wait_for_timeout(260)
+
+        # ---------- B) Guide & FAQ modal opens/closes cleanly (EN: 0 Hangul) ----------
+        pg.click("#btnHelp"); pg.wait_for_timeout(420)
+        hs = pg.evaluate(V431_HELP_STATE_JS)
+        if lang == "en":
+            en_ok = en_check(pg, "v4.3.1 guide & FAQ (EN)")
+            title_ok = hs["title"] == "GUIDE & FAQ" and "HOW TO PLAY" in hs["sub"]
+        else:
+            en_ok = True
+            title_ok = ("게임 방법" in hs["title"]) and ("조작" in hs["sub"])
+        check(f"v4.3.1 help: {lang.upper()} `?` opens the Guide & FAQ modal — controls, sector A→B→C, exact Overdrive effect, armory, ranked/loss shield/team + 5 FAQs incl. audio/save/scrap, fits viewport",
+              hs["open"] and title_ok and hs["secs"] >= 6 and hs["qa"] == 5 and hs["hasControls"] and hs["hasSectors"] and hs["hasOverdrive"] and hs["hasArmory"] and hs["hasRanked"] and hs["hasPreview"] and hs["hasAudioFaq"] and hs["hasSaveFaq"] and hs["hasScrapFaq"] and hs["fits"] and len(hs["txt"] or "") > 800, hs)
+        pg.click('[data-close="helpModal"]'); pg.wait_for_timeout(300)
+        closed = pg.evaluate("document.getElementById('helpModal').hidden")
+        check(f"v4.3.1 help: {lang.upper()} ✕ closes the Guide & FAQ modal (back to the lobby)", closed is True)
+
+        # ---------- C) Rewards modal + claim flow + persistence (full flow in EN; KO checks labels only) ----------
+        pg.click("#btnRewards"); pg.wait_for_timeout(420)
+        rs0 = pg.evaluate(V431_REWARDS_STATE_JS)
+        if lang == "en":
+            rtxt_ok = ("WELCOME BONUS" in rs0["txt"] and "CLAIM +500 SCRAP" in rs0["welcomeTxt"] and "7-DAY DAILY CHECK-IN" in rs0["txt"] and "STARTER MISSIONS" in rs0["txt"] and "Clear Sector A" in rs0["txt"])
+        else:
+            rtxt_ok = ("웰컴 보너스" in rs0["txt"] and "+500" in rs0["welcomeTxt"] and "7일 일일 출석" in rs0["txt"] and "스타터 미션" in rs0["txt"] and "A 구역 클리어" in rs0["txt"])
+        label_ok = (rs0["open"] and rs0["days"] == 7 and len(rs0["missions"]) == 3 and rs0["scrapShown"] == "0" and rs0["fits"] and rs0["hasPreviewNote"] and rtxt_ok)
+        check(f"v4.3.1 rewards: {lang.upper()} REWARDS modal opens — Welcome Bonus (+500) · 7-day check-in grid (Day 1 claimable) · 3 starter missions (in progress) · Scrap 0 · LOCAL PREVIEW note",
+              label_ok and rs0["dailyDisabled"] is False and rs0["welcomeDisabled"] is False and rs0["nowDays"] == 1 and all(m["disabled"] for m in rs0["missions"]), rs0)
+        if lang == "en":
+            before = pg.evaluate("window.__DLZ.core.profile.scrap")
+            pg.click("#rwWelcomeBtn"); pg.wait_for_timeout(420)
+            rs1 = pg.evaluate(V431_REWARDS_STATE_JS)
+            dup = pg.evaluate("(()=>{ const C=window.__DLZ.core; const r=C.claimWelcome(); return {ok:r.ok, reason:r.reason||null, scrap:C.profile.scrap}; })()")
+            check("v4.3.1 rewards: EN Welcome Bonus claims ONCE — +500 Scrap exact (0→500), button locks to CLAIMED, second claim rejected",
+                  before == 0 and rs1["scrap"] == 500 and rs1["scrapShown"] == "500" and rs1["welcomeDisabled"] is True and rs1["welcomeTxt"] == "CLAIMED" and dup["ok"] is False and dup["scrap"] == 500, (before, rs1["scrap"], dup))
+            pg.click("#rwDailyBtn"); pg.wait_for_timeout(420)
+            rs2 = pg.evaluate(V431_REWARDS_STATE_JS)
+            dupd = pg.evaluate("(()=>{ const C=window.__DLZ.core; const r=C.claimDaily(); return {ok:r.ok, reason:r.reason||null, scrap:C.profile.scrap, streak:C.profile.rewards.dailyStreak, last:C.profile.rewards.lastDaily}; })()")
+            check("v4.3.1 rewards: EN Day-1 check-in claims once — +60 Scrap (500→560), streak 1, day cell marked done, button locks (come back tomorrow), same-day re-claim rejected",
+                  rs2["scrap"] == 560 and rs2["dailyDisabled"] is True and rs2["doneDays"] == 1 and rs2["nowDays"] == 0 and dupd["ok"] is False and dupd["scrap"] == 560 and dupd["streak"] == 1 and len(dupd["last"]) == 10, (rs2["scrap"], rs2["doneDays"], dupd))
+            pg.click('[data-close="rewardsModal"]'); pg.wait_for_timeout(300)
+            pg.evaluate("document.querySelector('#toasts') && (document.querySelector('#toasts').innerHTML='')")
+            # reload → persisted, badge cleared, no double claim
+            pg.reload(wait_until="load"); pg.wait_for_timeout(900)
+            try: pg.wait_for_function("window.__DLZ && window.__DLZ.state && window.__DLZ.state().screen === 'lobby'", timeout=20000)
+            except Exception: pass
+            pg.wait_for_timeout(300)
+            rl = pg.evaluate("""(()=>{ const C=window.__DLZ.core; const st=C.rewardsState(); const b=document.getElementById('rewardsBadge');
+              return {scrap:C.profile.scrap, welcome:st.welcome, claimedToday:st.claimedToday, streak:st.streak, unclaimed:st.unclaimed, badgeHidden:b.hidden, badgeTxt:b.textContent, toastN:document.querySelectorAll('#toasts .toast').length}; })()""")
+            dup2 = pg.evaluate("(()=>{ const C=window.__DLZ.core; const a=C.claimWelcome(), d=C.claimDaily(); return {a:a.ok, d:d.ok, scrap:C.profile.scrap}; })()")
+            check("v4.3.1 rewards: EN reload — Welcome + Daily claims persist (Scrap 560, Welcome claimed, checked in today, streak 1), unclaimed badge clears to hidden, and both re-claims stay rejected after reload",
+                  rl["scrap"] == 560 and rl["welcome"] is True and rl["claimedToday"] is True and rl["streak"] == 1 and rl["unclaimed"] == 0 and rl["badgeHidden"] is True and dup2["a"] is False and dup2["d"] is False and dup2["scrap"] == 560, (rl, dup2))
+            # armory mission: real upgrade marks it done, claim pays +120 exactly
+            pg.click("#wpnCard"); pg.wait_for_timeout(450)
+            pg.click('[data-wact="upgrade"][data-wid="rifle"]'); pg.wait_for_timeout(500)
+            ms1 = pg.evaluate("(()=>{ const st=window.__DLZ.core.rewardsState(); const m=st.missions.find(x=>x.id==='armory'); return {lv:window.__DLZ.core.profile.weapons.rifle.lvl, done:m.done, claimed:m.claimed, scrap:window.__DLZ.core.profile.scrap, badgeHidden:document.getElementById('rewardsBadge').hidden, badgeTxt:document.getElementById('rewardsBadge').textContent}; })()")
+            pg.click('[data-close="drawerLoadout"]'); pg.wait_for_timeout(300)
+            pg.click("#btnRewards"); pg.wait_for_timeout(400)
+            rs3 = pg.evaluate(V431_REWARDS_STATE_JS)
+            pg.click('[data-rw="mission"][data-mid="armory"]'); pg.wait_for_timeout(420)
+            rs4 = pg.evaluate(V431_REWARDS_STATE_JS)
+            check("v4.3.1 rewards: EN starter mission 'Upgrade or swap a weapon' — real armory upgrade marks it READY (badge 1), claiming pays +120 Scrap exactly (560−70+120=610) and locks CLAIMED",
+                  ms1["lv"] == 2 and ms1["done"] is True and ms1["claimed"] is False and ms1["scrap"] == 490 and ms1["badgeHidden"] is False and ms1["badgeTxt"] == "1"
+                  and rs3["scrap"] == 490 and any(m["id"] == "armory" and m["disabled"] is False for m in rs3["missions"])
+                  and rs4["scrap"] == 610 and rs4["badgeHidden"] is True and any(m["id"] == "armory" and m["disabled"] is True and m["cls"].find("claimed") >= 0 for m in rs4["missions"]), (ms1, rs4["scrap"]))
+            pg.click('[data-close="rewardsModal"]'); pg.wait_for_timeout(300)
+        else:
+            pg.click('[data-close="rewardsModal"]'); pg.wait_for_timeout(300)
+
+        # ---------- D) OVERDRIVE ready tooltip + active VFX/banner at 4 viewports ----------
+        pg.evaluate("document.getElementById('btnRanked').click()"); row2_wait_ranked(pg)
+        pg.wait_for_timeout(400)
+        pg.evaluate("(()=>{ const g=window.__DLZ.game; g.debug.clearQueue(); g.debug.killAll(); g.debug.setHp(120); })()")
+        pg.wait_for_timeout(250)
+        od_ready_ok = True; od_act_ok = True; end_ok = True; od_rep = {}
+        first_fill = None; shrink_ok = None
+        for vw, vh in [(390, 844), (360, 800), (412, 915), (1280, 720)]:
+            pg.set_viewport_size({"width": vw, "height": vh}); pg.wait_for_timeout(320)
+            v431_feed_and_boss(pg, lang, True)
+            pg.evaluate("window.__DLZ.game.debug.giveUlt()")
+            try: pg.wait_for_function("window.__DLZ.state().ultReady === true && document.getElementById('btnUlt').classList.contains('ready') && document.getElementById('ultHint').classList.contains('on')", timeout=8000)
+            except Exception: pass
+            pg.wait_for_timeout(260)
+            r_ready = pg.evaluate(V431_OD_JS)
+            if not v431_overdrive_ready_assert(r_ready, lang, f"{vw}x{vh}"):
+                od_ready_ok = False
+            # trigger ACTIVE
+            pg.evaluate("window.__DLZ.game.tryUlt()")
+            try: pg.wait_for_function("window.__DLZ.state().ultActive === true && document.getElementById('ultBanner').classList.contains('on')", timeout=6000)
+            except Exception: pass
+            pg.wait_for_timeout(200)
+            r_act = pg.evaluate(V431_OD_JS)
+            if not v431_overdrive_active_assert(r_act, lang, f"{vw}x{vh}"):
+                od_act_ok = False
+            # live shrinking duration bar: sample again after a short run at boosted timescale
+            try: pg.evaluate("window.__DLZ.game.S.timeScale = 4")
+            except Exception: pass
+            for _ in range(24):
+                pg.wait_for_timeout(200)
+                r_act2 = pg.evaluate(V431_OD_JS)
+                if r_act2["fillPct"] is not None and r_act["fillPct"] is not None and r_act2["fillPct"] < r_act["fillPct"] - 1.0: break
+            if shrink_ok is None:
+                shrink_ok = (r_act2["fillPct"] is not None and r_act["fillPct"] is not None and r_act2["fillPct"] < r_act["fillPct"] - 1.0 and r_act2["ultActive"] is True)
+                first_fill = (r_act["fillPct"], r_act2["fillPct"])
+            ended = v431_wait_ult_end(pg)
+            r_end = pg.evaluate(V431_OD_JS)
+            e_ok = (ended and r_end["ultActive"] is False and r_end["bannerOn"] is False and r_end["vfxOn"] is False and r_end["chUlt"] is False and r_end["wpUlt"] is False and r_end["hintOn"] is False and "active" not in r_end["btnCls"])
+            if not e_ok: end_ok = False; od_rep = r_end
+            v431_clear_feed_boss(pg)
+            pg.wait_for_timeout(120)
+        check(f"v4.3.1 overdrive: {lang.upper()} active duration bar shrinks live (5.5s countdown), then the VFX + banner + button state turn off cleanly when it ends", bool(shrink_ok) and end_ok, (first_fill, od_rep))
+
+        # ---------- E) mission hooks from real gameplay: ping + clear Sector A ----------
+        pg.set_viewport_size({"width": 390, "height": 844}); pg.wait_for_timeout(300)
+        pg.evaluate("(()=>{ const g=window.__DLZ.game; g.debug.clearQueue(); g.debug.killAll(); g.debug.setHp(120); })()")
+        pg.wait_for_timeout(200)
+        pg.evaluate("window.__DLZ.game.ping()"); pg.wait_for_timeout(260)
+        mp = pg.evaluate("(()=>{ const st=window.__DLZ.core.rewardsState(); const m=st.missions.find(x=>x.id==='ping'); return {done:m.done, claimed:m.claimed}; })()")
+        # clear Sector A: finish wave 1 → wait for capture state → debug.skipWave() completes the capture → mission done
+        saw_cap = False
+        for _ in range(30):
+            pg.wait_for_timeout(200)
+            zs = pg.evaluate("window.__DLZ.game.S.zoneState")
+            if zs == 'capture': saw_cap = True; break
+            if zs == 'gate': saw_cap = True; break
+        pg.evaluate("window.__DLZ.game.debug.skipWave()"); pg.wait_for_timeout(400)
+        mc = pg.evaluate("(()=>{ const st=window.__DLZ.core.rewardsState(); const m=st.missions.find(x=>x.id==='clearA'); return {done:m.done, claimed:m.claimed, zoneState:window.__DLZ.game.S.zoneState, zone:window.__DLZ.game.S.zone}; })()")
+        cl = pg.evaluate("(()=>{ const C=window.__DLZ.core; const b=C.profile.scrap; const r=C.claimMission('ping'); const r2=C.claimMission('clearA'); return {before:b, ping:r, clearA:r2, after:C.profile.scrap, again:C.claimMission('ping')}; })()")
+        check(f"v4.3.1 rewards: {lang.upper()} starter missions track REAL gameplay — a tactical ping marks 'Send a tactical ping' done, clearing + capturing Sector A marks 'Clear Sector A' done; claims pay exactly (ping +100, clearA +150) and cannot repeat",
+              mp["done"] is True and mp["claimed"] is False and saw_cap and mc["done"] is True and mc["claimed"] is False
+              and cl["ping"]["ok"] is True and cl["ping"]["scrap"] == 100 and cl["clearA"]["ok"] is True and cl["clearA"]["scrap"] == 150
+              and cl["after"] == cl["before"] + 250 and cl["again"]["ok"] is False, (mp, mc, cl))
+
+        # ---------- F) ENTJ QA edge cases (EN session): pause · dry-fire cue · mid-match EN↔KO · death→Retry reset ----------
+        if lang == "en":
+            pg.evaluate("window.__DLZ.game.togglePause(true)"); pg.wait_for_timeout(220)
+            p0 = pg.evaluate("({t: window.__DLZ.state().time, paused: window.__DLZ.state().paused, modal: !document.getElementById('pauseModal').hidden})")
+            pg.wait_for_timeout(520)
+            p1 = pg.evaluate("window.__DLZ.state().time")
+            pg.evaluate("window.__DLZ.game.togglePause(false)"); pg.wait_for_timeout(260)
+            p2 = pg.evaluate("window.__DLZ.state().time")
+            pg.wait_for_timeout(520)
+            p3 = pg.evaluate("window.__DLZ.state().time")
+            check("v4.3.1 QA: EN pause freezes the run clock + enemy timers (game time Δ=0 over 0.5s) and resume continues cleanly while the pause modal shows/hides",
+                  p0["paused"] is True and p0["modal"] is True and abs(p1 - p0["t"]) < 0.01 and p3 > p2, (p0, p1, p2, p3))
+
+            dry = pg.evaluate("""(async()=>{ const g=window.__DLZ.game, SF=window.__DLZ.core.SFX; const calls=[]; const orig=SF.play; SF.play=function(n,a){ calls.push(n); try { return orig.call(SF,n,a); } catch(e){ return null; } };
+              g.debug.clearQueue(); g.debug.killAll(); g.hero.ammo = 0; g.hero.fireCd = 0; g.hero.reloadT = 0.9; const shots0 = g.S.shotsFired || 0;
+              g.tryFire(); await new Promise(r=>setTimeout(r,520)); g.stopFire(); SF.play = orig;
+              return { calls: calls.slice(0,6), ammo: g.hero.ammo, reloadT: +g.hero.reloadT.toFixed(2), shotDelta: (g.S.shotsFired||0) - shots0, fired: g.hero.fireCd > 0, paused: g.S.paused, dlg: g.S.inDialogue, mapOpen: g.S.mapOpen, over: g.S.over, screen: g.S.screen, freeze: +g.S.freeze.toFixed(3), hp: g.hero.hp, firingNow: g.hero.firing }; })()""")
+            check("v4.3.1 QA: EN dry-fire — tapping FIRE with an empty magazine while reloading plays the 'empty' cue, fires 0 rounds, and never throws",
+                  ("empty" in (dry["calls"] or [])) and dry["ammo"] == 0 and dry["shotDelta"] == 0, dry)
+
+            pg.evaluate("window.__DLZ.actions.setLang('ko')"); pg.wait_for_timeout(350)
+            try: pg.wait_for_function("(()=>{ const t=s=>((document.querySelector(s)||{}).textContent||''); return /[\\uac00-\\ud7af]/.test(t('#objTxt')) && /[\\uac00-\\ud7af]/.test(t('#waveLabel')) && /[\\uac00-\\ud7af]/.test(t('#weaponName')); })()", timeout=8000)
+            except Exception: pass
+            km = pg.evaluate("""(()=>{ const t=s=>((document.querySelector(s)||{}).textContent||''); const H=/[\\uac00-\\ud7af]/; const vals={wave:t('#waveLabel'), obj:t('#objTxt'), wpn:t('#weaponName'), ping:t('#btnPing'), music:t('#btnMusic')}; return {vals:vals, ko: H.test(vals.wave+vals.obj+vals.wpn+vals.ping+vals.music)}; })()""")
+            pg.evaluate("window.__DLZ.actions.setLang('en')"); pg.wait_for_timeout(350)
+            try: pg.wait_for_function("(()=>{ const t=s=>((document.querySelector(s)||{}).textContent||''); return /PROCEED TO B/i.test(t('#objTxt')) && /WAVE/i.test(t('#waveLabel')) && !/[\\uac00-\\ud7af]/.test(t('#objTxt')+t('#waveLabel')+t('#weaponName')); })()", timeout=8000)
+            except Exception: pass
+            em = pg.evaluate("""(()=>{ const t=s=>((document.querySelector(s)||{}).textContent||''); const H=/[\\uac00-\\ud7af]/; const vals={wave:t('#waveLabel'), obj:t('#objTxt'), wpn:t('#weaponName'), ping:t('#btnPing'), music:t('#btnMusic'), hint:t('#ultHint')}; return {vals:vals, hangul: H.test(vals.wave+vals.obj+vals.wpn+vals.ping+vals.music+vals.hint)}; })()""")
+            check("v4.3.1 QA: EN↔KO mid-match — switching to KO localizes the live HUD (wave label, objective, weapon, PING/BGM) and switching back to EN leaves 0 stale Hangul in the HUD",
+                  km["ko"] is True and em["hangul"] is False and "PROCEED TO B" in (em["vals"]["obj"] or "").upper(), (km["vals"], em["vals"]))
+
+            rt = pg.evaluate("""(async()=>{ const g=window.__DLZ.game, st=()=>window.__DLZ.state();
+              g.debug.clearQueue(); g.debug.killAll(); g.hero.invuln = 0; g.hero.hp = g.hero.maxHp;
+              g.debug.giveUlt(); await new Promise(r=>setTimeout(r,260)); g.tryUlt(); await new Promise(r=>setTimeout(r,260));
+              document.getElementById('bossBar').classList.add('on'); const kf=document.getElementById('killFeed'); kf.innerHTML=''; const e=document.createElement('div'); e.className='kf me'; e.textContent='YOU eliminated BRUTE'; kf.appendChild(e);
+              const during = { active: st().ultActive, vfx: document.getElementById('ultVfx').classList.contains('on'), banner: document.getElementById('ultBanner').classList.contains('on'), ammo: st().ammo };
+              g.tryFire(); await new Promise(r=>setTimeout(r,150)); g.stopFire();
+              g.hero.invuln = 0; g.debug.hurtHero(9999);
+              for (let i=0;i<80 && !st().resultShown;i++) await new Promise(r=>setTimeout(r,150));
+              const dead = { resultShown: st().resultShown, vfx: document.getElementById('ultVfx').classList.contains('on'), banner: document.getElementById('ultBanner').classList.contains('on') };
+              document.getElementById('btnRetry').click();
+              await new Promise(r=>setTimeout(r,700));
+              const s = st();
+              return { during, dead, after: { screen:s.screen, resultShown:s.resultShown, over:s.over, hp:s.hp, maxHp:s.maxHp, ammo:s.ammo, ultT:+s.ultT.toFixed(2), ultActive:s.ultActive, zone:s.zone, zoneState:s.zoneState, ping:s.ping,
+                vfx: document.getElementById('ultVfx').classList.contains('on'), banner: document.getElementById('ultBanner').classList.contains('on'), chUlt: document.getElementById('crosshair').classList.contains('ult'), wpUlt: document.getElementById('weaponPill').classList.contains('ult'),
+                bossOn: document.getElementById('bossBar').classList.contains('on'), feedN: document.getElementById('killFeed').children.length, hintOn: document.getElementById('ultHint').classList.contains('on'), btnCls: document.getElementById('btnUlt').className } }; })()""")
+            a = rt["after"]
+            check("v4.3.1 QA: EN death during Overdrive → Retry resets 100% cleanly (VFX/banner/crosshair/weapon glow off, boss bar off, kill feed empty, HP=120, ammo=full mag, ultT=0, Sector A waves, ping cleared)",
+                  rt["during"]["active"] is True and rt["during"]["vfx"] is True and rt["during"]["banner"] is True and rt["dead"]["resultShown"] is True and (not rt["dead"]["vfx"]) and (not rt["dead"]["banner"])
+                  and a["screen"] == "game" and a["resultShown"] is False and a["over"] is False and a["hp"] == a["maxHp"] and a["ammo"] >= 30 and a["ultT"] == 0 and a["ultActive"] is False
+                  and a["zone"] == 0 and a["zoneState"] == "waves" and a["ping"] is None
+                  and (not a["vfx"]) and (not a["banner"]) and (not a["chUlt"]) and (not a["wpUlt"]) and a["bossOn"] is False and a["feedN"] == 0 and a["hintOn"] is False and "active" not in a["btnCls"], rt)
+
+        check(f"v4.3.1: {lang.upper()} lobby + ranked session ended with zero console/page errors", len(errs) == 0, errs[:4])
+        c.close()
+
+
+# v4.3.1 QA — real-device overflow/clipping audit across chips, pills, buttons, modals, drawers and HUD
+V431_AUDIT_JS = r"""((rootSel)=>{
+  const out = [];
+  const root = rootSel ? document.querySelector(rootSel) : document.body;
+  if (!root) return [{t:'NOROOT', rootSel: rootSel}];
+  const els = root.querySelectorAll('*');
+  for (const el of els) {
+    if (el.closest('[hidden]')) continue;
+    const cs = getComputedStyle(el);
+    if (cs.display==='none' || cs.visibility==='hidden' || parseFloat(cs.opacity)===0) continue;
+    const r = el.getBoundingClientRect(); if (r.width < 2 || r.height < 2) continue;
+    const hasText = [...el.childNodes].some(n => n.nodeType===3 && n.textContent.trim().length>0);
+    const cls = String(el.className || '');
+    const isChip = /(^|\s)(chip|btn|dock-btn|icon-btn|lang-btn|acct-chip|act-btn|kf|toast|rw-btn|gd-sec|rw-day|wcard|pass-tier)(\s|$)/.test(cls);
+    const isCtl = /^(BUTTON|A|INPUT|SELECT|TEXTAREA)$/.test(el.tagName);
+    let hScr = false; { let a = el.parentElement; while (a && a !== document.body) { const acs = getComputedStyle(a); if (acs.overflowX === 'auto' || acs.overflowX === 'scroll') { hScr = true; break; } a = a.parentElement; } }
+    if (!hScr && (hasText || isCtl || isChip) && (r.right > innerWidth + 0.5 || r.left < -0.5)) out.push({t:'X', id: el.id, cls: cls.slice(0,32), txt:(el.innerText||'').replace(/\s+/g,' ').trim().slice(0,30), l: Math.round(r.left), r: Math.round(r.right)});
+    if (!hasText) continue;
+    const clipX = cs.overflowX === 'hidden' || cs.overflowX === 'clip';
+    const clipY = cs.overflowY === 'hidden' || cs.overflowY === 'clip';
+    const ellOk = cs.textOverflow === 'ellipsis';
+    if (el.scrollWidth > el.clientWidth + 1 && ((clipX && !ellOk) || isChip)) out.push({t:'H', id: el.id, cls: cls.slice(0,32), txt:(el.innerText||'').replace(/\s+/g,' ').trim().slice(0,38), sw: el.scrollWidth, cw: el.clientWidth});
+    if (clipY && el.scrollHeight > el.clientHeight + 1) out.push({t:'V', id: el.id, cls: cls.slice(0,32), txt:(el.innerText||'').replace(/\s+/g,' ').trim().slice(0,38), sh: el.scrollHeight, ch: el.clientHeight});
+    if (out.length > 14) break;
+  }
+  return out;
+})(%s)"""
+
+V431_TOPBAR_JS = r"""(()=>{
+  const bx = s => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return {sel:s, l:+r.left.toFixed(1), t:+r.top.toFixed(1), r:+r.right.toFixed(1), b:+r.bottom.toFixed(1)}; };
+  const inter = (a,b) => { if (!a||!b) return null; const ox=Math.min(a.r,b.r)-Math.max(a.l,b.l), oy=Math.min(a.b,b.b)-Math.max(a.t,b.t); return (ox>0.5&&oy>0.5)?[a.sel,b.sel,+ox.toFixed(1),+oy.toFixed(1)]:null; };
+  const els = ['#btnAccount','#btnNickPrompt','#btnHelp','#lobLpChip','#langToggle','#btnMute'].map(bx).filter(Boolean);
+  const over=[]; for(let i=0;i<els.length;i++) for(let j=i+1;j<els.length;j++){ const x=inter(els[i],els[j]); if(x) over.push(x); }
+  const inV = b => b && b.l >= -0.5 && b.r <= innerWidth + 0.5 && b.t >= -0.5 && b.b <= innerHeight + 0.5;
+  const chip = bx('#btnAccount');
+  const inside = s => { const e = document.querySelector(s); if (!e || !chip) return null; const r = e.getBoundingClientRect(); return r.left >= chip.l - 0.5 && r.right <= chip.r + 0.5 && r.top >= chip.t - 0.5 && r.bottom <= chip.b + 0.5; };
+  const q = s => { const e = document.querySelector(s); if (!e) return null; const cs = getComputedStyle(e); return {txt:(e.innerText||'').replace(/\s+/g,' ').trim(), sw:e.scrollWidth, cw:e.clientWidth, sh:e.scrollHeight, ch:e.clientHeight, ell: cs.textOverflow, vis: cs.display!=='none'}; };
+  const bgm = document.getElementById('btnBgm'); const bgmCs = bgm ? getComputedStyle(bgm) : null;
+  return { vp:[innerWidth, innerHeight], over, allInView: els.every(inV), els: els.map(e=>e.sel+':'+Math.round(e.t)+'-'+Math.round(e.b)),
+    chip: chip, name: q('#lobCallsign'), lv: q('#lobLevel'), nameIn: inside('#lobCallsign'), lvIn: inside('#lobLevel'),
+    nickVis: (()=>{ const e=document.getElementById('btnNickPrompt'); return !!e && !e.hidden && getComputedStyle(e).display!=='none'; })(),
+    help: q('#btnHelp'), bgm: q('#btnBgm'), bgmPadL: bgmCs ? parseFloat(bgmCs.paddingLeft) : null, bgmPadR: bgmCs ? parseFloat(bgmCs.paddingRight) : null,
+    overflow: document.documentElement.scrollWidth <= innerWidth + 1 };
+})()"""
+
+
+def v431_topbar_assert(t, lang, label, expect_nick=True):
+    vp = [int(v) for v in label.split("x")]
+    nm, lv = t.get("name") or {}, t.get("lv") or {}
+    nm_ok = (nm.get("sw", 9) <= nm.get("cw", 0) + 1 or (not expect_nick and nm.get("ell") == "ellipsis")) and nm.get("sh", 9) <= nm.get("ch", 0) + 1
+    ok = (t.get("over") == [] and t.get("allInView") is True and t.get("overflow") is True
+          and nm.get("vis") and lv.get("vis") and nm_ok
+          and lv.get("sw", 9) <= lv.get("cw", 0) + 1 and lv.get("sh", 9) <= lv.get("ch", 0) + 1
+          and t.get("nameIn") is True and t.get("lvIn") is True
+          and (t.get("nickVis") is expect_nick)
+          and (t.get("bgmPadL") or 0) >= 10 and (t.get("bgmPadR") or 0) >= 10
+          and t.get("bgm") and t["bgm"]["sw"] <= t["bgm"]["cw"] + 1 and t["bgm"]["sh"] <= t["bgm"]["ch"] + 1
+          and t.get("vp") == vp)
+    check(f"v4.3.1 QA audit: {label} {lang.upper()} real GUEST · LV.23 · BRONZE II 45 LP state — profile chip text fully inside (no clip H/V), ✎+?+LP+EN/KO+mute 0 overlap, BGM pill padded", ok, t)
+    return ok
+
+
+V431_OVERLAY_JS = r"""(()=>{
+  const bx = s => { const e = document.querySelector(s); if (!e) return null; const cs = getComputedStyle(e); if (cs.display==='none' || cs.visibility==='hidden' || parseFloat(cs.opacity)===0) return null; const r = e.getBoundingClientRect(); if (r.width < 1 || r.height < 1) return null; return {sel:s, l:+r.left.toFixed(1), t:+r.top.toFixed(1), r:+r.right.toFixed(1), b:+r.bottom.toFixed(1)}; };
+  const inter = (a,b) => { const ox=Math.min(a.r,b.r)-Math.max(a.l,b.l), oy=Math.min(a.b,b.b)-Math.max(a.t,b.t); return (ox>0.5&&oy>0.5)?[a.sel,b.sel,+ox.toFixed(1),+oy.toFixed(1)]:null; };
+  const els = ['.hud-top','#killFeed','#bossBar','#ultHint','#ultBanner','#minimapWrap','#crosshair','#joyBase','#btnUlt','#btnDash','#btnSlash','#btnFire','#weaponPill'].map(bx).filter(Boolean);
+  const over=[]; for(let i=0;i<els.length;i++) for(let j=i+1;j<els.length;j++){ const x=inter(els[i],els[j]); if(x) over.push(x); }
+  const u = document.getElementById('btnUlt'); const ur = u.getBoundingClientRect(); const lb = u.querySelector('.lb'), sub = u.querySelector('.sub');
+  const insideBtn = el => { if (!el) return null; const r = el.getBoundingClientRect(); return r.left >= ur.left - 0.5 && r.right <= ur.right + 0.5 && r.top >= ur.top - 0.5 && r.bottom <= ur.bottom + 0.5 && el.scrollWidth <= el.clientWidth + 1; };
+  const combo = document.getElementById('comboChip'); const comboOn = combo && combo.classList.contains('on');
+  return { vp:[innerWidth, innerHeight], over, els: els.map(e=>e.sel), comboOn, comboIn: comboOn ? bx('#comboChip') : null,
+    ultLb: lb ? lb.textContent : '', ultSub: sub ? sub.textContent : '', ultLbIn: insideBtn(lb), ultSubIn: insideBtn(sub), btnW: Math.round(ur.width), btnH: Math.round(ur.height), btnCls: u.className,
+    inView: els.every(e => e.l >= -0.5 && e.r <= innerWidth + 0.5 && e.t >= -0.5 && e.b <= innerHeight + 0.5) };
+})()"""
+
+
+def check_v431_audit(browser):
+    """v4.3.1 QA sweep — real-device GUEST/LV.23 lobby, every chip/button/modal/drawer and the fully-loaded combat HUD
+    audited for horizontal AND vertical overflow/clipping; captures the deliverable guest-lobby screenshot."""
+    c = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=1, has_touch=True, is_mobile=True, locale="en-US")
+    pg = c.new_page(); pg.set_default_timeout(15000)
+    errs = []
+    pg.on("console", lambda m: errs.append("console." + m.type + ": " + m.text[:160]) if m.type == "error" else None)
+    pg.on("pageerror", lambda e: errs.append("pageerror: " + str(e)[:200]))
+    pg.goto(URL, wait_until="load", timeout=60000); pg.wait_for_timeout(700)
+    try: pg.wait_for_function("window.__DLZ && window.__DLZ.state && window.__DLZ.state().screen === 'lobby'", timeout=20000)
+    except Exception: pass
+    pg.wait_for_timeout(250)
+    # Elaine's real GUEST state: LV.23 (xp 2640), BRONZE II · 45 LP (lp 445), no nickname set → ✎ visible
+    pg.evaluate("""(()=>{ const C=window.__DLZ.core; const p=C.profile; p.name='GUEST'; p.guest=true; p.nickname=''; p.nicknameSet=false; p.xp=2640; p.lp=645; C.saveProfile(); window.__DLZ.actions.setLang('en'); })()""")
+    pg.wait_for_timeout(400)
+    for lang in ("en", "ko"):
+        pg.evaluate("(lg)=>window.__DLZ.actions.setLang(lg)", lang); pg.wait_for_timeout(450)
+        for vw, vh in [(360, 800), (390, 844), (412, 915)]:
+            pg.set_viewport_size({"width": vw, "height": vh}); pg.wait_for_timeout(340)
+            aud = pg.evaluate(V431_AUDIT_JS % '"#screenLobby"')
+            tb = pg.evaluate(V431_TOPBAR_JS)
+            v431_topbar_assert(tb, lang, f"{vw}x{vh}")
+            check(f"v4.3.1 QA audit: {lang.upper()} {vw}x{vh} lobby GUEST/LV.23 — 0 horizontal/vertical clip across every chip, pill, dock button and text block of the lobby", aud == [], aud)
+        pg.set_viewport_size({"width": 1280, "height": 720}); pg.wait_for_timeout(340)
+        aud = pg.evaluate(V431_AUDIT_JS % '"#screenLobby"')
+        tb = pg.evaluate(V431_TOPBAR_JS)
+        v431_topbar_assert(tb, lang, "1280x720")
+        check(f"v4.3.1 QA audit: {lang.upper()} 1280x720 lobby GUEST/LV.23 — 0 horizontal/vertical clip across every chip, pill, dock button and text block", aud == [], aud)
+    # LV.99 + long 16-char nickname (pencil hidden) — clean ellipsis, no clip, no overlap
+    pg.set_viewport_size({"width": 360, "height": 800}); pg.wait_for_timeout(200)
+    pg.evaluate("""(()=>{ const C=window.__DLZ.core; const p=C.profile; p.name='ZERO_ACE'; p.guest=false; p.nickname='LONG_NICKNAME_16'; p.nicknameSet=true; p.xp=11760; p.lp=645; C.saveProfile(); window.__DLZ.actions.setLang('en'); })()""")
+    pg.wait_for_timeout(450)
+    for vw, vh in [(360, 800), (390, 844)]:
+        pg.set_viewport_size({"width": vw, "height": vh}); pg.wait_for_timeout(340)
+        aud = pg.evaluate(V431_AUDIT_JS % '"#screenLobby"')
+        tb = pg.evaluate(V431_TOPBAR_JS)
+        ok = v431_topbar_assert(tb, "en", f"{vw}x{vh}", expect_nick=False) and aud == []
+        check(f"v4.3.1 QA audit: EN {vw}x{vh} LV.99 + 16-char nickname (no pencil) — clean ellipsis inside the chip, 0 clip/overflow across the lobby", ok, (aud, tb.get("name"), tb.get("lv")))
+    # back to Elaine's GUEST state at 390 for the rest of the audits + screenshot
+    pg.evaluate("""(()=>{ const C=window.__DLZ.core; const p=C.profile; p.name='GUEST'; p.guest=true; p.nickname=''; p.nicknameSet=false; p.xp=2640; p.lp=645; C.saveProfile(); window.__DLZ.actions.setLang('en'); })()""")
+    pg.set_viewport_size({"width": 390, "height": 844}); pg.wait_for_timeout(450)
+    pg.screenshot(path="/workspace/downloads/dead-line-zero-v431-guest-lobby.png", timeout=20000)
+    # ---- modals & drawers: audit visible content for H/V clipping at 390 (EN) ----
+    def audit_sel(sel):
+        return pg.evaluate(V431_AUDIT_JS % ('"' + sel + '"'))
+    pg.click("#btnHelp"); pg.wait_for_timeout(420)
+    a_help = audit_sel("#helpModal"); pg.click('[data-close="helpModal"]'); pg.wait_for_timeout(260)
+    pg.click("#btnRewards"); pg.wait_for_timeout(420)
+    a_rw = audit_sel("#rewardsModal"); pg.click('[data-close="rewardsModal"]'); pg.wait_for_timeout(260)
+    pg.click("#btnAccount"); pg.wait_for_timeout(420)
+    a_acct = audit_sel("#acctModal"); pg.click('[data-close="acctModal"]'); pg.wait_for_timeout(260)
+    pg.click("#wpnCard"); pg.wait_for_timeout(450)
+    a_load = audit_sel("#drawerLoadout"); pg.click('[data-close="drawerLoadout"]'); pg.wait_for_timeout(260)
+    pg.click("#btnShop"); pg.wait_for_timeout(450)
+    a_shop = audit_sel("#drawerShop"); pg.click('[data-close="drawerShop"]'); pg.wait_for_timeout(260)
+    pg.click("#btnSquad"); pg.wait_for_timeout(450)
+    a_squad = audit_sel("#drawerSquad")
+    for tab in ("tabFriends", "tabGuild", "tabChat", "tabLadder"):
+        pg.evaluate("(id)=>document.getElementById(id).click()", tab); pg.wait_for_timeout(300)
+        a_squad += audit_sel("#drawerSquad")
+    pg.click('[data-close="drawerSquad"]'); pg.wait_for_timeout(260)
+    allmod = {"help": a_help[:4], "rewards": a_rw[:4], "account": a_acct[:4], "loadout": a_load[:4], "shop": a_shop[:4], "squad": a_squad[:4]}
+    check("v4.3.1 QA audit: EN 390x844 every modal & drawer (GUIDE & FAQ, REWARDS, ACCOUNT, LOADOUT/ARMORY, SHOP, RANKED HQ tabs) — 0 horizontal/vertical clipping inside", a_help == [] and a_rw == [] and a_acct == [] and a_load == [] and a_shop == [] and a_squad == [], allmod)
+    # ---- combat HUD: every transient overlay on at once (combo, kill feed, boss bar, overdrive READY then ACTIVE, crosshair, pill) ----
+    pg.evaluate("document.getElementById('btnRanked').click()"); row2_wait_ranked(pg)
+    pg.wait_for_timeout(350)
+    pg.evaluate("(()=>{ const g=window.__DLZ.game; g.debug.clearQueue(); g.debug.killAll(); g.debug.setHp(120); })()"); pg.wait_for_timeout(200)
+    ov_ok = True; ov_rep = {}
+    for vw, vh in [(390, 844), (360, 800), (1280, 720)]:
+        pg.set_viewport_size({"width": vw, "height": vh}); pg.wait_for_timeout(320)
+        v431_feed_and_boss(pg, "en", True)
+        pg.evaluate("(()=>{ const g=window.__DLZ.game; g.S.combo = 5; g.S.comboT = 9; g.debug.giveUlt(); })()")
+        try: pg.wait_for_function("window.__DLZ.state().ultReady === true && document.getElementById('ultHint').classList.contains('on')", timeout=8000)
+        except Exception: pass
+        pg.wait_for_timeout(300)
+        r1 = pg.evaluate(V431_OVERLAY_JS)
+        a1 = pg.evaluate(V431_AUDIT_JS % '"#hud"')
+        pg.evaluate("window.__DLZ.game.tryUlt()"); pg.wait_for_timeout(300)
+        r2 = pg.evaluate(V431_OVERLAY_JS)
+        a2 = pg.evaluate(V431_AUDIT_JS % '"#hud"')
+        ok_v = (r1["over"] == [] and r1["inView"] and r1["ultLbIn"] and r1["ultSubIn"] and a1 == []
+                and r2["over"] == [] and r2["inView"] and r2["ultLbIn"] and r2["ultSubIn"] and a2 == [])
+        check(f"v4.3.1 QA audit: {vw}x{vh} full combat HUD (combo + kill feed + boss bar + OVERDRIVE ready tooltip, then ACTIVE banner) — 0 overlap, 0 clip, OVERDRIVE label/sub fully inside the circle", ok_v, (r1["over"], r2["over"], a1[:2], a2[:2], r1["ultLbIn"], r1["ultSubIn"], r2["ultSub"]))
+        if not ok_v: ov_ok = False
+        v431_wait_ult_end(pg)
+        pg.evaluate("(()=>{ const g=window.__DLZ.game; g.S.combo = 0; })()")
+        v431_clear_feed_boss(pg)
+        pg.wait_for_timeout(120)
+    check("v4.3.1 QA audit: EN audit run ended with zero console/page errors", len(errs) == 0, errs[:4])
+    c.close()
+
+
 def write_report():
     passed = sum(1 for r in RESULTS if r["ok"]); total = len(RESULTS)
     print(f"\n==== {passed}/{total} checks passed ({PART}) ====")
@@ -1739,24 +2289,39 @@ def run_v43_part():
     os._exit(0 if ok else 1)
 
 
+def run_v431_only():
+    """v4.3.1-only pass (same checks as check_v431_features) for fast iteration / time-limited runners."""
+    httpd = serve() if len(ARGS) == 0 else None
+    with sync_playwright() as p:
+        b = p.chromium.launch(args=["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--disable-dev-shm-usage", "--no-sandbox"])
+        check_v431_features(b)
+        b.close()
+        b2 = p.chromium.launch(args=["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--disable-dev-shm-usage", "--no-sandbox"])
+        check_v431_audit(b2)
+    if httpd: httpd.shutdown()
+    ok = write_report()
+    os._exit(0 if ok else 1)
+
+
 def main():
+    if PART == "v431":
+        run_v431_only()
     if PART == "v43":
         run_v43_part()
     if PART == "all":
-        # run the core pass in a child process, then the v4.3 pass, and merge both records
+        # run the core, v4.3 and v4.3.1 passes in child processes, then merge all records
         import subprocess
-        core_json = "/workspace/tmp/dlz_verify_core.json"; v43_json = "/workspace/tmp/dlz_verify_v43.json"
-        env = dict(os.environ); env["DLZ_PART"] = "core"; env["DLZ_RESULT"] = core_json
-        subprocess.call([sys.executable, os.path.abspath(__file__)] + sys.argv[1:], env=env)
-        env2 = dict(os.environ); env2["DLZ_PART"] = "v43"; env2["DLZ_RESULT"] = v43_json
-        subprocess.call([sys.executable, os.path.abspath(__file__)] + sys.argv[1:], env=env2)
+        core_json = "/workspace/tmp/dlz_verify_core.json"; v43_json = "/workspace/tmp/dlz_verify_v43.json"; v431_json = "/workspace/tmp/dlz_verify_v431.json"
+        for part, fp in (("core", core_json), ("v43", v43_json), ("v431", v431_json)):
+            env = dict(os.environ); env["DLZ_PART"] = part; env["DLZ_RESULT"] = fp
+            subprocess.call([sys.executable, os.path.abspath(__file__)] + sys.argv[1:], env=env)
         merged = []
-        for fp in (core_json, v43_json):
+        for fp in (core_json, v43_json, v431_json):
             try: merged += json.load(open(fp, encoding="utf-8")).get("results", [])
             except Exception as e: print("merge: missing", fp, e)
         passed = sum(1 for r in merged if r["ok"]); total = len(merged)
         fails = [r for r in merged if not r["ok"]]
-        print(f"\n==== {passed}/{total} checks passed (core + v4.3) ====")
+        print(f"\n==== {passed}/{total} checks passed (core + v4.3 + v4.3.1) ====")
         for f in fails: print(" -", f["name"], "|", f["detail"])
         with open(RESULT_JSON, "w", encoding="utf-8") as f:
             json.dump({"url": URL, "passed": passed, "total": total, "results": merged}, f, indent=1, ensure_ascii=False)
